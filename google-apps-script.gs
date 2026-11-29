@@ -3586,6 +3586,8 @@ function filtrarDatosCEA(data, auth, precargarCriterios = false) {
   const versiones = versionesNotasCEA(ss);
   data.calificacionesRegistros.forEach(reg => { reg.version = versiones.get(String(reg.id)) || null; });
   if (precargarCriterios && auth.r === 'docente') {
+    const gestion = Utilities.formatDate(new Date(),'America/La_Paz','yyyy');
+    data.asistenciaPeriodo = precargarAsistenciaCEA(ss,auth,gestion);
     const cuenta = auth.cuentaKey || auth.areaKey, tablas = {};
     for (const nombre of ['Criterios_Configuracion','Criterios_Definiciones','Criterios_Notas','Criterios_Resultados']) {
       const porRegistro = tablas[nombre] = new Map();
@@ -3601,6 +3603,7 @@ function filtrarDatosCEA(data, auth, precargarCriterios = false) {
   const estadosBoletin = ss.getSheetByName('Estados_Boletin');
   data.estadosBoletin = Object.fromEntries((estadosBoletin?.getDataRange().getValues().slice(1) || [])
     .filter(row => permisoAreaCEA(auth, row[1], false)).map(row => [String(row[0]), String(row[2])]));
+  if (['docente', 'director'].includes(auth.r)) data.firmaDocente = firmaDocenteCEA(ss, auth);
   data._revisions = revisionesCEA(ss);
   data.nominaRespaldo = leerRespaldoNominaCEA(ss).filter(est => permisoAreaCEA(auth, est.areaKey, true));
   if (auth.r === 'director') {
@@ -3678,9 +3681,66 @@ function versionNotasCEA(ss, id) {
   return hashCEA([row, details ? details.getDataRange().getValues().slice(1).filter(item => String(item[1]) === id) : []]);
 }
 
+function firmaDocenteCEA(ss, auth, cambio) {
+  const clave = auth.r === 'director' ? 'DIRECCION-INSTITUCIONAL' : 'FIR-' + hashCEA(String(auth.cuentaKey || auth.areaKey));
+  const nombreHoja = '_CEA_Firmas_Docentes';
+  let hoja = ss.getSheetByName(nombreHoja);
+  const filas = hoja ? hoja.getDataRange().getValues() : [];
+  const indice = filas.findIndex((fila, i) => i > 0 && fila[0] === clave);
+  const datos = indice >= 0 ? JSON.parse(filas[indice][1]) : {revision:0, habilitada:false};
+  const firmas = datos.formato === 2
+    ? filas[indice].slice(2, 5).filter(Boolean).map(celda => JSON.parse(celda))
+    : datos.trazos?.length ? [{trazos:datos.trazos, color:datos.color}] : [];
+  const seleccion = firmas.length ? (datos.seleccion ?? 0) : null;
+  const actual = {revision:datos.revision, habilitada:datos.habilitada, firmas, seleccion};
+  if (!cambio) return {...actual, areaKey:auth.areaKey};
+
+  exigirCEA(cambio.revision === actual.revision, 'Las firmas cambiaron en otro dispositivo. Vuelve a abrir el editor.', 'CONFLICTO');
+  exigirCEA(typeof cambio.habilitada === 'boolean', 'Elige si deseas incluir la firma al imprimir.');
+  if (cambio.trazos !== undefined) {
+    const posicion = cambio.indiceFirma ?? seleccion ?? 0;
+    exigirCEA(Number.isInteger(posicion) && posicion >= 0 && posicion <= firmas.length && posicion < 3,
+      'Puedes guardar hasta tres firmas.');
+    firmas[posicion] = validarTrazoFirmaCEA(cambio.trazos, cambio.color, cambio.acabado);
+  }
+  const elegida = cambio.seleccion === undefined ? (seleccion ?? (firmas.length ? 0 : null)) : cambio.seleccion;
+  exigirCEA(elegida === null ? !firmas.length : Number.isInteger(elegida) && Boolean(firmas[elegida]), 'Selecciona una firma guardada.');
+  exigirCEA(!cambio.habilitada || elegida !== null, 'Dibuja y guarda una firma antes de habilitarla.');
+  const guardada = {formato:2, revision:actual.revision + 1, seleccion:elegida, habilitada:cambio.habilitada};
+  if (!hoja) hoja = ss.insertSheet(nombreHoja);
+  if (!hoja.getLastRow()) hoja.appendRow(['Clave docente', 'Preferencias', 'Firma 1', 'Firma 2', 'Firma 3']);
+  const celdas = Array.from({length:3}, (_, i) => firmas[i] ? JSON.stringify(firmas[i]) : '');
+  hoja.getRange(indice >= 0 ? indice + 1 : hoja.getLastRow() + 1, 1, 1, 5).setValues([[clave, JSON.stringify(guardada), ...celdas]]);
+  SpreadsheetApp.flush();
+  return {...guardada, firmas, areaKey:auth.areaKey};
+}
+
+function validarTrazoFirmaCEA(trazos, color, acabado = 'natural') {
+  exigirCEA(color === 'negro' || color === 'azul', 'Elige un color de tinta válido.');
+  exigirCEA(['natural','fino','limpio','marcado'].includes(acabado), 'Selecciona un acabado válido.');
+  exigirCEA(Array.isArray(trazos) && trazos.length <= 2000, 'La firma supera el tamaño permitido.');
+  let total = 0;
+  for (const trazo of trazos) {
+    exigirCEA(Array.isArray(trazo) && trazo.length > 0 && (total += trazo.length) <= 2000, 'La firma supera el tamaño permitido.');
+    exigirCEA(trazo.every(punto => Array.isArray(punto) && (punto.length === 2 || punto.length === 3) && punto.every(Number.isInteger) &&
+      punto[0] >= 0 && punto[0] <= 1000 && punto[1] >= 0 && punto[1] <= 480 &&
+      (punto.length === 2 || (punto[2] >= 0 && punto[2] <= 1000))), 'La firma contiene trazos inválidos.');
+  }
+  exigirCEA(trazos.some(trazo => trazo.length > 1), 'Dibuja tu firma antes de guardarla.');
+  return {trazos, color, acabado};
+}
+
 function autorizarOperacionCEA(ss, data, auth) {
   const action = data.action;
-  if (action === 'guardar-estado-boletin') return;
+  if (['obtener-firma-docente','guardar-firma-docente'].includes(action)) {
+    exigirCEA(['director', 'docente'].includes(auth.r), 'La firma requiere una cuenta académica.', 'PERMISO');
+    return;
+  }
+  if (['obtener-asistencia','guardar-asistencia'].includes(action)) {
+    exigirCEA(auth.r === 'docente' && permisoAreaCEA(auth, data.areaKey, false), 'Este registro pertenece a otra área.', 'PERMISO');
+    return;
+  }
+  if (action === 'guardar-estado-boletin' || action === 'guardar-estados-boletin') return;
   if (action === 'obtener-plantillas-criterios') {
     exigirCEA(auth.r === 'docente', 'Las plantillas de criterios corresponden al docente.', 'PERMISO');
     return;
@@ -3787,6 +3847,53 @@ function leerMensajesCEA(ss) {
   return sheet.getDataRange().getValues().slice(1).filter(row => row[3] || row[6]).map((row, index) => ({id: String(row[7] || 'MSG-' + hashCEA([row.slice(0, 7), index])), fecha: String(row[2]), nombre: String(row[3]), contacto: String(row[4]), asunto: String(row[5]), mensaje: String(row[6]), leido: row[8] === true || row[8] === 'SI'}));
 }
 
+function guardarEstadosBoletinCEA(ss, data, auth) {
+  const lote = data.action === 'guardar-estados-boletin';
+  const cambios = lote ? data.cambios : [data];
+  exigirCEA(Array.isArray(cambios) && cambios.length > 0, 'La lista de estados está vacía.');
+  const entradas = cambios.map(cambio => {
+    const clave = String(cambio.clave || '');
+    let partes;
+    try { partes = JSON.parse(clave); } catch (_) {}
+    exigirCEA(Array.isArray(partes) && partes.length === 6 &&
+      partes.every(v => typeof v === 'string' && v.length > 0 && v.length <= 250) &&
+      JSON.stringify(partes) === clave && /^[a-z0-9_-]+$/i.test(partes[0]), 'El estudiante o curso no es válido.');
+    exigirCEA(auth.r === 'director' || (auth.r === 'docente' && permisoAreaCEA(auth, partes[0], false)),
+      'Solo puedes cambiar el estado de tu especialidad o asignatura.', 'PERMISO');
+    const estado = cambio.estado;
+    exigirCEA(['', '-', 'PENDIENTE', 'APROBADO', 'REPROBADO', 'PROMOVIDO EXCELENTE',
+      'PROMOVIDO', 'POSTERGADO', 'RETIRADO', 'NO INCORPORADO'].includes(estado), 'Selecciona un estado válido.');
+    return [clave, partes[0], estado];
+  });
+  const hoja = ss.getSheetByName('Estados_Boletin') || ss.insertSheet('Estados_Boletin');
+  const ultima = hoja.getLastRow();
+  const filas = ultima ? hoja.getRange(1, 1, ultima, 3).getValues() : [['Clave', 'Área', 'Estado']];
+  const indices = new Map(filas.slice(1).map((fila, i) => [fila[0], i + 1]));
+  let inicio = ultima || 0, fin = ultima ? -1 : 0;
+  for (const entrada of entradas) {
+    let i = indices.get(entrada[0]);
+    if (i === undefined) {
+      if (!entrada[2]) continue;
+      i = filas.length;
+      indices.set(entrada[0], i);
+      filas.push(entrada);
+    } else {
+      if (filas[i][2] === entrada[2]) continue;
+      filas[i][2] = entrada[2];
+    }
+    inicio = Math.min(inicio, i);
+    fin = Math.max(fin, i);
+  }
+  if (fin >= inicio) {
+    const capacidad = hoja.getMaxRows();
+    if (fin >= capacidad) hoja.insertRowsAfter(capacidad, fin + 1 - capacidad);
+    hoja.getRange(inicio + 1, 1, fin - inicio + 1, 3).setValues(filas.slice(inicio, fin + 1));
+    SpreadsheetApp.flush();
+  }
+  return lote ? {status:'success', confirmados:entradas.length}
+    : {status:'success', clave:entradas[0][0], estado:entradas[0][2]};
+}
+
 function doPost(e) {
   let lock;
   let hojasDeGuardado = null;
@@ -3797,7 +3904,7 @@ function doPost(e) {
   let ss;
   try {
     const data = datosPeticionCEA(e);
-    const accesoOLectura = ['login', 'obtener-datos-privados', 'obtenerInscripciones', 'obtener-usuarios-docentes-admin'].includes(data.action);
+    const accesoOLectura = ['login', 'obtener-datos-privados', 'obtenerInscripciones', 'obtener-usuarios-docentes-admin', 'obtener-firma-docente'].includes(data.action);
     if (!accesoOLectura) {
       lock = LockService.getScriptLock();
       exigirCEA(lock.tryLock(5000), 'Otra operación sigue en curso. Intenta nuevamente.', 'OCUPADO');
@@ -3807,25 +3914,13 @@ function doPost(e) {
     if (auth) autorizarOperacionCEA(ss, data, auth);
     depurarDocentesEliminadosCEA(ss, data);
     if (data.action === 'login') return responseJSON(iniciarSesionCEA(ss, data));
-    if (data.action === 'guardar-estado-boletin') {
-      const clave = String(data.clave || '');
-      let partes;
-      try { partes = JSON.parse(clave); } catch (_) {}
-      exigirCEA(Array.isArray(partes) && partes.length === 6 &&
-        partes.every(v => typeof v === 'string' && v.length > 0 && v.length <= 250) &&
-        JSON.stringify(partes) === clave && /^[a-z0-9_-]+$/i.test(partes[0]), 'El estudiante o curso no es válido.');
-      exigirCEA(auth.r === 'director' || (auth.r === 'docente' && permisoAreaCEA(auth, partes[0], false)),
-        'Solo puedes cambiar el estado de tu especialidad o asignatura.', 'PERMISO');
-      const estado = data.estado;
-      exigirCEA(['', '-', 'PENDIENTE', 'APROBADO', 'REPROBADO', 'PROMOVIDO EXCELENTE',
-        'PROMOVIDO', 'POSTERGADO', 'RETIRADO'].includes(estado), 'Selecciona un estado válido.');
-      const hoja = ss.getSheetByName('Estados_Boletin') || ss.insertSheet('Estados_Boletin');
-      if (!hoja.getLastRow()) hoja.appendRow(['Clave', 'Área', 'Estado']);
-      const fila = hoja.getDataRange().getValues().findIndex((row, i) => i > 0 && row[0] === clave);
-      if (fila >= 0) hoja.getRange(fila + 1, 3).setValue(estado);
-      else if (estado) hoja.appendRow([clave, partes[0], estado]);
-      SpreadsheetApp.flush();
-      return responseJSON({status:'success', clave, estado});
+    if (data.action === 'obtener-firma-docente' || data.action === 'guardar-firma-docente') {
+      const firmaDocente = firmaDocenteCEA(ss, auth, data.action === 'guardar-firma-docente' ? data : null);
+      return responseJSON({status:'success', firmaDocente});
+    }
+    if (['obtener-asistencia','guardar-asistencia'].includes(data.action)) return responseJSON(asistenciaCEA(ss, data));
+    if (['guardar-estado-boletin', 'guardar-estados-boletin'].includes(data.action)) {
+      return responseJSON(guardarEstadosBoletinCEA(ss, data, auth));
     }
     if (data.action === 'obtener-datos-privados') return leerDatosCEA(auth, true);
     if (data.action === 'obtener-criterios-evaluacion') return responseJSON({status:'success', criteriosEvaluacion:leerCriteriosEvaluacionCEA(ss, data.registro.id, auth)});
@@ -4374,6 +4469,16 @@ function criteriosHumanisticaCEA() {
     ({id, nombre: id.toUpperCase(), max, categoria: id === 'autoevaluacion' ? 'Autoevaluación' : 'Heteroevaluación'}));
 }
 
+function resultadoAutomaticoModuloCEA(detalle, campos) {
+  const nota = Number(detalle.notaFinal);
+  if (!(nota > 0)) return 'NO INCORPORADO';
+  if (nota >= 85) return 'PROMOVIDO EXCELENTE';
+  if (nota >= 51) return 'PROMOVIDO';
+  const valores = campos.map(c => detalle[c]);
+  return valores.some(v => v !== '' && v != null) && valores.some(v => !(Number(v) > 0))
+    ? 'RETIRADO' : 'POSTERGADO';
+}
+
 function recalcularDetalleLeidoCEA(detalle, tipo) {
   const tecnica = tipo === 'tecnica';
   const limites = tecnica ? {ser: 10, saber: 30, decidir: 10, proceso: 20, producto: 20, autoevaluacion: 10}
@@ -4390,9 +4495,7 @@ function recalcularDetalleLeidoCEA(detalle, tipo) {
   }
   const manual = detalle.observacionManual;
   if (manual && manual !== 'AUTOMATICO') detalle.observacion = manual;
-  else if (detalle.estadoParticipante === 'RETIRADO') detalle.observacion = 'RETIRADO';
-  else detalle.observacion = detalle.notaFinal >= 85 ? 'PROMOVIDO EXCELENTE' : detalle.notaFinal >= 51 ? 'PROMOVIDO'
-    : detalle.notaFinal > 0 || tieneDimensiones ? 'POSTERGADO' : '';
+  else detalle.observacion = resultadoAutomaticoModuloCEA(detalle, Object.keys(limites));
 }
 
 function prepararNotasCEA(ss, data, auth) {
@@ -4439,7 +4542,6 @@ function prepararNotasCEA(ss, data, auth) {
   }
   data.detalles.forEach(detail => {
     const fields = technical ? ['ser', 'saber', 'decidir', 'proceso', 'producto', 'autoevaluacion'] : ['ser', 'saber', 'decidir', 'hacer', 'autoevaluacion'];
-    const hasNotes = fields.some(key => detail[key] !== '' && detail[key] != null);
     fields.forEach(key => {
       if (detail[key] == null) detail[key] = '';
       if (detail[key] === '') return;
@@ -4454,13 +4556,9 @@ function prepararNotasCEA(ss, data, auth) {
     detail.notaFinal = redondeado;
     exigirCEA(!detail.estadoParticipante || ['EFECTIVO', 'ABANDONO', 'RETIRADO'].includes(detail.estadoParticipante), 'Estado no valido.');
     const manual = detail.observacionManual;
-    exigirCEA(!manual || ['D', 'AUTOMATICO', 'EFECTIVO', 'RETIRADO', 'ABANDONO', 'NO EVALUADO', 'POSTERGADO', 'PROMOVIDO', 'PROMOVIDO EXCELENTE'].includes(manual), 'Observación no válida.');
+    exigirCEA(!manual || ['D', 'AUTOMATICO', 'EFECTIVO', 'RETIRADO', 'ABANDONO', 'NO EVALUADO', 'NO INCORPORADO', 'POSTERGADO', 'PROMOVIDO', 'PROMOVIDO EXCELENTE'].includes(manual), 'Observación no válida.');
     if (manual && manual !== 'AUTOMATICO') detail.observacion = manual;
-    else if (['RETIRADO', 'ABANDONO'].includes(detail.estadoParticipante)) detail.observacion = detail.estadoParticipante;
-    else if (manual || detail.estadoParticipante || detail.observacion !== 'RETIRADO') {
-      const nota = detail.notaFinal;
-      detail.observacion = !nota ? (hasNotes ? 'D' : 'ABANDONO') : nota >= 85 ? 'PROMOVIDO EXCELENTE' : nota >= 51 ? 'PROMOVIDO' : 'POSTERGADO';
-    }
+    else detail.observacion = resultadoAutomaticoModuloCEA(detail, fields);
   });
 }
 
@@ -5226,4 +5324,50 @@ function trasladarNotasModuloCEA(ss,data,auth){
   const historial=ss.getSheetByName('Traslados_Notas')||ss.insertSheet('Traslados_Notas');if(!historial.getLastRow())historial.appendRow(['ID','Fecha','Usuario','Modo','AntesJSON','DespuesJSON','DetalleIDsJSON']);
   const id=data.requestId||Utilities.getUuid();historial.appendRow([id,new Date().toISOString(),auth.u,data.modo,JSON.stringify(antes),JSON.stringify({origen,destino}),JSON.stringify([...idsDetalles])]);
   return {status:'success',trasladoConfirmado:true,id,registros:[...cambios.keys()],destino:ctx.vista.destino,estudiantes:ctx.sourceD.length,publicacionPendiente:true};
+}
+
+function precargarAsistenciaCEA(ss,auth,gestion) {
+  const cursos = {};
+  const filas = ss.getSheetByName('Asistencia')?.getDataRange().getValues() || [];
+  for (const fila of filas.slice(1)) {
+    const partes = JSON.parse(fila[0]);
+    if (partes[3] !== gestion || !permisoAreaCEA(auth,partes[0],false)) continue;
+    const clave = JSON.stringify(partes.slice(0,6));
+    if (!cursos[clave]) cursos[clave] = {};
+    cursos[clave][partes[6]] = JSON.parse(fila[8]);
+  }
+  return {gestion,cursos};
+}
+
+function asistenciaCEA(ss, data) {
+  const campos = ['areaKey','nivel','modulo','gestion','semestre','paralelo','fecha'];
+  const partes = campos.map(k => String(data[k] || ''));
+  exigirCEA(partes.every(v => v.length && v.length <= 250) && /^\d{4}-\d{2}-\d{2}$/.test(data.fecha), 'Curso o fecha inválidos.');
+  const clave = JSON.stringify(partes);
+  let hoja = ss.getSheetByName('Asistencia');
+  const filas = hoja ? hoja.getDataRange().getValues() : [];
+  const indice = filas.findIndex((fila,i) => i > 0 && fila[0] === clave);
+  const marcas = Object.assign(Object.create(null), indice < 0 ? {} : JSON.parse(filas[indice][8]));
+  if (data.action === 'obtener-asistencia' && data.historial) {
+    const prefijo = JSON.stringify(partes.slice(0,6)).slice(0,-1) + ',';
+    const historial = {};
+    filas.slice(1).forEach(fila => {
+      if (String(fila[0]).startsWith(prefijo)) historial[JSON.parse(fila[0])[6]] = JSON.parse(fila[8]);
+    });
+    return {status:'success',clave,marcas,historial};
+  }
+  if (data.action === 'guardar-asistencia') {
+    exigirCEA(Array.isArray(data.cambios) && data.cambios.length > 0, 'Faltan las marcas.');
+    data.cambios.forEach(({id,estado}) => {
+      exigirCEA(typeof id === 'string' && id.length && id.length <= 250 && ['','P','A','F','L'].includes(estado), 'Marca inválida.');
+      if (estado) marcas[id] = estado;
+      else delete marcas[id];
+    });
+    if (!hoja) hoja = ss.insertSheet('Asistencia');
+    if (!hoja.getLastRow()) hoja.appendRow(['Clave','Área','Nivel','Módulo','Gestión','Semestre','Paralelo','Fecha','Marcas por matrícula']);
+    if (indice >= 0) hoja.getRange(indice+1,9).setValue(JSON.stringify(marcas));
+    else hoja.appendRow([clave,...partes.map(v => "'"+v),JSON.stringify(marcas)]);
+    SpreadsheetApp.flush();
+  }
+  return {status:'success',clave,marcas};
 }

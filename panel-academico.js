@@ -20,7 +20,7 @@
     boton.textContent = sesion().role === 'docente' ? 'Volver al panel docente' : 'Volver al panel de Dirección';
   }
   function minimizar() {
-    if (!sesion()?.token) return;
+    if (!sesion()?.token || document.documentElement.classList.contains('panel-instalado')) return;
     vistaMinimizada={x:window.scrollX,y:window.scrollY,foco:document.activeElement,paneles:[...document.querySelectorAll('#admin-panel,#docente-panel')].map(el=>({el,display:el.style.getPropertyValue('display'),prioridad:el.style.getPropertyPriority('display')}))};
     window.cerrarAcademicMobileDrawer?.(); window.cerrarMenuMovil?.();
     document.body.classList.remove('admin-panel-active', 'docente-panel-active');
@@ -91,12 +91,25 @@
       // El boton de salida de la cabecera se sustituye por controles explicitos.
       barra.querySelectorAll('button[onclick*="adminLogout"]').forEach(b => b.remove());
       const controles = document.createElement('div'); controles.className = 'panel-ventana-controles';
-      controles.innerHTML = '<button type="button" class="panel-ventana-cerrar" aria-label="Cerrar sesión" title="Cerrar sesión">'+icono('cerrar')+'<span>Cerrar sesión</span></button><button type="button" class="panel-ventana-minimizar" title="Minimizar panel sin cerrar sesión">'+icono('minimizar')+'<span>Minimizar panel</span></button>';
+      controles.innerHTML = '<button type="button" class="panel-ventana-minimizar" aria-label="Minimizar panel" title="Minimizar panel sin cerrar sesión">'+icono('minimizar')+'</button><button type="button" class="panel-ventana-cerrar" aria-label="Cerrar sesión" title="Cerrar sesión">'+icono('cerrar')+'</button>';
       controles.querySelector('.panel-ventana-cerrar').onclick = () => window.adminLogout?.();
       controles.querySelector('.panel-ventana-minimizar').onclick = minimizar;
       barra.append(controles);
     }
-    for (const boton of document.querySelectorAll('.docente-sidebar-header .sidebar-close-btn, .admin-sidebar-header .sidebar-close-btn')) {
+    for (const boton of document.querySelectorAll('.docente-sidebar-header .sidebar-close-btn')) {
+      if (boton.dataset.ocultarMenuDocente) continue;
+      boton.dataset.ocultarMenuDocente = 'true'; boton.removeAttribute('onclick');
+      boton.onclick = () => {
+        const nav = boton.closest('.docente-sidebar-nav');
+        if (!nav) return;
+        nav.classList.remove('collapsed');
+        nav.classList.add('sidebar-hidden');
+      };
+      boton.innerHTML = icono('minimizar');
+      boton.title = 'Ocultar menú lateral para ver en pantalla completa';
+      boton.setAttribute('aria-label', 'Ocultar menú lateral para ver en pantalla completa');
+    }
+    for (const boton of document.querySelectorAll('.admin-sidebar-header .sidebar-close-btn')) {
       if (boton.dataset.minimizarPanel) continue;
       boton.dataset.minimizarPanel = 'true'; boton.removeAttribute('onclick');
       boton.onclick = minimizar; boton.innerHTML = icono('minimizar');

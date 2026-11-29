@@ -126,7 +126,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       if(medidor.measureText(resto).width<=ancho){lineas.push(resto);resto='';break;}
       const letras=Array.from(resto);let bajo=1,alto=letras.length;
       while(bajo<alto){const medio=Math.ceil((bajo+alto)/2);if(medidor.measureText(letras.slice(0,medio).join('')).width<=ancho)bajo=medio;else alto=medio-1;}
-      let corte=bajo;const espacio=letras.slice(0,corte).lastIndexOf(' ');if(espacio>0)corte=espacio;
+      let corte=bajo;const espacio=letras.slice(0,corte).lastIndexOf(' ');if(espacio>0&&letras[corte]!==' ')corte=espacio;
       lineas.push(letras.slice(0,corte).join('').trim());resto=letras.slice(corte).join('').trim();
     }
     if(resto){let ultima=lineas.pop()||'';while(ultima&&medidor.measureText(ultima+'...').width>ancho)ultima=Array.from(ultima).slice(0,-1).join('');lineas.push(ultima.trimEnd()+'...');}
@@ -181,8 +181,8 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
   }
   function tablaCriteriosMovil(s,dimensiones){
     const cs=dim=>grupo(s,dim);
-    const cantidad=dimensiones.reduce((n,dim)=>n+cs(dim).length+1,0),ancho=154+cantidad*38+144+40;
-    return '<div class="movil-planilla-tools"><span>Desliza las notas</span></div><div class="criterios-tabla-wrap movil-planilla-scroll" tabindex="0" aria-label="Notas de estudiantes; desliza horizontalmente"><table class="criterios-tabla criterios-registro movil-planilla" style="width:'+ancho+'px" aria-label="Registro móvil con criterios"><colgroup><col style="width:26px"><col style="width:128px">'+Array(cantidad).fill('<col style="width:38px">').join('')+'<col style="width:144px"><col style="width:40px"></colgroup><thead><tr><th rowspan="2" class="criterios-identidad movil-numero">N°</th><th rowspan="2" class="criterios-identidad movil-nombre">Estudiantes</th>'+dimensiones.map(dim=>'<th class="movil-grupo" colspan="'+(cs(dim).length+1)+'">'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')<button type="button" data-accion="nuevo" data-dimension="'+dim+'" aria-label="Añadir criterio de '+titulo(dim)+'">+</button></th>').join('')+'<th rowspan="2" class="movil-observacion">Observación</th><th rowspan="2" class="movil-final"><span>Nota final</span></th></tr><tr>'+dimensiones.map(dim=>cs(dim).map(c=>'<th class="movil-criterio" data-criterio-cabecera="'+esc(c.id)+'" tabindex="0" title="'+esc(c.titulo)+'"><span>'+esc(c.titulo)+'</span></th>').join('')+'<th class="movil-promedio" data-promedio-dimension="'+dim+'" tabindex="0"><span>'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')</span></th>').join('')+'</tr></thead><tbody>'+s.detalles.map((d,i)=>'<tr data-fila-criterios="'+esc(d.id)+'" class="'+(s.filaActiva===String(d.id)?'criterio-fila-activa':'')+'"><td class="criterios-identidad movil-numero">'+(i+1)+'</td><td class="criterios-identidad movil-nombre" title="'+esc(nombre(d))+'"><span>'+esc(nombre(d))+'</span></td>'+dimensiones.map(dim=>cs(dim).map(c=>'<td class="criterio-nota-celda">'+inputNota(s,d,c)+'</td>').join('')+'<td class="criterio-promedio movil-promedio" data-preview="'+esc(key(d.id,dim))+'">'+resultado(s,d,dim)+'</td>').join('')+'<td class="criterios-observacion movil-observacion" data-observacion-detalle="'+esc(d.id)+'">'+observacion(s,d)+'</td><td class="movil-final"><span class="movil-nota-final" data-numeral-detalle="'+esc(d.id)+'" data-estado="'+(numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado')+'">'+esc(numeral(s,d))+'</span></td></tr>').join('')+'</tbody></table></div>';
+    const cantidad=dimensiones.reduce((n,dim)=>n+cs(dim).length+1,0),ancho=164+cantidad*38+144+40;
+    return '<div class="movil-planilla-tools"><span>Desliza las notas</span></div><div class="criterios-tabla-wrap movil-planilla-scroll" tabindex="0" aria-label="Notas de estudiantes; desliza horizontalmente"><table class="criterios-tabla criterios-registro movil-planilla" style="width:'+ancho+'px" aria-label="Registro móvil con criterios"><colgroup><col style="width:36px"><col style="width:128px">'+Array(cantidad).fill('<col style="width:38px">').join('')+'<col style="width:144px"><col style="width:40px"></colgroup><thead><tr><th rowspan="2" class="criterios-identidad movil-numero">N°</th><th rowspan="2" class="criterios-identidad movil-nombre">Estudiantes</th>'+dimensiones.map(dim=>'<th class="movil-grupo" colspan="'+(cs(dim).length+1)+'">'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')<button type="button" data-accion="nuevo" data-dimension="'+dim+'" aria-label="Añadir criterio de '+titulo(dim)+'">">+</button></th>').join('')+'<th rowspan="2" class="movil-observacion">Observación</th><th rowspan="2" class="movil-final"><span>Nota final</span></th></tr><tr>'+dimensiones.map(dim=>cs(dim).map(c=>'<th class="movil-criterio" data-criterio-cabecera="'+esc(c.id)+'" tabindex="0" title="'+esc(c.titulo)+'"><span>'+esc(c.titulo)+'</span></th>').join('')+'<th class="movil-promedio" data-promedio-dimension="'+dim+'" tabindex="0"><span>'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')</span></th>').join('')+'</tr></thead><tbody>'+s.detalles.map((d,i)=>'<tr data-fila-criterios="'+esc(d.id)+'" class="'+(s.filaActiva===String(d.id)?'criterio-fila-activa':'')+'"><td class="criterios-identidad movil-numero">'+(i+1)+'</td><td class="criterios-identidad movil-nombre" title="'+esc(nombre(d))+'"><span>'+esc(nombre(d))+'</span></td>'+dimensiones.map(dim=>cs(dim).map(c=>'<td class="criterio-nota-celda">'+inputNota(s,d,c)+'</td>').join('')+'<td class="criterio-promedio movil-promedio" data-preview="'+esc(key(d.id,dim))+'">'+resultado(s,d,dim)+'</td>').join('')+'<td class="criterios-observacion movil-observacion" data-observacion-detalle="'+esc(d.id)+'">'+observacion(s,d)+'</td><td class="movil-final"><span class="movil-nota-final" data-numeral-detalle="'+esc(d.id)+'" data-estado="'+(numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado')+'">'+esc(numeral(s,d))+'</span></td></tr>').join('')+'</tbody></table></div>';
   }
   function actualizarDesplazamiento(s){
     const wrap=s.host.querySelector('.criterios-tabla-wrap'),barra=s.host.querySelector('.criterios-desplazamiento');if(!wrap||!barra)return;
@@ -290,29 +290,172 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
   }
   async function copiar(s) {
     const estado=s.host.querySelector('[data-estado-criterios]');
-    estado.textContent='Consultando plantillas de tus módulos…';
+    estado.textContent='Consultando módulos y paralelos disponibles…';
     try {
-      const respuesta=await enviarGoogleSheet({action:'obtener-plantillas-criterios'});
+      let servidor=[];
+      try {
+        const respuesta=await enviarGoogleSheet({action:'obtener-plantillas-criterios'});
+        servidor=Array.isArray(respuesta?.plantillas)?respuesta.plantillas:[];
+      } catch(err){
+        console.warn('No se pudieron consultar plantillas remotas:', err);
+      }
       if(sesion().token!==s.token||!s.host.isConnected)return;
-      const plantillas=(respuesta.plantillas || []).filter(p=>p.id!==s.registro.id);
-      if(!plantillas.length){estado.textContent='Todavía no tienes otro módulo con criterios guardados.';return;}
+
+      const mapaPlantillas=new Map();
+      for(const p of servidor){
+        if(p&&p.id&&p.id!==s.registro.id)mapaPlantillas.set(p.id,{...p,fuente:'servidor'});
+      }
+      for(const est of estados.values()){
+        const r=est?.registro;
+        if(!r||r.id===s.registro.id)continue;
+        const activos=(est.data?.criterios||[]).filter(c=>c.activo);
+        if(!activos.length)continue;
+        mapaPlantillas.set(r.id,{
+          id:r.id,
+          areaKey:r.areaKey||r.carreraAreaKey,
+          modulo:r.modulo||r.moduloNombre||r.moduloCodigo||'Módulo',
+          nivel:r.nivel||'',
+          paralelo:r.paralelo||'A',
+          gestion:r.gestion||'',
+          semestre:r.semestre||'',
+          criteriosLocales:activos,
+          fuente:'local'
+        });
+      }
+
+      const plantillas=[...mapaPlantillas.values()].sort((a,b)=>{
+        const mismoNivA=a.nivel===s.registro.nivel?0:1;
+        const mismoNivB=b.nivel===s.registro.nivel?0:1;
+        if(mismoNivA!==mismoNivB)return mismoNivA-mismoNivB;
+        return String(a.modulo||'').localeCompare(String(b.modulo||''),'es',{numeric:true})||
+          String(a.paralelo||'').localeCompare(String(b.paralelo||''),'es');
+      });
+
+      if(!plantillas.length){
+        estado.textContent='Todavía no tienes otro módulo o paralelo con criterios guardados.';
+        return;
+      }
+
       const dialog=document.createElement('dialog');dialog.className='criterios-dialog';
-      dialog.innerHTML=`<form><h3>Copiar criterios</h3><label>Módulo de origen<select name="origen">${plantillas.map(p=>`<option value="${esc(p.id)}">${esc([p.modulo,p.nivel,'Par. '+p.paralelo,p.gestion,p.semestre].join(' · '))}</option>`).join('')}</select></label><p>Solo se copiarán los criterios activos. Las notas de los estudiantes y los promedios anteriores no se copian.</p><p role="status"></p><div><button type="button" data-cancelar>Cancelar</button><button type="submit">Copiar</button></div></form>`;
-      document.body.append(dialog);dialog.querySelector('[data-cancelar]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());
-      dialog.querySelector('form').onsubmit=async e=>{
-        e.preventDefault();const boton=dialog.querySelector('[type="submit"]');boton.disabled=true;
+      dialog.style.maxWidth='560px';dialog.style.width='94vw';
+      const opcionTexto=p=>[p.modulo,p.nivel,'Par. '+(p.paralelo||'A'),p.gestion,p.semestre].filter(Boolean).join(' · ');
+
+      dialog.innerHTML=`<form>
+        <h3>Copiar criterios de otro módulo o paralelo</h3>
+        <label>Filtrar origen
+          <select name="filtro">
+            <option value="todos">Todos los módulos y paralelos (${plantillas.length})</option>
+            <option value="nivel">Mismo nivel (${esc(s.registro.nivel||'')}) — Módulos 1 al 5 / Paralelos</option>
+            <option value="paralelo">Otros paralelos del mismo módulo</option>
+          </select>
+        </label>
+        <label>Módulo / Paralelo de origen
+          <select name="origen"></select>
+        </label>
+        <div data-preview-copia style="margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;max-height:190px;overflow-y:auto;font-size:0.8rem">
+          Cargando vista previa…
+        </div>
+        <p style="margin:6px 0;font-size:0.78rem;color:#475569">Solo se copian los criterios activos sin notas. Podrás ver cómo queda en la tabla y deberás pulsar <strong>Guardar</strong> para confirmar.</p>
+        <p role="status"></p>
+        <div>
+          <button type="button" data-cancelar>Cancelar</button>
+          <button type="submit">Copiar criterios</button>
+        </div>
+      </form>`;
+
+      document.body.append(dialog);
+      const selFiltro=dialog.querySelector('select[name="filtro"]');
+      const selOrigen=dialog.querySelector('select[name="origen"]');
+      const previewBox=dialog.querySelector('[data-preview-copia]');
+      const btnSubmit=dialog.querySelector('[type="submit"]');
+      const statusEl=dialog.querySelector('[role="status"]');
+      const cacheCriterios=new Map();
+
+      const obtenerListaOrigen=async(origen)=>{
+        if(!origen)return [];
+        if(Array.isArray(origen.criteriosLocales))return origen.criteriosLocales;
+        if(cacheCriterios.has(origen.id))return cacheCriterios.get(origen.id);
+        const datos=await enviarGoogleSheet({action:'obtener-criterios-evaluacion',registro:{id:origen.id,areaKey:origen.areaKey}});
+        const lista=(datos?.criteriosEvaluacion?.criterios||[]).filter(c=>c.activo);
+        cacheCriterios.set(origen.id,lista);
+        return lista;
+      };
+
+      const renderPreview=async()=>{
+        const origen=plantillas.find(p=>p.id===selOrigen.value);
+        if(!origen){
+          previewBox.innerHTML='<span style="color:#64748b">No hay módulos disponibles en este filtro.</span>';
+          btnSubmit.disabled=true;
+          return;
+        }
+        btnSubmit.disabled=true;
+        previewBox.innerHTML='<span style="color:#475569">Cargando vista previa de criterios…</span>';
         try {
-          const origen=plantillas.find(p=>p.id===dialog.querySelector('select').value);
-          const datos=await enviarGoogleSheet({action:'obtener-criterios-evaluacion',registro:{id:origen.id,areaKey:origen.areaKey}});
+          const lista=await obtenerListaOrigen(origen);
+          if(!dialog.isConnected)return;
+          const validos=lista.filter(c=>c.activo&&Object.prototype.hasOwnProperty.call(limites(s.registro.tipo),c.dimension));
+          if(!validos.length){
+            previewBox.innerHTML='<span style="color:#64748b">Este módulo no tiene criterios activos compatibles.</span>';
+            return;
+          }
+          const porDim=new Map();
+          for(const c of validos){
+            if(!porDim.has(c.dimension))porDim.set(c.dimension,[]);
+            porDim.get(c.dimension).push(c);
+          }
+          previewBox.innerHTML=[...porDim.entries()].map(([dim,items])=>`
+            <div style="margin-bottom:6px">
+              <strong style="color:#063b17;font-size:0.75rem;text-transform:uppercase">${esc(titulo(dim)||dim)} (${items.length})</strong>
+              <ul style="margin:2px 0 0 16px;padding:0">
+                ${items.map(it=>{
+                  const existe=s.data.criterios.some(c=>c.activo&&c.dimension===it.dimension&&c.titulo===it.titulo);
+                  return `<li style="color:${existe?'#94a3b8':'#0f172a'}">${esc(it.titulo)}${existe?' <em>(ya existe)</em>':''}</li>`;
+                }).join('')}
+              </ul>
+            </div>
+          `).join('');
+          btnSubmit.disabled=false;
+        } catch(err){
+          previewBox.innerHTML=`<span style="color:#b91c1c">${esc(err.message||'No se pudo cargar la vista previa.')}</span>`;
+        }
+      };
+
+      const poblarOrigen=()=>{
+        const f=selFiltro.value;
+        const filtradas=plantillas.filter(p=>{
+          if(f==='nivel')return p.nivel===s.registro.nivel;
+          if(f==='paralelo')return p.nivel===s.registro.nivel&&String(p.modulo||'').toLowerCase()===String(s.registro.modulo||'').toLowerCase();
+          return true;
+        });
+        selOrigen.innerHTML=filtradas.map(p=>`<option value="${esc(p.id)}">${esc(opcionTexto(p))}</option>`).join('');
+        void renderPreview();
+      };
+
+      selFiltro.onchange=poblarOrigen;
+      selOrigen.onchange=()=>void renderPreview();
+      poblarOrigen();
+
+      dialog.querySelector('[data-cancelar]').onclick=()=>dialog.close();
+      dialog.addEventListener('close',()=>dialog.remove());
+      dialog.querySelector('form').onsubmit=async e=>{
+        e.preventDefault();btnSubmit.disabled=true;statusEl.textContent='Copiando criterios…';
+        try {
+          const origen=plantillas.find(p=>p.id===selOrigen.value);
+          const lista=await obtenerListaOrigen(origen);
           if(sesion().token!==s.token||!s.host.isConnected){dialog.close();return;}
           let cantidad=0;
-          for(const criterio of datos.criteriosEvaluacion.criterios){
+          for(const criterio of lista){
             if(!criterio.activo||!Object.prototype.hasOwnProperty.call(limites(s.registro.tipo),criterio.dimension)||s.data.criterios.some(c=>c.activo&&c.dimension===criterio.dimension&&c.titulo===criterio.titulo))continue;
-            s.data.criterios.push({...criterio,id:crypto.randomUUID(),orden:s.data.criterios.length});s.tocadas.add(criterio.dimension);cantidad++;
+            s.data.criterios.push({...criterio,id:crypto.randomUUID(),orden:s.data.criterios.length});
+            s.tocadas.add(criterio.dimension);
+            cantidad++;
           }
-          marcar(s);dibujar(s);s.host.querySelector('[data-estado-criterios]').textContent=`${cantidad} criterios copiados sin notas. Pulsa Guardar para confirmarlos.`;dialog.close();
-        } catch(error){dialog.querySelector('[role="status"]').textContent=error.message;boton.disabled=false;}
-      };dialog.showModal();
+          marcar(s);dibujar(s);
+          s.host.querySelector('[data-estado-criterios]').textContent=`${cantidad} criterios copiados sin notas. Revisa la tabla y pulsa Guardar para confirmarlos.`;
+          dialog.close();
+        } catch(error){statusEl.textContent=error.message;btnSubmit.disabled=false;}
+      };
+      abrirDialogoCriterios(dialog);
     } catch(error){estado.textContent=error.message;}
   }
   function moverCriterio(s,id,destino){
@@ -390,7 +533,17 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       const control=e.target.dataset.control;if(!control)return;
       if(control==='alumno'){s.alumno=e.target.value;dibujar(s);return;}
       if(control==='dimension'){s.dimension=e.target.value;dibujar(s);return;}
-      if(control==='habilitado'){s.data.habilitado=e.target.checked;dibujar(s);window.dispatchEvent(new Event('cea-edicion-academica'));return;}
+      if(control==='habilitado'){
+        s.data.habilitado=e.target.checked;
+        if(s.data.habilitado&&!grupo(s,'autoevaluacion').length){
+          s.data.criterios.push(
+            {id:crypto.randomUUID(),dimension:'autoevaluacion',titulo:'Ser',orden:s.data.criterios.length,activo:true},
+            {id:crypto.randomUUID(),dimension:'autoevaluacion',titulo:'Decidir',orden:s.data.criterios.length+1,activo:true}
+          );
+          marcar(s,'autoevaluacion');
+        }
+        dibujar(s);window.dispatchEvent(new Event('cea-edicion-academica'));return;
+      }
       if(control==='sobre100'){
         const sobre=e.target.checked;
         const anteriores=s.detalles.flatMap(d=>dimensionesConversion(s).map(dim=>({d,dim,m:media(s,d.id,dim)})));
@@ -484,7 +637,15 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
 
         host.removeEventListener('change',elegir);
         const cambio=carga.intencion!=null&&data.habilitado!==carga.intencion;
-        if(carga.intencion!=null)data.habilitado=carga.intencion;
+        if(carga.intencion!=null){
+          data.habilitado=carga.intencion;
+          if(data.habilitado&&!data.criterios.some(c=>c.activo&&c.dimension==='autoevaluacion')){
+            data.criterios.push(
+              {id:crypto.randomUUID(),dimension:'autoevaluacion',titulo:'Ser',orden:data.criterios.length,activo:true},
+              {id:crypto.randomUUID(),dimension:'autoevaluacion',titulo:'Decidir',orden:data.criterios.length+1,activo:true}
+            );
+          }
+        }
         estados.set(registro.id,s);vincular(s);dibujar(s);
       }catch(error){carga.error=error;if(host.isConnected){host.querySelector('.criterios-consulta-indicador')?.remove();const estado=host.querySelector('[data-estado-carga]');if(estado){estado.textContent='No se pudieron recuperar los criterios. '+error.message;const b=document.createElement('button');b.type='button';b.textContent='Reintentar';b.onclick=()=>api.mount(container,registro,detalles,modo,{...opciones,habilitadoPendiente:carga.intencion});estado.append(b);}}}
       finally{carga.resolver({error:carga.error});if(!carga.error&&cargas.get(registro.id)===carga)cargas.delete(registro.id);}
@@ -534,38 +695,90 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       const extra=clase=>plantilla.content.querySelector('.'+clase)?.outerHTML||'';
       const cabecera=extra('calif-print-header')+extra('calif-print-meta-grid'),estadisticas=extra('calif-print-stats-box'),firmas=extra('calif-print-signatures');
       const dims=Object.keys(limites(registro.tipo)),hetero=dims.filter(d=>d!=='autoevaluacion'),criterios=dims.flatMap(dim=>s.data.criterios.filter(c=>c.activo&&c.dimension===dim)),paginas=[];
-      const medidor=document.createElement('canvas').getContext('2d');medidor.font='400 7.5pt Arial';
-      const medidorTitulo=document.createElement('canvas').getContext('2d');medidorTitulo.font='400 7.5pt "Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", "DejaVu Sans Condensed", Arial, sans-serif';
+      const medidor=document.createElement('canvas').getContext('2d');medidor.font='400 7.1pt Arial';
+      const medidorTitulo=document.createElement('canvas').getContext('2d');medidorTitulo.font='400 7.1pt Arial, sans-serif';
       const obsTexto=d=>{const div=document.createElement('div');div.innerHTML=observacion(s,d);return div.querySelector('.calif-badge-obs')?.textContent||d.observacion||'-';};
       const etiquetaDim=dim=>dim==='proceso'?'PROC.':dim==='producto'?'PROD.':titulo(dim);
       // Carta horizontal con márgenes de 8 mm. Las cifras mantienen 7.5 pt.
       const milimetros=t=>medidor.measureText(t).width*25.4/96;
-      const anchoNumero=Math.max(5.5,milimetros(String(Math.max(1,detalles.length)))+2);
-      const anchoNombre=Math.min(44,Math.max(40,...detalles.map(d=>milimetros(nombre(d))+2)));
-      const anchoFinal=8,anchoObs=24,anchoUtil=263.4,espacio=25.4/96,minCriterio=6.4,minPromedio=6.6;
+      const anchoNumero=Math.max(5.5,milimetros(String(Math.max(1,detalles.length)))+1.5);
+      const nombresImpresos=detalles.map((d,i)=>{
+        const apellidos=[d.paterno,d.materno].filter(Boolean).join(' ').trim();
+        const partes=[apellidos,String(d.nombres||d.nombre||'').trim()].filter(Boolean);
+        if(!partes.length)partes.push(nombre(d));
+        medidor.font=(i%2?'700':'400')+' 7.5pt Arial';
+        return partes.map(texto=>({texto,ancho:milimetros(texto)}));
+      });
+      const margenNombre=3; // Espacio para bordes y relleno en milímetros.
+      const anchoNombre=Math.min(56,Math.max(26,
+        ...nombresImpresos.flat().map(linea=>linea.ancho+margenNombre)));
+      const imprimirNombre=indice=>nombresImpresos[indice].map(({texto,ancho})=>{
+        const escala=Math.min(1,(anchoNombre-margenNombre)/ancho);
+        return '<span style="transform:scaleX('+escala+')">'+esc(texto)+'</span>';
+      }).join('');
+      const medidorObs=document.createElement('canvas').getContext('2d');medidorObs.font='800 6.6pt Arial';
+      const anchoFinal=7;
+      // Sumar el relleno (3 pt), ambos bordes (1.2 pt) y 3 px de holgura al imprimir.
+      const anchoObs=Math.ceil(medidorObs.measureText('INCORPORADO').width+4.2*96/72+3)*25.4/96;
+      const anchoUtil=259.4,espacio=25.4/96,minPromedio=5.8;
       const fijo=anchoNumero+anchoNombre+anchoFinal+anchoObs;
-      const capacidad=Math.min(20,Math.max(1,Math.floor((anchoUtil-fijo-dims.length*minPromedio-espacio*(dims.length+5))/(minCriterio+espacio))));
-      const bloques=Math.max(1,Math.ceil(criterios.length/capacidad)),filas=Math.max(1,detalles.length);
+      const largo=94; // Longitud útil del encabezado vertical de 25 mm, en píxeles CSS.
+      const disponible=anchoUtil-fijo-dims.length*minPromedio-espacio*(dims.length+5);
+      const infoCrit=new Map(),bloques=[[]];
+      medidor.font='700 7.5pt Arial';
+      let ocupado=0;
+      for(const c of criterios){
+        const dividir=(ancho,maxLineas=Infinity)=>ajustarTituloCriterio(c.titulo,medidorTitulo,ancho,maxLineas);
+        let anchoLinea=largo,lineas=dividir(largo);
+        if(lineas.length>3){
+          // Limitar la compresión al 15 % para conservar la legibilidad en papel.
+          let bajo=largo,alto=Math.floor(largo/.85);
+          while(bajo<alto){
+            const medio=Math.floor((bajo+alto)/2);
+            if(dividir(medio).length<=3)alto=medio;
+            else bajo=medio+1;
+          }
+          anchoLinea=bajo;
+          lineas=dividir(anchoLinea,3);
+        }
+        const anchoTitulo=(lineas.length*7.4*96/72+4)*espacio;
+        let textoMaximo=medidor.measureText('-').width;
+        for(const d of detalles){
+          const nota=s.notas.get(key(d.id,c.id));
+          textoMaximo=Math.max(textoMaximo,medidor.measureText(String(nota??'-')).width);
+        }
+        // Ambos lados de la celda suman 3.6 pt de relleno y 1.2 pt de borde.
+        const anchoNota=Math.ceil(textoMaximo+4.8*96/72)*espacio;
+        const ancho=Math.max(anchoNota,anchoTitulo);
+        infoCrit.set(c.id,{lineas,escala:largo/anchoLinea,ancho});
+        let bloque=bloques[bloques.length-1];
+        if(bloque.length&&ocupado+ancho+espacio>disponible){
+          bloque=[];
+          bloques.push(bloque);
+          ocupado=0;
+        }
+        bloque.push(c);
+        ocupado+=ancho+espacio;
+      }
+      const filas=Math.max(1,detalles.length);
       const v=n=>n===''||n==null?'-':esc(n);
-      for(let bloque=0;bloque<bloques;bloque++){
-        const cs=criterios.slice(bloque*capacidad,(bloque+1)*capacidad),grupoDim=dim=>cs.filter(c=>c.dimension===dim),nHetero=hetero.reduce((n,dim)=>n+grupoDim(dim).length+1,0),nAuto=grupoDim('autoevaluacion').length+1;
-        const sobrante=Math.max(0,anchoUtil-fijo-espacio*(cs.length+dims.length+5)-cs.length*minCriterio-dims.length*minPromedio);
-        const reparto=sobrante/(cs.length+dims.length*.9);
-        const anchoCriterio=minCriterio+reparto,anchoPromedio=minPromedio+reparto*.9;
+      for(const cs of bloques){
+        const grupoDim=dim=>cs.filter(c=>c.dimension===dim),nHetero=hetero.reduce((n,dim)=>n+grupoDim(dim).length+1,0),nAuto=grupoDim('autoevaluacion').length+1;
+        const usado=cs.reduce((total,c)=>total+infoCrit.get(c.id).ancho+espacio,0);
+        const reparto=Math.max(0,disponible-usado)/(cs.length+dims.length*.9);
+        const anchoPromedio=minPromedio+reparto*.9;
         const col=ancho=>'<col style="width:'+ancho.toFixed(4)+'mm">';
-        const columnas=col(anchoNumero)+col(anchoNombre)+dims.map(dim=>grupoDim(dim).map(()=>col(anchoCriterio)).join('')+col(anchoPromedio)).join('')+col(anchoFinal)+col(anchoObs);
+        const columnas=col(anchoNumero)+col(anchoNombre)+dims.map(dim=>grupoDim(dim).map(c=>col(infoCrit.get(c.id).ancho+reparto)).join('')+col(anchoPromedio)).join('')+col(anchoFinal)+col(anchoObs);
         const cabDimension=dim=>{const texto=esc(etiquetaDim(dim))+' ('+limites(registro.tipo)[dim]+')';return '<th colspan="'+(grupoDim(dim).length+1)+'">'+(grupoDim(dim).length?texto:'<span class="criterios-print-dimension-vertical">'+texto+'</span>')+'</th>';};
-        const maxLineas=Math.max(2,Math.floor((anchoCriterio*72/25.4-2.6)/8));
-        const limiteLineas=cs.length===20?2:maxLineas;
-        const sinEspacios=texto=>String(texto).replace(/\s/g,'');
-        const normalCabe=cs.every(c=>sinEspacios(ajustarTituloCriterio(c.titulo,medidor,120,limiteLineas).join(''))===sinEspacios(c.titulo));
-        const fuenteTitulo=normalCabe?medidor:medidorTitulo,anchoTitulo=normalCabe?120:120/.9;
-        const tipografia=normalCabe?'normal':'condensada';
-        const cabDim=dim=>grupoDim(dim).map(c=>{const lineas=ajustarTituloCriterio(c.titulo,fuenteTitulo,anchoTitulo,limiteLineas);return '<th class="criterios-print-criterio" data-dimension="'+dim+'" title="'+esc(c.titulo)+'"><span class="criterios-print-nombre" data-lineas="'+lineas.length+'">'+lineas.map(linea=>'<span>'+esc(linea)+'</span>').join(' ')+'</span></th>';}).join('')+'<th class="criterios-print-promedio"><span class="criterios-print-vertical">PROMEDIO ('+limites(registro.tipo)[dim]+')</span></th>';
+        const cabDim=dim=>grupoDim(dim).map(c=>{
+          const {lineas,escala}=infoCrit.get(c.id);
+          return '<th class="criterios-print-criterio" data-dimension="'+dim+'" style="height:25mm;--escala-titulo:'+escala+'" title="'+esc(c.titulo)+'"><span class="criterios-print-nombre" data-lineas="'+lineas.length+'">'+lineas.map(linea=>'<span>'+esc(linea)+'</span>').join(' ')+'</span></th>';
+        }).join('')+'<th class="criterios-print-promedio"><span class="criterios-print-vertical">PROMEDIO ('+limites(registro.tipo)[dim]+')</span></th>';
+        const colorObs=t=>{const u=String(t||'').toUpperCase();if(u.startsWith('PROMOVIDO')||u==='APROBADO')return '#166534';if(u==='POSTERGADO'||u==='REPROBADO')return '#991b1b';return '#64748b';};
         for(let inicio=0;inicio<Math.max(1,detalles.length);inicio+=filas){
-          const cabTabla='<thead><tr><th rowspan="3">N°</th><th rowspan="3">APELLIDOS Y NOMBRES</th><th colspan="'+nHetero+'">HETEROEVALUACIÓN (90 PUNTOS)</th><th colspan="'+nAuto+'" rowspan="2">'+(nAuto===1?'<span class="criterios-print-auto-vertical">AUTOEVAL. (10)</span>':'AUTOEVAL.<br>(10 PUNTOS)')+'</th><th colspan="2">CALIFICACIÓN FINAL</th></tr><tr>'+hetero.map(cabDimension).join('')+'<th rowspan="2"><span class="criterios-print-vertical">NUMERAL (100)</span></th><th rowspan="2">OBSERVACIÓN</th></tr><tr>'+dims.map(cabDim).join('')+'</tr></thead>';
-          const cuerpo=detalles.slice(inicio,inicio+filas).map((d,i)=>'<tr class="'+((inicio+i+1)%2===0?'criterios-print-par':'')+'"><td>'+(inicio+i+1)+'</td><td class="nombre">'+esc(nombre(d))+'</td>'+dims.map(dim=>grupoDim(dim).map(c=>'<td>'+v(s.notas.get(key(d.id,c.id)))+'</td>').join('')+'<td class="criterios-print-promedio">'+v(d[dim])+'</td>').join('')+'<td class="criterios-print-total">'+v(numeral(s,d))+'</td><td>'+esc(obsTexto(d))+'</td></tr>').join('');
-          paginas.push(cabecera+'<table class="criterios-print-registro" data-tipografia="'+tipografia+'" data-capacidad-criterios="'+capacidad+'"><colgroup>'+columnas+'</colgroup>'+cabTabla+'<tbody>'+cuerpo+'</tbody></table>');
+          const cabTabla='<thead><tr><th rowspan="3">N°</th><th rowspan="3">APELLIDOS Y NOMBRES</th><th colspan="'+nHetero+'">HETEROEVALUACIÓN (90 PUNTOS)</th><th colspan="'+nAuto+'" rowspan="2">'+(nAuto===1?'<span class="criterios-print-auto-vertical">AUTOEVAL. (10)</span>':'AUTOEVAL.<br>(10 PUNTOS)')+'</th><th colspan="2">CALIFICACIÓN FINAL</th></tr><tr>'+hetero.map(cabDimension).join('')+'<th rowspan="2" class="criterios-print-total-th"><span class="criterios-print-vertical">NUMERAL (100)</span></th><th rowspan="2">OBSERVACIÓN</th></tr><tr>'+dims.map(cabDim).join('')+'</tr></thead>';
+          const cuerpo=detalles.slice(inicio,inicio+filas).map((d,i)=>{const obs=obsTexto(d);return '<tr class="'+((inicio+i+1)%2===0?'criterios-print-par':'')+'"><td>'+(inicio+i+1)+'</td><td class="nombre">'+imprimirNombre(inicio+i)+'</td>'+dims.map(dim=>grupoDim(dim).map(c=>'<td>'+v(s.notas.get(key(d.id,c.id)))+'</td>').join('')+'<td class="criterios-print-promedio">'+v(d[dim])+'</td>').join('')+'<td class="criterios-print-total">'+v(numeral(s,d))+'</td><td class="criterios-print-obs" style="color:'+colorObs(obs)+';font-weight:800;white-space:normal;overflow-wrap:break-word;line-height:0.98">'+(/^NO\s+INCORPORADO$/i.test(obs.trim())?obs.trim().split(/\s+/).map(p=>'<span class="criterios-print-palabra-obs">'+esc(p)+'</span>').join(' '):esc(obs))+'</td></tr>';}).join('');
+          paginas.push(cabecera+'<table class="criterios-print-registro" style="width:100%" data-capacidad-criterios="'+cs.length+'"><colgroup>'+columnas+'</colgroup>'+cabTabla+'<tbody>'+cuerpo+'</tbody></table>');
         }
       }
       paginas.push(cabecera+'<div class="criterios-print-cierre">'+estadisticas+firmas+'</div>');

@@ -295,7 +295,16 @@
       document.body.appendChild(printArea);
     }
 
-    const container = document.getElementById('tabla-horario-matriz-container');
+    const esDocenteActivo = document.body.classList.contains('docente-panel-active') && document.body.classList.contains('docente-logged-in');
+    let container = esDocenteActivo ? document.getElementById('docente-horario-matriz-container') : null;
+    if (esDocenteActivo && (!container || container.getAttribute('data-turno-docente') !== turno) && typeof window.renderTablaMatrizParaSede === 'function') {
+      const tempHorarioDiv = document.createElement('div');
+      tempHorarioDiv.innerHTML = window.renderTablaMatrizParaSede('central', turno, false);
+      container = tempHorarioDiv;
+    }
+    if (!container) {
+      container = document.getElementById('tabla-horario-matriz-container');
+    }
     if (!container) {
       if (typeof mostrarAlertaModal === 'function') {
         mostrarAlertaModal('No se encontró la tabla de horarios para imprimir.', 'Impresión de Horario', 'warning');

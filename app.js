@@ -844,7 +844,7 @@ async function probarConexionGoogleSheet() {
   }
 }
 
-async function cargarDatosGoogleSheets(forzar = false, {silencioso = false, acceso = false} = {}) {
+async function cargarDatosGoogleSheets(forzar = false, {silencioso = false, acceso = false, copiaLocal = false} = {}) {
   if (!forzar && ceaPersistencia.isPending()) return;
   if (!forzar && Date.now() - _ultimaEdicionLocalTimestamp < 10000) return;
   const session = lsGet('cea_session', null);
@@ -853,7 +853,20 @@ async function cargarDatosGoogleSheets(forzar = false, {silencioso = false, acce
     let result;
     if (session && session.token) {
       const peticion = {action: 'obtener-datos-privados', token: session.token};
-      result = await ceaPersistencia.request(peticion, 25000);
+      try {
+        if (copiaLocal || !navigator.onLine) throw new TypeError('Usar copia local');
+        result = await ceaPersistencia.request(peticion, 25000);
+        if (getSessionToken()===session.token && revisionLocal===_ultimaEdicionLocalTimestamp) {
+          await window.panelLocal.guardarCopia(session,result.data).catch(console.warn);
+          await window.panelLocal.superponer(session,result.data).catch(console.warn);
+        }
+      } catch(error) {
+        if (!(error instanceof TypeError) && error.code!=='TIEMPO_AGOTADO') throw error;
+        const data=await window.panelLocal.recuperar(session);
+        window.ceaCriterios?.preload(data.criteriosEvaluaciones,session.token);
+        window.ceaFirmaDocente?.cargar(data.firmaDocente,session.token);
+        result={apiVersion:2,status:'success',data};
+      }
     } else {
       const url = obtenerGoogleSheetURL();
       if (!url) return;
@@ -863,6 +876,7 @@ async function cargarDatosGoogleSheets(forzar = false, {silencioso = false, acce
     if (result.apiVersion !== 2) throw new Error('Actualiza Apps Script con el archivo google-apps-script.gs de este proyecto.');
     if (result.status !== 'success' || !result.data) throw new Error(result.message || 'No se pudo leer el sistema.');
     if (getSessionToken() !== (session?.token || '') || (!acceso && (ceaPersistencia.isPending() || revisionLocal !== _ultimaEdicionLocalTimestamp))) return;
+    window.precargarAsistencia?.(session?.token,result.data.asistenciaPeriodo);
     ceaPersistencia.loaded(result.data);
     await aplicarDatosGoogleSheets(result.data);
   } catch (error) {
@@ -6315,11 +6329,13 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
     let html = `
       ${(puedeEditar && !esSubcentro) ? renderPanelEdicionAccesible('hum') : ''}
 
-      <div class="ttp-header-title" style="position:relative">
+      <div class="ttp-header-title">
+        <img class="horario-emblema" src="logo.png" alt="CEA Madre Marie Poussepín">
         <h2>HORARIO DE FORMACIÓN HUMANÍSTICA (EPJA)</h2>
         <h3>GESTIÓN 2026</h3>
-        <button type="button" class="btn-submit horario-toolbar-no-print" onclick="imprimirHorarioActual('hum')" title="Imprimir Horario Oficial" aria-label="Imprimir Horario Oficial" style="position:absolute;right:12px;top:0;background:var(--verde-dark);width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,0.18);border:none;cursor:pointer;z-index:5">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <button type="button" class="btn-submit horario-toolbar-no-print horario-imprimir" onclick="imprimirHorarioActual('hum')" title="Imprimir horario oficial">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Imprimir</span>
         </button>
       </div>
 
@@ -6640,11 +6656,13 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
     let html = `
       ${(puedeEditar && !esSubcentro) ? renderPanelEdicionAccesible('tec') : ''}
 
-      <div class="ttp-header-title" style="position:relative">
+      <div class="ttp-header-title">
+        <img class="horario-emblema" src="logo.png" alt="CEA Madre Marie Poussepín">
         <h2>HORARIO DE TÉCNICA TECNOLÓGICA PRODUCTIVA (TTP)</h2>
         <h3>GESTIÓN 2026</h3>
-        <button type="button" class="btn-submit horario-toolbar-no-print" onclick="imprimirHorarioActual('tec')" title="Imprimir Horario Oficial" aria-label="Imprimir Horario Oficial" style="position:absolute;right:12px;top:0;background:var(--verde-dark);width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,0.18);border:none;cursor:pointer;z-index:5">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <button type="button" class="btn-submit horario-toolbar-no-print horario-imprimir" onclick="imprimirHorarioActual('tec')" title="Imprimir horario oficial">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Imprimir</span>
         </button>
       </div>
 
@@ -9042,7 +9060,8 @@ function imprimirHorarioActual(turno = turnoHorarioActual) {
     document.body.appendChild(printArea);
   }
 
-  const container = document.getElementById('tabla-horario-matriz-container');
+  const esDocenteActivo = document.body.classList.contains('docente-panel-active') && document.body.classList.contains('docente-logged-in');
+  const container = (esDocenteActivo && document.getElementById('docente-horario-matriz-container')) || document.getElementById('tabla-horario-matriz-container');
   if (!container) return;
 
   const anio = new Date().getFullYear();
@@ -20960,6 +20979,7 @@ function activarVistaPanelInstitucional(session, cargando = false) {
   if (claveAcceso) claveAcceso.value = '';
   document.body.classList.remove('admin-logged-in', 'docente-logged-in', 'admin-panel-active', 'docente-panel-active', 'public-view-active');
   document.body.classList.add(docente ? 'docente-logged-in' : 'admin-logged-in', docente ? 'docente-panel-active' : 'admin-panel-active');
+  void window.panelLocal?.activar().catch(console.warn);
   const idActivo = docente ? 'docente-panel' : 'admin-panel';
   for (const id of ['admin-panel', 'docente-panel']) {
     const panel = document.getElementById(id);
@@ -20980,6 +21000,10 @@ function activarVistaPanelInstitucional(session, cargando = false) {
 }
 
 async function abrirPanelConSesion(session) {
+  if (['docente','director'].includes(rolPanelInstalado) && session?.role !== rolPanelInstalado) {
+    estadoAccesoInstitucional('Ingresa con una cuenta de ' + rolPanelInstalado + ' para abrir este panel.', true);
+    return false;
+  }
   if (!activarVistaPanelInstitucional(session, true)) return false;
   try {
     await cargarDatosGoogleSheets(true, {silencioso:true, acceso:true});
@@ -21038,6 +21062,8 @@ async function adminLogin(event) {
     if (!acceso.token || !['director', 'docente'].includes(role)) {
       throw new Error(acceso.message || 'No se pudo validar el acceso.');
     }
+    if (['docente','director'].includes(rolPanelInstalado) && role !== rolPanelInstalado)
+      throw new Error('Esta aplicación requiere una cuenta de ' + rolPanelInstalado + '.');
     token = acceso.token;
     ceaPersistencia.clearPrivate();
     credencialesDocentesActuales.clear();
@@ -21066,6 +21092,21 @@ async function adminLogin(event) {
 async function restaurarSesion() {
   const session = lsGet('cea_session', null);
   if (session?.token) {
+    if (document.documentElement.classList.contains('panel-instalado') &&
+        (!rolPanelInstalado || session.role === rolPanelInstalado)) {
+      try {
+        await cargarDatosGoogleSheets(true, {silencioso:true, acceso:true, copiaLocal:true});
+        if (getSessionToken() !== session.token) return;
+        if (session.role === 'docente') mostrarPanelDocente(session.areaKey);
+        else await mostrarPanelAdmin();
+        return;
+      } catch (error) {
+        // El acceso inicial o una sesión vencida se comprueban en el servidor.
+        console.info('No hay una copia local vigente para abrir el panel.', error.message);
+      } finally {
+        document.documentElement.classList.remove('panel-restaurando');
+      }
+    }
     await abrirPanelConSesion(session);
     return;
   }
@@ -21085,6 +21126,9 @@ async function restaurarSesion() {
 }
 
 function adminLogout() {
+  void window.panelLocal?.borrarCopia(lsGet('cea_session',null))?.catch(console.warn);
+  document.getElementById('panel-local-bar')?.remove();
+  document.getElementById('panel-sync-estado')?.remove();
   cerrarAlertaModal();
   document.body.classList.remove('panel-academico-minimizado','panel-academico-inicio');
   document.getElementById('panel-academico-retomar')?.remove();
@@ -22322,15 +22366,16 @@ function renderListaActividadesAdmin() {
     return;
   }
   container.innerHTML = actividades.map(act => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--verde-light);border-radius:8px;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+    <article class="academico-publicacion">
       <div>
-        <strong>${act.titulo}</strong> <small>(${act.fecha || (act.mes + ' ' + act.gestion)}) — Por: ${act.autor}</small>
+        <h5>${escapeHTML(act.titulo || 'Sin título')}</h5>
+        <small>${escapeHTML(act.fecha || (act.mes + ' ' + act.gestion))} · ${escapeHTML(act.autor || 'Dirección')}</small>
       </div>
-      <div style="display:flex;gap:6px">
+      <div class="academico-publicacion-acciones">
         <button type="button" onclick="abrirModalEditarActividad('${act.id}')" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700">Editar</button>
         <button type="button" onclick="eliminarActividad('${act.id}')" style="background:#c0392b;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700">Eliminar</button>
       </div>
-    </div>
+    </article>
   `).join('');
 }
 
@@ -27244,12 +27289,9 @@ function restablecerModalSelectorDisenoKardex() {
     modal.querySelectorAll('.kardex-opcion-diseno').forEach(card => {
       card.style.pointerEvents = '';
       card.style.opacity = '';
-      const btn = card.querySelector('button');
-      if (btn) {
-        btn.disabled = false;
-        const attr = (card.getAttribute('onclick') || btn.getAttribute('onclick') || '');
-        btn.innerHTML = attr.includes('1') ? 'Elegir D1' : 'Elegir D2';
-      }
+      card.disabled = false;
+      card.removeAttribute('aria-busy');
+      card.querySelector('[data-kardex-estado]').textContent = '›';
     });
   }
 }
@@ -27291,11 +27333,9 @@ async function ejecutarAccionDisenoKardex(diseno, elem) {
   if (elem) {
     elem.style.pointerEvents = 'none';
     elem.style.opacity = '0.7';
-    const btn = elem.querySelector ? elem.querySelector('button') : null;
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><svg style="animation:spinKardexBtn 0.8s linear infinite;" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path></svg> Procesando...</span>`;
-    }
+    elem.disabled = true;
+    elem.setAttribute('aria-busy', 'true');
+    elem.querySelector('[data-kardex-estado]').textContent = '…';
   }
 
   // Mostrar el modal de progreso inmediatamente

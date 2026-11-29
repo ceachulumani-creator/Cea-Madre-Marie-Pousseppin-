@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1633">
+<title>CEA Madre Marie Poussepín</title>
+<style>
+  body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#f1f7f3;color:#14532d;font:16px system-ui,sans-serif}
+  main{text-align:center;padding:24px}
+  img{border-radius:18px}
+  h1{font-size:1.2rem;margin:12px 0 0}
+  p{margin:6px 0 0;color:#446253}
+</style>
+<body>
+<main>
+  <img src="panel-192.png" alt="" width="64" height="64">
+  <h1>CEA Madre Marie Poussepín</h1>
+  <p role="status">Abriendo el panel…</p>
+</main>
+<script>
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ceaInstallPrompt=e;});
+  fetch('./index.html').then(r=>{if(!r.ok)throw Error();return r.text()}).then(html=>{if(!location.hash)history.replaceState(null,'','#admin');const p=window.__ceaInstallPrompt;document.open();document.write(html);document.close();if(p)window.__ceaInstallPrompt=p;}).catch(()=>document.querySelector('p').textContent='Conéctate una vez para preparar el panel en este dispositivo.');
+</script></body></html>

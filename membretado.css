@@ -1,0 +1,649 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MEMBRETADO INSTITUCIONAL — CEA "MADRE MARIE POUSSEPÍN"
+   Soporta Tamaño Carta (215.9 × 279.4 mm) y Tamaño Oficio (215.9 × 330.0 mm)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.memb-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+}
+
+.memb-toolbar {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-top: 4px solid #063b17;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.memb-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px solid #e2e8f0;
+}
+
+.memb-title {
+  margin: 0;
+  color: #063b17;
+  font-size: 1.22rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.memb-sub {
+  margin: 4px 0 0 0;
+  font-size: 0.83rem;
+  color: #475569;
+}
+
+.memb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.memb-btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.memb-btn-print {
+  background: #063b17;
+  color: #ffffff;
+}
+
+.memb-btn-pdf {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.memb-btn-pdf:hover {
+  background: #1d4ed8;
+}
+
+.memb-btn-png {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.memb-btn-png:hover {
+  background: #0d9488;
+}
+
+.memb-btn-docx {
+  background: #1e40af;
+  color: #ffffff;
+}
+
+.memb-btn-docx:hover {
+  background: #1d4ed8;
+}
+
+.memb-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.memb-paper-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1 1 320px;
+}
+
+.memb-paper-btn {
+  flex: 1 1 155px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.memb-paper-btn.active {
+  border-color: #063b17;
+  background: #f0fdf4;
+  box-shadow: 0 2px 8px rgba(6, 59, 23, 0.14);
+}
+
+.memb-paper-btn strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #063b17;
+}
+
+.memb-paper-btn span {
+  display: block;
+  font-size: 0.74rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+.memb-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.memb-switch-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.memb-switch-lbl input {
+  width: 17px;
+  height: 17px;
+  accent-color: #063b17;
+}
+
+/* Vista previa de hoja membretada */
+.memb-stage {
+  background: #e2e8f0;
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.memb-sheet-outer {
+  display: flex;
+  justify-content: center;
+}
+
+.memb-sheet {
+  background: #ffffff;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+}
+
+.memb-sheet.carta {
+  width: 215.9mm;
+  height: 279.4mm;
+}
+
+.memb-sheet.oficio {
+  width: 215.9mm;
+  height: 330mm;
+}
+
+.memb-sheet.carta.horizontal {
+  width: 279.4mm;
+  height: 215.9mm;
+}
+
+.memb-sheet.oficio.horizontal {
+  width: 330mm;
+  height: 215.9mm;
+}
+
+.memb-sheet[data-diseno="1"] {
+  font-family: 'Lexend', 'Inter', Arial, Helvetica, sans-serif;
+}
+
+.memb-head-svg {
+  width: 100%;
+  height: 33mm;
+  display: block;
+  flex-shrink: 0;
+}
+
+.memb-head-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 24.5mm;
+  padding: 2mm 14mm 0 14mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5mm;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.memb-d1-medallion {
+  position: relative;
+  width: 20mm;
+  height: 20mm;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.memb-d1-medallion-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.memb-d1-medallion img {
+  position: relative;
+  z-index: 1;
+  width: 12.6mm;
+  height: 12.6mm;
+  object-fit: contain;
+  image-rendering: auto;
+  transform: translateZ(0);
+  filter: drop-shadow(0 0.8px 1.8px rgba(0, 0, 0, 0.45));
+}
+
+.memb-head-center {
+  flex: 1;
+  text-align: center;
+  color: #ffffff;
+  line-height: 1.08;
+}
+
+.memb-head-min {
+  font-size: 5.7pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #fef08a;
+  text-transform: uppercase;
+  line-height: 1.08;
+}
+
+.memb-head-cea {
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-top: 0.25mm;
+  color: #dcfce7;
+  line-height: 1.08;
+}
+
+.memb-head-name {
+  font-size: 12.6pt;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  margin-top: 0.2mm;
+  color: #ffffff;
+  line-height: 1.06;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.memb-head-sub {
+  font-size: 6.4pt;
+  font-weight: 600;
+  margin-top: 0.3mm;
+  color: #fef08a;
+  line-height: 1.08;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.memb-head-sie {
+  text-align: right;
+  font-size: 6.6pt;
+  line-height: 1.25;
+  color: #ecfdf5;
+  background: rgba(0, 0, 0, 0.22);
+  border: 0.3mm solid rgba(250, 204, 21, 0.45);
+  border-radius: 2mm;
+  padding: 1.8mm 2.8mm;
+  flex-shrink: 0;
+}
+
+.memb-body {
+  flex: 1;
+  position: relative;
+  padding: 8mm 18mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.memb-watermark {
+  width: 78mm;
+  height: auto;
+  opacity: 0.055;
+  pointer-events: none;
+  user-select: none;
+}
+
+.memb-lines {
+  position: absolute;
+  inset: 10mm 18mm;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 7.8mm,
+    #e2e8f0 7.8mm,
+    #e2e8f0 8.1mm
+  );
+  pointer-events: none;
+}
+
+.memb-foot-wrap {
+  position: relative;
+  height: 17mm;
+  flex-shrink: 0;
+}
+
+.memb-foot-svg {
+  width: 100%;
+  height: 17mm;
+  display: block;
+}
+
+.memb-foot-content {
+  position: absolute;
+  left: 14mm;
+  right: 14mm;
+  bottom: 2.2mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 6.5pt;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .memb-wrap {
+    padding: 8px;
+  }
+  .memb-btn {
+    flex: 1 1 130px;
+    justify-content: center;
+  }
+  .memb-stage {
+    padding: 10px;
+    justify-content: flex-start;
+  }
+  .memb-sheet-outer {
+    justify-content: flex-start;
+  }
+  .memb-sheet {
+    transform-origin: top left;
+  }
+}
+
+
+/* ============================================================
+   SELECTOR DE DISEÑO (1 y 2)
+   ============================================================ */
+.memb-design-group {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.memb-design-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.memb-design-btn.active {
+  background: #063b17;
+  color: #facc15;
+  box-shadow: 0 1px 3px rgba(6, 59, 23, 0.25);
+}
+
+/* ============================================================
+   DISEÑO 2 — ESTILO CURVAS MULTI-CAPA + EMBLEMA CIRCULAR
+   ============================================================ */
+.memb-sheet[data-diseno="2"] .memb-head-svg {
+  height: 34mm;
+}
+
+.memb-sheet[data-diseno="2"] .memb-head-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5mm;
+  padding: 2.5mm 14mm 4mm 12mm;
+  height: 28mm;
+  box-sizing: border-box;
+}
+
+.memb-d2-emblem {
+  position: relative;
+  width: 22mm;
+  height: 22mm;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.memb-d2-emblem-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.memb-d2-emblem img {
+  position: relative;
+  z-index: 1;
+  width: 12.6mm;
+  height: 12.6mm;
+  object-fit: contain;
+  display: block;
+  image-rendering: auto;
+  transform: translateZ(0);
+  filter: drop-shadow(0 0.8px 1.8px rgba(0, 0, 0, 0.45));
+}
+
+.memb-d2-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+}
+
+.memb-d2-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 2.2mm;
+  margin-bottom: 0.5mm;
+}
+
+.memb-d2-kicker-bar {
+  width: 7.5mm;
+  height: 0.8mm;
+  border-radius: 999px;
+  background: #facc15;
+  flex-shrink: 0;
+}
+
+.memb-d2-kicker {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 7.5pt;
+  font-weight: 800;
+  letter-spacing: 0.5pt;
+  color: #fde047;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.memb-d2-title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14.3pt;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.2pt;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.memb-d2-sub {
+  margin-top: 0.6mm;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 7.1pt;
+  font-weight: 500;
+  color: #dcfce7;
+  letter-spacing: 0.15pt;
+  line-height: 1.1;
+}
+
+.memb-d2-meta {
+  margin-top: 1.1mm;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.6mm;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 6.2pt;
+  font-weight: 700;
+  letter-spacing: 0.22pt;
+  color: #fde047;
+}
+
+.memb-d2-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55mm 2.4mm;
+  border-radius: 999px;
+  border: 0.35mm solid #eab308;
+  background: rgba(20, 83, 45, 0.58);
+  color: #fef08a;
+}
+
+.memb-d2-loc {
+  color: #fef08a;
+  font-weight: 700;
+}
+
+.memb-sheet[data-diseno="2"] .memb-foot-wrap,
+.memb-sheet[data-diseno="2"] .memb-foot-svg {
+  height: 17mm;
+}
+
+.memb-sheet[data-diseno="2"] .memb-foot-content {
+  bottom: 2.2mm;
+  color: #ffffff;
+}
+
+.memb-sheet[data-diseno="2"] .memb-foot-line1 {
+  color: #fef08a;
+}
+
+.memb-sheet[data-diseno="2"] .memb-foot-line2 {
+  color: #dcfce7;
+}
+
+
+/* ============================================================
+   OPCIONES ADICIONALES: MARCO ACADÉMICO, ESTILOS DE GUÍA, ORIENTACIÓN
+   ============================================================ */
+.memb-orient-group {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.memb-orient-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.memb-orient-btn.active {
+  background: #14532d;
+  color: #ffffff;
+}
+
+.memb-guide-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #063b17;
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+.memb-frame {
+  position: absolute;
+  inset: 5.5mm 11.5mm;
+  border: 0.42mm solid #15803d;
+  outline: 0.25mm solid #eab308;
+  outline-offset: -1.25mm;
+  border-radius: 1.5mm;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.memb-lines.cuadricula {
+  background-image:
+    linear-gradient(to right, #e2e8f0 0.25mm, transparent 0.25mm),
+    linear-gradient(to bottom, #e2e8f0 0.25mm, transparent 0.25mm);
+  background-size: 6mm 6mm;
+}
+
+.memb-lines.puntos {
+  background-image: radial-gradient(#cbd5e1 0.45mm, transparent 0.45mm);
+  background-size: 6mm 6mm;
+}

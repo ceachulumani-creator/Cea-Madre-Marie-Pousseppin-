@@ -1,0 +1,1183 @@
+/* Los documentos y las hojas PDF conservan su propia paleta de impresión. */
+@layer panel-academico-pantalla {
+  @media screen {
+    body:is(.admin-panel-active,.docente-panel-active) {
+      --ac-fondo: #0b182d;
+      --ac-panel: #142a49;
+      --ac-fila: #193352;
+      --ac-linea: #38587b;
+      --ac-texto: #edf4ff;
+      --ac-suave: #b5cbe6;
+      --ac-accion: #255bbb;
+      --ac-foco: #8bd8ff;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(#admin-main-stage,#admin-stage-content,#panel-horarios-matriz,#panel-actividades-admin,#modal-kardex-editor,#modal-kardex-selector-diseno,#panel-local-bar) {
+      --bg-body: var(--ac-fondo); --bg-card: var(--ac-panel); --text-main: var(--ac-texto);
+      --text-sec: var(--ac-suave); --border-col: var(--ac-linea); --verde-light: #193b62;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(#admin-main-stage,#admin-stage-content,.modal-kardex-body,.mosaic-preview-stage,.movil-planilla-scroll) {
+      background: var(--ac-fondo) !important; color: var(--ac-texto) !important;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(.ph-kpi,.ph-card,.ph-filters,.mosaic-controls-card,.mosaic-summary-bar,.mosaic-manual-box,.mosaic-student-item,.lreg-toolbar-card,.lreg-toggle-bar,.kardex-form-card,.modal-kardex-header,.kardex-opcion-diseno,#modal-kardex-selector-diseno .modal-card,#panel-actividades-admin,#panel-horarios-matriz,.academico-comunicado,.ph-cal-dialog,#panel-local-bar[open],.notas-movil-menu,.notas-movil-pie,.notas-movil-ribbon,.notas-movil-titulo,.academico-contador) {
+      background: var(--ac-panel) !important; color: var(--ac-texto) !important;
+      border-color: var(--ac-linea) !important; color-scheme: dark;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(.ph-kpi-val,.ph-kpi-label,.ph-kpi-pct,.ph-card-title,.ph-field label,.mosaic-student-name,.mosaic-student-sub,.mosaic-field label,.lreg-field label,.academico-contador > *,#panel-local-bar output,#panel-local-bar .panel-local-institucion,.kardex-form-card label,.kardex-subsection-title,.mosaic-header-sub,.lreg-toolbar-sub) {
+      color: var(--ac-texto) !important;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(.ph-header,.mosaic-header-card,.lreg-toolbar-top,.kardex-section-title,.academico-total) {
+      background: linear-gradient(110deg,#18385b,#1e4f84) !important; color: white !important;
+      border-color: var(--ac-linea) !important;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(.ph-kpi-red,.ph-kpi-amber,.ph-kpi-green,.ph-kpi-blue) {border-inline-start:4px solid var(--estado,#82c4ff) !important}
+    .ph-kpi-green {--estado:#91e6af} .ph-kpi-amber {--estado:#f6ca78} .ph-kpi-red {--estado:#ff98a5}
+    :is(.admin-panel-active,.docente-panel-active) :is(.ph-field,.mosaic-field,.lreg-field,.kardex-form-card,.academico-comunicado,.notas-movil-menu,.notas-movil-selectores,.ph-cal-dialog) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=file])) {
+      background: #0e2038 !important; color: var(--ac-texto) !important; border-color: var(--ac-linea) !important;
+      color-scheme: dark;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(.movil-planilla,.ph-table,.lreg-mobile-table,.lreg-web-table,.kardex-inner-table) :is(td,th) {
+      background: var(--ac-panel) !important; color: var(--ac-texto) !important; border-color:var(--ac-linea) !important;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(.movil-planilla,.ph-table,.lreg-mobile-table,.lreg-web-table,.kardex-inner-table) th {background:#20436a !important}
+    :is(.admin-panel-active,.docente-panel-active) :is(.movil-planilla,.ph-table,.lreg-mobile-table,.lreg-web-table) tbody tr:nth-child(even) > td {background:var(--ac-fila) !important}
+    :is(.admin-panel-active,.docente-panel-active) :is(.movil-planilla,.ph-table,.lreg-web-table) tr:is(.row-eval-active,.criterio-fila-activa,.ph-row-selected,.lreg-row-active) > td {background:#254d72 !important}
+    :is(.admin-panel-active,.docente-panel-active) .movil-planilla input:not([type=checkbox]) {background:#10223c !important;color:#edf4ff !important;border-color:#52739a !important}
+    :is(.admin-panel-active,.docente-panel-active) .movil-planilla input:is(:invalid,[aria-invalid=true]) {border-color:#ff9fab !important;color:#ffb4bd !important}
+    :is(.admin-panel-active,.docente-panel-active) :is(.calif-obs-aprobado,.lreg-cell-select.promovido,.movil-nota-final[data-estado=aprobado]) {
+      background:#173e35 !important;color:#a7f3c0 !important;border-color:#528d73 !important;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(button,a,summary,input,select,textarea):focus-visible {outline:3px solid var(--ac-foco) !important;outline-offset:2px}
+    :is(.academico-impresiones,.academico-comunicado,.academico-horario) > summary {
+      cursor:pointer; min-height:44px; padding:11px 15px; box-sizing:border-box; border:1px solid #48688e;
+      border-radius:10px; background:#193858; color:#edf4ff; font:600 .94rem/1.45 system-ui;
+    }
+    .academico-impresiones[open] > div,.academico-horario[open] > div {display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}
+    .academico-comunicado {border:1px solid;border-radius:12px;margin-bottom:20px}
+    .academico-comunicado form {padding:16px}
+    .academico-horario {margin:12px 0}
+    :is(.admin-panel-active,.docente-panel-active) :is(#docente-horario-matriz-container,#editor-horarios-matriz-container,#tabla-horario-matriz-container) {
+      max-width:100%;overflow:auto !important;background:var(--ac-panel) !important;border:1px solid var(--ac-linea) !important;
+      padding:6px !important;border-radius:12px;scrollbar-color:#688bb3 var(--ac-fondo);
+    }
+    :is(#docente-horario-matriz-container,#editor-horarios-matriz-container) table {min-width:46rem}
+    :is(.admin-panel-active,.docente-panel-active) :is(#docente-horario-matriz-container,#editor-horarios-matriz-container) :is(td,th) {
+      padding:8px !important;border-color:var(--ac-linea) !important;background:var(--ac-panel) !important;color:var(--ac-texto) !important;
+    }
+    :is(.admin-panel-active,.docente-panel-active) :is(#docente-horario-matriz-container,#editor-horarios-matriz-container) th {background:#20436a !important}
+    :is(#docente-horario-matriz-container,#editor-horarios-matriz-container) td :is(span,strong,div):not([style*="background"]) {color:inherit !important}
+    .ph-cal-dialog .cal-anio {display:flex;align-items:center;justify-content:space-between;padding:8px 0;gap:12px}
+    .ph-cal-dialog .cal-anio select {min-height:44px;padding:4px 10px}
+    :is(.admin-panel-active,.docente-panel-active) .ph-cal-dialog :is(header,nav,.ph-cal-dias strong) {background:transparent !important;color:var(--ac-texto) !important}
+    :is(.admin-panel-active,.docente-panel-active) .ph-cal-dialog button {background:#1b3859 !important;color:var(--ac-texto) !important;border-color:#496d94 !important}
+    :is(.admin-panel-active,.docente-panel-active) .ph-cal-dialog :is(button[aria-pressed=true],.ph-cal-aceptar) {background:var(--ac-accion) !important}
+    .ph-cal-dialog button:disabled {opacity:.42}
+    :is(.admin-panel-active,.docente-panel-active) input[type=date]::-webkit-calendar-picker-indicator {pointer-events:none}
+    #panel-local-bar[data-modo=instalar] [data-instalador-windows]:not([hidden]) {
+      display:flex !important;align-items:center;justify-content:center;min-height:44px;
+      background:#255bbb !important;color:white !important;text-decoration:none !important;
+      padding:4px 16px;border:1px solid #76aafa;border-radius:10px;cursor:pointer;
+    }
+    .firma-docente-config .academico-firma:has(img:not([hidden])),.firma-docente-dialogo .firma-docente-lienzo {
+      background:#183b69 !important;border:1px solid #608bb5 !important;border-radius:12px;max-width:fit-content;
+    }
+    .firma-docente-dialogo .firma-docente-lienzo {max-width:none}
+    .firma-docente-config [data-vista-firma]:not([hidden]),.firma-docente-dialogo canvas {
+      background:transparent !important;filter:brightness(0) invert(1) !important;border:0 !important;
+    }
+    :is(.admin-panel-active,.docente-panel-active) .kardex-form-card {min-width:0;overflow-x:auto}
+    @media (max-width:650px) {
+      .kardex-form-card :is(.kardex-grid-4,.kardex-grid-5,.kardex-grid-custom-filiacion) {grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)) !important}
+      .academico-comunicado form > div:first-child {grid-template-columns:1fr !important}
+    }
+  }
+}
+@layer panel-academico-pantalla {
+  @media screen {
+    .academico-compositor {padding:clamp(12px, 3vw, 24px)}
+    #panel-actividades-admin :is(h3,h4,label,.drag-drop-zone p),
+    #admin-group-firma :is(h3,label,p) {color:#edf4ff !important}
+    #panel-actividades-admin :is(input:not([type=file]),select,textarea),
+    #admin-group-firma select {background:#10223c !important;color:#edf4ff !important;border-color:#52739a !important;min-height:42px}
+    :is(.admin-panel-active,.docente-panel-active) :is(.kardex-inline-fullstage > div:first-child,#kardex-stage-form-mount,.firma-docente-config,.horario-editor-step-header) {
+      background:#142a49 !important;color:#edf4ff !important;border-color:#38587b !important;
+    }
+    :is(.admin-panel-active,.docente-panel-active) .kardex-inline-fullstage .btn-submit {background:#255bbb !important;color:white !important;min-height:44px}
+    #admin-horario-vista :is(.horario-controls-bar,.horario-editor-step-card) {background:#142a49 !important;color:#edf4ff !important;border:1px solid #38587b !important;border-radius:12px;padding:12px}
+    #admin-horario-vista #tabla-horario-matriz-container table {min-width:46rem}
+    #admin-horario-vista .horario-fullwidth-wrap {max-width:100%;min-width:0}
+    #admin-horario-vista .horario-controls-bar :is(button,label) {color:#edf4ff !important;background:#20436a !important;border-color:#52739a !important}
+    .notas-movil-titulo [data-menu-notas] {display:inline-flex !important;align-items:center;gap:4px;width:auto !important;min-height:44px !important;padding:6px 10px !important}
+    .notas-movil-pie[data-pendiente=true] [data-movil-pdf] {display:none !important}
+    .notas-movil-pie [data-movil-guardar],.notas-movil-pie [data-movil-pdf] {background:#255bbb !important;color:white !important}
+    @media (prefers-reduced-motion:no-preference) {
+      .academico-comunicado[open] > :not(summary),.academico-horario[open] > div {animation:ac-aparecer .16s ease-out}
+      @keyframes ac-aparecer {from {opacity:.5;transform:translateY(-3px)}}
+    }
+  }
+}
+@layer panel-academico-pantalla {
+  @media screen {
+    button.ph-kpi {cursor:pointer;text-align:start;font-family:inherit}
+    button.ph-kpi > span {display:block}
+    button.ph-kpi[aria-pressed=true] {outline:2px solid #80c6ff;outline-offset:-2px}
+    .academico-horario-sedes {margin:0}
+    #admin-horario-vista .gestor-nav-tabs {overflow:auto;flex-wrap:nowrap}
+    #admin-horario-vista .gestor-nav-btn {flex-shrink:0;min-height:44px}
+    #admin-horario-vista :is(.panel-gestor-original,.gestor-tab-content,.panel-gestor-header) {background:#142a49 !important;color:#edf4ff !important;border-color:#38587b !important}
+    #admin-horario-vista .panel-gestor-original :is(h3,label) {color:#edf4ff !important}
+  }
+}
+@layer panel-academico-pantalla {
+  @media screen {
+    #modal-kardex-selector-diseno .modal-card {max-height:calc(100dvh - 32px);overflow-y:auto;background:#10253f !important;border-color:#38587b !important}
+    #kardex-selector-icon {color:#a9d5ff !important}
+    .kardex-formatos {display:grid;gap:10px}
+    #modal-kardex-selector-diseno button.kardex-opcion-diseno {
+      width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) 16px;
+      align-items:center;gap:12px;text-align:left;padding:12px !important;min-height:68px !important;border:1px solid #45688e;
+      border-radius:12px;font-family:inherit;cursor:pointer;
+    }
+    #modal-kardex-selector-diseno button.kardex-opcion-diseno:hover {background:#204469 !important}
+    .kardex-opcion-diseno strong,.kardex-opcion-diseno small {display:block}
+    .kardex-opcion-diseno strong {font-size:1rem;line-height:1.3}
+    .kardex-opcion-diseno small {margin-top:4px;font-size:.82rem;line-height:1.4;font-weight:450;color:#b5cbe6}
+    .kardex-opcion-diseno [data-kardex-estado] {color:#b5daff;font:24px/1 system-ui}
+    .kardex-muestra {width:32px;height:42px;border-radius:3px;border:4px solid #f8fafc;box-sizing:border-box;background:linear-gradient(to bottom,var(--tinta) 0 5px,transparent 5px),repeating-linear-gradient(to bottom,#d2deea 0 2px,#fff 2px 7px)}
+    .kardex-muestra.ministerial {--tinta:#b57b0c}
+    .kardex-muestra.institucional {--tinta:#2b744e}
+  }
+}
+
+@layer panel-academico-pantalla {
+  @media screen {
+    :is(#ph-as-preview,#ph-acta-preview) {
+      background:#0b182d !important;
+      color:#edf4ff !important;
+      scrollbar-color:#688bb3 #0b182d;
+    }
+    :is(#ph-as-preview,#ph-acta-preview) .ph-sheet {
+      background:#142a49 !important;
+      color:#edf4ff !important;
+      border-color:#38587b !important;
+    }
+    :is(#ph-as-preview,#ph-acta-preview) .ph-sheet :is(.calif-print-header,.calif-print-meta-grid,.calif-print-meta-grid > div,.ph-asist-section,.ph-sheet-head,.calif-print-signatures) {
+      background:transparent !important;
+    }
+    :is(#ph-as-preview,#ph-acta-preview) .ph-sheet :is(.calif-print-header *,.calif-print-meta-grid *,.calif-print-signatures *) {
+      color:#edf4ff !important;
+      border-color:#608bb5 !important;
+    }
+    :is(#ph-as-preview,#ph-acta-preview) .ph-sheet :is(table,thead,tr) {
+      background:transparent !important;
+      color:#edf4ff !important;
+    }
+    :is(#ph-as-preview,#ph-acta-preview) .ph-sheet :is(th,td) {
+      color:#edf4ff !important;
+      border-color:#52739a !important;
+      background:#10223c !important;
+    }
+    :is(#ph-as-preview,#ph-acta-preview) .ph-sheet tbody tr:nth-child(even) > td {
+      background:#193352 !important;
+    }
+    :is(#ph-as-preview,#ph-acta-preview) .ph-sheet thead th {
+      background:#20436a !important;
+    }
+    #ph-as-preview .ph-sheet thead :is(th.mes,th.semana) {
+      background:#28577e !important;
+    }
+    #ph-as-preview .ph-sheet thead :is(span,.rotar-wrap) {
+      color:#edf4ff !important;
+      background:transparent !important;
+    }
+    #ph-acta-preview .ph-acta-resumen > div {
+      background:#193352 !important;
+      border-color:#52739a !important;
+      color:#edf4ff !important;
+    }
+    #ph-acta-preview .ph-acta-resumen > div > strong {color:inherit !important}
+    #ph-acta-preview .ph-sheet :is(.ph-acta-resumen > div:nth-child(2),tr[data-resultado=promovido] > td:nth-last-child(-n+2)) {
+      background:#173e35 !important;
+      color:#a7f3c0 !important;
+      border-color:#528d73 !important;
+    }
+    #ph-acta-preview .ph-sheet :is(.ph-acta-resumen > div:nth-child(3),tr[data-resultado=postergado] > td:nth-last-child(-n+2)) {
+      background:#4b2839 !important;
+      color:#ffc1ce !important;
+      border-color:#a36378 !important;
+    }
+
+    .ttp-header-title {
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr) auto;
+      gap:4px 14px;
+      align-items:center;
+      padding:12px;
+      text-align:left;
+    }
+    .ttp-header-title :is(h2,h3) {grid-column:2;margin:0;overflow-wrap:anywhere}
+    .horario-emblema {
+      grid-column:1;
+      grid-row:1 / span 2;
+      width:56px;
+      height:56px;
+      object-fit:contain;
+      padding:5px;
+      box-sizing:border-box;
+      border-radius:12px;
+      background:#ecfdf3;
+    }
+    .ttp-header-title button.horario-imprimir {
+      grid-column:3;
+      grid-row:1 / span 2;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-height:48px !important;
+      padding:8px 14px !important;
+      border:1px solid #86c8a4 !important;
+      border-radius:10px !important;
+      background:#c8f3db !important;
+      color:#103f2f !important;
+    }
+    .horario-imprimir svg {width:26px !important;height:26px !important;flex:none}
+    #docente-horario-matriz-container .btn-calif svg,
+    #docente-stage-content button[onclick*="imprimirHorarioActual"] svg {width:24px;height:24px;flex:none}
+    .gestor-schedule-wrap th.gestor-th-day.dia-viernes,
+    .gestor-schedule-wrap th.gestor-th-day.dia-viernes .dia-viernes-box {
+      background:#bdeed5 !important;
+      color:#123b2a !important;
+    }
+    .gestor-schedule-wrap th.gestor-th-day.dia-viernes :is(.ttp-day-name,.dia-viernes-box > span:first-child) {color:#123b2a !important}
+    .gestor-schedule-wrap td .gestor-periodo-badge:not(.recreo) {
+      background:#c8f3db !important;
+      color:#103f2f !important;
+      border-color:#88c2a4 !important;
+    }
+    .gestor-schedule-wrap td.col-horario .gestor-time-stack {
+      font-variant-numeric:tabular-nums;
+      padding:4px 3px;
+      border-radius:6px;
+      background:#e3f5ed !important;
+    }
+    .gestor-schedule-wrap td.col-horario .gestor-time-stack :is(.gestor-time-start,.gestor-time-end,.gestor-time-edit-btn) {
+      color:#164436 !important;
+      font-size:.7rem !important;
+    }
+
+    .academico-publicacion {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px 18px;
+      min-width:0;
+      padding:14px 16px;
+      border:1px solid #38587b;
+      border-radius:12px;
+      background:#193352 !important;
+      color:#edf4ff !important;
+    }
+    .academico-publicacion > div:first-child {flex:1 1 15rem;min-width:0;overflow-wrap:anywhere}
+    .academico-publicacion :is(h5,strong) {margin:0 0 5px;color:#edf4ff !important;font-size:1rem}
+    .academico-publicacion :is(small,p) {color:#b5cbe6 !important}
+    .academico-publicacion-acciones,.academico-aviso-meta {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .academico-aviso-meta > span {background:#20436a !important;color:#d4e7ff !important;padding:3px 8px;border-radius:6px}
+    .academico-publicacion button {min-height:44px;min-width:44px}
+    #lista-actividades-admin {display:grid;gap:10px}
+    #panel-actividades-admin .academico-compositor {background:#10223c;border-radius:0 0 12px 12px}
+    #panel-actividades-admin #admin-drop-zone {background:#193352 !important;border-color:#608bb5 !important}
+    :is(#panel-actividades-admin,.academico-avisos) :is(.academico-comunicado summary,button[type=submit]) {min-height:44px}
+    #panel-actividades-admin :is(.actividad-card,.actividad-meta) {min-width:0;overflow-wrap:anywhere}
+    #panel-actividades-admin :is(.actividad-titulo,.actividad-desc,.actividad-autor) {color:#edf4ff !important}
+
+    #panel-local-bar[open] {
+      grid-template-columns:minmax(0,1fr);
+      padding:clamp(14px,5vw,26px) !important;
+      max-height:calc(100dvh - 32px);
+      overflow:auto;
+    }
+    #panel-local-bar .panel-local-acciones {min-width:0}
+    #panel-local-bar[data-modo=instalar] [data-instalador-windows]:not([hidden]) {
+      flex:1 1 100%;
+      width:100% !important;
+      min-width:0 !important;
+      max-width:100% !important;
+      box-sizing:border-box;
+      text-align:center;
+      white-space:normal !important;
+      overflow-wrap:anywhere;
+      line-height:1.25;
+      padding:10px 12px !important;
+    }
+    @media (max-width:600px) {
+      .ttp-header-title {grid-template-columns:auto minmax(0,1fr)}
+      .ttp-header-title button.horario-imprimir {grid-column:2;grid-row:3;justify-self:start}
+      .ttp-header-title h2 {font-size:clamp(.95rem,4.4vw,1.15rem)}
+    }
+
+    /* ========================================================
+       DISEÑO MODERNO UNIFICADO PANEL DEL DIRECTOR Y MODALES
+       ======================================================== */
+    body.admin-panel-active .admin-sidebar-item.active,
+    body.admin-panel-active .admin-sidebar-subitem.active,
+    body.admin-panel-active .academic-drawer-item.active {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      border-left: 4px solid #bbf7d0 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.34) !important;
+    }
+
+    /* Interruptores en verde más claro sobre fondo azul */
+    body.admin-panel-active .lreg-switch {
+      width: 46px !important;
+      height: 26px !important;
+    }
+    body.admin-panel-active .lreg-slider,
+    body.admin-panel-active input[role="switch"] {
+      background: #334155 !important;
+      border: 1.5px solid #94a3b8 !important;
+    }
+    body.admin-panel-active .lreg-switch input:checked + .lreg-slider,
+    body.admin-panel-active input[role="switch"]:checked {
+      background: linear-gradient(135deg, #22c55e 0%, #4ade80 100%) !important;
+      border-color: #86efac !important;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28) !important;
+    }
+
+    /* Boletín Centralizador Director y Revisar Notas */
+    body.admin-panel-active :is(.cen-top-banner, .revision-notas-encabezado) {
+      background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+      border: 1.5px solid #3b82f6 !important;
+      border-bottom: 3px solid #22c55e !important;
+      border-radius: 16px !important;
+      padding: 16px 20px !important;
+      margin-bottom: 14px !important;
+      color: #ffffff !important;
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 12px !important;
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.28) !important;
+    }
+    body.admin-panel-active :is(.cen-top-banner h3, .revision-notas-encabezado h3) {
+      color: #ffffff !important;
+      margin: 0 !important;
+    }
+    body.admin-panel-active .revision-notas-encabezado p {
+      color: #dbeafe !important;
+      margin: 4px 0 0 !important;
+    }
+    body.admin-panel-active .cen-top-badge {
+      background: rgba(15, 23, 42, 0.45) !important;
+      color: #e0f2fe !important;
+      padding: 5px 12px !important;
+      border-radius: 999px !important;
+      border: 1px solid rgba(147, 197, 253, 0.4) !important;
+      font-size: 0.78rem !important;
+      font-weight: 800 !important;
+    }
+    body.admin-panel-active :is(.cen-filters-card, .cen-matrix-card, .revision-notas-filtros, .lreg-toolbar-card, .lreg-sheet) {
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      border-radius: 16px !important;
+      color: #f1f5f9 !important;
+      padding: 14px 18px !important;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.24) !important;
+    }
+    body.admin-panel-active :is(.lreg-toolbar-card, .lreg-sheet) :is(.lreg-toggle-bar, .lreg-switch-label, label, h3, h4, strong, span:not(.lreg-slider), td, .lreg-stat-pill) {
+      color: #f1f5f9 !important;
+    }
+    body.admin-panel-active .lreg-table th {
+      background: #162d61 !important;
+      color: #ffffff !important;
+      border-color: #2d4c8f !important;
+    }
+    body.admin-panel-active .lreg-table td {
+      background: #0d1834 !important;
+      border-color: #254078 !important;
+    }
+    body.admin-panel-active .lreg-table tbody tr:nth-child(even) td {
+      background: #122247 !important;
+    }
+    body.admin-panel-active .lreg-stat-pill {
+      background: #081229 !important;
+      border: 1px solid #3558a3 !important;
+    }
+    body.admin-panel-active .calif-sheet-info-compact {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+      gap: 8px 14px !important;
+      background: #0b1630 !important;
+      border: 1px solid #254078 !important;
+      border-radius: 12px !important;
+      padding: 10px 14px !important;
+      margin: 0 0 10px 0 !important;
+    }
+    body.admin-panel-active .calif-sheet-info-compact .calif-meta-label { color: #93c5fd !important; }
+    body.admin-panel-active .calif-sheet-info-compact .calif-meta-val { color: #f8fafc !important; }
+    body.admin-panel-active .calif-sheet-paralelos-compact {
+      background: #0d1834 !important;
+      border: 1px solid #2d4c8f !important;
+      border-radius: 12px !important;
+      padding: 8px 14px !important;
+      margin: 0 0 12px 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+    }
+    body.admin-panel-active .calif-paralelos-left { display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important; }
+    body.admin-panel-active .calif-paralelos-label { font-size: 0.78rem !important; font-weight: 800 !important; color: #93c5fd !important; text-transform: uppercase !important; }
+    body.admin-panel-active .calif-paralelos-pills-group { display: flex !important; align-items: center !important; gap: 6px !important; }
+    body.admin-panel-active .calif-course-inline { display: flex !important; align-items: center !important; gap: 8px !important; margin: 0 !important; }
+    body.admin-panel-active .calif-course-inline label { font-size: 0.78rem !important; font-weight: 800 !important; color: #93c5fd !important; margin: 0 !important; }
+    body.admin-panel-active .calif-modulo-tabs-clean .calif-modulo-tab-btn.active {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      border-color: #86efac !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35) !important;
+    }
+    body.admin-panel-active :is(.cen-filters-card, .revision-notas-filtros) :is(label, .calif-filter-label) {
+      color: #93c5fd !important;
+    }
+    body.admin-panel-active :is(.cen-filters-card, .revision-notas-filtros) :is(select, input) {
+      background: #081229 !important;
+      color: #f8fafc !important;
+      border: 1.5px solid #3558a3 !important;
+      border-radius: 10px !important;
+    }
+    body.admin-panel-active .cen-matrix-title {
+      color: #f8fafc !important;
+      margin: 0 !important;
+    }
+    body.admin-panel-active .btn-cen-imprimir-todos {
+      background: #182e60 !important;
+      border: 1.5px solid #60a5fa !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      border-radius: 10px !important;
+      padding: 8px 14px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      cursor: pointer !important;
+    }
+
+    /* Llenar Notas Simplificado para Director */
+    body.admin-panel-active .calif-actions-bar--simplified {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      padding: 12px 16px !important;
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      border-radius: 14px !important;
+      margin-bottom: 12px !important;
+    }
+    body.admin-panel-active .calif-actions-bar--simplified .btn-calif {
+      min-height: 40px !important;
+      border-radius: 10px !important;
+    }
+    body.admin-panel-active .calif-dropdown-menu {
+      background: #0d1834 !important;
+      border: 1.5px solid #3558a3 !important;
+      border-radius: 14px !important;
+      box-shadow: 0 18px 44px rgba(2, 6, 23, 0.65) !important;
+      padding: 6px !important;
+      min-width: 250px !important;
+    }
+    body.admin-panel-active .calif-dropdown-item {
+      color: #f1f5f9 !important;
+      border-radius: 10px !important;
+    }
+    body.admin-panel-active .calif-dropdown-item strong { color: #ffffff !important; }
+    body.admin-panel-active .calif-dropdown-item span { color: #94a3b8 !important; display: block !important; font-size: 0.74rem !important; }
+    body.admin-panel-active .calif-dropdown-item:hover { background: #182e60 !important; }
+    body.admin-panel-active .calif-summary-readonly {
+      background: #0b1630 !important;
+      border: 1px solid #254078 !important;
+      border-radius: 12px !important;
+      padding: 10px 14px !important;
+      margin-bottom: 12px !important;
+    }
+    body.admin-panel-active .calif-summary-readonly .calif-stat-pill {
+      background: transparent !important;
+      border: none !important;
+      border-right: 1px solid #254078 !important;
+      border-radius: 0 !important;
+      color: #cbd5e1 !important;
+      padding: 2px 10px 2px 0 !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+    body.admin-panel-active .calif-summary-readonly .calif-stat-pill:last-child { border-right: none !important; }
+    body.admin-panel-active .calif-summary-readonly .calif-stat-pill strong { color: #ffffff !important; }
+    body.admin-panel-active .calif-paralelo-add-mini {
+      width: 28px !important;
+      height: 28px !important;
+      border-radius: 50% !important;
+      background: #e2e8f0 !important;
+      border: 1.5px dashed #3b82f6 !important;
+      color: #1e40af !important;
+      font-weight: 800 !important;
+      cursor: pointer !important;
+    }
+
+    /* Ventanas emergentes modernas (Afiliación, Conciliación, Confirmación, Director) */
+    body.admin-panel-active :is(
+      .modal-edit-live,
+      .modal-edit-live-overlay,
+      .calif-modal-overlay,
+      .calif-modal-confirm-overlay,
+      #modal-opciones-borrado-afiliacion
+    ) {
+      background: rgba(3, 8, 22, 0.78) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+    }
+    body.admin-panel-active :is(
+      .modal-edit-live-content,
+      .modal-edit-live-card,
+      .modal-edit-live-box,
+      .calif-modal-box,
+      .calif-modal-confirm-card,
+      #modal-opciones-borrado-afiliacion > div
+    ) {
+      background: #0d1834 !important;
+      border: 1.5px solid #3558a3 !important;
+      border-radius: 18px !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72) !important;
+    }
+    body.admin-panel-active :is(
+      .modal-edit-live-content,
+      .calif-modal-box,
+      .calif-modal-confirm-card,
+      #modal-opciones-borrado-afiliacion > div
+    ) :is(h2, h3, h4, strong, label) {
+      color: #f8fafc !important;
+    }
+    body.admin-panel-active :is(
+      .modal-edit-live-content,
+      .calif-modal-box,
+      .calif-modal-confirm-card,
+      #modal-opciones-borrado-afiliacion > div
+    ) :is(p, span, small) {
+      color: #cbd5e1 !important;
+    }
+    body.admin-panel-active :is(
+      .modal-edit-live-content,
+      .calif-modal-box,
+      .calif-modal-confirm-card,
+      #modal-opciones-borrado-afiliacion > div
+    ) :is(.calif-modal-confirm-body, .calif-modal-confirm-actions, div[style*="background:#f8fafc"], div[style*="background:#ffffff"]) {
+      background: #0d1834 !important;
+      border-color: #2d4c8f !important;
+    }
+    body.admin-panel-active :is(.modal-edit-live-content, .calif-modal-box, .calif-modal-confirm-card) :is(input, select, textarea) {
+      background: #081229 !important;
+      color: #f8fafc !important;
+      border: 1.5px solid #3558a3 !important;
+      border-radius: 10px !important;
+    }
+    body.admin-panel-active .calif-modal-confirm-header.institutional {
+      background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+      border-bottom: 2px solid #22c55e !important;
+    }
+    body.admin-panel-active .btn-calif-confirm-primary {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      border-color: #86efac !important;
+    }
+
+    /* Barra superior Imprimir / Guardar / Guardar PDF + Controles cuadrados - y X */
+    body.admin-panel-active #admin-stage-topbar {
+      background: linear-gradient(135deg, #070f24 0%, #11224d 60%, #1d4ed8 100%) !important;
+      border-bottom: 2px solid #3b82f6 !important;
+      color: #ffffff !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .panel-ventana-controles {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+    body.admin-panel-active #admin-stage-topbar :is(.panel-ventana-minimizar, .panel-ventana-cerrar) {
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      padding: 0 !important;
+      border-radius: 10px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 8px rgba(2, 6, 23, 0.35) !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .panel-ventana-minimizar {
+      background: #1e3a8a !important;
+      border: 1.5px solid #60a5fa !important;
+      color: #ffffff !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .panel-ventana-cerrar {
+      background: #b91c1c !important;
+      border: 1.5px solid #fca5a5 !important;
+      color: #ffffff !important;
+    }
+    body.admin-panel-active #admin-stage-topbar :is(h2, h3, .stage-topbar-title, p, .stage-topbar-sub) {
+      color: #ffffff !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .calif-acciones-barra-superior {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+      width: 100% !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .calif-info-acciones {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      flex-wrap: wrap !important;
+      margin-right: auto !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .calif-topbar-selects {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      flex-wrap: wrap !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .calif-topbar-select {
+      background: #081229 !important;
+      color: #f8fafc !important;
+      border: 1.5px solid #3b82f6 !important;
+      border-radius: 10px !important;
+      padding: 7px 12px !important;
+      font-size: 0.82rem !important;
+      font-weight: 700 !important;
+      min-height: 38px !important;
+      max-width: 240px !important;
+    }
+    body.admin-panel-active #admin-stage-topbar :is(.btn-topbar-guardar, .calif-guardar-destacado, .btn-topbar-imprimir, .btn-topbar-pdf),
+    body.admin-panel-active :is(.btn-calif, .btn-submit, .btn-afi-card-edit) {
+      min-height: 40px !important;
+      padding: 8px 16px !important;
+      border-radius: 11px !important;
+      font-size: 0.85rem !important;
+      font-weight: 800 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(2, 6, 23, 0.34) !important;
+    }
+    body.admin-panel-active #admin-stage-topbar :is(.btn-topbar-guardar, .calif-guardar-destacado) {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      border: 1.5px solid #86efac !important;
+      color: #ffffff !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .btn-topbar-imprimir {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+      border: 1.5px solid #93c5fd !important;
+      color: #ffffff !important;
+    }
+    body.admin-panel-active #admin-stage-topbar .btn-topbar-pdf {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+      border: 1.5px solid #7dd3fc !important;
+      color: #ffffff !important;
+    }
+    body.admin-panel-active .calif-sheet-header-banner--compact {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 12px !important;
+      padding: 16px 20px !important;
+    }
+    body.admin-panel-active .calif-banner-actions {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      flex-wrap: wrap !important;
+      margin-left: auto !important;
+    }
+    body.admin-panel-active .calif-legacy-hooks-hidden { display: none !important; }
+
+    /* Afiliación en Tarjetas por Fila (Director) */
+    body.admin-panel-active .calif-afiliacion-table-wrap {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+    }
+    body.admin-panel-active .calif-afiliacion-table,
+    body.admin-panel-active .calif-afiliacion-table tfoot {
+      display: block !important;
+      width: 100% !important;
+    }
+    body.admin-panel-active .calif-afiliacion-table thead { display: none !important; }
+    body.admin-panel-active .calif-afiliacion-table tbody {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+      padding: 10px 0 !important;
+    }
+    body.admin-panel-active .calif-afiliacion-table tr.fila-estudiante-afiliacion td {
+      background: transparent !important;
+      border: none !important;
+      padding: 2px 0 !important;
+      color: #cbd5e1 !important;
+      text-align: left !important;
+      width: auto !important;
+      min-width: 0 !important;
+    }
+    body.admin-panel-active .calif-afiliacion-table tr.fila-estudiante-afiliacion {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 8px 14px !important;
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      border-radius: 14px !important;
+      padding: 12px 16px !important;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.28) !important;
+    }
+    body.admin-panel-active .calif-afiliacion-table tr.fila-estudiante-afiliacion td:nth-child(3) {
+      flex: 1 1 220px !important;
+      font-size: 0.95rem !important;
+      font-weight: 800 !important;
+      color: #ffffff !important;
+    }
+    body.admin-panel-active .calif-afiliacion-table tr.fila-estudiante-afiliacion td:last-child { margin-left: auto !important; }
+    body.admin-panel-active .btn-afi-card-edit {
+      background: #182e60 !important;
+      border: 1.5px solid #60a5fa !important;
+      color: #ffffff !important;
+      padding: 6px 12px !important;
+      min-height: 34px !important;
+      border-radius: 9px !important;
+      font-size: 0.78rem !important;
+    }
+    body.admin-panel-active .btn-afi-card-del {
+      background: rgba(220, 38, 38, 0.18) !important;
+      border: 1.5px solid rgba(248, 113, 113, 0.5) !important;
+      color: #fca5a5 !important;
+      padding: 6px 8px !important;
+      min-height: 34px !important;
+      border-radius: 9px !important;
+      cursor: pointer !important;
+    }
+
+    /* Documentos para el Hogar, Publicación de Actividades y Horarios (Director) */
+    body.admin-panel-active #panel-documentos-director {
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      border-radius: 18px !important;
+      color: #f1f5f9 !important;
+    }
+    body.admin-panel-active #panel-documentos-director > div:first-child {
+      background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+      border-bottom: 2px solid #22c55e !important;
+    }
+    body.admin-panel-active #contenedor-admin-documentos-dinamicos > * {
+      background: #081229 !important;
+      border: 1.5px solid #3558a3 !important;
+      border-radius: 14px !important;
+      padding: 16px !important;
+      color: #f1f5f9 !important;
+    }
+    body.admin-panel-active #contenedor-admin-documentos-dinamicos :is(input, select, textarea) {
+      background: #0d1834 !important;
+      color: #f8fafc !important;
+      border: 1.5px solid #3558a3 !important;
+      border-radius: 10px !important;
+    }
+    body.admin-panel-active #panel-actividades-admin {
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      border-radius: 18px !important;
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+    }
+    body.admin-panel-active #panel-actividades-admin :is(input, select, textarea) {
+      background: #081229 !important;
+      color: #f8fafc !important;
+      border: 1.5px solid #3558a3 !important;
+      border-radius: 10px !important;
+      max-width: 100% !important;
+    }
+
+    /* Horarios: días en verde vibrante, números/periodos nítidos, sin doble icono de imprimir */
+    .gestor-schedule-wrap th.gestor-th-day,
+    .ttp-table th.gestor-th-day {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      color: #ffffff !important;
+      border-color: #86efac !important;
+    }
+    .gestor-schedule-wrap th.gestor-th-day .ttp-day-name,
+    .ttp-table th.gestor-th-day .ttp-day-name {
+      color: #ffffff !important;
+    }
+    .gestor-schedule-wrap td .gestor-periodo-badge:not(.recreo),
+    .gestor-schedule-wrap th.gestor-th-nro,
+    .gestor-schedule-wrap th.gestor-th-horario {
+      background: #182e60 !important;
+      color: #ffffff !important;
+      border: 1px solid #60a5fa !important;
+      border-radius: 6px !important;
+      padding: 3px 7px !important;
+      font-weight: 800 !important;
+    }
+    .ttp-header-title button.horario-imprimir svg + svg { display: none !important; }
+
+    /* Mi Kárdex cierre, firmas, botón Hoy y botones X modernos (Director y Docente) */
+    body.admin-panel-active #form-kardex-docente .kardex-form-card {
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      color: #f1f5f9 !important;
+      border-radius: 16px !important;
+    }
+    body.admin-panel-active #form-kardex-docente .kardex-grid-3-firmas > div {
+      background: #081229 !important;
+      border: 1px dashed #3b5fa8 !important;
+      border-radius: 10px !important;
+      padding: 12px 10px !important;
+      color: #e2e8f0 !important;
+    }
+    body.admin-panel-active #form-kardex-docente .kardex-lugar-fecha-box span,
+    body.admin-panel-active #form-kardex-docente .kardex-lugar-fecha-box strong {
+      color: #f8fafc !important;
+    }
+    body.admin-panel-active #form-kardex-docente button[onclick*="establecerFechaHoyKardex"] {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #86efac !important;
+      padding: 7px 14px !important;
+      border-radius: 9px !important;
+      font-weight: 800 !important;
+      font-size: 0.82rem !important;
+    }
+    body.admin-panel-active :is(.modal-close-pill, .btn-popover-close),
+    body.admin-panel-active #form-kardex-docente button[onclick*="remove"] {
+      width: 32px !important;
+      height: 32px !important;
+      border-radius: 50% !important;
+      background: rgba(239, 68, 68, 0.16) !important;
+      border: 1.5px solid rgba(248, 113, 113, 0.45) !important;
+      color: #fca5a5 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+    }
+    body.admin-panel-active .calif-afiliacion-table tfoot tr {
+      display: block !important;
+      background: #162d61 !important;
+      border: 1.5px solid #3558a3 !important;
+      border-radius: 12px !important;
+      padding: 4px 8px !important;
+    }
+    body.admin-panel-active .calif-afiliacion-table tfoot td { display: block !important; color: #f8fafc !important; }
+
+    /* Drawer y Navegación Móvil en AZUL (Director) + App Nativa */
+    body.admin-panel-active .academic-drawer-backdrop {
+      background: rgba(2, 8, 24, 0.72) !important;
+    }
+    body.admin-panel-active .academic-drawer-panel {
+      background: #0b1633 !important;
+      border-right: 2px solid #2d4c8f !important;
+    }
+    body.admin-panel-active .academic-drawer-header {
+      background: linear-gradient(135deg, #070f24 0%, #11224d 60%, #1d4ed8 100%) !important;
+      border-bottom: 2px solid #3b82f6 !important;
+    }
+    body.admin-panel-active .academic-drawer-subtitle,
+    body.admin-panel-active .academic-drawer-group-title {
+      color: #93c5fd !important;
+    }
+    body.admin-panel-active .academic-drawer-body {
+      background: #0b1633 !important;
+    }
+    body.admin-panel-active .academic-drawer-item {
+      color: #e2e8f0 !important;
+      border-radius: 12px !important;
+      min-height: 46px !important;
+    }
+    @media (max-width: 900px) {
+      body.admin-panel-active #admin-stage-topbar {
+        padding-top: max(8px, env(safe-area-inset-top)) !important;
+      }
+      body.admin-panel-active .notas-movil-pie {
+        background: rgba(11, 22, 51, 0.96) !important;
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
+        border-top: 1.5px solid #3558a3 !important;
+      }
+      body.admin-panel-active .notas-movil-pie [data-movil-pdf] {
+        background: #182e60 !important;
+        color: #ffffff !important;
+        border: 1.5px solid #60a5fa !important;
+        border-radius: 13px !important;
+      }
+      body.admin-panel-active .notas-movil-pie [data-movil-guardar] {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+        color: #ffffff !important;
+        border: 1.5px solid #86efac !important;
+        border-radius: 13px !important;
+      }
+      body.admin-panel-active :is(.modal-edit-live, .modal-edit-live-overlay, .calif-modal-overlay, .calif-modal-confirm-overlay) {
+        align-items: flex-end !important;
+        padding: 10px 8px calc(10px + env(safe-area-inset-bottom)) !important;
+      }
+      body.admin-panel-active :is(.modal-edit-live-content, .modal-edit-live-card, .calif-modal-box, .calif-modal-confirm-card) {
+        border-radius: 22px 22px 16px 16px !important;
+        max-height: 90dvh !important;
+      }
+    }
+
+    /* Animaciones táctiles en panel Director */
+    body.admin-panel-active :is(button, .btn-calif, .admin-sidebar-item, .calif-modulo-tab-btn, .calif-paralelo-pill, .btn-top-cen, .btn-cen-imprimir-todos) {
+      transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+    }
+    body.admin-panel-active :is(button, .btn-calif, .calif-modulo-tab-btn, .calif-paralelo-pill, .btn-top-cen, .btn-cen-imprimir-todos):active:not(:disabled) {
+      transform: scale(0.97) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.admin-panel-active *,
+      body.admin-panel-active *::before,
+      body.admin-panel-active *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  }
+}
+
+/* =========================================================
+   REGLAS SIN @LAYER (PRIORIDAD SOBRE styles.css / calificaciones.css)
+   Documentos para el Hogar, Publicación de Actividades y Horarios
+   ========================================================= */
+@media screen {
+  body.admin-panel-active #panel-documentos-director {
+    background: #0d1834 !important;
+    border: 1.5px solid #2d4c8f !important;
+    border-radius: 18px !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.4) !important;
+  }
+  body.admin-panel-active #panel-documentos-director > div:first-child {
+    background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+    border-bottom: 2px solid #22c55e !important;
+  }
+  body.admin-panel-active #contenedor-admin-documentos-dinamicos > * {
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 14px !important;
+    padding: 16px !important;
+    color: #f1f5f9 !important;
+  }
+  body.admin-panel-active #contenedor-admin-documentos-dinamicos :is(input, select, textarea) {
+    background: #0d1834 !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+  }
+
+  body.admin-panel-active #panel-actividades-admin {
+    background: #0d1834 !important;
+    border: 1.5px solid #2d4c8f !important;
+    border-radius: 18px !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.4) !important;
+  }
+  body.admin-panel-active #panel-actividades-admin .academico-compositor {
+    background: #0b1633 !important;
+    color: #f1f5f9 !important;
+  }
+  body.admin-panel-active #panel-actividades-admin :is(h3, h4, label, .drag-drop-zone p) {
+    color: #e2e8f0 !important;
+  }
+  body.admin-panel-active #panel-actividades-admin :is(input:not([type="file"]), select, textarea) {
+    background: #081229 !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+    max-width: 100% !important;
+  }
+  body.admin-panel-active #panel-actividades-admin #admin-drop-zone {
+    background: #13254b !important;
+    border: 1.5px dashed #60a5fa !important;
+    border-radius: 14px !important;
+  }
+  body.admin-panel-active #panel-actividades-admin .actividad-card {
+    background: #081229 !important;
+    border: 1.5px solid #254078 !important;
+    border-radius: 14px !important;
+  }
+
+  /* Gestión de Horarios: Días en verde vibrante (cajas redondeadas), N°/Hora nítidos y botón Imprimir solo icono */
+  .gestor-schedule-wrap th.gestor-th-day,
+  .ttp-table th.gestor-th-day {
+    background: transparent !important;
+    border: none !important;
+  }
+  .gestor-schedule-wrap th.gestor-th-day .gestor-th-day-box,
+  .ttp-table th.gestor-th-day .ttp-day-header-box {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    color: #ffffff !important;
+    border: 1.5px solid #86efac !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 10px rgba(22, 163, 74, 0.35) !important;
+  }
+  .gestor-schedule-wrap th.gestor-th-day :is(.ttp-day-name, .gestor-th-day-box span, .ttp-day-sub) {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+  }
+  .gestor-schedule-wrap th.gestor-th-corner,
+  .gestor-schedule-wrap th.gestor-th-nro,
+  .gestor-schedule-wrap th.gestor-th-horario {
+    background: #0f1f4a !important;
+    color: #ffffff !important;
+    border: 1px solid #3b82f6 !important;
+  }
+  .gestor-schedule-wrap th.gestor-th-corner .gestor-th-corner-text {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+  }
+  .gestor-schedule-wrap td .gestor-periodo-badge:not(.recreo) {
+    background: #182e60 !important;
+    color: #ffffff !important;
+    border: 1px solid #60a5fa !important;
+    border-radius: 7px !important;
+    padding: 4px 8px !important;
+    font-weight: 800 !important;
+  }
+
+  /* Mi Kárdex (Docente y Director): pie institucional, botón Hoy y botones X modernos */
+  :is(body.admin-panel-active, body.docente-panel-active) #form-kardex-docente .kardex-form-card {
+    background: #0d1834 !important;
+    border: 1.5px solid #2d4c8f !important;
+    color: #f1f5f9 !important;
+    border-radius: 16px !important;
+  }
+  :is(body.admin-panel-active, body.docente-panel-active) #form-kardex-docente .kardex-grid-3-firmas > div {
+    background: #081229 !important;
+    border: 1px dashed #3b5fa8 !important;
+    border-radius: 10px !important;
+    padding: 12px 10px !important;
+    color: #e2e8f0 !important;
+  }
+  :is(body.admin-panel-active, body.docente-panel-active) #form-kardex-docente .kardex-lugar-fecha-box {
+    background: #0b1633 !important;
+    border: 1px solid #3558a3 !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+  }
+  :is(body.admin-panel-active, body.docente-panel-active) #form-kardex-docente .kardex-lugar-fecha-box span,
+  :is(body.admin-panel-active, body.docente-panel-active) #form-kardex-docente .kardex-lugar-fecha-box strong {
+    color: #f8fafc !important;
+  }
+  :is(body.admin-panel-active, body.docente-panel-active) #form-kardex-docente button[onclick*="establecerFechaHoyKardex"] {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    color: #ffffff !important;
+    border: 1.5px solid #86efac !important;
+    padding: 7px 15px !important;
+    border-radius: 9px !important;
+    font-weight: 800 !important;
+    font-size: 0.84rem !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 10px rgba(22, 163, 74, 0.35) !important;
+  }
+  :is(body.admin-panel-active, body.docente-panel-active) :is(.modal-close-pill, .btn-popover-close),
+  :is(body.admin-panel-active, body.docente-panel-active) #form-kardex-docente button[onclick*="remove"] {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: rgba(239, 68, 68, 0.18) !important;
+    border: 1.5px solid rgba(248, 113, 113, 0.55) !important;
+    color: #fca5a5 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+  }
+
+  /* Afiliación tabla de una sola fila en Director también */
+  body.admin-panel-active #admin-panel .calif-afiliacion-table thead tr {
+    background: #0f1f4a !important;
+    color: #ffffff !important;
+  }
+  body.admin-panel-active #admin-panel .calif-afiliacion-table tr.fila-estudiante-afiliacion {
+    background: #0d1834 !important;
+    border-bottom: 1px solid #254078 !important;
+  }
+  body.admin-panel-active #admin-panel .calif-afiliacion-table tr.fila-estudiante-afiliacion td {
+    color: #e2e8f0 !important;
+    white-space: nowrap !important;
+  }
+  body.admin-panel-active #admin-panel .calif-afiliacion-table tr.fila-estudiante-afiliacion td:nth-child(3) {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    white-space: normal !important;
+  }
+
+  /* Ocultar controles duplicados en pantalla de Mosaico y Lista de Registrados (ya están en barra superior) */
+  :is(#docente-panel, #admin-panel) .mosaic-actions-group,
+  :is(#docente-panel, #admin-panel) .lreg-actions :is(#lreg-btn-print, #lreg-btn-pdf) {
+    display: none !important;
+  }
+  button.horario-imprimir {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1.5px solid #93c5fd !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(2, 6, 23, 0.35) !important;
+  }
+  button.horario-imprimir span {
+    display: none !important;
+  }
+  button.horario-imprimir svg {
+    width: 21px !important;
+    height: 21px !important;
+    display: block !important;
+  }
+  button.horario-imprimir svg + svg {
+    display: none !important;
+  }
+
+  /* Badges de Totales Efectivos en Herramientas Docentes */
+  .ph-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+  }
+  .ph-badge-blue {
+    background: #1e3a8a !important;
+    color: #dbeafe !important;
+    border: 1px solid #60a5fa !important;
+  }
+  .ph-badge-green {
+    background: #14532d !important;
+    color: #dcfce7 !important;
+    border: 1px solid #4ade80 !important;
+  }
+}

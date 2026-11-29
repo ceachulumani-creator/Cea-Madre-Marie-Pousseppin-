@@ -15,3 +15,4 @@ list_actions.py
 process_video3.py
 crop_*.png
 index2.html
+node_modules/

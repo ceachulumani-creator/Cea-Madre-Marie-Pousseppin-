@@ -35,6 +35,7 @@
   }
 
   async function request(payload, timeout = 90000) {
+    if(!navigator.onLine && ['obtener-criterios-evaluacion','obtenerInscripciones'].includes(payload.action)) return window.panelLocal.lecturaLocal(payload);
     const epocaCriterios=window.ceaCriterios?.epoch();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
@@ -57,7 +58,10 @@
         throw error;
       }
       const token=payload.token || session?.token;
-      if(payload.action==='obtener-datos-privados')window.ceaCriterios?.preload(result.data?.criteriosEvaluaciones,token,epocaCriterios);
+      if(payload.action==='obtener-datos-privados'){
+        window.ceaCriterios?.preload(result.data?.criteriosEvaluaciones,token,epocaCriterios);
+        window.ceaFirmaDocente?.cargar(result.data?.firmaDocente,token);
+      }
       if(payload.action==='guardar-calificaciones-registro')window.ceaCriterios?.invalidate([payload.registro?.id].filter(Boolean));
       if(payload.action==='guardar-boletin')window.ceaCriterios?.invalidate((payload.planillas||[]).map(p=>p.registro?.id).filter(Boolean));
       return result;
@@ -84,6 +88,19 @@
       if (collection) payload.baseVersion = revisions[collection];
       if (noteAction) payload.baseVersion = noteVersions.has(id) ? noteVersions.get(id) : null;
       try {
+        const encolable = ['guardar-asistencia','guardar-calificaciones-registro','guardar-boletin','actualizar-matriculas'].includes(payload.action) || !!collection;
+        async function diferir() {
+          const local=await window.panelLocal.encolar(payload);
+          if (['guardar-asistencia','guardar-calificaciones-registro'].includes(payload.action)) return local;
+          if (payload.action==='actualizar-matriculas' && Array.isArray(payload.cambios)) {
+            const copia=await window.panelLocal.recuperar(lsGet('cea_session',null));
+            return {...local,estudiantes:copia.registroEstudiantes,papelera:copia.papeleraEstudiantes || []};
+          }
+          if (payload.action==='guardar-boletin') return {...local,confirmadas:payload.planillas.map(p=>({id:p.registro.id,detalles:p.detalles}))};
+          if (collection) return local;
+          throw Object.assign(Error('Guardado en este dispositivo. Pendiente de sincronización.'),{code:'PENDIENTE_LOCAL'});
+        }
+        if (encolable && (!navigator.onLine || await window.panelLocal.hayPendientes(lsGet('cea_session',null)).catch(()=>false))) return await diferir();
         const urgente = noteAction || payload.action === 'actualizar-matriculas';
         let result;
         let reintentoRed = false;
@@ -92,6 +109,7 @@
             result = await request(payload, guardadoNotas ? 35000 : urgente ? 20000 : 90000);
             break;
           } catch (error) {
+            if (encolable && (error.name==='TypeError' || error.code==='TIEMPO_AGOTADO')) return await diferir();
             if (error.code === 'OCUPADO' && intento < 7) {
               await new Promise(resolve => setTimeout(resolve, Math.min(2000, 200 * (intento + 1)) + Math.random() * 300));
               continue;
@@ -117,7 +135,7 @@
         }
         return result;
       } catch (error) {
-        if (error.code !== 'SESION' && !guardadoNotas && !['cambiar-credenciales-docente', 'guardar-nombre-docente', 'guardar-perfil-especialidad'].includes(payload.action) && payload.action !== 'registrar-auditoria-calificaciones' && !readOnly && payload.action !== 'visita') {
+        if (error.code !== 'SESION' && error.code !== 'PENDIENTE_LOCAL' && !guardadoNotas && !['cambiar-credenciales-docente', 'guardar-nombre-docente', 'guardar-perfil-especialidad'].includes(payload.action) && payload.action !== 'registrar-auditoria-calificaciones' && !readOnly && payload.action !== 'visita') {
           report(error, 'No se pudo confirmar el guardado. ');
           error.ceaReported = true;
         }

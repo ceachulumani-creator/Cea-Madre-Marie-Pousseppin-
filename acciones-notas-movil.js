@@ -46,7 +46,7 @@
     if(!actual||actual.root!==ctx.root||actual.tipo!==ctx.tipo||actual.nivel!==f.nivel){
       actual?.ribbon.remove();document.querySelector('.notas-movil-menu')?.close();
       const ribbon=document.createElement('div');ribbon.className='notas-movil-ribbon';ribbon.dataset.notasMovilUi='true';
-      ribbon.innerHTML='<div class="notas-movil-titulo"><span>'+(ctx.tipo==='boletin'?'Boletín centralizador':'Registro de evaluación')+'</span><button type="button" data-menu-notas aria-label="Abrir acciones del '+(ctx.tipo==='boletin'?'boletín':'registro')+'" aria-haspopup="dialog">'+icono+'</button></div><div class="notas-movil-selectores"></div><div class="notas-movil-criterios"></div>';
+      ribbon.innerHTML='<div class="notas-movil-titulo"><span>'+(ctx.tipo==='boletin'?'Boletín centralizador':'Registro de evaluación')+'</span><button type="button" data-menu-notas aria-label="Abrir acciones del '+(ctx.tipo==='boletin'?'boletín':'registro')+'" aria-haspopup="dialog">'+icono+'<span>Opciones</span></button></div><div class="notas-movil-selectores"></div><div class="notas-movil-criterios"></div>';
       const selects=ribbon.querySelector('.notas-movil-selectores');
       if(f.nivel)selects.append(copiarSelect(f.nivel,'Nivel','nivel'));
       if(f.paralelo)selects.append(copiarSelect(f.paralelo,'Paralelo','paralelo'));
@@ -288,7 +288,7 @@
     botones.forEach(b=>{
       if(b.closest('[data-notas-movil-ui]')||b.closest('.criterios-movil')||b.closest('.movil-planilla')||b.closest('.calif-mobile-grades')||b.matches('.calif-paralelo-pill,.calif-modulo-tab-btn')||f.modulos.includes(b)||b.disabled)return;
       const action=b.getAttribute('onclick')||'',a=b.dataset.accion||'',texto=b.textContent.replace(/\s+/g,' ').trim();
-      if(!texto||/importar|n[oó]mina excel|subir.*excel/i.test(texto)||/importarEstudiantes|SubirNominaExcel|toggleDropdown|imprimir|guardarRegistro|guardarNotasBoletin/i.test(action)||['nuevo','vista-movil','mover','restaurar'].includes(a)||(!action&&!['copiar','recargar'].includes(a)&&!b.matches('[data-publicar-registro],[data-publicar-boletin]')))return;
+      if(!texto||/toggleDropdown|imprimir|guardarRegistro|guardarNotasBoletin/i.test(action)||['nuevo','vista-movil','mover','restaurar'].includes(a)||(!action&&!['copiar','recargar'].includes(a)&&!b.matches('[data-publicar-registro],[data-publicar-boletin]')))return;
       const key=/publicar/i.test(action+texto)?'publicar':texto.toLowerCase();if(usados.has(key))return;usados.add(key);agregar(texto,()=>b.click(),b.disabled);
     });
     const afiliacion=[...document.querySelectorAll('.docente-sidebar-item,.admin-sidebar-item,.admin-sidebar-subitem')].find(b=>/afiliaci[oó]n/i.test(b.textContent));
@@ -307,7 +307,7 @@
       ctx.root.querySelector('.boletin-tabla-movil')?.remove();
       const heads=[...origen.querySelectorAll('thead th')],prom=heads.findIndex(th=>/^PROMEDIO/i.test(th.textContent.trim())),cuantos=Math.max(0,prom-2);
       const cont=document.createElement('div');cont.className='movil-planilla-scroll boletin-tabla-movil';cont.dataset.notasMovilUi='true';
-      cont.innerHTML='<table class="movil-planilla" aria-label="Boletín centralizador móvil" style="width:'+(338+cuantos*38+(heads.length>prom+2?76:0))+'px"><thead><tr><th class="movil-numero">N°</th><th class="movil-nombre">Estudiantes</th>'+heads.slice(2,prom).map(th=>'<th class="movil-dimension"><span title="'+esc(th.textContent.trim())+'">'+esc(th.textContent.replace(/\s+/g,' ').trim())+'</span></th>').join('')+'<th class="movil-observacion">Estado</th>'+(heads.length>prom+2?'<th class="movil-subido">Notas subidas</th>':'')+'<th class="movil-final"><span>Promedio final</span></th></tr></thead><tbody></tbody></table>';
+      cont.innerHTML='<table class="movil-planilla" aria-label="Boletín centralizador móvil" style="width:'+(348+cuantos*52+(heads.length>prom+2?76:0))+'px"><thead><tr><th class="movil-numero">N°</th><th class="movil-nombre">Estudiantes</th>'+heads.slice(2,prom).map(th=>'<th class="movil-dimension"><span title="'+esc(th.textContent.trim())+'">'+esc(th.textContent.replace(/\s+/g,' ').trim())+'</span></th>').join('')+'<th class="movil-observacion">Estado</th>'+(heads.length>prom+2?'<th class="movil-subido">Notas subidas</th>':'')+'<th class="movil-final"><span>Promedio final</span></th></tr></thead><tbody></tbody></table>';
       const encabezado = cont.querySelector('thead .movil-final span');
       const activador = heads[prom]?.querySelector('[data-activar-promedios]');
       if (activador) encabezado.replaceChildren(activador.cloneNode(true));

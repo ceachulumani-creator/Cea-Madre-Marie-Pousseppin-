@@ -2,10 +2,29 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+  <meta name="theme-color" content="#0b1633" />
   <script>
-    // Cada apertura o recarga requiere un acceso nuevo.
-    try { localStorage.removeItem('cea_session'); } catch (e) {}
+    // El panel instalado puede reanudar su sesion vigente sin conexion.
+    try { if (!location.pathname.endsWith('/panel.html')) localStorage.removeItem('cea_session'); } catch (e) {}
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__ceaInstallPrompt = e; });
   </script>
+  <script>
+    const rolPanelInstalado = location.pathname.endsWith('/panel.html') && new URLSearchParams(location.search).get('rol');
+    if (location.pathname.endsWith('/panel.html') &&
+        (['docente','director'].includes(rolPanelInstalado) || matchMedia('(display-mode: standalone)').matches || navigator.standalone)) {
+      document.documentElement.classList.add('panel-instalado');
+      try {
+        const sesion = JSON.parse(localStorage.getItem('cea_session'));
+        if (sesion?.token && (!rolPanelInstalado || sesion.role === rolPanelInstalado)) {
+          document.documentElement.classList.add('panel-restaurando');
+        }
+      } catch (_) {}
+      document.addEventListener('DOMContentLoaded', () => { document.title = 'CEA Madre Marie Poussepín'; });
+    }
+  </script>
+  <style>
+    html.panel-restaurando #admin-login { visibility: hidden !important; }
+  </style>
   <meta name="google-site-verification" content="1JqQNEAjzW9o_S-gvQrZZAl0S0uw03xIMLpZIaV01Z0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -13,6 +32,9 @@
   <meta http-equiv="Expires" content="0" />
   <!-- Título y Metadatos Institucionales -->
   <title>CEA Madre Marie Poussepín | Educación de Adultos en Chulumani</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&display=swap" />
   <meta name="description" content="Centro de Educación Alternativa Madre Marie Poussepín en Chulumani, Sud Yungas, La Paz. Bachillerato Humanístico (EPA/ESA) y Carreras Técnicas con Certificación Progresiva ministerial oficial. Formación gratuita y de calidad para jóvenes y adultos." />
   <meta name="keywords" content="CEA Madre Marie Poussepin, Chulumani, Educacion Alternativa, Bachillerato Adultos, Carreras Tecnicas, EPA, ESA, ETA, Bolivia, Sud Yungas" />
   <meta name="author" content="CEA Madre Marie Poussepín" />
@@ -52,7 +74,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=2026.423" />
-  <link rel="stylesheet" href="calificaciones.css?v=74.23" />
+  <link rel="stylesheet" href="calificaciones.css?v=74.28" />
+  <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29" />
   <script>
     document.documentElement.classList.remove('dark', 'dark-mode');
     try {
@@ -3342,7 +3365,7 @@
 
   </style>
   <link rel="stylesheet" href="print-horario.css?v=2026.190" />
-  <link rel="stylesheet" href="print-kardex.css?v=2026.421" />
+  <link rel="stylesheet" href="print-kardex.css?v=2026.422" />
   <link rel="stylesheet" href="kardex-diseno1.css?v=2026.418" />
   <link rel="stylesheet" href="kardex-diseno2.css?v=2026.418" />
   <link rel="stylesheet" href="print-comprobante.css?v=2026.180" />
@@ -3531,6 +3554,7 @@
 <!-- ===== SECCIÓN INICIO ===== -->
 <section class="page-section" id="inicio">
   <div class="hero">
+    <a class="acceso-cruz" href="#admin" aria-label="Acceso docente o director" onclick="abrirAdmin()"><span aria-hidden="true">✚</span></a>
     <img src="FOTOGRAFIA DEL CEA .jpeg" alt="Fotografía del CEA" class="hero-bg-img" />
 
     <!-- CONTADOR DE VISITAS EN LA ESQUINA SUPERIOR DERECHA DEL HERO -->
@@ -3545,6 +3569,7 @@
       <p id="hero-subtitulo-text">Formación técnica y humanística de calidad en Chulumani, La Paz, Bolivia.</p>
       <!-- BOTONES PRINCIPALES PERFECTAMENTE ALINEADOS Y DE MISMO TAMAÑO -->
       <div class="hero-btn-group">
+
         <a href="#inscripcion" class="btn-hero-inscribete-gold" id="hero-btn-inscribete" title="Pre-inscribirme en línea" onclick="scrollearEIniciarInscripcion(event)">
           <span class="hero-icon-pulse-wrapper">
             <svg class="hero-user-icon-anim" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
@@ -6458,10 +6483,10 @@
             <div>
               <h3 style="color:var(--verde);display:flex;align-items:center;gap:8px;margin:0 0 6px 0">
                 <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                Gestor y Editor de Horarios Oficiales del Sitio Web
+                Gestión de horarios
               </h3>
               <p style="color:var(--text-sec);font-size:0.88rem;margin:0">
-                Puedes editar el horario aquí mismo celda por celda o abrirlo directamente en la página web con el modo de edición en vivo.
+                Selecciona el turno y edita las celdas. Al guardar, se actualiza el horario público.
               </p>
             </div>
             <button type="button" class="btn-submit" onclick="irAEditarHorarioEnPaginaWeb()" style="background:var(--verde-dark);display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:8px">
@@ -6470,19 +6495,12 @@
             </button>
           </div>
 
-          <div style="background:var(--verde-light);border:1.5px solid var(--verde);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-            <div style="display:flex;align-items:center;gap:10px">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--verde-dark)"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span style="font-size:0.85rem;font-weight:700;color:var(--verde-dark)">
-                Cualquier cambio guardado aquí actualiza en tiempo real el horario público de la navegación.
-              </span>
-            </div>
+          <details class="academico-horario"><summary>Configurar atención y días de clase</summary>
             <div style="display:flex;gap:8px">
               <button type="button" onclick="abrirModalEditarHorariosAtencion()" class="btn-adm-add" style="padding:5px 12px;font-size:0.80rem;background:#ffffff;border:1.5px solid var(--verde)">Editar Horarios de Atención</button>
               <button type="button" onclick="abrirModalEditarDiasClase()" class="btn-adm-add" style="padding:5px 12px;font-size:0.80rem;background:#ffffff;border:1.5px solid var(--verde)">Editar Días de Clases</button>
             </div>
-          </div>
-          
+          </details>
           <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
             <label style="font-weight:700;color:var(--verde-dark)">Seleccionar Turno a Editar:</label>
             <select id="editor-turno-select" onchange="cargarEditorHorariosMatriz(this.value)" style="padding:8px 14px;border:2px solid var(--border-col);border-radius:8px;background:var(--bg-card);color:var(--text-main);font-weight:700;font-family:inherit">
@@ -6602,10 +6620,10 @@
         <!-- SUBVISTA 2: MURO DE ACTIVIDADES Y NOTICIAS -->
         <div id="admin-subview-muro" style="display:none">
           <div class="admin-panel" id="panel-actividades-admin" style="border-left:4px solid #1565c0">
-            <h3 style="color:#1565c0;display:flex;align-items:center;gap:8px"><svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg> Publicar Actividades y Noticias (Muro Cronológico)</h3>
+            <h3 style="color:#1565c0;display:flex;align-items:center;gap:8px"><svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg> Publicaciones y actividades</h3>
             <p style="color:var(--text-sec);font-size:0.88rem;margin-bottom:16px">Publica fotos, videos de YouTube, enlaces de TikTok o noticias de acontecimientos en el CEA.</p>
             
-            <!-- Formulario Reorganizado por Filas -->
+            <details class="academico-comunicado"><summary>Crear publicación</summary><div class="academico-compositor">
             <div style="display:flex;flex-direction:column;gap:14px">
               <!-- Fila 1: Título, Gestión, Mes, Día, Tipo de Multimedia -->
               <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
@@ -6684,7 +6702,7 @@
             </div>
 
             <button class="btn-submit" style="margin-top:16px" onclick="guardarActividadDesdeAdmin(event)">Publicar en el Muro</button>
-            <div class="form-msg" id="msg-actividades-admin"></div>
+            <div class="form-msg" id="msg-actividades-admin"></div></div></details>
 
             <h4 style="margin:24px 0 12px;color:var(--verde-dark)">Publicaciones Registradas</h4>
             <div id="lista-actividades-admin"></div>
@@ -9396,47 +9414,16 @@
       </button>
     </div>
 
-    <p style="font-size:0.84rem;color:var(--text-sec);margin:0 0 16px 0">
-      Selecciona la presentación oficial que deseas aplicar para este documento de 2 páginas:
-    </p>
-
-    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px">
-      <!-- OPCIÓN 1: DISEÑO 1 OFICIAL MINISTERIAL -->
-      <div class="kardex-opcion-diseno" onclick="ejecutarAccionDisenoKardex(1, this)" style="border:1.8px solid #f59e0b;border-radius:10px;padding:12px 14px;background:rgba(245,158,11,0.06);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:all 0.2s ease">
-        <div style="display:flex;align-items:center;gap:12px">
-          <div style="width:32px;height:32px;border-radius:6px;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.95rem">
-            1
-          </div>
-          <div>
-            <div style="font-weight:800;font-size:0.92rem;color:var(--text-main)">Diseño 1: Oficial Ministerial</div>
-            <div style="font-size:0.76rem;color:var(--text-sec)">Encabezados dorados oficiales y formato estándar del Ministerio.</div>
-          </div>
-        </div>
-        <button type="button" class="btn-submit" onclick="event.stopPropagation(); ejecutarAccionDisenoKardex(1, this.closest('.kardex-opcion-diseno'))" style="background:#b45309;padding:6px 14px;font-size:0.80rem;font-weight:800;white-space:nowrap;border:none">
-          Elegir D1
-        </button>
-      </div>
-
-      <!-- OPCIÓN 2: DISEÑO 2 VERDE INSTITUCIONAL -->
-      <div class="kardex-opcion-diseno" onclick="ejecutarAccionDisenoKardex(2, this)" style="border:1.8px solid var(--verde);border-radius:10px;padding:12px 14px;background:var(--verde-light);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:all 0.2s ease">
-        <div style="display:flex;align-items:center;gap:12px">
-          <div style="width:32px;height:32px;border-radius:6px;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.95rem">
-            2
-          </div>
-          <div>
-            <div style="font-weight:800;font-size:0.92rem;color:var(--text-main)">Diseño 2: Verde Institucional</div>
-            <div style="font-size:0.76rem;color:var(--text-sec)">Identidad visual verde del CEA Madre Marie Pousseppin.</div>
-          </div>
-        </div>
-        <button type="button" class="btn-submit" onclick="event.stopPropagation(); ejecutarAccionDisenoKardex(2, this.closest('.kardex-opcion-diseno'))" style="background:#15803d;padding:6px 14px;font-size:0.80rem;font-weight:800;white-space:nowrap;border:none">
-          Elegir D2
-        </button>
-      </div>
-    </div>
-
-    <div style="text-align:right">
-      <button type="button" class="btn-submit" onclick="cerrarModalSelectorDisenoKardex()" style="background:var(--bg-body);color:var(--text-main);border:1.5px solid var(--border-col);padding:7px 16px;font-size:0.82rem">
-        Cancelar
+    <div class="kardex-formatos" aria-label="Formatos disponibles">
+      <button type="button" class="kardex-opcion-diseno" onclick="ejecutarAccionDisenoKardex(1, this)">
+        <span class="kardex-muestra ministerial" aria-hidden="true"></span>
+        <span><strong>Formato ministerial</strong><small>Encabezados dorados · 2 páginas</small></span>
+        <span data-kardex-estado aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="kardex-opcion-diseno" onclick="ejecutarAccionDisenoKardex(2, this)">
+        <span class="kardex-muestra institucional" aria-hidden="true"></span>
+        <span><strong>Formato institucional</strong><small>Encabezados verdes · 2 páginas</small></span>
+        <span data-kardex-estado aria-hidden="true">›</span>
       </button>
     </div>
   </div>
@@ -9542,20 +9529,41 @@
 <div id="afiliacion-reporte-print-area" style="display:none !important"></div>
 <div id="academic-sidebar-backdrop" class="academic-sidebar-backdrop" style="display:none"></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="panel-local.css?v=11"><script src="panel-local.js?v=16"></script>
 <script src="cea-cache.js?v=73.67"></script>
-<script src="cea-persistencia.js?v=73.88"></script>
-    <script src="calificaciones.js?v=74.22"></script>
+<script src="cea-persistencia.js?v=74.31"></script>
+<link rel="stylesheet" href="firma-docente.css?v=74.31" />
+<script src="vendor/perfect-freehand-1.2.2.js"></script>
+<script src="firma-docente.js?v=74.31"></script>
+    <link rel="stylesheet" href="asistencia.css?v=16">
+    <script src="asistencia-pdf.js?v=15"></script>
+    <script src="asistencia.js?v=21"></script>
+    <script src="calificaciones.js?v=74.46"></script>
     <script src="criterios-evaluacion.js?v=73.99"></script>
 <script src="boletin-pdf.js?v=73.67"></script>
-<script src="consulta-calificaciones.js?v=74.19"></script>
-<script src="app.js?v=74.14"></script>
-<link rel="stylesheet" href="panel-academico.css?v=73.99" />
-<link rel="stylesheet" href="notas-movil.css?v=73.99" />
-<script src="panel-academico.js?v=74.15"></script>
-<link rel="stylesheet" href="acciones-notas-movil.css?v=74.24" />
-<script src="acciones-notas-movil.js?v=74.24"></script>
+<link rel="stylesheet" href="mosaic-fotos.css?v=7" />
+<script src="mosaic-fotos.js?v=8"></script>
+<link rel="stylesheet" href="lista-registrados.css?v=10" />
+<script src="lista-registrados.js?v=10"></script>
+<link rel="stylesheet" href="membretado.css?v=14" />
+<script src="membretado.js?v=14"></script>
+<link rel="stylesheet" href="panel-herramientas.css?v=20" />
+<script src="panel-herramientas.js?v=22"></script>
+<script src="consulta-calificaciones.js?v=74.19.1"></script>
+<script src="app.js?v=74.37"></script>
+<link rel="stylesheet" href="panel-academico.css?v=74.00" />
+<link rel="stylesheet" href="notas-movil.css?v=74.0" />
+<script src="panel-academico.js?v=74.18"></script>
+<link rel="stylesheet" href="acciones-notas-movil.css?v=74.25" />
+<script src="acciones-notas-movil.js?v=74.26"></script>
 <link rel="stylesheet" href="modulos-notas.css?v=74.10" />
+<link rel="stylesheet" href="docente-ui-redesign.css?v=11" />
+<link rel="stylesheet" href="panel-diseno.css?v=7" />
 <script src="modulos-notas.js?v=74.12"></script>
+<script src="vendor/gsap.min.js?v=3.15.1"></script>
+<script src="vendor/ScrollTrigger.min.js?v=3.15.1"></script>
+<script src="vendor/lenis.min.js?v=1.3.29"></script>
+<script src="motion-system.js?v=1"></script>
 <script>
 // Sobrescribir manejarFormInscripcion con respuesta instantánea y descarga de PDF garantizada
 /* ─── MODAL DE VALIDACIÓN DE DATOS FALTANTES (SOLO MÓVIL, AUTO-CIERRA EN 5s) ─── */
@@ -10844,7 +10852,7 @@ window.ejecutarEliminacionInscripciones = ejecutarEliminacionInscripciones;
 <script src="html2pdf.bundle.min.js?v=2026.410"></script>
 <script>if(typeof window.html2pdf==='undefined'){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>');}</script>
 <script src="kardex-logo-base64.js?v=2026.405"></script>
-<script src="print-horario.js?v=2026.266"></script>
+<script src="print-horario.js?v=2026.267"></script>
 <script src="kardex-diseno1.js?v=2026.418"></script>
 <script src="kardex-diseno2.js?v=2026.418"></script>
 <script src="print-kardex.js?v=2026.422"></script>

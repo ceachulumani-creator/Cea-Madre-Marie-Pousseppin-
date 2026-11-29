@@ -1,0 +1,2619 @@
+/* ==========================================================================
+   SISTEMA DE DISEÑO INTEGRAL DEEP-NAVY (FIGMA) — PANEL ACADÉMICO DOCENTE
+   v7 — Cobertura exhaustiva de las 18 vistas, previsualizaciones en modo
+   oscuro en pantalla (conservando papel blanco normal al imprimir/exportar),
+   ventanas emergentes unificadas, Asistencia con inicio de semana en Miércoles,
+   menú lateral con modo minimizado (☰) y pantalla completa (−), y micro-animaciones.
+   Alcance estricto: @media screen. La web pública y @media print quedan intactos.
+   ========================================================================== */
+@media screen {
+  /* ── 0. TOKENS Y VARIABLES HEREDADAS DENTRO DEL PANEL DOCENTE ── */
+  body.docente-panel-active.docente-logged-in #docente-panel,
+  body.docente-panel-active.docente-logged-in :is(.calif-modal-overlay, .malla-modal-overlay, #modal-docente-seguridad) {
+    --doc-bg-canvas: #060d1f;
+    --doc-bg-surface-1: #0d1834;
+    --doc-bg-surface-2: #122247;
+    --doc-bg-surface-3: #182e60;
+    --doc-bg-input: #081229;
+    --doc-border: #233c73;
+    --doc-border-strong: #3558a3;
+    --doc-text: #f1f5f9;
+    --doc-text-muted: #cbd5e1;
+    --doc-text-soft: #93c5fd;
+    --doc-blue: #2563eb;
+    --doc-blue-dark: #1d4ed8;
+    --doc-green: #16a34a;
+    --doc-green-dark: #15803d;
+    --doc-green-soft: #86efac;
+    --doc-yellow: #facc15;
+    --doc-yellow-dark: #eab308;
+    --doc-red: #dc2626;
+    --doc-red-dark: #b91c1c;
+
+    /* Sobreescritura de variables globales heredadas para eliminar fondos claros y textos oscuros */
+    --bg-body: #060d1f;
+    --bg-card: #0d1834;
+    --text-main: #f1f5f9;
+    --text-sec: #cbd5e1;
+    --border-col: #284580;
+    --verde-dark: #ffffff;
+    --verde: #60a5fa;
+    --verde-light: #132a5c;
+  }
+
+  /* Tipografía Lexend exclusiva para el Panel Docente y sus ventanas emergentes */
+  body.docente-panel-active.docente-logged-in #docente-panel,
+  body.docente-panel-active.docente-logged-in #docente-panel *,
+  body.docente-panel-active.docente-logged-in :is(.calif-modal-box, .calif-modal-box *, .centralizador-modal-box, .centralizador-modal-box *, .malla-modal, .malla-modal *),
+  #panel-academico-retomar,
+  .modulos-notas-dialogo,
+  .selector-notas-dialogo,
+  .firma-docente-dialogo,
+  .notas-movil-pdf-alcance,
+  body.docente-panel-active.docente-logged-in :is(dialog, dialog *, .calif-obs-menu, .calif-obs-menu *, .criterios-menu, .criterios-menu *, #panel-local-bar, #panel-local-bar *) {
+    font-family: 'Lexend', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Micro-animaciones suaves inspiradas en Figma Motion */
+  @keyframes docFadeSlideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes docModalPop {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-stage-content > * {
+    animation: docFadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.docente-panel-active.docente-logged-in #docente-stage-content > *,
+    body.docente-panel-active.docente-logged-in :is(.calif-modal-box, dialog[open]) {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* Lienzo general azul profundo */
+  body.docente-panel-active.docente-logged-in,
+  body.docente-panel-active.docente-logged-in #admin,
+  body.docente-panel-active.docente-logged-in #admin > .container,
+  body.docente-panel-active.docente-logged-in #docente-panel,
+  body.docente-panel-active.docente-logged-in .docente-desktop-layout,
+  body.docente-panel-active.docente-logged-in #docente-main-stage,
+  body.docente-panel-active.docente-logged-in #docente-stage-content,
+  body.docente-panel-active.docente-logged-in #docente-calificaciones-slot,
+  body.docente-panel-active.docente-logged-in #docente-panel-body {
+    background: #060d1f !important;
+    color: #f1f5f9 !important;
+  }
+
+  /* ── 1. RED UNIVERSAL CONTRA FONDOS BLANCOS/VERDES Y TEXTOS ILEGIBLES ── */
+  /* Excluye únicamente el lienzo real de dibujo de firma (.firma-docente-lienzo) */
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box, .malla-modal) :is(
+    div[style*="background:#fff"],
+    div[style*="background: #fff"],
+    div[style*="background:#f8fafc"],
+    div[style*="background: #f8fafc"],
+    div[style*="background:#f1f5f9"],
+    div[style*="background:#f0fdf4"],
+    div[style*="background:#f2f9f4"],
+    div[style*="background:#ecfdf5"],
+    div[style*="background:#dcfce7"],
+    div[style*="background:#fefce8"],
+    div[style*="background:var(--bg-card)"],
+    div[style*="background:var(--verde-light)"]
+  ):not(.firma-docente-lienzo, .firma-docente-lienzo *) {
+    background: #101e40 !important;
+    color: #f1f5f9 !important;
+    border-color: #2b4a8c !important;
+  }
+
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box, .malla-modal) :is(
+    div[style*="background:#063b17"],
+    div[style*="background: #063b17"],
+    div[style*="background:#166534"],
+    div[style*="background:#15803d"],
+    div[style*="linear-gradient"][style*="#063b17"],
+    div[style*="linear-gradient"][style*="#15803d"]
+  ) {
+    background: linear-gradient(135deg, #0b1633 0%, #17306e 60%, #1d4ed8 100%) !important;
+    border-color: #2563eb !important;
+    border-bottom: 3px solid #16a34a !important;
+    color: #ffffff !important;
+  }
+
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box, .malla-modal) :is(h1, h2, h3, h4, h5) {
+    color: #ffffff !important;
+  }
+
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box, .malla-modal) :is(span, p, label, strong, div, small, td, th, li):is(
+    [style*="color:#063b17"],
+    [style*="color: #063b17"],
+    [style*="color:#166534"],
+    [style*="color:#14532d"],
+    [style*="color:#15803d"],
+    [style*="color:var(--verde-dark)"],
+    [style*="color:#0f172a"],
+    [style*="color:#1e293b"]
+  ):not([style*="background:"], button) {
+    color: #ffffff !important;
+  }
+
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box, .malla-modal) :is(span, p, label, div, small, td, li):is(
+    [style*="color:#334155"],
+    [style*="color:#475569"],
+    [style*="color:#64748b"],
+    [style*="color:var(--text-sec)"]
+  ):not([style*="background:"], button) {
+    color: #cbd5e1 !important;
+  }
+
+  /* Contadores Varones / Mujeres legibles sobre oscuro */
+  body.docente-panel-active.docente-logged-in #docente-panel span[style*="#0284c7"] {
+    color: #38bdf8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(span[style*="#db2777"], strong[style*="#be185d"], span[style*="#be185d"]) {
+    color: #f472b6 !important;
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-panel svg:is([stroke="#15803d"], [stroke="#063b17"]) {
+    stroke: #86efac !important;
+  }
+
+  /* ── 2. SIDEBAR: MODO EXPANDIDO, MODO MINIMIZADO (☰ 72px) Y PANTALLA COMPLETA (− 0px) ── */
+  body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav {
+    background: linear-gradient(180deg, #050a18 0%, #0b1633 55%, #11224d 100%) !important;
+    border-right: 3px solid #16a34a !important;
+    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.45) !important;
+    padding: 14px 10px !important;
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), min-width 0.22s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s ease !important;
+  }
+
+  /* En escritorio (> 900px):
+     - .collapsed (clic en menú hamburguesa ☰) -> Barra minimizada de íconos (76px)
+     - .sidebar-hidden (clic en botón menos −) -> Oculta por completo para pantalla completa */
+  @media screen and (min-width: 901px) {
+    body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav.collapsed:not(.sidebar-hidden) {
+      width: 76px !important;
+      min-width: 76px !important;
+      flex-basis: 76px !important;
+      padding: 12px 8px !important;
+      border-right: 3px solid #16a34a !important;
+      visibility: visible !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav.collapsed:not(.sidebar-hidden) ~ .docente-main-stage {
+      width: calc(100vw - 76px) !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav.collapsed:not(.sidebar-hidden) :is(
+      .docente-sidebar-group-title,
+      .docente-sidebar-item > span,
+      #docente-subir-notas-submenu,
+      #docente-herramientas-submenu,
+      .docente-sidebar-header > div > div,
+      .docente-sidebar-logout-box button > span
+    ) {
+      display: none !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav.collapsed:not(.sidebar-hidden) .docente-sidebar-header {
+      flex-direction: column !important;
+      padding: 8px 4px !important;
+      gap: 8px !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav.collapsed:not(.sidebar-hidden) .docente-sidebar-item {
+      justify-content: center !important;
+      padding: 12px 0 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav.collapsed:not(.sidebar-hidden) .docente-sidebar-logout-box {
+      padding: 8px 4px !important;
+    }
+
+    /* Botón menos (−) en la cabecera del menú -> Desaparece el menú para ver en pantalla completa */
+    body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav.sidebar-hidden {
+      width: 0 !important;
+      min-width: 0 !important;
+      flex-basis: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: hidden !important;
+      visibility: hidden !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav.sidebar-hidden ~ .docente-main-stage {
+      width: 100vw !important;
+    }
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-header .sidebar-close-btn {
+    background: rgba(250, 204, 21, 0.2) !important;
+    border: 1px solid #facc15 !important;
+    color: #fde047 !important;
+    border-radius: 9px !important;
+    width: 32px !important;
+    height: 32px !important;
+    transition: transform 0.14s ease, background 0.15s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-header .sidebar-close-btn:hover {
+    background: #facc15 !important;
+    color: #0f172a !important;
+    transform: scale(1.06);
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-group-title {
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+    color: #86efac !important;
+    margin: 16px 8px 8px !important;
+    padding-bottom: 5px !important;
+    border-bottom: 1px solid rgba(34, 197, 94, 0.35) !important;
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-item {
+    border-radius: 12px !important;
+    padding: 11px 13px !important;
+    margin-bottom: 5px !important;
+    font-size: 0.87rem !important;
+    font-weight: 600 !important;
+    color: #e2e8f0 !important;
+    gap: 10px !important;
+    border-left: 3px solid transparent !important;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-item:hover {
+    background: rgba(34, 197, 94, 0.18) !important;
+    border-left-color: #4ade80 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-item.active {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    border-left: 4px solid #bbf7d0 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 16px rgba(34, 197, 94, 0.42) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .docente-subitem-btn.active {
+    background: rgba(22, 163, 74, 0.28) !important;
+    color: #bbf7d0 !important;
+    border-left: 3px solid #4ade80 !important;
+  }
+
+  /* Barra Superior (#docente-stage-topbar) y botón Hamburguesa */
+  body.docente-panel-active.docente-logged-in:not(.printing-kardex) #docente-stage-topbar {
+    background: linear-gradient(135deg, #070f24 0%, #0f1f4a 55%, #17306e 100%) !important;
+    border-bottom: 3px solid #16a34a !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4) !important;
+    padding: 12px 20px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .docente-sidebar-toggle-btn {
+    background: #122247 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #4ade80 !important;
+    border-radius: 11px !important;
+    width: 42px !important;
+    height: 42px !important;
+    transition: transform 0.14s ease, background 0.15s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .docente-sidebar-toggle-btn:hover {
+    background: #16a34a !important;
+    transform: scale(1.05);
+  }
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar :is(p, .stage-topbar-sub) {
+    color: #bbf7d0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar select {
+    border-radius: 10px !important;
+    border: 1.5px solid #4ade80 !important;
+    background: #081229 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    padding: 8px 12px !important;
+  }
+
+  /* Controles Minimizar Panel (-) Amarillo y Cerrar Sesión (×) Rojo */
+  body.docente-panel-active.docente-logged-in #docente-panel .panel-ventana-controles,
+  body.admin-panel-active.admin-logged-in #admin-panel .panel-ventana-controles {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 7px !important;
+    flex-shrink: 0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .panel-ventana-controles button,
+  body.admin-panel-active.admin-logged-in #admin-panel .panel-ventana-controles button {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0 !important;
+    transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.18s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .panel-ventana-controles button svg,
+  body.admin-panel-active.admin-logged-in #admin-panel .panel-ventana-controles button svg {
+    width: 17px !important;
+    height: 17px !important;
+    stroke-width: 2.6 !important;
+    display: block !important;
+    flex-shrink: 0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .panel-ventana-controles button:not(.panel-ventana-cerrar),
+  body.admin-panel-active.admin-logged-in #admin-panel .panel-ventana-controles button:not(.panel-ventana-cerrar) {
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    border: 1px solid #fde047 !important;
+    color: #0f172a !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 10px rgba(234, 179, 8, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .panel-ventana-controles .panel-ventana-cerrar,
+  body.admin-panel-active.admin-logged-in #admin-panel .panel-ventana-controles .panel-ventana-cerrar {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+    border: 1px solid #fca5a5 !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 10px rgba(185, 28, 28, 0.4) !important;
+  }
+  #panel-academico-retomar {
+    background: linear-gradient(135deg, #0f1f4a 0%, #1d4ed8 100%) !important;
+    border: 2px solid #facc15 !important;
+    color: #ffffff !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  /* ── 3. TARJETAS GENERALES, INPUTS, SELECTS Y BOTONES MODERNOS ── */
+  body.docente-panel-active.docente-logged-in #docente-panel :is(
+    .calif-card,
+    .calif-planilla-wrapper,
+    .doc-admin-card-din,
+    .calif-afiliacion-container,
+    .calif-afiliacion-level-block,
+    .cen-digital-viewer,
+    .cen-digital-paper,
+    .ph-card,
+    .ph-filters,
+    .lreg-toolbar-card,
+    .lreg-sheet,
+    .mosaic-controls-card,
+    .mosaic-manual-box,
+    .memb-toolbar,
+    .memb-stage,
+    .docente-section-block,
+    #docente-comision-horarios-card,
+    .firma-docente-config,
+    .kardex-form-card
+  ) {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    border: 1px solid #284580 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 28px rgba(2, 6, 23, 0.42) !important;
+  }
+
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box, .malla-modal) :is(
+    select,
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    input[type="date"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="url"],
+    textarea,
+    .calif-filter-select,
+    .calif-filter-input
+  ) {
+    background: #081229 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+    min-height: 42px;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box, .malla-modal) :is(select, input, textarea)::placeholder {
+    color: #94a3b8 !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box, .malla-modal) :is(select, input, textarea):focus {
+    outline: none !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box) select option {
+    background: #0d1834 !important;
+    color: #ffffff !important;
+  }
+
+  /* Botones modernos unificados */
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box) :is(.btn-calif, .lreg-btn, .ph-btn, .memb-btn, .btn-submit, .btn-outline-sec, .mosaic-btn-print, .mosaic-btn-pdf) {
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    font-size: 0.88rem !important;
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.15s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box) :is(.btn-calif, .lreg-btn, .ph-btn, .memb-btn, .btn-submit, .mosaic-btn-print, .mosaic-btn-pdf):hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box) :is(.btn-calif-primary, .ph-btn-primary, .ph-btn-blue, .btn-submit) {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1px solid #60a5fa !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box) :is(.btn-calif-finalize, .btn-calif-publish, .calif-subtab-btn.active, .calif-afiliacion-tab-btn.active) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border: 1px solid #4ade80 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box) :is(.btn-calif-print, .btn-calif-pdf, .lreg-btn-print, .mosaic-btn-print, .memb-btn-print, .ph-btn-ghost-white) {
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    border: 1px solid #fde047 !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box) :is(.btn-calif-danger, .btn-calif-borrar-todo, .btn-calif-vaciar-nomina) {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+    border: 1px solid #f87171 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, .calif-modal-box) :is(.btn-calif-secondary, .ph-btn-outline, .btn-outline-sec, .calif-subtab-btn:not(.active), .lreg-btn-pdf, .lreg-btn-reset, .mosaic-btn-pdf, .memb-btn-pdf, .memb-btn-png, .memb-btn-docx) {
+    background: #182e60 !important;
+    border: 1.5px solid #3b5fa8 !important;
+    color: #ffffff !important;
+  }
+
+  /* ── 4. LLENAR NOTAS: PUBLICACIÓN, CRITERIOS, RESUMEN SUPERIOR, OBSERVACIONES Y MÓDULOS ── */
+  /* Tarjetas de Niveles (Técnico Básico, Auxiliar, Medio I/II) */
+  body.docente-panel-active.docente-logged-in #docente-niveles-cards-grid > .calif-card {
+    background: #0d1834 !important;
+    border: 2px solid #2b4a8c !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-niveles-cards-grid > .calif-card > div:nth-child(1) {
+    background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+    border-bottom: 3px solid #16a34a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-niveles-cards-grid > .calif-card > div:nth-child(2) {
+    background: #122247 !important;
+    border-bottom: 1px solid #26417a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-niveles-cards-grid > .calif-card > div:nth-child(2) > span:nth-child(1) { color: #4ade80 !important; }
+  body.docente-panel-active.docente-logged-in #docente-niveles-cards-grid > .calif-card > div:nth-child(2) > span:nth-child(2) { color: #38bdf8 !important; }
+  body.docente-panel-active.docente-logged-in #docente-niveles-cards-grid > .calif-card > div:nth-child(2) > span:nth-child(3) { color: #facc15 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .modulo-preview-item {
+    background: #122247 !important;
+    border: 1.5px solid #2b4a8c !important;
+    border-radius: 12px !important;
+    padding: 10px 12px !important;
+    margin-bottom: 8px !important;
+    transition: transform 0.14s ease, border-color 0.14s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .modulo-preview-item.modulo-par {
+    background: #162952 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .modulo-preview-item:hover {
+    background: #1d366e !important;
+    border-color: #60a5fa !important;
+    transform: translateX(3px);
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .modulo-preview-item strong { color: #ffffff !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .modulo-preview-item strong > span { color: #facc15 !important; }
+
+  /* Selector de Módulos 1–5 en Azul */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tabs-bar-wrap {
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-top: 4px solid #2563eb !important;
+    border-radius: 16px !important;
+    padding: 14px 16px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tabs-header { border-bottom: 1px dashed #3558a3 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tabs-title { color: #ffffff !important; font-weight: 800 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-current-badge {
+    border-color: #3b82f6 !important; color: #ffffff !important; background: #182e60 !important; font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tab-btn {
+    background: #0d1834 !important; border: 1.5px solid #3558a3 !important; border-radius: 12px !important; padding: 11px 14px !important; min-height: 58px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tab-btn:hover {
+    background: #182e60 !important; border-color: #60a5fa !important; transform: translateY(-2px);
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tab-btn .calif-modulo-tab-num { color: #93c5fd !important; font-weight: 800 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tab-btn .calif-modulo-tab-name { color: #ffffff !important; font-weight: 700 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tab-btn.active {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
+    border: 2px solid #facc15 !important;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.48) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tab-btn.active .calif-modulo-tab-num { color: #facc15 !important; }
+
+  /* Banner del Registro + Info Grid */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-sheet-header-banner {
+    background: linear-gradient(135deg, #0b1633 0%, #1e3a8a 60%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-radius: 16px 16px 0 0 !important;
+    border-bottom: 3px solid #16a34a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-sheet-info-grid {
+    background: #122247 !important;
+    border: 1px solid #3558a3 !important;
+    border-left: 4px solid #16a34a !important;
+    border-radius: 12px !important;
+  }
+
+  /* RESUMEN SUPERIOR EQUILIBRADO (Evaluados, Promovidos, Postergados, Pendientes, Promedio) */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-sheet-footer-summary {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+    margin: 12px 16px !important;
+    padding: 14px 18px !important;
+    background: linear-gradient(135deg, #0f1d3d 0%, #142854 100%) !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stats-pills {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill {
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    color: #cbd5e1 !important;
+    padding: 7px 13px !important;
+    border-radius: 11px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill strong {
+    color: #ffffff !important;
+    font-size: 0.92rem !important;
+    margin-left: 3px;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-aprobados {
+    background: rgba(22, 163, 74, 0.18) !important;
+    border-color: #22c55e !important;
+    color: #bbf7d0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-aprobados strong { color: #4ade80 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-reprobados {
+    background: rgba(220, 38, 38, 0.18) !important;
+    border-color: #ef4444 !important;
+    color: #fecaca !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-reprobados strong { color: #f87171 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-pendientes {
+    background: rgba(234, 179, 8, 0.18) !important;
+    border-color: #facc15 !important;
+    color: #fef08a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-pendientes strong { color: #fde047 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-promedio {
+    background: rgba(37, 99, 235, 0.25) !important;
+    border-color: #60a5fa !important;
+    color: #dbeafe !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-promedio strong { color: #facc15 !important; }
+
+  /* PUBLICACIÓN DE ESTE MÓDULO / PUBLICACIÓN DE NOTAS (.boletin-publicacion) */
+  body.docente-panel-active.docente-logged-in #docente-panel .boletin-publicacion {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    margin: 12px 16px !important;
+    padding: 16px 20px !important;
+    background: linear-gradient(135deg, #0f1f45 0%, #152b5e 100%) !important;
+    border: 1.5px solid #3558a3 !important;
+    border-left: 5px solid #16a34a !important;
+    border-radius: 16px !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .boletin-publicacion h4 {
+    margin: 0 0 4px 0 !important;
+    color: #ffffff !important;
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .boletin-publicacion p {
+    margin: 0 !important;
+    color: #cbd5e1 !important;
+    font-size: 0.84rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .boletin-publicacion .boletin-publicacion-estado {
+    background: #081229 !important;
+    border: 1px solid #4ade80 !important;
+    color: #86efac !important;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* EVALUAR CON CRITERIOS (.criterios-panel y tabla .criterios-registro) */
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-panel {
+    margin: 12px 16px !important;
+    padding: 14px 18px !important;
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-interruptores label {
+    color: #ffffff !important;
+    font-size: 0.94rem !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-interruptores input[role="switch"] {
+    background: #334155 !important;
+    border: 1.5px solid #94a3b8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-interruptores input[role="switch"]:checked {
+    background: linear-gradient(135deg, #22c55e 0%, #4ade80 100%) !important;
+    border-color: #86efac !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-panel :is([data-estado-criterios], [data-estado-carga], .criterios-ayuda) {
+    color: #cbd5e1 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-panel button:not(.calif-obs-trigger) {
+    background: #182e60 !important;
+    border: 1px solid #60a5fa !important;
+    color: #ffffff !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro th,
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro td {
+    border-color: #26417a !important;
+    color: #f1f5f9 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro thead th {
+    background: #162d61 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro thead th[data-criterio-cabecera] {
+    background: #1d366e !important;
+    color: #ffffff !important;
+    border-color: #3b5fa8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro tbody tr:nth-child(odd) > td {
+    background: #0d1834 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro tbody tr:nth-child(even) > td {
+    background: #122247 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro tbody tr:hover > td,
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro tbody tr.criterio-fila-activa > td {
+    background: #1c366e !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro .criterio-acciones summary {
+    background: #081229 !important;
+    color: #93c5fd !important;
+    border-color: #3558a3 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro .criterio-acciones > div,
+  body.docente-panel-active.docente-logged-in .criterios-menu {
+    background: #0f1f4a !important;
+    border: 1.5px solid #38bdf8 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in .criterios-menu button {
+    background: #182e60 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-registro .criterios-numeral {
+    color: #4ade80 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .criterios-final-movil {
+    background: #122247 !important;
+    border-color: #3558a3 !important;
+    color: #ffffff !important;
+  }
+
+  /* LISTA DESPLEGABLE DE OBSERVACIÓN Y ESTADOS EN PANTALLA (.calif-obs-trigger, .calif-obs-menu, .boletin-estado-control) */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-obs-trigger {
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+    padding: 5px 8px !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    min-height: 36px !important;
+    cursor: pointer;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-obs-trigger:hover {
+    border-color: #38bdf8 !important;
+    background: #10214a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-badge-obs {
+    border-radius: 7px !important;
+    padding: 3px 8px !important;
+    font-weight: 800 !important;
+    font-size: 0.74rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-badge-obs.calif-obs-aprobado {
+    background: rgba(22, 163, 74, 0.22) !important;
+    color: #86efac !important;
+    border: 1px solid rgba(74, 222, 128, 0.45) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-badge-obs.calif-obs-reprobado {
+    background: rgba(220, 38, 38, 0.24) !important;
+    color: #fca5a5 !important;
+    border: 1px solid rgba(248, 113, 113, 0.45) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-badge-obs.calif-obs-retirado {
+    background: rgba(148, 163, 184, 0.18) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.4) !important;
+  }
+  /* Popover desplegable de Observación */
+  body.docente-panel-active.docente-logged-in .calif-obs-menu {
+    background: #0d1b3e !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    padding: 6px !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65) !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in .calif-obs-menu button {
+    background: transparent !important;
+    color: #f1f5f9 !important;
+    border: none !important;
+    border-radius: 9px !important;
+    padding: 8px 12px !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in .calif-obs-menu button:hover {
+    background: #182e60 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in .calif-obs-menu button[aria-pressed="true"] {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    color: #ffffff !important;
+  }
+
+  /* ── 5. BOLETÍN CENTRALIZADOR: NÚMEROS Y ESTADOS IDÉNTICOS A LLENAR NOTAS ── */
+  body.docente-panel-active.docente-logged-in #docente-panel .boletin-estado-control {
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+    padding: 4px 8px !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .boletin-estado-control:hover {
+    background: #10214a !important;
+    border-color: #38bdf8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .boletin-estado-flecha {
+    color: #93c5fd !important;
+    border-top-color: #93c5fd !important;
+  }
+  /* Números del Boletín Centralizador con estética de casillas modernas como Llenar Notas */
+  body.docente-panel-active.docente-logged-in #docente-panel table[data-navegacion-boletin] :is(.cen-digital-nota-badge, .cen-nota-modulo),
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-table :is(.cen-digital-nota-badge, .cen-nota-modulo) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 52px !important;
+    min-height: 36px !important;
+    padding: 4px 8px !important;
+    background: #081229 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #3b5fa8 !important;
+    border-radius: 9px !important;
+    font-weight: 800 !important;
+    font-size: 0.9rem !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel table[data-navegacion-boletin] :is([data-valor-promedio], .promedio-boletin-input),
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-table td.cen-td-prom {
+    background: rgba(250, 204, 21, 0.16) !important;
+    color: #fde047 !important;
+    border-color: #eab308 !important;
+    font-weight: 900 !important;
+    border-radius: 9px;
+  }
+
+  /* ── 6. VENTANA MODERNA DE IMPRIMIR TODOS LOS BOLETINES (impresion_masiva) ── */
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-modern-card {
+    padding: 24px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 22px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-hero {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 18px !important;
+    padding: 20px 22px !important;
+    background: linear-gradient(135deg, #0b1633 0%, #17306e 60%, #1d4ed8 100%) !important;
+    border: 1px solid #3b82f6 !important;
+    border-bottom: 3px solid #16a34a !important;
+    border-radius: 16px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-kicker {
+    display: inline-block;
+    background: rgba(34, 197, 94, 0.22);
+    border: 1px solid #4ade80;
+    color: #bbf7d0 !important;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-hero h3 {
+    margin: 0 0 6px 0 !important;
+    font-size: 1.3rem !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-hero p {
+    margin: 0 !important;
+    color: #dbeafe !important;
+    font-size: 0.88rem !important;
+    max-width: 620px;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-kpi-box {
+    background: #081229 !important;
+    border: 2px solid #facc15 !important;
+    border-radius: 14px !important;
+    padding: 14px 20px !important;
+    text-align: center !important;
+    min-width: 220px;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-body-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)) !important;
+    gap: 18px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.impresion-masiva-config-panel, .impresion-masiva-levels-panel) {
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 16px !important;
+    padding: 18px 20px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.impresion-masiva-config-panel, .impresion-masiva-levels-panel) h4 {
+    margin: 0 0 14px 0 !important;
+    font-size: 0.96rem !important;
+    color: #93c5fd !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-fields {
+    display: grid !important;
+    gap: 14px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #e2e8f0 !important;
+    margin-bottom: 6px;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-levels-pills {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-level-chip {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    background: #0d1834 !important;
+    border: 1.5px solid #2b4a8c !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-level-chip .chip-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-level-chip strong {
+    display: block;
+    color: #ffffff !important;
+    font-size: 0.88rem;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-level-chip small {
+    color: #94a3b8 !important;
+    font-size: 0.74rem;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-footer-actions {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid #26417a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .impresion-masiva-cta {
+    min-height: 48px !important;
+    padding: 12px 24px !important;
+    font-size: 0.94rem !important;
+  }
+
+  /* ── 7. REORDENAMIENTO INTUITIVO DE BARRAS DE BOTONES (NOTAS, AFILIACIÓN, CENTRALIZADOR) ── */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 14px 16px !important;
+    background: #122247 !important;
+    border: 1px solid #3558a3 !important;
+    border-radius: 14px !important;
+    margin: 12px 16px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar > button[onclick*="cerrarModuloEvaluacionDocente"],
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar > button[onclick*="cerrarPlanillaEvaluacion"] { order: 1 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar > .btn-calif-publish { order: 2 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar > button[onclick*="abrirModalCentralizadorNivel"] {
+    order: 3 !important;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1px solid #60a5fa !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar > .calif-dropdown-wrap { order: 4 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar > .calif-dropdown-wrap > .btn-calif-action-menu {
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    border: 1px solid #fde047 !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar > .btn-calif-vaciar-nomina {
+    order: 10 !important;
+    margin-left: auto !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-menu {
+    background: #0f1f4a !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6) !important;
+    padding: 6px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item { color: #ffffff !important; border-radius: 10px !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item:hover { background: #1b3670 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item strong { color: #ffffff !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item span { color: #cbd5e1 !important; }
+
+  /* Afiliación de Estudiantes + Contadores modernos de Varones y Mujeres */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container { padding: 20px !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container > div:first-child {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    padding-bottom: 18px !important;
+    border-bottom: 2px solid #26417a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container > div:first-child > div:last-child {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 14px !important;
+    padding: 12px 14px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container .btn-calif-subir-excel {
+    order: 1 !important;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border: 1px solid #4ade80 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container button[onclick*="abrirModalImprimirReporteAfiliacion"] {
+    order: 2 !important;
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    border: 1px solid #fde047 !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container button[onclick*="exportarNominaAfiliacionCSV"] {
+    order: 3 !important;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1px solid #60a5fa !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #btn-afiliacion-papelera { order: 4 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container .btn-calif-borrar-todo {
+    order: 10 !important;
+    margin-left: auto !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #resumen-afiliacion-periodo > div {
+    background: linear-gradient(135deg, #122247 0%, #172e60 100%) !important;
+    border: 1.5px solid #3558a3 !important;
+    border-top: 3px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    padding: 14px !important;
+    color: #cbd5e1 !important;
+    box-shadow: 0 4px 16px rgba(2, 6, 23, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #resumen-afiliacion-periodo > div strong {
+    color: #ffffff !important;
+    font-size: 1.65rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container div[style*="border-radius:30px"] {
+    background: #081229 !important;
+    border: 2px solid #38bdf8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #filtro-afiliacion-texto {
+    background: transparent !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  /* Cabecera Boletín Centralizador */
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer > div:first-of-type {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    border-radius: 16px !important;
+    padding: 16px 18px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer > div:first-of-type > div:last-child {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer button[onclick*="cerrarVisorDigitalCentralizador"] {
+    order: 1 !important;
+    background: #182e60 !important;
+    border: 1.5px solid #60a5fa !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer button[onclick*="conmutarEdicionCentralizadorDocente"] { order: 2 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer button[onclick*="imprimirCentralizadorOficial"] {
+    order: 3 !important;
+    margin-left: auto !important;
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    border: 1px solid #fde047 !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer button[onclick*="impresion_masiva"],
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer button[onclick*="abrirModalImpresionMasiva"] {
+    order: 4 !important;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1px solid #60a5fa !important;
+    color: #ffffff !important;
+  }
+
+  /* ── 8. ASISTENCIA: LÍNEAS NÍTIDAS, MIÉRCOLES RESALTADO Y BOTONES/DIÁLOGOS MODERNOS ── */
+  body.docente-panel-active.docente-logged-in #docente-panel .asis {
+    background: #060d1f !important;
+    color: #f1f5f9 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis :is(header, .dia, .filtros, .matriz, .tarjeta) {
+    background: #0d1834 !important;
+    border: 1.5px solid #3558a3 !important;
+    color: #f1f5f9 !important;
+    border-radius: 16px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis > header {
+    background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+    border-bottom: 3px solid #16a34a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis button:not(.marcas-dia button):not([data-color]) {
+    background: #182e60 !important;
+    border: 1.5px solid #3b5fa8 !important;
+    color: #ffffff !important;
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis button.guardar {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #4ade80 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis :is(.imprimir, .pdf) {
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    color: #0f172a !important;
+    border-color: #fde047 !important;
+    font-weight: 800 !important;
+  }
+
+  /* Líneas divisorias claras y diferenciación de semana (Miércoles = Día 1 resaltado; Jue/Vie/Sáb diferenciados) */
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz th,
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz td {
+    border: 1px solid #2d4c8f !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz thead th {
+    background: #162d61 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tbody tr:nth-child(odd) td {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tbody tr:nth-child(even) td {
+    background: #122247 !important;
+    color: #f1f5f9 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tbody tr:hover td {
+    background: #1c366e !important;
+  }
+  /* Jueves, Viernes y Sábado */
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz thead th:is(.dia-jue-sab, [data-dia="4"], [data-dia="5"], [data-dia="6"]) {
+    background: #1c3878 !important;
+    color: #dbeafe !important;
+  }
+  /* MIÉRCOLES (Inicio de semana académica: Miércoles a Sábado) fuertemente resaltado */
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz :is(th, td).inicio-semana,
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz :is(th, td)[data-dia="3"] {
+    border-left: 3.5px solid #22c55e !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz thead th:is(.dia-miercoles, [data-dia="3"]) {
+    background: linear-gradient(180deg, #14532d 0%, #166534 100%) !important;
+    color: #fde047 !important;
+    font-weight: 900 !important;
+    box-shadow: inset 0 -2px 0 #facc15;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tbody td.dia-miercoles {
+    background-image: linear-gradient(rgba(34, 197, 94, 0.08), rgba(34, 197, 94, 0.08)) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz thead th.fecha-activa {
+    background: linear-gradient(180deg, #1d4ed8 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    outline: 2px solid #facc15 !important;
+    outline-offset: -2px;
+  }
+
+  /* ── 9. LISTA DE ESTUDIANTES REGISTRADOS (Incluir Género, Observación, Resumen Inferior) ── */
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.lreg-toggle-bar, .lreg-switch-label) {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-cell-select {
+    background: #081229 !important;
+    color: #e2e8f0 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 9px !important;
+    font-weight: 800 !important;
+    padding: 5px 8px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-cell-select.promovido {
+    background: rgba(22, 163, 74, 0.2) !important;
+    color: #86efac !important;
+    border-color: #22c55e !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-cell-select.postergado {
+    background: rgba(220, 38, 38, 0.22) !important;
+    color: #fca5a5 !important;
+    border-color: #ef4444 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-cell-select.observacion {
+    background: rgba(56, 189, 248, 0.16) !important;
+    color: #bae6fd !important;
+    border-color: #38bdf8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.lreg-obs-btn, .lreg-obs-empty) {
+    background: #122247 !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #3558a3 !important;
+    border-radius: 9px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-summary-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+    gap: 12px !important;
+    margin-top: 16px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill {
+    background: linear-gradient(135deg, #122247 0%, #172e60 100%) !important;
+    border: 1.5px solid #3558a3 !important;
+    border-top: 3px solid #22c55e !important;
+    border-radius: 14px !important;
+    padding: 12px 14px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill span {
+    color: #cbd5e1 !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill strong {
+    color: #ffffff !important;
+    font-size: 1.25rem !important;
+  }
+
+  /* ── 10. MOSAICO, MEMBRETADO Y HERRAMIENTAS: CONTROLES + PREVISUALIZACIÓN EN MODO OSCURO ── */
+  /* (Al imprimir o exportar PDF/PNG/Word usan su iframe/canvas aislado en blanco normal) */
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.mosaic-preview-stage, .memb-stage, .ph-sheet-stage) {
+    background: #071026 !important;
+    border: 1.5px solid #26417a !important;
+    border-radius: 18px !important;
+    padding: 20px !important;
+  }
+
+  /* Controles de Papel (Carta / Oficio), Diseño y Orientación */
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.memb-design-group, .memb-orient-group) {
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.memb-design-btn, .memb-orient-btn) {
+    background: transparent !important;
+    color: #cbd5e1 !important;
+    border: none !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+    padding: 8px 14px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.memb-design-btn.active, .memb-orient-btn.active) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.mosaic-paper-option, .memb-paper-btn, .mosaic-mode-btn) {
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.mosaic-paper-option, .memb-paper-btn) strong {
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.mosaic-paper-option, .memb-paper-btn) span {
+    color: #cbd5e1 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-paper-btn svg {
+    stroke: #93c5fd !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.mosaic-paper-option.active, .memb-paper-btn.active, .mosaic-mode-btn.active) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #facc15 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.mosaic-paper-option.active, .memb-paper-btn.active) :is(strong, span) {
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-paper-btn.active svg {
+    stroke: #fde047 !important;
+  }
+
+  /* Interruptores modernos para Marca de agua, Marco académico y Líneas guía (.memb-switch-lbl) */
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-switch-lbl {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 8px 14px !important;
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 999px !important;
+    color: #e2e8f0 !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-switch-lbl input[type="checkbox"] {
+    appearance: none !important;
+    width: 38px !important;
+    height: 22px !important;
+    border-radius: 999px !important;
+    background: #334155 !important;
+    position: relative !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    transition: background 0.18s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-switch-lbl input[type="checkbox"]::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-switch-lbl input[type="checkbox"]:checked {
+    background: #22c55e !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-switch-lbl input[type="checkbox"]:checked::before {
+    transform: translateX(16px);
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-switch-lbl:has(input:checked) {
+    background: rgba(22, 163, 74, 0.22) !important;
+    border-color: #4ade80 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.18) !important;
+  }
+
+  /* Hoja de previsualización de MEMBRETADO en modo oscuro (Lema en blanco nítido) */
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-sheet {
+    background: #0d1834 !important;
+    color: #ffffff !important;
+    border: 1px solid #3558a3 !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-sheet :is(
+    .memb-head-min, .memb-head-cea, .memb-head-name, .memb-head-sub, .memb-head-sie,
+    .memb-d2-kicker, .memb-d2-title, .memb-d2-sub, .memb-d2-loc,
+    .memb-foot-line1, .memb-foot-line2
+  ) {
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-sheet :is(.memb-head-sub, .memb-d2-sub) {
+    color: #ffffff !important;
+    opacity: 0.95 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .memb-sheet .memb-frame {
+    border-color: rgba(147, 197, 253, 0.45) !important;
+  }
+
+  /* Hoja de previsualización de MOSAICO en modo oscuro */
+  body.docente-panel-active.docente-logged-in #docente-panel .mosaic-sheet {
+    background: #0d1834 !important;
+    color: #ffffff !important;
+    border: 1px solid #3558a3 !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .mosaic-sheet :is(.mosaic-sheet-centro, .mosaic-sheet-title, .mosaic-sheet-nivel, .mosaic-sheet-meta, .mosaic-sheet-page-info, .mosaic-card-name, .mosaic-sheet-footer) {
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .mosaic-sheet .mosaic-card {
+    background: #122247 !important;
+    border-color: #3b5fa8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .mosaic-sheet .mosaic-card-header {
+    background: #182e60 !important;
+    border-bottom-color: #3b5fa8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .mosaic-sheet .mosaic-card-photo-area {
+    background: #081229 !important;
+    border-color: #60a5fa !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .mosaic-sheet .mosaic-card-4x4-label {
+    color: #93c5fd !important;
+  }
+
+  /* HERRAMIENTAS DOCENTES: Checks modernos de Días/Meses, Badges M1–M5 y Previsualización Oscura (.ph-sheet) */
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-chip-group {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 14px !important;
+    border-radius: 999px !important;
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    color: #cbd5e1 !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.15s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-chip input[type="checkbox"] {
+    accent-color: #facc15 !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-height: 16px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-chip:is(.checked, :has(input:checked)) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #4ade80 !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 12px rgba(22, 163, 74, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-fecha-larga {
+    background: #081229 !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 10px !important;
+    color: #ffffff !important;
+    min-height: 42px !important;
+    padding: 8px 12px !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-badge {
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-badge-blue {
+    background: rgba(37, 99, 235, 0.28) !important;
+    border: 1px solid #60a5fa !important;
+    color: #dbeafe !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-badge-green {
+    background: rgba(22, 163, 74, 0.24) !important;
+    border: 1px solid #4ade80 !important;
+    color: #bbf7d0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-badge-red {
+    background: rgba(220, 38, 38, 0.24) !important;
+    border: 1px solid #f87171 !important;
+    color: #fecaca !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-badge-amber {
+    background: rgba(234, 179, 8, 0.22) !important;
+    border: 1px solid #facc15 !important;
+    color: #fef08a !important;
+  }
+
+  /* Hoja de previsualización de HERRAMIENTAS DOCENTES (.ph-sheet: Citaciones, Planilla, Asistencia, Acta) en Modo Oscuro */
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-sheet {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-sheet * {
+    color: #f1f5f9 !important;
+    border-color: #2d4c8f !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-sheet :is(.ph-sheet-meta, .calif-print-meta-grid, .calif-print-meta-grid > div) {
+    background: #122247 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-sheet :is(th, .ph-sheet-doc-title) {
+    background: #162d61 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-sheet tbody tr:nth-child(odd) td {
+    background: #0d1834 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-sheet tbody tr:nth-child(even) td {
+    background: #122247 !important;
+  }
+
+  /* ── 11. PERFIL, SEGURIDAD, FIRMA DIGITAL, KÁRDEX, MALLA, DOCUMENTOS Y HORARIOS ── */
+  /* Usuario y Contraseña / Seguridad (.calif-cuenta-secciones) */
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #modal-docente-seguridad) .calif-cuenta-secciones form {
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 16px !important;
+    padding: 18px 20px !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #modal-docente-seguridad) .calif-cuenta-secciones h4 {
+    color: #93c5fd !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    border-bottom: 1px solid #284580 !important;
+    padding-bottom: 8px !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #modal-docente-seguridad) .calif-cuenta-campo label {
+    color: #ffffff !important;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #modal-docente-seguridad) .calif-cuenta-campo small {
+    color: #cbd5e1 !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #modal-docente-seguridad) .calif-cuenta-estado {
+    color: #86efac !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #modal-docente-seguridad) .calif-cuenta-estado[data-error="true"] {
+    color: #fca5a5 !important;
+  }
+
+  /* Firma Digital: Previsualización en modo oscuro en pantalla; Lienzo de dibujo en blanco normal */
+  body.docente-panel-active.docente-logged-in #docente-panel .firma-docente-config {
+    padding: 24px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .firma-docente-config label {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .firma-docente-config [data-vista-firma]:not([hidden]) {
+    background: #081229 !important;
+    border: 2px dashed #38bdf8 !important;
+    border-radius: 14px !important;
+    padding: 14px !important;
+    filter: invert(1) hue-rotate(180deg) brightness(1.35);
+  }
+  /* Al dibujar la firma dentro del diálogo, el lienzo conserva papel blanco normal */
+  .firma-docente-dialogo .firma-docente-lienzo,
+  .firma-docente-dialogo canvas {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    filter: none !important;
+  }
+
+  /* Mi Kárdex (#form-kardex-docente) */
+  body.docente-panel-active.docente-logged-in #docente-panel .kardex-section-title {
+    background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid #16a34a !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .kardex-section-title span {
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .kardex-subsection-title {
+    background: #182e60 !important;
+    color: #93c5fd !important;
+    border-left: 4px solid #22c55e !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    font-weight: 800 !important;
+    margin: 14px 0 10px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #form-kardex-docente .form-group label {
+    color: #e2e8f0 !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .kardex-foto-card-wrapper {
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 14px !important;
+    padding: 12px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .kardex-foto-header-label {
+    color: #93c5fd !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .kardex-foto-box {
+    background: #081229 !important;
+    border: 2px dashed #38bdf8 !important;
+    border-radius: 12px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .kardex-foto-txt-main { color: #ffffff !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .kardex-foto-txt-sub { color: #94a3b8 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .btn-kardex-foto-upload {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 9px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .btn-kardex-foto-remove {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 9px !important;
+  }
+
+  /* Documentos por Niveles (.calif-docs-nivel-table) y Malla */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-docs-nivel-table thead tr,
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-docs-nivel-table thead th {
+    background: #162d61 !important;
+    color: #ffffff !important;
+    border-color: #2b4785 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-docs-nivel-table tbody tr[style*="#fefce8"] td {
+    background: #182e60 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-docs-nivel-table a {
+    color: #38bdf8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-docs-nivel-table td button[style*="background:none"] {
+    background: #182e60 !important;
+    border: 1px solid #3558a3 !important;
+    border-radius: 8px !important;
+    padding: 7px 10px !important;
+    margin: 0 2px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel [data-nivel-malla-docente] span[style*="#dcfce7"] {
+    background: #1e3a8a !important;
+    color: #fde047 !important;
+    border-color: #3b82f6 !important;
+  }
+
+  /* Gestión de Horarios (#docente-horario-matriz-container) */
+  body.docente-panel-active.docente-logged-in #docente-panel #docente-horario-matriz-container {
+    background: #0a1530 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #docente-horario-matriz-container table {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  /* ── 12. TABLAS GENERALES EN AZUL PROFUNDO ── */
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-table-responsive, .calif-afiliacion-table-wrap, .lreg-table-scroll, .ph-table-wrap) {
+    background: #0d1834 !important;
+    border: 1px solid #3558a3 !important;
+    border-radius: 14px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-eval-table, .cen-digital-table, .calif-afiliacion-table, .lreg-web-table, .ph-table) thead th {
+    background: #162d61 !important;
+    color: #ffffff !important;
+    border-color: #2b4785 !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-eval-table, .cen-digital-table, .calif-afiliacion-table, .lreg-web-table, .ph-table) tbody tr:nth-child(odd) td {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    border-color: #1f3668 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-eval-table, .cen-digital-table, .calif-afiliacion-table, .lreg-web-table, .ph-table) tbody tr:nth-child(even) td {
+    background: #122247 !important;
+    color: #f1f5f9 !important;
+    border-color: #1f3668 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-eval-table, .cen-digital-table, .calif-afiliacion-table, .lreg-web-table, .ph-table) tbody tr:hover td {
+    background: #1b3670 !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-input-nota, .criterio-nota, .criterio-promedio-input, .cen-digital-nota-input) {
+    background: #081229 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #3b5fa8 !important;
+    border-radius: 9px !important;
+    min-height: 36px;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-input-nota, .criterio-nota, .criterio-promedio-input, .cen-digital-nota-input):focus {
+    border-color: #facc15 !important;
+    background: #0f214a !important;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.3) !important;
+  }
+
+  /* ── 13. TODAS LAS VENTANAS EMERGENTES, DIÁLOGOS DE CAMBIOS SIN GUARDAR E INSTALACIÓN ── */
+  body.docente-panel-active.docente-logged-in :is(
+    .calif-modal-box,
+    .centralizador-modal-box,
+    .malla-modal,
+    #modal-docente-seguridad .modal-edit-live-content,
+    dialog[open],
+    .calif-dialogo-salida,
+    .cea-dialogo-institucional,
+    .criterios-dialog,
+    .doc-default-dialog
+  ),
+  .modulos-notas-dialogo,
+  .selector-notas-dialogo,
+  .firma-docente-dialogo,
+  .notas-movil-pdf-alcance,
+  #panel-local-bar[open] {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-top: 5px solid #16a34a !important;
+    border-radius: 20px !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7) !important;
+    animation: docModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  body.docente-panel-active.docente-logged-in :is(.calif-modal-header, .centralizador-modal-header, .malla-modal-header) {
+    background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+    border-bottom: 3px solid #16a34a !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(.calif-modal-body, .centralizador-modal-body, .malla-modal-body) {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(.calif-modal-footer, .centralizador-modal-footer) {
+    background: #09132b !important;
+    border-top: 1px solid #26417a !important;
+  }
+
+  /* Botones dentro de diálogos nativos (Guardar cambios / Continuar sin guardar / Cancelar / Instalación) */
+  body.docente-panel-active.docente-logged-in :is(dialog, .calif-dialogo-salida, .cea-dialogo-institucional, .criterios-dialog) :is(h3, h4, label, strong),
+  #panel-local-bar h3 {
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(dialog, .calif-dialogo-salida, .cea-dialogo-institucional, .criterios-dialog) p,
+  #panel-local-bar :is(p, output) {
+    color: #cbd5e1 !important;
+  }
+  #panel-local-bar .panel-local-institucion {
+    color: #86efac !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(dialog, .calif-dialogo-salida, .cea-dialogo-institucional, .criterios-dialog) button,
+  #panel-local-bar button {
+    background: #182e60 !important;
+    border: 1.5px solid #3b5fa8 !important;
+    color: #ffffff !important;
+    border-radius: 11px !important;
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+    font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(
+    dialog button[value="confirmar"],
+    dialog button[type="submit"],
+    .calif-salida-acciones button:first-child,
+    .cea-dialogo-institucional [data-salida="guardar"],
+    .asis .opciones div button:first-child
+  ),
+  .modulos-notas-dialogo [data-confirmar],
+  .firma-docente-dialogo [data-confirmar],
+  .notas-pdf-opciones [data-pdf-todos],
+  .selector-notas-lista button[aria-selected=true],
+  #panel-local-bar :is([data-instalar], [data-sync], [data-abrir-app]) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #4ade80 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in .asis .opciones div button:nth-child(2):not(:last-child) {
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    border-color: #fde047 !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+  }
+  .notas-pdf-opciones [data-pdf-actual] {
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    color: #0f172a !important;
+    border-color: #fde047 !important;
+  }
+  #panel-sync-estado:not(:empty),
+  #panel-instalacion-completa {
+    background: linear-gradient(135deg, #0f1f4a 0%, #1d4ed8 100%) !important;
+    border: 1.5px solid #4ade80 !important;
+    color: #ffffff !important;
+    border-radius: 14px !important;
+  }
+
+  /* ── 14. APP MÓVIL NATIVA ANDROID / iOS (<= 900px) ── */
+  @media screen and (max-width: 900px) {
+    body.docente-panel-active.docente-logged-in {
+      background: #060d1f !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.docente-panel-active.docente-logged-in:not(.printing-kardex) #docente-stage-topbar {
+      background: linear-gradient(135deg, #070f24 0%, #0f1f4a 55%, #17306e 100%) !important;
+      border-bottom: 3px solid #16a34a !important;
+      padding: 10px 12px !important;
+      border-radius: 0 0 20px 20px !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+    }
+    body.docente-panel-active.docente-logged-in .academic-drawer-panel {
+      background: linear-gradient(180deg, #050a18 0%, #0b1633 55%, #11224d 100%) !important;
+      color: #f8fafc !important;
+      border-right: 3px solid #16a34a !important;
+      border-radius: 0 22px 22px 0 !important;
+      box-shadow: 14px 0 40px rgba(0, 0, 0, 0.65) !important;
+    }
+    body.docente-panel-active.docente-logged-in .academic-drawer-header {
+      background: linear-gradient(135deg, #070f24 0%, #11224d 60%, #1d4ed8 100%) !important;
+      border-bottom: 3px solid #eab308 !important;
+    }
+    body.docente-panel-active.docente-logged-in .academic-drawer-subtitle,
+    body.docente-panel-active.docente-logged-in .academic-drawer-group-title {
+      color: #86efac !important;
+    }
+    body.docente-panel-active.docente-logged-in .academic-drawer-body .academic-drawer-item {
+      border-radius: 12px !important;
+      min-height: 46px !important;
+      margin: 3px 8px !important;
+      color: #e2e8f0 !important;
+    }
+    body.docente-panel-active.docente-logged-in .academic-drawer-body .academic-drawer-item.active {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      border-left: 4px solid #bbf7d0 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35) !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .panel-ventana-controles button {
+      min-height: 42px !important;
+      width: 42px !important;
+      padding: 0 !important;
+      border-radius: 12px !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .calif-mobile-grade-card {
+      background: #0d1834 !important;
+      border: 1.5px solid #3558a3 !important;
+      color: #f1f5f9 !important;
+      border-radius: 18px !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-actions-bar, .lreg-actions, .ph-actions, .mosaic-actions-group, .memb-actions),
+    body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-container > div:first-child > div:last-child,
+    body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer > div:first-of-type > div:last-child {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel :is(.btn-calif-vaciar-nomina, .btn-calif-borrar-todo),
+    body.docente-panel-active.docente-logged-in #docente-panel .cen-digital-viewer button[onclick*="imprimirCentralizadorOficial"] {
+      margin-left: 0 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel :is(.btn-calif-vaciar-nomina, .btn-calif-borrar-todo) {
+      grid-column: 1 / -1 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-actions-bar, .lreg-actions, .ph-actions, .mosaic-actions-group, .memb-actions) :is(button, .btn-calif, .lreg-btn, .ph-btn, .memb-btn) {
+      min-height: 48px !important;
+      border-radius: 14px !important;
+      width: 100% !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel :is(.calif-input-nota, .criterio-nota, .criterio-promedio-input, .cen-digital-nota-input) {
+      min-height: 46px !important;
+      font-size: 17px !important;
+      border-radius: 12px !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-stage-topbar .selector-notas-boton {
+      border-radius: 12px !important;
+      border: 1.5px solid #facc15 !important;
+      background: #081229 !important;
+      color: #ffffff !important;
+      min-height: 42px !important;
+    }
+  }
+
+  /* ========================================================
+     12. REDISEÑO INTUITIVO (LLENAR NOTAS, ASISTENCIA, BOLETÍN,
+         MODALES MODERNOS, INTERRUPTORES VERDE CLARO Y MICROANIMACIONES)
+     ======================================================== */
+
+  /* ── A. INTERRUPTORES VERDE CLARO ALTAMENTE VISIBLES SOBRE AZUL MARINO ── */
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-switch {
+    min-width: 46px !important;
+    width: 46px !important;
+    height: 26px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-slider {
+    background: #334155 !important;
+    border: 1.5px solid #94a3b8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-switch input:checked + .lreg-slider,
+  body.docente-panel-active.docente-logged-in #docente-panel input[role="switch"]:checked {
+    background: linear-gradient(135deg, #22c55e 0%, #4ade80 100%) !important;
+    border-color: #86efac !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel input[role="switch"] {
+    background: #334155 !important;
+    border: 1.5px solid #94a3b8 !important;
+  }
+
+  /* ── B. LLENAR NOTAS SIMPLIFICADO PARA FÁCIL LECTURA ── */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar--simplified {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 12px 16px !important;
+    background: #0d1834 !important;
+    border: 1.5px solid #2d4c8f !important;
+    border-radius: 14px !important;
+    margin-bottom: 12px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar--simplified > .calif-dropdown-wrap {
+    margin-left: 0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-actions-bar--simplified .btn-calif {
+    min-height: 42px !important;
+    padding: 9px 15px !important;
+    border-radius: 11px !important;
+    font-size: 0.86rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-menu {
+    background: #0d1834 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 44px rgba(2, 6, 23, 0.65) !important;
+    padding: 6px !important;
+    min-width: 250px !important;
+    transform-origin: top left !important;
+    animation: califDropdownPop 0.16s cubic-bezier(0.23, 1, 0.32, 1) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item {
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+    color: #f1f5f9 !important;
+    background: transparent !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item strong {
+    color: #ffffff !important;
+    font-size: 0.86rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item span {
+    color: #94a3b8 !important;
+    display: block !important;
+    font-size: 0.74rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item:hover {
+    background: #182e60 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-dropdown-item.btn-calif-vaciar-nomina {
+    color: #fca5a5 !important;
+    border-top: 1px solid #2d4c8f !important;
+    margin-top: 4px !important;
+    padding-top: 10px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-sheet-info-compact {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+    gap: 8px 14px !important;
+    background: #0b1630 !important;
+    border: 1px solid #254078 !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+    margin: 0 0 10px 0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-sheet-info-compact .calif-meta-item {
+    background: transparent !important;
+    border: none !important;
+    padding: 2px 4px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-sheet-paralelos-compact {
+    background: #0d1834 !important;
+    border: 1px solid #2d4c8f !important;
+    border-radius: 12px !important;
+    padding: 8px 14px !important;
+    margin: 0 0 12px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-paralelos-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-paralelos-label {
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    color: #93c5fd !important;
+    text-transform: uppercase !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-paralelos-pills-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-paralelo-add-mini {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    background: #182e60 !important;
+    border: 1.5px dashed #60a5fa !important;
+    color: #93c5fd !important;
+    font-weight: 800 !important;
+    font-size: 1rem !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-course-inline {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-course-inline label {
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    color: #93c5fd !important;
+    margin: 0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-modulo-tabs-clean .calif-modulo-tab-btn.active {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    border-color: #86efac !important;
+    box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-readonly {
+    background: #0b1630 !important;
+    border: 1px solid #254078 !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+    margin-bottom: 12px !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px 14px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-inline-controls {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-left: auto !important;
+    flex-wrap: wrap !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-inline-controls .criterios-panel,
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-inline-controls .boletin-pub-bar {
+    margin: 0 !important;
+    padding: 4px 10px !important;
+    background: rgba(15, 31, 74, 0.85) !important;
+    border: 1px solid #3558a3 !important;
+    border-radius: 10px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-readonly .calif-stats-pills {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px 14px !important;
+    align-items: center !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-readonly .calif-stat-pill {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 2px 10px 2px 0 !important;
+    border-right: 1px solid #254078 !important;
+    color: #cbd5e1 !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-readonly .calif-stat-pill:last-child {
+    border-right: none !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-readonly .calif-stat-pill strong {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    margin-left: 3px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-readonly .calif-stat-pill.pill-aprobados strong { color: #4ade80 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-readonly .calif-stat-pill.pill-reprobados strong { color: #f87171 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-summary-readonly .calif-stat-pill.pill-pendientes strong { color: #facc15 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-empty-roster-actions {
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+    border-top: 1px dashed #3558a3 !important;
+  }
+
+  /* ── C. ASISTENCIA: LLAMADO RÁPIDO CON SEGMENTED PILLS, SOLO MÓVIL PARA CONTEOS/LOTE Y ALTO CONTRASTE ── */
+  @media (min-width: 901px) {
+    body.docente-panel-active.docente-logged-in #docente-panel .asis > .conteos,
+    body.docente-panel-active.docente-logged-in #docente-panel .asis > .lote {
+      display: none !important;
+    }
+  }
+  @media (max-width: 900px) {
+    body.docente-panel-active.docente-logged-in #docente-panel .asis > .conteos {
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      border-radius: 14px !important;
+      padding: 8px !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis > .conteos span:not([data-color]) {
+      background: #162b5c !important;
+      color: #e2e8f0 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis > .lote {
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      border-radius: 14px !important;
+      padding: 8px !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno {
+      background: #0d1834 !important;
+      border: 1.5px solid #2d4c8f !important;
+      border-radius: 14px !important;
+      color: #f8fafc !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno:nth-child(even) {
+      background: #122247 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno strong,
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno span {
+      color: #ffffff !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno[data-estado="P"] {
+      background: rgba(22, 163, 74, 0.24) !important;
+      border-color: #22c55e !important;
+      box-shadow: inset 4px 0 0 #4ade80 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno[data-estado="A"] {
+      background: rgba(217, 119, 6, 0.25) !important;
+      border-color: #f59e0b !important;
+      box-shadow: inset 4px 0 0 #fbbf24 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno[data-estado="F"] {
+      background: rgba(220, 38, 38, 0.28) !important;
+      border-color: #ef4444 !important;
+      box-shadow: inset 4px 0 0 #f87171 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno[data-estado="L"] {
+      background: rgba(2, 132, 199, 0.26) !important;
+      border-color: #0ea5e9 !important;
+      box-shadow: inset 4px 0 0 #38bdf8 !important;
+    }
+    body.docente-panel-active.docente-logged-in #docente-panel .asis .alumno button:not([data-color="P"]):not([data-color="A"]):not([data-color="F"]):not([data-color="L"]) {
+      background: #162b5c !important;
+      border: 1px solid #3558a3 !important;
+      color: #e2e8f0 !important;
+    }
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .lote-titulo {
+    color: #93c5fd !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .marcas-dia {
+    background: #081229 !important;
+    border: 1.5px solid #2d4c8f !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .marcas-dia button:not([data-color="P"]):not([data-color="A"]):not([data-color="F"]):not([data-color="L"]) {
+    background: #162b5c !important;
+    color: #cbd5e1 !important;
+    border: 1px solid #3558a3 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .marcas-dia button[data-color="P"] {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    border-color: #86efac !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 10px rgba(34, 197, 94, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tbody tr:nth-child(odd) td:first-child,
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tbody tr:nth-child(odd) td:nth-child(2) {
+    background: #0d1834 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tbody tr:nth-child(even) td:first-child,
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tbody tr:nth-child(even) td:nth-child(2) {
+    background: #122247 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tr[data-estado="P"] td:nth-child(2) {
+    box-shadow: inset 4px 0 0 #22c55e !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tr[data-estado="A"] td:nth-child(2) {
+    box-shadow: inset 4px 0 0 #f59e0b !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tr[data-estado="F"] td:nth-child(2) {
+    box-shadow: inset 4px 0 0 #ef4444 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .asis .matriz tr[data-estado="L"] td:nth-child(2) {
+    box-shadow: inset 4px 0 0 #0ea5e9 !important;
+  }
+
+  /* ── D. BOLETÍN CENTRALIZADOR MODERNO UNIFICADO ── */
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-top-banner {
+    background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+    border: 1.5px solid #3b82f6 !important;
+    border-bottom: 3px solid #22c55e !important;
+    border-radius: 16px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 14px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-top-banner-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-top-banner-info h3 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: 1.15rem !important;
+    font-weight: 800 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-top-badge {
+    background: rgba(15, 23, 42, 0.45) !important;
+    color: #e0f2fe !important;
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(147, 197, 253, 0.4) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-top-actions {
+    display: flex !important;
+    gap: 8px !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-filters-card,
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-matrix-card {
+    background: #0d1834 !important;
+    border: 1.5px solid #2d4c8f !important;
+    border-radius: 16px !important;
+    padding: 14px 18px !important;
+    margin-bottom: 14px !important;
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.32) !important;
+    overflow-x: auto !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-filters-card {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+    gap: 12px !important;
+    align-items: end !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .cen-matrix-title {
+    margin: 0 !important;
+    color: #f8fafc !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .btn-cen-imprimir-todos {
+    background: #182e60 !important;
+    border: 1.5px solid #60a5fa !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+  }
+
+  /* ── E. VENTANAS EMERGENTES / MODALES (AFILIACIÓN, CONCILIACIÓN, CONFIRMACIÓN) ── */
+  body.docente-panel-active.docente-logged-in :is(
+    .modal-edit-live,
+    .modal-edit-live-overlay,
+    .calif-modal-confirm-overlay,
+    #modal-opciones-borrado-afiliacion
+  ) {
+    background: rgba(3, 8, 22, 0.78) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(
+    .modal-edit-live-content,
+    .modal-edit-live-card,
+    .modal-edit-live-box,
+    .calif-modal-confirm-card,
+    #modal-opciones-borrado-afiliacion > div
+  ) {
+    background: #0d1834 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 18px !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72) !important;
+    animation: docModalPop 0.22s cubic-bezier(0.23, 1, 0.32, 1) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(
+    .modal-edit-live-content,
+    .calif-modal-confirm-card,
+    #modal-opciones-borrado-afiliacion > div
+  ) :is(h2, h3, h4, strong, label) {
+    color: #f8fafc !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(
+    .modal-edit-live-content,
+    .calif-modal-confirm-card,
+    #modal-opciones-borrado-afiliacion > div
+  ) :is(p, span, small) {
+    color: #cbd5e1 !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(
+    .modal-edit-live-content,
+    .calif-modal-confirm-card,
+    #modal-opciones-borrado-afiliacion > div
+  ) :is(.calif-modal-confirm-body, .calif-modal-confirm-actions, div[style*="background:#f8fafc"], div[style*="background:#ffffff"]) {
+    background: #0d1834 !important;
+    border-color: #2d4c8f !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(.modal-edit-live-content, .calif-modal-confirm-card) :is(input, select, textarea) {
+    background: #081229 !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+  }
+  body.docente-panel-active.docente-logged-in .calif-modal-confirm-header.institutional {
+    background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 100%) !important;
+    border-bottom: 2px solid #22c55e !important;
+  }
+  body.docente-panel-active.docente-logged-in .btn-calif-confirm-primary {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    border-color: #86efac !important;
+  }
+
+  /* ── F. MICROANIMACIONES TÁCTILES (EMIL DESIGN ENGINEERING) ── */
+  @keyframes califDropdownPop {
+    from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(button, .btn-calif, .docente-sidebar-item, .calif-modulo-tab-btn, .calif-paralelo-pill, .asis .marcas-dia button, .asis .alumno button) {
+    transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.16s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(button, .btn-calif, .calif-modulo-tab-btn, .calif-paralelo-pill, .asis .marcas-dia button, .asis .alumno button):active:not(:disabled) {
+    transform: scale(0.97) !important;
+  }
+  /* ── G. BARRA SUPERIOR IMPRIMIR/GUARDAR/PDF VOLUMÉTRICA, SELECTORES Y AFILIACIÓN EN TARJETAS POR FILA ── */
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .panel-ventana-controles {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar :is(.panel-ventana-minimizar, .panel-ventana-cerrar) {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 8px rgba(2, 6, 23, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .panel-ventana-minimizar {
+    background: #1e3a8a !important;
+    border: 1.5px solid #60a5fa !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .panel-ventana-cerrar {
+    background: #b91c1c !important;
+    border: 1.5px solid #fca5a5 !important;
+    color: #ffffff !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-acciones-barra-superior {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-info-acciones {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    margin-right: auto !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-topbar-selects {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-topbar-select {
+    background: #081229 !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #3b82f6 !important;
+    border-radius: 10px !important;
+    padding: 7px 11px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    min-height: 38px !important;
+    min-width: 0 !important;
+    max-width: 210px !important;
+    text-overflow: ellipsis !important;
+    box-shadow: inset 0 1px 2px rgba(2, 6, 23, 0.45) !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) :is(.btn-topbar-guardar, .calif-guardar-destacado, .btn-topbar-imprimir, .btn-topbar-pdf),
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.btn-calif, .lreg-btn, .ph-btn, .btn-afi-card-edit) {
+    min-height: 39px !important;
+    padding: 7px 15px !important;
+    border-radius: 11px !important;
+    font-size: 0.84rem !important;
+    font-weight: 800 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(2, 6, 23, 0.36) !important;
+    transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.18s ease, filter 0.18s ease !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) :is(.btn-topbar-guardar, .calif-guardar-destacado) {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    border: 1.5px solid #86efac !important;
+    color: #ffffff !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) .btn-topbar-imprimir {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1.5px solid #93c5fd !important;
+    color: #ffffff !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) .btn-topbar-pdf {
+    background: linear-gradient(135deg, #13254b 0%, #0b1633 100%) !important;
+    border: 1.5px solid #facc15 !important;
+    color: #fde047 !important;
+    box-shadow: inset 0 1px 0 rgba(250, 204, 21, 0.22), 0 4px 12px rgba(2, 6, 23, 0.4) !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) :is(.btn-topbar-guardar, .calif-guardar-destacado, .btn-topbar-imprimir, .btn-topbar-pdf):active,
+  body.docente-panel-active.docente-logged-in #docente-panel :is(.btn-calif, .lreg-btn, .ph-btn, .btn-afi-card-edit):active {
+    transform: scale(0.97) !important;
+  }
+
+  /* Cabecera Registro de Evaluación con Boletín + Opciones a la derecha */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-sheet-header-banner--compact {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    padding: 16px 20px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-banner-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    margin-left: auto !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-legacy-hooks-hidden {
+    display: none !important;
+  }
+
+  /* Afiliación en Tabla Limpia de Una Sola Fila + Botón Editar */
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-table thead tr {
+    background: #0f1f4a !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-table tr.fila-estudiante-afiliacion {
+    background: #0d1834 !important;
+    border-bottom: 1px solid #254078 !important;
+    transition: background-color 0.16s ease !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-table tr.fila-estudiante-afiliacion:nth-child(even) {
+    background: #0a1329 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-table tr.fila-estudiante-afiliacion:hover {
+    background: #13254b !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-table tr.fila-estudiante-afiliacion td {
+    color: #e2e8f0 !important;
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-afiliacion-table tr.fila-estudiante-afiliacion td:nth-child(3) {
+    font-size: 0.88rem !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    white-space: normal !important;
+    min-width: 200px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .btn-afi-card-edit {
+    background: #182e60 !important;
+    border: 1.5px solid #60a5fa !important;
+    color: #ffffff !important;
+    padding: 5px 10px !important;
+    min-height: 34px !important;
+    border-radius: 9px !important;
+    font-size: 0.78rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .btn-afi-card-del {
+    background: rgba(220, 38, 38, 0.18) !important;
+    border: 1.5px solid rgba(248, 113, 113, 0.5) !important;
+    color: #fca5a5 !important;
+    padding: 6px 8px !important;
+    min-height: 34px !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+  }
+
+  /* Mi Kárdex: cierre, firmas, botón Hoy visible y botones X modernos */
+  body.docente-panel-active.docente-logged-in #docente-panel #form-kardex-docente .kardex-form-card {
+    background: #0d1834 !important;
+    border: 1.5px solid #2d4c8f !important;
+    color: #f1f5f9 !important;
+    border-radius: 16px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #form-kardex-docente .kardex-grid-3-firmas > div {
+    background: #081229 !important;
+    border: 1px dashed #3b5fa8 !important;
+    border-radius: 10px !important;
+    padding: 12px 10px !important;
+    color: #e2e8f0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #form-kardex-docente .kardex-lugar-fecha-box span,
+  body.docente-panel-active.docente-logged-in #docente-panel #form-kardex-docente .kardex-lugar-fecha-box strong {
+    color: #f8fafc !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #form-kardex-docente button[onclick*="establecerFechaHoyKardex"] {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    color: #ffffff !important;
+    border: 1.5px solid #86efac !important;
+    padding: 7px 14px !important;
+    border-radius: 9px !important;
+    font-weight: 800 !important;
+    font-size: 0.82rem !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel #form-kardex-docente button[onclick*="remove"],
+  body.docente-panel-active.docente-logged-in #docente-panel #form-kardex-docente .btn-remove-row,
+  body.docente-panel-active.docente-logged-in :is(.modal-close-pill, .btn-popover-close) {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: rgba(239, 68, 68, 0.16) !important;
+    border: 1.5px solid rgba(248, 113, 113, 0.45) !important;
+    color: #fca5a5 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.15rem !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+  }
+
+  /* ── H. MODO CELULAR APP NATIVA AZUL (DOCENTE) ── */
+  @media (max-width: 900px) {
+    body.docente-panel-active.docente-logged-in #docente-stage-topbar {
+      background: linear-gradient(135deg, #070f24 0%, #11224d 65%, #1d4ed8 100%) !important;
+      border-bottom: 2px solid #3b82f6 !important;
+      padding-top: max(8px, env(safe-area-inset-top)) !important;
+    }
+    body.docente-panel-active.docente-logged-in .notas-movil-pie {
+      background: rgba(11, 22, 51, 0.96) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border-top: 1.5px solid #3558a3 !important;
+      box-shadow: 0 -10px 30px rgba(2, 6, 23, 0.5) !important;
+    }
+    body.docente-panel-active.docente-logged-in .notas-movil-pie [data-movil-pdf] {
+      background: #182e60 !important;
+      color: #ffffff !important;
+      border: 1.5px solid #60a5fa !important;
+      border-radius: 13px !important;
+    }
+    body.docente-panel-active.docente-logged-in .notas-movil-pie [data-movil-guardar] {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #86efac !important;
+      border-radius: 13px !important;
+    }
+    body.docente-panel-active.docente-logged-in :is(.modal-edit-live, .modal-edit-live-overlay, .calif-modal-overlay, .calif-modal-confirm-overlay) {
+      align-items: flex-end !important;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom)) !important;
+    }
+    body.docente-panel-active.docente-logged-in :is(.modal-edit-live-content, .modal-edit-live-card, .calif-modal-box, .calif-modal-confirm-card) {
+      border-radius: 22px 22px 16px 16px !important;
+      max-height: 90dvh !important;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    body.docente-panel-active.docente-logged-in #docente-panel :is(.btn-calif, .calif-modulo-tab-btn, .docente-card-nivel, .doc-modulo-card, .fila-estudiante-afiliacion):hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.docente-panel-active.docente-logged-in *,
+    body.docente-panel-active.docente-logged-in *::before,
+    body.docente-panel-active.docente-logged-in *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
