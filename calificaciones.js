@@ -6036,6 +6036,13 @@
           registro: structuredClone(registro), detalles: structuredClone(confirmados)
         });
         mostrarProgresoGuardadoCalif(registro, pendiente || local ? 'pendiente' : 'confirmado', pendiente || local ? 0 : 100, local ? 'Guardado en este dispositivo · Pendiente de sincronización' : '');
+        if (!pendiente) {
+          window.ceaSaveFx?.celebrate(
+            null,
+            local ? 'Guardado en este dispositivo' : '¡Guardado correctamente!',
+            local ? 'Pendiente de sincronización' : 'Los cambios se almacenaron con éxito'
+          );
+        }
         return !pendiente;
       } catch (error) {
         if (!soloNotas && !cambiosPendientesCalif.has(registro)) cambiosPendientesCalif.set(registro, 1);
@@ -9548,6 +9555,13 @@ ${firmasRegistro(registro)}
       originalBoletinCalif = pendiente ? {registros:structuredClone(getRegistros()), detalles:structuredClone(getDetalles())} : null;
       if (!pendiente) registrosPreparadosBoletinCalif.clear();
       mostrarProgresoGuardadoCalif(null, pendiente || respuesta.pendienteLocal ? 'pendiente' : 'confirmado', pendiente || respuesta.pendienteLocal ? 0 : 100, respuesta.pendienteLocal ? 'Guardado en este dispositivo · Pendiente de sincronización' : '');
+      if (!pendiente) {
+        window.ceaSaveFx?.celebrate(
+          null,
+          respuesta.pendienteLocal ? 'Guardado en este dispositivo' : '¡Guardado correctamente!',
+          respuesta.pendienteLocal ? 'Pendiente de sincronización' : 'Los cambios del boletín se almacenaron con éxito'
+        );
+      }
       return !pendiente;
     } catch (error) {
       if (generacion !== generacionSesionBoletin) return false;

@@ -1391,13 +1391,21 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       if (cuenta === cuentaCache) cursosEnMemoria.set(claveCurso(contexto), historial);
       ocupado = false;
       statusEl.textContent = '';
-      mostrarToastGuardado(
-        r.pendienteLocal
-          ? 'Guardado en este dispositivo · Pendiente de sincronización'
-          : 'Se guardaron los datos correctamente',
-        btnOrigen,
-        Boolean(r.pendienteLocal)
-      );
+      if (window.ceaSaveFx?.celebrate) {
+        window.ceaSaveFx.celebrate(
+          btnOrigen,
+          r.pendienteLocal ? 'Guardado en este dispositivo' : '¡Guardado correctamente!',
+          r.pendienteLocal ? 'Pendiente de sincronización' : 'Los cambios se almacenaron con éxito'
+        );
+      } else {
+        mostrarToastGuardado(
+          r.pendienteLocal
+            ? 'Guardado en este dispositivo · Pendiente de sincronización'
+            : 'Se guardaron los datos correctamente',
+          btnOrigen,
+          Boolean(r.pendienteLocal)
+        );
+      }
     } catch (e) {
       ocupado = false;
       statusEl.textContent = 'No se pudo guardar. Vuelve a pulsar Guardar cambios.';
