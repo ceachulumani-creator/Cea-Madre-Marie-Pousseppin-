@@ -921,7 +921,7 @@
           <div class="calif-estado-planilla"></div>
           <button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" onclick="window.mostrarToastCalif?.('Configuración de mosaico guardada.', 'success')">Guardar</button>
           <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('mosaic-btn-imprimir')?.click()">Imprimir</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('mosaic-btn-pdf')?.click()">Guardar PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('mosaic-btn-pdf')?.click()">PDF</button>
         </template>
         <div class="mosaic-header-card">
           <div>
@@ -1067,7 +1067,7 @@
               </button>
               <button type="button" class="mosaic-btn-pdf" id="mosaic-btn-pdf" ${!listaImprimir.length ? 'disabled' : ''}>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Descargar PDF
+                PDF
               </button>
             </div>
           </div>

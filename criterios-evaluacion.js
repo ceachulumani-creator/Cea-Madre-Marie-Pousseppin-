@@ -249,7 +249,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     ${movil ? tablaCriteriosMovil(s,dimensiones) : tablaCriterios(s,dimensiones)}<div class="criterios-movil"><label>Estudiante<select data-control="alumno">${s.detalles.map(d=>`<option value="${esc(d.id)}" ${String(d.id)===s.alumno?'selected':''}>${esc(nombre(d))}</option>`).join('')}</select></label><label>Dimensión<select data-control="dimension">${dimensiones.map(dim=>`<option value="${dim}" ${dim===s.dimension?'selected':''}>${titulo(dim)} (${limites(s.registro.tipo)[dim]})</option>`).join('')}</select></label><button type="button" data-accion="nuevo" data-dimension="${s.dimension}">+ Añadir criterio</button>${d?grupo(s,s.dimension).map(c=>`<div class="criterio-movil-fila"><label><span data-criterio-cabecera="${esc(c.id)}" tabindex="0" title="Doble toque para editar; mantén pulsado para mover">${esc(c.titulo)}</span> ${inputNota(s,d,c)}</label></div>`).join('')+`<div class="criterio-promedio" data-preview="${esc(key(d.id,s.dimension))}">${resultado(s,d,s.dimension)}</div><div class="criterios-final-movil"><strong>Calificación final · Numeral (100): <span data-numeral-detalle="${esc(d.id)}">${esc(numeral(s,d))}</span></strong><div class="criterios-observacion" data-observacion-detalle="${esc(d.id)}">${observacion(s,d,true)}</div></div>`:''}</div>
     ${s.data.criterios.some(c=>!c.activo)?`<details><summary>Criterios archivados</summary>${s.data.criterios.filter(c=>!c.activo).map(c=>`<p>${esc(c.titulo)} · ${titulo(c.dimension)} <button type="button" data-accion="restaurar" data-id="${esc(c.id)}">Recuperar</button></p>`).join('')}</details>`:''}
     <p class="criterios-ayuda">Las dimensiones sin criterios se pueden completar en su casilla de promedio. Los promedios incompletos no reemplazan las notas oficiales. Heteroevaluación: 90 puntos; autoevaluación: 10 puntos; calificación final: 100 puntos.</p>`:''}`;
-    prepararDesplazamiento(s);restaurarVista(s,vista);
+    prepararDesplazamiento(s);window.ajustarCabeceraEstaticaCalif?.(s.host);restaurarVista(s,vista);
     requestAnimationFrame(()=>{if(s.redibujo===redibujo)restaurarVista(s,vista);});
   }
   function refrescar(s) {
@@ -616,7 +616,8 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       if(!inicial)container.querySelector('.criterios-panel')?.remove();
       const host=inicial||document.createElement('section');host.removeAttribute('data-criterios-inicial');host.className='criterios-panel';host.setAttribute('aria-label','Evaluación por criterios');
       const referencia=container.querySelector('.boletin-publicacion');
-      if(referencia)referencia.before(host);else container.prepend(host);
+      const controles=container.querySelector('.calif-summary-inline-controls');
+      if(controles)controles.prepend(host);else if(referencia)referencia.before(host);else container.prepend(host);
       const token=sesion().token;
       const existente=estados.get(registro.id);
       if(existente&&existente.token===token&&!cargas.has(registro.id)&&(existente.version!==existente.confirmada||(!existente.obsoleto&&precargados.get(claveCache(token,registro.id))?.revision===existente.data.revision&&precargados.get(claveCache(token,registro.id))?.eliminacionDefinitiva===existente.data.eliminacionDefinitiva))){existente.host=host;existente.registro=registro;existente.detalles=detalles;if(!opciones.preservarEdicion)existente.editables.clear();vincular(existente);dibujar(existente);return;}

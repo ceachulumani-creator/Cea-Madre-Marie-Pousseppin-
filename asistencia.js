@@ -300,7 +300,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       </div>
       <div class="asis-top-conteos" aria-label="Resumen rápido"></div>
       <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('#docente-panel .asis .as-btn-print-trigger')?.click()">Imprimir</button>
-      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('#docente-panel .asis .dia .pdf')?.click()">Guardar PDF</button>
+      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('#docente-panel .asis .dia .pdf')?.click()">PDF</button>
     </template>
 
     <header class="as-header">
@@ -660,6 +660,12 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     cargar();
   }
 
+  function alternarFiltro(clave) {
+    filtroEstado = filtroEstado === clave ? 'TODOS' : clave;
+    aplicarFiltrosDOM();
+    actualizarControles();
+  }
+
   let chipsConteos = null;
   function asegurarChipsConteos() {
     const conteos = el('.conteos');
@@ -679,11 +685,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       b.className = 'as-kpi-chip';
       b.dataset.filtro = clave;
       b.innerHTML = `${svg(icono)}<span class="as-kpi-lbl">${nombre}</span><strong class="as-kpi-val">0</strong>`;
-      b.onclick = () => {
-        filtroEstado = (filtroEstado === clave && clave !== 'TODOS') ? 'TODOS' : clave;
-        aplicarFiltrosDOM();
-        actualizarControles();
-      };
+      b.onclick = () => alternarFiltro(clave === 'TODOS' ? 'SIN' : clave);
       conteos.append(b);
       return { b, valEl: b.querySelector('.as-kpi-val'), clave, nombre };
     });
@@ -725,7 +727,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         item.b.dataset.color = n ? item.clave : '';
       }
       if (item.valEl.textContent !== val) item.valEl.textContent = val;
-      item.b.setAttribute('aria-pressed', String(filtroEstado === item.clave));
+      const clave = item.clave === 'TODOS' ? 'SIN' : item.clave;
+      item.b.disabled = !(clave === 'SIN' ? sinMarcar : cuentas[clave]);
+      item.b.setAttribute('aria-pressed', String(filtroEstado === clave));
     }
 
     const totalAl = Math.max(1, alumnos.length);
@@ -795,12 +799,26 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       topbar.querySelectorAll('.asis-top-fecha-txt').forEach(n => { n.textContent = fMobTxt; });
       topbar.querySelectorAll('.asis-top-hoy').forEach(n => { n.hidden = !esHoy; });
       if (topConteos) {
-        topConteos.innerHTML = `
-          <span class="asis-tc-chip" data-color="total">${svg('grupo')}<span>Total</span><strong>${total}/${alumnos.length}</strong></span>
-          <span class="asis-tc-chip" data-color="${cuentas.P ? 'P' : ''}"><span>Presentes</span><strong>${cuentas.P}</strong></span>
-          <span class="asis-tc-chip" data-color="${cuentas.A ? 'A' : ''}"><span>Atrasos</span><strong>${cuentas.A}</strong></span>
-          <span class="asis-tc-chip" data-color="${cuentas.F ? 'F' : ''}"><span>Faltas</span><strong>${cuentas.F}</strong></span>
-          <span class="asis-tc-chip" data-color="${cuentas.L ? 'L' : ''}"><span>Licencias</span><strong>${cuentas.L}</strong></span>`;
+        if (!topConteos.childElementCount) {
+          for (const [clave, nombre] of [['SIN', 'Total'], ...estados.map(([letra, , plural]) => [letra, plural])]) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'asis-tc-chip';
+            chip.dataset.filtro = clave;
+            chip.innerHTML = `${clave === 'SIN' ? svg('grupo') : ''}<span>${nombre}</span><strong></strong>`;
+            chip.onclick = () => alternarFiltro(clave);
+            topConteos.append(chip);
+          }
+        }
+        for (const chip of topConteos.children) {
+          const clave = chip.dataset.filtro;
+          const esTotal = clave === 'SIN';
+          const cantidad = esTotal ? sinMarcar : cuentas[clave];
+          chip.disabled = !cantidad;
+          chip.setAttribute('aria-pressed', String(clave === filtroEstado));
+          chip.dataset.color = esTotal ? 'total' : cantidad ? clave : '';
+          chip.lastElementChild.textContent = esTotal ? `${total}/${alumnos.length}` : String(cantidad);
+        }
       }
     }
   }
@@ -1483,7 +1501,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     try {
       const r = await enviarGoogleSheet({ action: 'guardar-asistencia', ...contexto, cambios: listaCambios });
       if (r.pendienteLocal) r.marcas = { ...marcas };
-      if (!r.marcas) throw Error('Guardado sin confirmar.');
+      if ((!r.pendienteLocal && r.status !== 'success') || !r.marcas) throw Error('Guardado sin confirmar.');
       borradores.delete(claveBorrador());
       originales = r.marcas;
       marcas = { ...originales };
@@ -1492,11 +1510,16 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       ocupado = false;
       statusEl.textContent = '';
       if (dock) dock.classList.add('as-dock-celebrating');
-      if (window.ceaSaveFx?.finishSuccess) {
+      if (r.pendienteLocal) {
+        window.ceaSaveFx?.cancelMorph(btnOrigen);
+        dock?.classList.remove('as-dock-celebrating');
+        statusEl.textContent = 'Pendiente de sincronización';
+        window.ceaSaveFx?.aviso('Pendiente de sincronización', '◷');
+      } else if (window.ceaSaveFx?.finishSuccess) {
         window.ceaSaveFx.finishSuccess(
           btnOrigen,
-          r.pendienteLocal ? 'Guardado en este dispositivo' : '¡Guardado correctamente!',
-          r.pendienteLocal ? 'Pendiente de sincronización' : 'Los cambios se almacenaron con éxito',
+          '¡Guardado correctamente!',
+          'Los cambios se almacenaron con éxito',
           () => {
             dock?.classList.remove('as-dock-celebrating');
             actualizarControles();
@@ -1514,9 +1537,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       }
     } catch (e) {
       ocupado = false;
-      window.ceaSaveFx?.cancelMorph?.(btnOrigen);
+      window.ceaSaveFx?.failed?.(btnOrigen);
       dock?.classList.remove('as-dock-celebrating');
-      statusEl.textContent = 'No se pudo guardar. Vuelve a pulsar Guardar.';
+      statusEl.textContent = 'No se pudo guardar. Pulsa Reintentar.';
     } finally {
       root.querySelectorAll('.guardar').forEach(b => b.classList.remove('is-loading'));
     }
@@ -1592,7 +1615,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       botones.append(b);
     });
     modal.showModal();
-    const origen = originBtn || window.__asModalOriginEl;
+    const origen = window.__asModalOriginEl || originBtn;
     window.__asModalOriginEl = null;
     if (!reduceMotion() && origen?.getBoundingClientRect && modal.animate) {
       const oRect = origen.getBoundingClientRect();
@@ -1613,7 +1636,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     if (!root.isConnected || !cambios().length) return false;
     if (!ocupado) opcionesDialogo('Hay cambios sin guardar', [
       ['Guardar cambios', async () => { await guardar(cambios()); if (!cambios().length) continuar(); }, 'P'],
-      ['Continuar sin guardar', () => { borradores.delete(claveBorrador()); marcas = { ...originales }; pintar(); continuar(); }]
+      ['Continuar sin guardar', () => { window.ceaSaveFx?.descartar(); borradores.delete(claveBorrador()); marcas = { ...originales }; pintar(); continuar(); }]
     ]);
     return true;
   }
@@ -1972,26 +1995,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   el('.as-discard-btn').onclick = ev => {
     if (ocupado || !cambios().length) return;
-    const btn = ev.currentTarget;
-    const dock = el('.as-save-dock');
     borradores.delete(claveBorrador());
     marcas = { ...originales };
-    if (dock) dock.classList.add('as-dock-celebrating');
+    window.ceaSaveFx?.descartar(ev.currentTarget);
     pintar();
-    if (window.ceaSaveFx?.celebrate) {
-      window.ceaSaveFx.celebrate(
-        btn,
-        'Cambios descartados',
-        'Se restauraron los valores anteriores',
-        () => {
-          dock?.classList.remove('as-dock-celebrating');
-          actualizarControles();
-        }
-      );
-    } else {
-      dock?.classList.remove('as-dock-celebrating');
-      actualizarControles();
-    }
   };
 
   // Atajos de teclado en escritorio (P/A/F/L y flechas)
@@ -2027,8 +2034,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   });
 
   const abrirPdf = ev => opcionesDialogo('Guardar PDF', [
-    ['Guardar PDF de este módulo', () => imprimir(false, true)],
-    ['Guardar PDF de todos los módulos', () => imprimir(true, true)]
+    ['PDF de este módulo', () => imprimir(false, true)],
+    ['PDF de todos los módulos', () => imprimir(true, true)]
   ], ev?.currentTarget);
   const abrirImprimir = ev => opcionesDialogo('Imprimir Asistencia', [
     ['Imprimir este módulo', () => imprimir(false)],
@@ -2037,8 +2044,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   const abrirImprimirMovil = ev => opcionesDialogo('Imprimir o Exportar PDF', [
     ['Imprimir este módulo', () => imprimir(false)],
     ['Imprimir todos los módulos', () => imprimir(true)],
-    ['Guardar PDF de este módulo', () => imprimir(false, true)],
-    ['Guardar PDF de todos los módulos', () => imprimir(true, true)]
+    ['PDF de este módulo', () => imprimir(false, true)],
+    ['PDF de todos los módulos', () => imprimir(true, true)]
   ], ev?.currentTarget);
 
   const mobStatsBtn = el('.as-mob-stats');

@@ -17,7 +17,7 @@
       .replace(/'/g, '&#039;');
   }
 
-  function prepararContenidoKardexDiseno1DOM(data, page1, page2) {
+  function prepararContenidoKardexDiseno1DOM(data, page1, page2, docenteId) {
     if (!page1 || !page2) return;
 
     data = data || {};
@@ -477,11 +477,11 @@
             <td colspan="8" style="border:none !important; padding:8px 0 4px 0 !important; background:transparent !important;">
               <div class="k-print-firmas-container" style="display:flex !important; border:1.5px solid #000000 !important; width:100% !important; box-sizing:border-box !important; height:108px !important; min-height:108px !important; background:#ffffff !important; overflow:hidden !important;">
                 <div class="k-print-firma-column" style="flex:1 !important; border-right:1.5px solid #000000 !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; padding:4px 6px !important; box-sizing:border-box !important; height:106px !important; min-height:106px !important;">
-                  <div style="flex:1 !important; height:76px !important; min-height:76px !important;"></div>
+                  <div style="flex:1 !important; height:76px !important; min-height:76px !important;">${window.ceaFirmaDocente?.imagen(docenteId) || ''}</div>
                   <div style="border-top:1px solid #000000 !important; text-align:center !important; font-weight:800 !important; font-size:7.2pt !important; padding-top:3px !important;">MAESTRA/O</div>
                 </div>
                 <div class="k-print-firma-column" style="flex:1 !important; border-right:1.5px solid #000000 !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; padding:4px 6px !important; box-sizing:border-box !important; height:106px !important; min-height:106px !important;">
-                  <div style="flex:1 !important; height:76px !important; min-height:76px !important;"></div>
+                  <div style="flex:1 !important; height:76px !important; min-height:76px !important;">${window.ceaFirmaDocente?.imagen(null, 'director') || ''}</div>
                   <div style="border-top:1px solid #000000 !important; text-align:center !important; font-weight:800 !important; font-size:7.2pt !important; padding-top:3px !important;">DIRECTORA UNIDAD EDUCATIVA</div>
                 </div>
                 <div class="k-print-firma-column" style="flex:1 !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; padding:4px 6px !important; box-sizing:border-box !important; height:106px !important; min-height:106px !important;">

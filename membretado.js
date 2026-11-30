@@ -1296,7 +1296,7 @@
             </div>
             <div class="memb-actions">
               <button type="button" class="memb-btn memb-btn-print" id="memb-btn-print">Imprimir</button>
-              <button type="button" class="memb-btn memb-btn-pdf" id="memb-btn-pdf">Descargar PDF</button>
+              <button type="button" class="memb-btn memb-btn-pdf" id="memb-btn-pdf">PDF</button>
               <button type="button" class="memb-btn memb-btn-png" id="memb-btn-png">Descargar PNG</button>
               <button type="button" class="memb-btn memb-btn-docx" id="memb-btn-docx">Descargar Word</button>
             </div>

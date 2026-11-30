@@ -725,7 +725,7 @@
           <div class="calif-estado-planilla"></div>
           <button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" onclick="window.mostrarToastCalif?.('Lista de estudiantes guardada.', 'success')">Guardar</button>
           <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('lreg-btn-print')?.click()">Imprimir</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('lreg-btn-pdf')?.click()">Guardar PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('lreg-btn-pdf')?.click()">PDF</button>
         </template>
         <div class="lreg-toolbar-card">
           <div class="lreg-toolbar-top">
@@ -741,7 +741,7 @@
             <div class="lreg-actions">
               <button type="button" class="lreg-btn lreg-btn-reset" id="lreg-btn-reset">Restablecer Automático</button>
               <button type="button" class="lreg-btn lreg-btn-print" id="lreg-btn-print">Imprimir</button>
-              <button type="button" class="lreg-btn lreg-btn-pdf" id="lreg-btn-pdf">Descargar PDF</button>
+              <button type="button" class="lreg-btn lreg-btn-pdf" id="lreg-btn-pdf">PDF</button>
             </div>
           </div>
 

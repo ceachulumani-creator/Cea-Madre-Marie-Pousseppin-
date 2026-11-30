@@ -219,7 +219,7 @@
       estado.textContent = 'Guardando firma…';
       actualizar();
       try {
-        await guardar({revision:firma.revision, indiceFirma:indice, trazos, color:tinta.value, acabado, habilitada:firma.habilitada}, token);
+        await guardar({revision:firma.revision, indiceFirma:indice, seleccion:indice, trazos, color:tinta.value, acabado, habilitada:firma.habilitada}, token);
         ocupada = false;
         dialogo.close();
         if (area.isConnected) terminar('Firma guardada.');
@@ -237,7 +237,11 @@
     window.mostrarDialogoAcademico(dialogo);
   }
 
-  window.ceaFirmaDocente = {cargar, imagen};
+  async function esperarImagenes(raiz) {
+    await Promise.all(Array.from(raiz.querySelectorAll('img[data-firma-docente]'), img => img.decode?.().catch(() => {})));
+  }
+
+  window.ceaFirmaDocente = {cargar, imagen, esperarImagenes};
   window.prepararFirmaDocente = async function (area) {
     if (!area || area.dataset.lista || !conFirma(sesion())) return;
     area.dataset.lista = 'true';

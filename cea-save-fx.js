@@ -5,9 +5,8 @@
   const SOUND_ENABLED = true;
   let audioCtx = null;
   let autoCloseTimer = null;
-  let lastSaveBtn = null;
   let lastSaveRect = null;
-  let lastCelebratedAt = 0;
+  let interaccion = null;
 
   function ensureStage() {
     let backdrop = document.getElementById('ceaSaveBackdrop');
@@ -77,7 +76,7 @@
     }
   }
 
-  function launchProjectionModal(originBtn, rectSnap, title = '¡Guardado correctamente!', subtitle = 'Los cambios se almacenaron con éxito') {
+  function launchProjectionModal(originBtn, rectSnap, title = '¡Guardado correctamente!', subtitle = 'Los cambios se almacenaron con éxito', descartado = false) {
     closeProjectionModal();
     const { backdrop, stage } = ensureStage();
     backdrop.classList.add('open');
@@ -90,7 +89,7 @@
     const dx = cx - window.innerWidth / 2;
     const dy = cy - window.innerHeight / 2;
     const tilt = dx <= 0 ? -15 : 15;
-    const ringColor = '#10b981';
+    const ringColor = descartado ? '#94a3b8' : '#10b981';
 
     playSonarPing(780, 1160);
 
@@ -105,11 +104,11 @@
     }
 
     const modal = document.createElement('div');
-    modal.className = 'cea-projection-modal';
+    modal.className = descartado ? 'cea-projection-modal cea-descartado' : 'cea-projection-modal';
     modal.setAttribute('role', 'status');
     modal.innerHTML = `
       <div class="cea-proj-row">
-        <div class="cea-proj-check" aria-hidden="true">✓</div>
+        <div class="cea-proj-check" aria-hidden="true">${descartado ? '↶' : '✓'}</div>
         <div>
           <div class="cea-proj-title"></div>
           <div class="cea-proj-sub"></div>
@@ -134,110 +133,123 @@
   }
 
   function resolveBtn(originBtn) {
-    return (originBtn?.isConnected ? originBtn : null) || (lastSaveBtn?.isConnected ? lastSaveBtn : null);
+    return originBtn?.isConnected ? originBtn : interaccion?.btn;
+  }
+
+  const operaciones = new WeakMap();
+  const etiquetasPrevias = new WeakMap();
+
+  function nombrar(btn, etiqueta) {
+    if (!etiquetasPrevias.has(btn)) etiquetasPrevias.set(btn, btn.getAttribute('aria-label'));
+    btn.setAttribute('aria-label', etiqueta);
+  }
+
+  function restaurarNombre(btn) {
+    if (!etiquetasPrevias.has(btn)) return;
+    const etiqueta = etiquetasPrevias.get(btn);
+    if (etiqueta === null) btn.removeAttribute('aria-label');
+    else btn.setAttribute('aria-label', etiqueta);
+    etiquetasPrevias.delete(btn);
   }
 
   function startMorph(originBtn) {
     const btn = resolveBtn(originBtn);
     if (!btn) return null;
-    const r = btn.getBoundingClientRect();
-    if (r.width) lastSaveRect = { left: r.left, top: r.top, width: r.width, height: r.height };
-    btn.classList.remove('cea-save-check-ready');
-    btn.classList.add('cea-save-morph');
+    cancelMorph(btn);
+    const rect = btn.getBoundingClientRect();
+    if (rect.width) lastSaveRect = rect;
+    const ancho = Math.max(90, rect.width);
+    btn.style.setProperty('--cea-save-width', ancho + 'px');
+    btn.style.setProperty('--cea-save-end', Math.max(82, ancho * .73) + 'px');
+    btn.classList.remove('cea-save-retry');
+    btn.classList.add('cea-save-wait');
+    nombrar(btn, 'Guardando…');
+    operaciones.set(btn, {});
     return btn;
   }
 
-  function cancelMorph(originBtn) {
-    const btn = resolveBtn(originBtn);
+  function cancelMorph(btn) {
     if (!btn) return;
-    btn.classList.remove('cea-save-check-ready', 'cea-save-morph');
+    operaciones.delete(btn);
+    restaurarNombre(btn);
+    btn.classList.remove('cea-save-wait', 'cea-save-check-ready', 'cea-save-morph');
+    btn.style.removeProperty('--cea-save-width');
+    btn.style.removeProperty('--cea-save-end');
   }
 
-  function finishSuccess(originBtn, title, subtitle, onDone) {
-    lastCelebratedAt = Date.now();
-    const btn = resolveBtn(originBtn);
-    const rectSnap = (btn?.getBoundingClientRect?.().width ? btn.getBoundingClientRect() : null) || lastSaveRect;
-
+  function failed(btn) {
+    cancelMorph(btn);
     if (btn) {
-      if (!btn.classList.contains('cea-save-morph')) {
-        btn.classList.add('cea-save-morph');
-      }
-      // Paso 2: Aparece el check en el centro del círculo
-      setTimeout(() => {
-        if (btn.isConnected) btn.classList.add('cea-save-check-ready');
-      }, 60);
-
-      // Paso 3: Recién después del check salen las ondas sonar, partículas y ventana al centro
-      setTimeout(() => {
-        const { stage } = ensureStage();
-        const rNow = btn.isConnected && btn.getBoundingClientRect().width ? btn.getBoundingClientRect() : rectSnap;
-        const cx = rNow ? rNow.left + rNow.width / 2 : window.innerWidth / 2;
-        const cy = rNow ? rNow.top + rNow.height / 2 : window.innerHeight - 60;
-        if (btn.isConnected) emitParticles(btn, ['#34d399', '#a7f3d0', '#ffffff', '#6ee7b7'], 28);
-        for (let i = 0; i < 2; i++) {
-          const ring = document.createElement('div');
-          ring.className = 'cea-sonar-pulse-ring';
-          ring.style.left = `${cx}px`;
-          ring.style.top = `${cy}px`;
-          ring.style.animationDelay = `${i * 0.16}s`;
-          stage.appendChild(ring);
-        }
-        launchProjectionModal(btn, rNow || rectSnap, title, subtitle);
-      }, 260);
-
-      setTimeout(() => {
-        btn.classList.remove('cea-save-check-ready', 'cea-save-morph');
-        if (typeof onDone === 'function') onDone();
-      }, 1550);
-    } else {
-      setTimeout(() => {
-        launchProjectionModal(null, rectSnap, title, subtitle);
-        if (typeof onDone === 'function') onDone();
-      }, 120);
+      btn.classList.add('cea-save-retry');
+      nombrar(btn, 'Reintentar');
     }
   }
 
-  function celebrate(originBtn, title, subtitle, onDone) {
-    lastCelebratedAt = Date.now();
-    const btn = startMorph(originBtn);
-    if (btn) {
-      setTimeout(() => {
-        finishSuccess(btn, title, subtitle, onDone);
-      }, 300);
-    } else {
-      finishSuccess(null, title, subtitle, onDone);
+  function descartar(btn) {
+    launchProjectionModal(btn, btn?.getBoundingClientRect(), 'Cambios descartados', '', true);
+  }
+
+  function aviso(texto, icono = '↶') {
+    document.querySelector('.cea-save-notice')?.remove();
+    const nodo = document.createElement('div');
+    nodo.className = 'cea-save-notice';
+    nodo.setAttribute('role', 'status');
+    const simbolo = document.createElement('span');
+    simbolo.setAttribute('aria-hidden', 'true');
+    simbolo.textContent = icono;
+    nodo.append(simbolo, texto);
+    document.body.append(nodo);
+    setTimeout(() => nodo.remove(), 2600);
+  }
+
+  function finishSuccess(btn, title, subtitle, onDone) {
+    const rect = btn?.getBoundingClientRect() || lastSaveRect;
+    if (!btn?.isConnected) {
+      launchProjectionModal(null, rect, title, subtitle);
+      onDone?.();
+      return;
     }
+    const operacion = operaciones.get(btn) || {};
+    operaciones.set(btn, operacion);
+    btn.classList.remove('cea-save-wait');
+    btn.classList.add('cea-save-morph', 'cea-save-check-ready');
+    nombrar(btn, 'Guardado');
+    emitParticles(btn, ['#22c55e', '#86efac', '#ffffff'], 28);
+    launchProjectionModal(btn, rect, title, subtitle);
+    setTimeout(() => {
+      if (operaciones.get(btn) === operacion) cancelMorph(btn);
+      onDone?.();
+    }, 1550);
   }
 
-  function isSaveButton(btn) {
-    if (!btn || btn.disabled) return false;
-    if (btn.matches('.guardar, .btn-topbar-guardar, [data-movil-guardar], [data-guardar-boletin], [data-guardar], [data-accion="guardar"]')) return true;
-    const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-    return /\bguardar\b/i.test(txt) && !/pdf|sin guardar|cancelar|cerrar/i.test(txt);
-  }
-
-  function isAsyncHandledSave(btn) {
-    return Boolean(
-      btn.closest('.asis, .calif-actions-bar, .notas-movil-pie, .calif-acciones-barra-superior') ||
-      btn.matches('.guardar, .btn-topbar-guardar, [data-movil-guardar], [data-guardar-boletin], [data-guardar]')
-    );
-  }
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target?.closest?.('button, [role="button"], input[type="submit"]');
-    if (!isSaveButton(btn)) return;
-    lastSaveBtn = btn;
-    const r = btn.getBoundingClientRect();
-    lastSaveRect = r.width ? { left: r.left, top: r.top, width: r.width, height: r.height } : null;
-
-    if (!isAsyncHandledSave(btn)) {
-      const clickedAt = Date.now();
-      setTimeout(() => {
-        if (lastCelebratedAt >= clickedAt) return;
-        celebrate(btn);
-      }, 220);
-    }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest?.('[data-cea-accion="guardar"], .cea-save-retry');
+    if (!btn || btn.disabled) return;
+    const accion = {btn, tareas: []};
+    interaccion = accion;
+    setTimeout(async () => {
+      if (interaccion === accion) interaccion = null;
+      if (!accion.tareas.length) return;
+      const resultados = await Promise.all(accion.tareas);
+      if (operaciones.get(btn) !== accion.operacion) return;
+      if (resultados.some(r => !r || (!r.pendienteLocal && r.status !== 'success'))) failed(btn);
+      else if (resultados.some(r => r.pendienteLocal)) {
+        cancelMorph(btn);
+        aviso('Pendiente de sincronización', '◷');
+      } else finishSuccess(btn);
+    }, 0);
   }, true);
 
-  window.ceaSaveFx = { startMorph, finishSuccess, cancelMorph, celebrate, close: closeProjectionModal };
+  // Agrupa las escrituras iniciadas por el mismo clic. Asistencia y notas validan su propia respuesta.
+  function seguirEscritura(tarea) {
+    const accion = interaccion;
+    if (!accion) return;
+    if (!accion.tareas.length) {
+      startMorph(accion.btn);
+      accion.operacion = operaciones.get(accion.btn);
+    }
+    accion.tareas.push(tarea.catch(() => null));
+  }
+
+  window.ceaSaveFx = { startMorph, finishSuccess, cancelMorph, failed, aviso, descartar, seguirEscritura, close: closeProjectionModal };
 })();

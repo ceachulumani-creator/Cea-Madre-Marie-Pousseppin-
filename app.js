@@ -16627,7 +16627,7 @@ async function manejarFormInscripcion(e) {
       extraBtns += `
         <button type="button" class="btn-voucher-pdf" onclick="descargarComprobanteDirectoPDF(window._ultimoRegistroInscripcion)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          Descargar Ficha Oficial (PDF)
+          PDF
         </button>`;
     }
     if (habilitarWp) {
@@ -16833,7 +16833,7 @@ async function consultarInscripcionPorCI() {
       <div class="voucher-actions-row">
         <button type="button" class="btn-voucher-pdf" onclick="descargarComprobanteDirectoPDF(window._ultimoRegistroInscripcion)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          Descargar Ficha Oficial (PDF)
+          PDF
         </button>
         <button type="button" class="btn-voucher-whatsapp" onclick="confirmarInscripcionWhatsApp(window._ultimoRegistroInscripcion)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
@@ -16858,7 +16858,7 @@ function mostrarInscripcionConfirmada(box, inscripcion) {
       <p style="margin:8px 0"><strong>Estudiante</strong> · ${escapeHTML(inscripcion.nombre || '')}</p>
       <p style="margin:6px 0">${escapeHTML(inscripcion.carrera || '')} · ${escapeHTML(inscripcion.semestre || '')} · Gestión ${escapeHTML(gestion)}</p>
       <p style="margin:6px 0">${vigente ? 'Vencimiento de la tarjeta' : 'Tarjeta vencida'} · 31/12/${escapeHTML(gestion)}</p>
-      ${vigente ? '<button type="button" class="btn-voucher-pdf" data-descargar-tarjeta>Descargar tarjeta de estudiante (PDF)</button>' : ''}
+      ${vigente ? '<button type="button" class="btn-voucher-pdf" data-descargar-tarjeta>PDF</button>' : ''}
       <p data-estado-tarjeta role="status" style="margin:6px 0 0"></p>
     </div>`;
   const boton = box.querySelector('[data-descargar-tarjeta]');
@@ -19544,7 +19544,7 @@ function ejecutarImpresionReporteOrganizado(areaFiltro = 'todas', incluirDashboa
         <!-- FIRMA DEL DIRECTOR -->
         <div class="report-firma-unica" style="margin-top:16px;display:flex;justify-content:center;page-break-inside:avoid">
           <div class="report-firma-box" style="width:300px;text-align:center;border-top:1.8px solid #0f4a1e;padding-top:3px;line-height:1.15">
-            <strong style="display:block;font-size:8.2pt;color:#0f4a1e;font-weight:800;margin:0;line-height:1.2">${escapeHTML(directorNom)}</strong>
+            ${window.ceaFirmaDocente?.imagen(null, 'director') || ''}<strong style="display:block;font-size:8.2pt;color:#0f4a1e;font-weight:800;margin:0;line-height:1.2">${escapeHTML(directorNom)}</strong>
             <span style="display:block;font-size:7pt;color:#334155;font-weight:700;margin:1px 0 0 0;line-height:1.15">Director(a) Institucional</span>
             <span class="institucion-sub" style="display:block;font-size:6.4pt;color:#64748b;margin:0;line-height:1.15">CEA "Madre Marie Poussepin" — Chulumani</span>
           </div>
@@ -19610,7 +19610,7 @@ function ejecutarImpresionReporteOrganizado(areaFiltro = 'todas', incluirDashboa
         <div class="report-firma-unica" style="margin-top:${firmaMarginTop};padding-top:20px;display:flex;justify-content:center;page-break-inside:avoid;--firma-margin-top:${firmaMarginTop}">
           <div class="report-firma-box" style="width:340px;text-align:center;border-top:none !important">
             <!-- Espacio amplio reservado para sello de goma y firma manual del Director -->
-            <div style="height:65px"></div>
+            <div style="height:65px">${window.ceaFirmaDocente?.imagen(null, 'director') || ''}</div>
             <div style="border-top:1.8px solid #0f4a1e;padding-top:4px;line-height:1.15">
               <strong style="display:block;font-size:8.8pt;color:#0f4a1e;font-weight:800;margin:0;line-height:1.2">${escapeHTML(directorNom)}</strong>
               <span style="display:block;font-size:7.4pt;color:#334155;font-weight:700;margin:1px 0 0 0;line-height:1.15">Director(a) Institucional</span>
@@ -19653,7 +19653,8 @@ function ejecutarImpresionReporteOrganizado(areaFiltro = 'todas', incluirDashboa
   window.addEventListener('afterprint', limpiarPrintArea, { once: true });
 
   // Ejecutar impresión
-  setTimeout(() => {
+  setTimeout(async () => {
+    await window.ceaFirmaDocente?.esperarImagenes(printArea);
     window.print();
   }, 150);
 }
@@ -21509,7 +21510,7 @@ function mostrarPanelDocente(areaKey) {
             </button>
             <button type="button" class="btn-submit" onclick="abrirModalElegirDisenoPDFDocente('${areaKey}')" style="background:#0284c7;padding:9px 14px;display:inline-flex;align-items:center;gap:6px">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-              <span>Guardar PDF</span>
+              <span>PDF</span>
             </button>
           </div>
         </div>
@@ -24447,7 +24448,7 @@ function cargarKardexDocentesAdmin() {
             </button>
             <button type="button" class="btn-kardex-pdf" onclick="abrirModalElegirDisenoPDFDocente('${d.id}')" title="Guardar Kárdex de ${escapeHTML(d.nombre)} en PDF" style="background:#0284c7;color:#ffffff;border:none;padding:7px 11px;font-size:0.80rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;border-radius:6px;cursor:pointer">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-              <span>Guardar PDF</span>
+              <span>PDF</span>
             </button>
           </div>
         </td>
@@ -26854,11 +26855,11 @@ async function guardarPDFUnKardex(docenteId, diseno = 1) {
     page2Box.style.cssText = 'width:664px !important; min-width:664px !important; max-width:664px !important; box-sizing:border-box !important; background:#ffffff !important; padding-bottom:6px !important; overflow:visible !important;';
 
     if (diseno === 2 && typeof window.prepararContenidoKardexDiseno2DOM === 'function') {
-      window.prepararContenidoKardexDiseno2DOM(data, page1Box, page2Box);
+      window.prepararContenidoKardexDiseno2DOM(data, page1Box, page2Box, docenteId);
     } else if (typeof window.prepararContenidoKardexDiseno1DOM === 'function') {
-      window.prepararContenidoKardexDiseno1DOM(data, page1Box, page2Box);
+      window.prepararContenidoKardexDiseno1DOM(data, page1Box, page2Box, docenteId);
     } else {
-      prepararContenidoKardexDOM(data, page1Box, page2Box);
+      prepararContenidoKardexDOM(data, page1Box, page2Box, docenteId);
     }
 
     exportSandbox.appendChild(page1Box);
@@ -27184,11 +27185,11 @@ async function guardarPDFTodosLosKardex(filtradosSolamente = false, diseno = 1) 
       page2Box.innerHTML = '';
 
       if (diseno === 2 && typeof window.prepararContenidoKardexDiseno2DOM === 'function') {
-        window.prepararContenidoKardexDiseno2DOM(data, page1Box, page2Box);
+        window.prepararContenidoKardexDiseno2DOM(data, page1Box, page2Box, docenteId);
       } else if (typeof window.prepararContenidoKardexDiseno1DOM === 'function') {
-        window.prepararContenidoKardexDiseno1DOM(data, page1Box, page2Box);
+        window.prepararContenidoKardexDiseno1DOM(data, page1Box, page2Box, docenteId);
       } else {
-        prepararContenidoKardexDOM(data, page1Box, page2Box);
+        prepararContenidoKardexDOM(data, page1Box, page2Box, docenteId);
       }
 
       await convertirImagenesABase64(exportSandbox);
@@ -27623,7 +27624,7 @@ function abrirModalMateriaHumanistica(humKey, materiaNombre, docenteNombre) {
                 ${tieneEnlace ? `
                   <a href="${escapeHTML(item.enlace)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;background:var(--verde);color:#ffffff;border-radius:6px;text-decoration:none;font-weight:800;font-size:0.82rem;width:100%;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.1);transition:all 0.2s">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Ver y Descargar PDF</span>
+                    <span>PDF</span>
                   </a>
                 ` : `
                   <div style="padding:6px 10px;background:var(--bg-body);border-radius:6px;color:var(--text-sec);font-size:0.78rem;font-style:italic;text-align:center">

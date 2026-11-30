@@ -149,6 +149,9 @@
     });
     // La cola continúa después de un error. Cada llamador recibe su rechazo.
     queue = task.catch(() => {});
+    if (!readOnly && !guardadoNotas && payload.action !== 'guardar-asistencia' && payload.action !== 'visita') {
+      window.ceaSaveFx?.seguirEscritura(task);
+    }
     return task;
   }
 

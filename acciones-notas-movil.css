@@ -10,7 +10,7 @@
   body.movil-grados-activos #docente-panel #docente-stage-topbar{padding:4px 6px!important;gap:3px!important}
   body.movil-grados-activos :is(#admin-stage-body,#docente-stage-content){padding-left:0!important;padding-right:0!important;padding-top:0!important}
   body.movil-grados-activos :is(#admin-stage-topbar,#docente-stage-topbar){padding:4px 6px!important;gap:3px!important}
-  body.movil-grados-activos #docente-stage-topbar>div:first-child>div,
+  body.movil-grados-activos #docente-stage-topbar:not(:has([data-barra-notas="boletin"]))>div:first-child>div,
   body.movil-grados-activos .stage-topbar-title-area>div{display:none!important}
   body.movil-grados-activos :is(.calif-mobile-grades,.criterios-panel,.criterios-tabla-wrap,.movil-planilla-scroll){margin-left:0!important;margin-right:0!important;border-radius:0!important;padding-left:0!important;padding-right:0!important;width:100%!important;box-sizing:border-box}
   body.movil-grados-activos .movil-planilla-scroll{max-height:max(220px,calc(100dvh - var(--notas-movil-header,130px) - var(--notas-movil-pie,70px) - 32px))!important}
@@ -27,6 +27,12 @@
     color: #fff;
   }
   .notas-movil-ribbon > .notas-movil-titulo { order: 2; flex: 1 1 0; min-width: 0; }
+  body.movil-grados-activos #docente-stage-topbar:has([data-barra-notas="boletin"]) > :first-child {
+    flex: 1 1 180px;
+  }
+  body.movil-grados-activos #docente-stage-topbar:has([data-barra-notas="boletin"]) .notas-movil-titulo {
+    flex: 0 0 auto;
+  }
   .notas-movil-ribbon > .notas-movil-selectores { order: 5; flex: 0 0 100%; }
   .notas-movil-ribbon > .notas-movil-criterios { order: 6; flex: 0 0 100%; }
   .notas-movil-criterios:empty { display: none; }
@@ -125,7 +131,7 @@
   #academic-mobile-drawer .academic-mobile-search input{background:#081229!important;color:#f8fafc!important;border:1px solid rgba(96,165,250,.4)!important;border-radius:10px!important}
 }
 @media screen and (max-width:900px) and (max-height:550px){
-  body.movil-grados-activos :is(#admin-stage-topbar,#docente-stage-topbar)>:first-child p{display:none!important}
+  body.movil-grados-activos :is(#admin-stage-topbar,#docente-stage-topbar:not(:has([data-barra-notas="boletin"])))>:first-child p{display:none!important}
   body.movil-grados-activos .notas-movil-titulo{font-size:10px}
 }
 @media(min-width:901px){.notas-movil-ribbon,.notas-movil-pie,.boletin-tabla-movil{display:none!important}}
