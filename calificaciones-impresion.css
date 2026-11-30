@@ -50,20 +50,20 @@ html,body{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff}
 .cen-main-table td.cen-td-estado{font-size:7.2pt!important;line-height:1!important;padding:1pt 2pt!important;vertical-align:middle!important;white-space:nowrap!important}
 .calif-print-table td.calif-td-situacion *{line-height:1!important;display:block}
 .cen-main-table td.cen-td-estado *{line-height:1!important;display:block}
-.calif-print-signatures{display:grid!important;grid-template-columns:1fr 1fr;align-items:start!important;column-gap:18mm;row-gap:0;grid-template-rows:16mm auto auto auto;margin-top:0!important;padding:0 8mm!important;break-inside:avoid}
-.calif-print-signature-box{display:contents;text-align:center}
-.calif-print-sello{width:100%;height:16mm!important;max-height:20mm!important;grid-row:1}
-.calif-print-nombre{width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:1pt 2pt 0;font-size:7.4pt;font-weight:800;line-height:1.05;overflow-wrap:anywhere}
-.calif-print-cargo{font-size:6.6pt;font-weight:700;color:#475569;line-height:1.05;text-transform:uppercase}
+.calif-print-signatures{display:grid!important;grid-template-columns:1fr 1fr;align-items:start!important;justify-items:center!important;column-gap:18mm;row-gap:0;margin-top:0!important;padding:0 8mm!important;break-inside:avoid}
+.calif-print-signature-box{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;width:100%}
+.calif-print-sello{width:100%;height:16mm!important;max-height:20mm!important;display:flex;align-items:flex-end;justify-content:center}
+.calif-print-nombre{display:inline-block;width:auto!important;min-width:48mm;max-width:100%;margin:0 auto!important;border-top:1pt solid #111;padding:1pt 6pt 0!important;font-size:7.4pt;font-weight:800;line-height:1.05;text-align:center;overflow-wrap:anywhere}
+.calif-print-cargo{font-size:6.6pt;font-weight:700;color:#475569;line-height:1.05;text-transform:uppercase;text-align:center;margin-top:0}
 .criterios-print-cierre{break-inside:avoid;margin-top:4mm}
 
 html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-.calif-print-signature-box:first-child>*{grid-column:1}
-.calif-print-signature-box:last-child>*{grid-column:2}
-.calif-print-nombre{grid-row:2;text-align:center}
-.calif-print-cargo{grid-row:3;text-align:center;margin-top:0}
-.calif-print-detalle{grid-row:4;text-align:center;font-size:6.6pt;line-height:1.05;color:#475569;margin-top:0;overflow-wrap:anywhere;text-transform:uppercase}
+
+
+
+
+.calif-print-detalle{text-align:center;font-size:6.6pt;line-height:1.05;color:#475569;margin-top:0;overflow-wrap:anywhere;text-transform:uppercase}
 .cen-doc-container .calif-print-sello{height:16mm!important;max-height:16mm!important}
 .cen-doc-container .calif-print-cargo,.cen-doc-container .calif-print-detalle{line-height:1!important;margin-top:0!important}
 
