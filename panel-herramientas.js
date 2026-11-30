@@ -1502,107 +1502,139 @@
       return sections.join('');
     }
 
+    const rolLabel = ctx?.isDirector ? 'Dirección · Todas las áreas' : 'Docente · Registro oficial';
     container.innerHTML = `
-      <div class="ph-wrap">
-        <div class="ph-header">
-          <div>
-            <h2 class="ph-header-title">Asistencia en Blanco</h2>
-            <p class="ph-header-sub">Formato oficial de Asistencia • Días hábiles configurables, reparto por módulos y descuento de Segunda Instancia</p>
-          </div>
-          <div class="ph-actions">
-            <button type="button" class="ph-btn ph-btn-ghost-white" id="ph-as-print">Imprimir / PDF</button>
-          </div>
-        </div>
-        ${renderDocFilterBar()}
-        <div class="ph-card" style="padding:14px 16px">
-          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:12px">
-            <div class="ph-field" style="max-width:190px">
-              <label>Nómina</label>
-              <select id="ph-as-nombres">
-                <option value="1" ${as.conNombres ? 'selected' : ''}>Con nombres (${ests.length})</option>
-                <option value="0" ${!as.conNombres ? 'selected' : ''}>Sin nombres (en blanco)</option>
-              </select>
+      <div class="ph-wrap as-blanco-studio">
+        <header class="asb-header">
+          <div class="asb-header-info">
+            <div class="asb-title-row">
+              <h2>Asistencia en Blanco</h2>
+              <span class="asb-role-pill">${esc(rolLabel)}</span>
             </div>
-            ${!as.conNombres ? `
-            <div class="ph-field" style="max-width:90px">
-              <label>Filas</label>
-              <input type="number" id="ph-as-filas" min="5" max="60" value="${as.filasBlanco}">
-            </div>` : ''}
-            <div class="ph-field" style="max-width:210px">
-              <label>Modo de Fechas</label>
-              <select id="ph-as-modo">
-                <option value="modulos" ${as.modoFechas === 'modulos' ? 'selected' : ''}>Por Módulos (Automático)</option>
-                <option value="meses" ${as.modoFechas === 'meses' ? 'selected' : ''}>Por Meses Seleccionados</option>
-              </select>
-            </div>
-            <div class="ph-field" style="flex:2 1 320px">
-              <label>Días de Clases</label>
-              <div class="ph-chip-group">
+            <p class="asb-subtitle">Configura días hábiles, reparto por módulos y descuento de Segunda Instancia</p>
+          </div>
+          <div class="asb-header-actions">
+            <button type="button" class="asb-btn-toggle-preview" id="ph-as-toggle-preview" aria-expanded="true">Vista previa</button>
+            <button type="button" class="asb-btn-print" id="ph-as-print">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Imprimir / PDF</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="asb-filter-slot">${renderDocFilterBar()}</div>
+
+        <div class="asb-workspace">
+          <aside class="asb-config-panel" aria-label="Configuración de planilla">
+            <section class="asb-group">
+              <h3 class="asb-group-title">1. Nómina y formato</h3>
+              <div class="asb-grid-2">
+                <div class="ph-field">
+                  <label for="ph-as-nombres">Nómina</label>
+                  <select id="ph-as-nombres">
+                    <option value="1" ${as.conNombres ? 'selected' : ''}>Con nombres (${ests.length})</option>
+                    <option value="0" ${!as.conNombres ? 'selected' : ''}>Sin nombres (en blanco)</option>
+                  </select>
+                </div>
+                ${!as.conNombres ? `
+                <div class="ph-field">
+                  <label for="ph-as-filas">Filas en blanco</label>
+                  <input type="number" id="ph-as-filas" min="5" max="60" value="${as.filasBlanco}">
+                </div>` : `
+                <div class="ph-field">
+                  <label for="ph-as-modo">Modo de Fechas</label>
+                  <select id="ph-as-modo">
+                    <option value="modulos" ${as.modoFechas === 'modulos' ? 'selected' : ''}>Por Módulos (Automático)</option>
+                    <option value="meses" ${as.modoFechas === 'meses' ? 'selected' : ''}>Por Meses</option>
+                  </select>
+                </div>`}
+              </div>
+              ${!as.conNombres ? `
+              <div class="ph-field" style="margin-top:10px">
+                <label for="ph-as-modo">Modo de Fechas</label>
+                <select id="ph-as-modo">
+                  <option value="modulos" ${as.modoFechas === 'modulos' ? 'selected' : ''}>Por Módulos (Automático)</option>
+                  <option value="meses" ${as.modoFechas === 'meses' ? 'selected' : ''}>Por Meses Seleccionados</option>
+                </select>
+              </div>` : ''}
+            </section>
+
+            <section class="asb-group">
+              <h3 class="asb-group-title">2. Días de clases</h3>
+              <div class="ph-chip-group asb-dias-group">
                 ${DIAS_NOMBRES.map(d => {
                   const chk = diasSet.has(d.id);
                   return `<label class="ph-chip ${chk ? 'checked' : ''}"><input type="checkbox" class="ph-as-dia" value="${d.id}" ${chk ? 'checked' : ''}>${d.lbl}</label>`;
                 }).join('')}
               </div>
-            </div>
-          </div>
+            </section>
 
-          ${as.modoFechas === 'meses' ? `
-          <div class="ph-field">
-            <label>Seleccionar Meses (${totalValidas} días de clase)</label>
-            <div class="ph-chip-group">
-              ${MESES_NOMBRES.map((mNom, idx) => {
-                const mId = idx + 1;
-                const chk = as.mesesSel.includes(mId);
-                return `<label class="ph-chip ${chk ? 'checked' : ''}"><input type="checkbox" class="ph-as-mes" value="${mId}" ${chk ? 'checked' : ''}>${mNom}</label>`;
-              }).join('')}
+            <section class="asb-group">
+              ${as.modoFechas === 'meses' ? `
+              <h3 class="asb-group-title">3. Meses (${totalValidas} días efectivos)</h3>
+              <div class="ph-chip-group asb-meses-group">
+                ${MESES_NOMBRES.map((mNom, idx) => {
+                  const mId = idx + 1;
+                  const chk = as.mesesSel.includes(mId);
+                  return `<label class="ph-chip ${chk ? 'checked' : ''}"><input type="checkbox" class="ph-as-mes" value="${mId}" ${chk ? 'checked' : ''}>${mNom}</label>`;
+                }).join('')}
+              </div>
+              ` : `
+              <h3 class="asb-group-title">3. Periodo y módulos</h3>
+              <div class="asb-grid-2">
+                <div class="ph-field">
+                  <label>Inicio de Clases</label>
+                  <button type="button" class="ph-fecha-larga" id="ph-as-ini-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>
+                    <span>${esc(as.fechaInicio)}</span>
+                  </button>
+                </div>
+                <div class="ph-field">
+                  <label>Fin de Clases</label>
+                  <button type="button" class="ph-fecha-larga" id="ph-as-fin-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>
+                    <span>${esc(as.fechaFin)}</span>
+                  </button>
+                </div>
+                <div class="ph-field">
+                  <label for="ph-as-seg">2da Instancia (días)</label>
+                  <input type="number" id="ph-as-seg" min="0" max="20" value="${as.segundaInstancia}">
+                </div>
+                <div class="ph-field">
+                  <label for="ph-as-sobrante">Sobrantes al</label>
+                  <select id="ph-as-sobrante">
+                    <option value="ultimo" ${as.sobranteA === 'ultimo' ? 'selected' : ''}>Último módulo</option>
+                    <option value="primero" ${as.sobranteA === 'primero' ? 'selected' : ''}>Primer módulo</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ph-field" style="margin-top:10px">
+                <label for="ph-as-mod">Módulo a imprimir</label>
+                <select id="ph-as-mod">
+                  <option value="TODOS" ${as.moduloSel === 'TODOS' ? 'selected' : ''}>Todos los módulos (${modNames.length})</option>
+                  ${modNames.map((mn, idx) => `<option value="${idx}" ${String(as.moduloSel) === String(idx) ? 'selected' : ''}>M${idx + 1}: ${esc(mn)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="asb-badges">
+                <span class="ph-badge ph-badge-blue">Total efectivos: ${totalValidas} días (−${as.segundaInstancia} de 2da Inst.)</span>
+                ${resumenModulos.map(rm => {
+                  const iniTxt = rm.fechas[0]?.iso ? rm.fechas[0].iso.slice(5) : '-';
+                  const finTxt = rm.fechas[rm.fechas.length - 1]?.iso ? rm.fechas[rm.fechas.length - 1].iso.slice(5) : '-';
+                  return `<span class="ph-badge ph-badge-green">M${rm.idx + 1}: ${rm.fechas.length} días (${iniTxt} a ${finTxt})</span>`;
+                }).join('')}
+              </div>
+              `}
+            </section>
+          </aside>
+
+          <div class="asb-preview-panel">
+            <div class="asb-preview-bar">
+              <span>Vista previa de impresión · Carta Horizontal</span>
+              <span class="asb-preview-count">${ests.length} estudiantes</span>
             </div>
+            <div class="ph-sheet-stage" id="ph-as-preview">${buildAsistenciaSectionsHtml(false)}</div>
           </div>
-          ` : `
-          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
-            <div class="ph-field" style="max-width:190px">
-              <label>Inicio de Clases</label>
-              <button type="button" class="ph-fecha-larga" id="ph-as-ini-btn">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>
-                <span>${esc(as.fechaInicio)}</span>
-              </button>
-            </div>
-            <div class="ph-field" style="max-width:190px">
-              <label>Fin de Clases</label>
-              <button type="button" class="ph-fecha-larga" id="ph-as-fin-btn">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>
-                <span>${esc(as.fechaFin)}</span>
-              </button>
-            </div>
-            <div class="ph-field" style="max-width:145px">
-              <label>Segunda Instancia (días)</label>
-              <input type="number" id="ph-as-seg" min="0" max="20" value="${as.segundaInstancia}">
-            </div>
-            <div class="ph-field" style="max-width:170px">
-              <label>Días sobrantes al</label>
-              <select id="ph-as-sobrante">
-                <option value="ultimo" ${as.sobranteA === 'ultimo' ? 'selected' : ''}>Último módulo</option>
-                <option value="primero" ${as.sobranteA === 'primero' ? 'selected' : ''}>Primer módulo</option>
-              </select>
-            </div>
-            <div class="ph-field" style="max-width:220px">
-              <label>Módulo a imprimir</label>
-              <select id="ph-as-mod">
-                <option value="TODOS" ${as.moduloSel === 'TODOS' ? 'selected' : ''}>Todos los módulos (${modNames.length})</option>
-                ${modNames.map((mn, idx) => `<option value="${idx}" ${String(as.moduloSel) === String(idx) ? 'selected' : ''}>M${idx + 1}: ${esc(mn)}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:0.78rem">
-            <span class="ph-badge ph-badge-blue">Total efectivos: ${totalValidas} días (descontados ${as.segundaInstancia} de 2da Inst.)</span>
-            ${resumenModulos.map(rm => {
-              const iniTxt = rm.fechas[0]?.iso ? rm.fechas[0].iso.slice(5) : '-';
-              const finTxt = rm.fechas[rm.fechas.length - 1]?.iso ? rm.fechas[rm.fechas.length - 1].iso.slice(5) : '-';
-              return `<span class="ph-badge ph-badge-green">M${rm.idx + 1}: ${rm.fechas.length} días (${iniTxt} a ${finTxt})</span>`;
-            }).join('')}
-          </div>
-          `}
         </div>
-        <div class="ph-sheet-stage" id="ph-as-preview">${buildAsistenciaSectionsHtml(false)}</div>
       </div>`;
 
     bindDocFilterBar(container, () => renderAsistenciaBlanco(container, ctx));
@@ -1652,6 +1684,19 @@
     if (pBtn) pBtn.onclick = () => {
       printSheetHtml('Registro de Asistencia en Blanco', buildAsistenciaSectionsHtml(true), true, false, '8mm 9mm');
     };
+    const tPrev = container.querySelector('#ph-as-toggle-preview');
+    const prevPanel = container.querySelector('.asb-preview-panel');
+    if (tPrev && prevPanel) {
+      tPrev.onclick = () => {
+        const oculto = prevPanel.classList.toggle('is-collapsed');
+        tPrev.setAttribute('aria-expanded', String(!oculto));
+        tPrev.textContent = oculto ? 'Ver vista previa' : 'Ocultar vista previa';
+      };
+    }
+    if (window.gsap && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      const studio = container.querySelector('.as-blanco-studio');
+      if (studio) window.gsap.fromTo(studio, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' });
+    }
   }
 
   // 5. ACTA DE NOTAS / CIERRE DE MÓDULO (DISEÑO BOLETÍN CENTRALIZADOR CON BORDES REDONDEADOS)
