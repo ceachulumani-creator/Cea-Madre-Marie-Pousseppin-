@@ -1779,18 +1779,23 @@ function procesarSolicitudCEA(e, auth) {
           ['basico','auxiliar','aplicados','complementarios','especializados'].includes(nivelNotasCEA(nivel)) && nombre && nombre.length <= 160, 'Completa un nombre válido para el módulo.');
         const codigo = numero === 1 ? carreraKey : carreraKey + '-M2';
         const hoja = ss.getSheetByName('Mallas_Curriculares');
-        const filas = hoja && hoja.getLastRow() ? hoja.getDataRange().getValues() : [['CarreraKey', 'Nivel', 'Modulo', 'Materia']];
-        const conservar = filas.filter((fila, indice) => indice === 0 || String(fila[0]) !== carreraKey ||
+        const filas = hoja && hoja.getLastRow() ? hoja.getDataRange().getValues() : [['CarreraKey', 'Nivel', 'Modulo', 'Materia', 'ModuloNumero']];
+        if (!filas[0].includes('ModuloNumero')) filas[0][4] = 'ModuloNumero';
+        const conservar = filas.filter((fila, indice) => indice === 0 || areaCanonicaCEA(fila[0]) !== areaCanonicaCEA(carreraKey) ||
           nivelNotasCEA(fila[1]) !== nivelNotasCEA(nivel) || String(fila[2]) !== codigo);
-        escribirTablaCEA(ss, 'Mallas_Curriculares', conservar.concat([[carreraKey, nivel, codigo, nombre]]));
+        escribirTablaCEA(ss, 'Mallas_Curriculares', conservar.concat([[carreraKey, nivel, codigo, nombre, numero]]));
         const registros = ss.getSheetByName('Calificaciones_Registros');
-        if (registros) registros.getDataRange().getValues().slice(1).forEach((fila, indice) => {
-          const numeroGuardado = posicionFilaModuloCEA(fila,registros.getDataRange().getValues()[0]);
-          if (String(fila[2]) === carreraKey && nivelNotasCEA(fila[4]) === nivelNotasCEA(nivel) && numeroGuardado === numero && String(fila[8]).trim() === gestionModulo && /2|segundo/i.test(fila[7]) === /2|segundo/i.test(semestreModulo)) {
-            registros.getRange(indice + 2, 6).setValue(nombre + ' - ' + nivel);
-          }
-        });
-        return responseJSON({status: 'success'});
+        if (registros && registros.getLastRow() > 1) {
+          const valsReg = registros.getDataRange().getValues();
+          const cabReg = valsReg[0];
+          valsReg.slice(1).forEach((fila, indice) => {
+            const numeroGuardado = posicionFilaModuloCEA(fila, cabReg);
+            if (areaCanonicaCEA(fila[2]) === areaCanonicaCEA(carreraKey) && nivelNotasCEA(fila[4]) === nivelNotasCEA(nivel) && numeroGuardado === numero && String(fila[8]).trim() === gestionModulo && /2|segundo/i.test(fila[7]) === /2|segundo/i.test(semestreModulo)) {
+              registros.getRange(indice + 2, 6).setValue(nombre + ' - ' + nivel);
+            }
+          });
+        }
+        return responseJSON({status: 'success', moduloHumanistico: {carreraKey, nivel, codigo, nombre, numero, gestion: gestionModulo, semestre: semestreModulo}});
       }
       if (carreraKey && Array.isArray(postData.malla)) {
         const hoja = ss.getSheetByName('Mallas_Curriculares');
@@ -2437,11 +2442,18 @@ function procesarSolicitudCEA(e, auth) {
         sheetReg.getRange(filaRegEnc, 1, 1, 19).setValues([valoresReg]);
       } else {
         sheetReg.appendRow(valoresReg);
+        filaRegEnc = sheetReg.getLastRow();
       }
 
-      const filasIdentidad=sheetReg.getDataRange().getValues(),camposIdentidad=columnasModuloCEA(filasIdentidad);
-      const filaIdentidad=filasIdentidad.find(f=>String(f[0])===String(idReg));
-      if(filaIdentidad&&reg.moduloNumero){filaIdentidad[camposIdentidad.numero]=Number(reg.moduloNumero);filaIdentidad[camposIdentidad.codigo]=String(reg.moduloCodigo||moduloReg.split(':')[0]);escribirTablaCEA(ss,'Calificaciones_Registros',filasIdentidad);}
+      if (reg.moduloNumero) {
+        const cabReg = sheetReg.getRange(1, 1, 1, Math.max(19, sheetReg.getLastColumn())).getValues()[0];
+        let colNum = cabReg.indexOf('ModuloNumero') + 1;
+        let colCod = cabReg.indexOf('ModuloCodigoFijo') + 1;
+        if (!colNum) { colNum = cabReg.length + 1; sheetReg.getRange(1, colNum).setValue('ModuloNumero'); cabReg.push('ModuloNumero'); }
+        if (!colCod) { colCod = cabReg.length + 1; sheetReg.getRange(1, colCod).setValue('ModuloCodigoFijo'); cabReg.push('ModuloCodigoFijo'); }
+        sheetReg.getRange(filaRegEnc, colNum).setValue(Number(reg.moduloNumero));
+        sheetReg.getRange(filaRegEnc, colCod).setValue(String(reg.moduloCodigo || moduloReg.split(':')[0]));
+      }
       // Guardar o actualizar detalles (estudiantes)
       let sheetDet = ss.getSheetByName("Calificaciones_Detalle") || ss.insertSheet("Calificaciones_Detalle");
       if (sheetDet.getLastRow() === 0) {
@@ -3541,7 +3553,8 @@ function iniciarSesionCEA(ss, data) {
     CacheService.getScriptCache().put('login_' + user, '0', 60);
     const teachers = ss.getSheetByName('Docentes');
     const teacher = teachers && teachers.getDataRange().getValues().find(item => String(item[0]) === String(row[0]).trim());
-    return {status: 'success', role: 'docente', user: user, areaKey: areaCuentaDocenteCEA(ss, row), name: teacher ? teacher[1] : user, comision: String(row[3]).toUpperCase() === 'SI', token: generarTokenSeguro(user, 'docente', areaCuentaDocenteCEA(ss, row), hashCEA(stored), String(row[0]).trim())};
+    const areaDoc = areaCuentaDocenteCEA(ss, row);
+    return {status: 'success', role: 'docente', user: user, areaKey: areaDoc, name: teacher ? teacher[1] : user, comision: String(row[3]).toUpperCase() === 'SI', token: generarTokenSeguro(user, 'docente', areaDoc, hashCEA(stored), String(row[0]).trim())};
   }
   const intentosPermitidos = verificarRateLimit('login_' + user, 5, 60);
   exigirCEA(false, 'Usuario o contraseña incorrectos. Revisa tus datos.', intentosPermitidos ? 'CREDENCIALES' : 'INTENTOS');
@@ -3913,7 +3926,17 @@ function doPost(e) {
     const auth = CEA_ACCIONES_PUBLICAS.includes(data.action) ? null : sesionCEA(data.token);
     if (auth) autorizarOperacionCEA(ss, data, auth);
     depurarDocentesEliminadosCEA(ss, data);
-    if (data.action === 'login') return responseJSON(iniciarSesionCEA(ss, data));
+    if (data.action === 'login') {
+      const ses = iniciarSesionCEA(ss, data);
+      if (data.incluirDatos && ses && ses.token) {
+        const authLogin = validarTokenSeguro(ses.token);
+        if (authLogin) {
+          const datosResp = JSON.parse(leerDatosCEA(authLogin, true).getContent());
+          if (datosResp && datosResp.data) ses.data = datosResp.data;
+        }
+      }
+      return responseJSON(ses);
+    }
     if (data.action === 'obtener-firma-docente' || data.action === 'guardar-firma-docente') {
       const firmaDocente = firmaDocenteCEA(ss, auth, data.action === 'guardar-firma-docente' ? data : null);
       return responseJSON({status:'success', firmaDocente});
@@ -4007,14 +4030,24 @@ function doPost(e) {
       ? ['Calificaciones_Registros', 'Calificaciones_Detalle'].concat(criteriosPreparados || ajustesCriterios.some(p=>p.ajustes.length) ? Object.keys(TABLAS_CRITERIOS_CEA) : [])
       : ['guardar-docentes','guardar-docentes-completo','eliminar-docente'].includes(data.action)?['Docentes','Usuarios_Docentes','Carreras_Tecnicas','Materias_Humanistica','Director_y_Textos','Docentes_Eliminados']
       : data.action==='guardar-malla'?['Mallas_Curriculares','Calificaciones_Registros']
-      : data.action === 'registrar-auditoria-calificaciones' ? ['Calificaciones_Auditoria'] : null;
+      : data.action === 'registrar-auditoria-calificaciones' ? ['Calificaciones_Auditoria']
+      : data.action === 'guardar-nombre-docente' ? ['Docentes']
+      : data.action === 'guardar-perfil-especialidad' ? ['Director_y_Textos', 'Carreras_Tecnicas']
+      : ['guardar-paralelos', 'guardar-contenido-vivo', 'guardar-textos'].includes(data.action) ? ['Director_y_Textos']
+      : ['guardar-subida-estudiante', 'guardar-lote-subida-estudiantes'].includes(data.action) ? ['Control_Subida_Estudiantes']
+      : ['guardar-estado-boletin', 'guardar-estados-boletin'].includes(data.action) ? ['Control_Subida_Centralizadores']
+      : data.action === 'actualizar-matriculas' ? ['Matriculas_Oficiales', 'Papelera_Matriculas', 'Calificaciones_Registros', 'Calificaciones_Detalle']
+      : CEA_COLECCIONES[data.action] ? [CEA_COLECCIONES[data.action]]
+      : data.action === 'guardar-asistencia' ? [] : null;
     if(criteriosPreparados?.eliminados?.length&&hojasDeGuardado)hojasDeGuardado.push('Papelera_Matriculas');
-    if (!readOnly && data.action !== 'visita') {
+    if (!readOnly && data.action !== 'visita' && (!Array.isArray(hojasDeGuardado) || hojasDeGuardado.length > 0)) {
+      const hojasConFormulas = new Set(['Horarios_Matriz', 'Horarios']);
       backups = ss.getSheets().filter(esHojaDeGuardado).map(sheet => {
+        const nombreHoja = sheet.getName();
         const range = sheet.getDataRange();
         const rows = range.getValues();
-        const formulas = typeof range.getFormulas === 'function' ? range.getFormulas() : [];
-        return {name: sheet.getName(), rows: rows.map((row, index) => row.map((cell, col) => formulas[index]?.[col] || cell)), version: hashCEA(rows)};
+        const formulas = hojasConFormulas.has(nombreHoja) && typeof range.getFormulas === 'function' ? range.getFormulas() : [];
+        return {name: nombreHoja, rows: formulas.length ? rows.map((row, index) => row.map((cell, col) => formulas[index]?.[col] || cell)) : rows, version: hashCEA(rows)};
       });
     }
     if (guardarBoletin) {
@@ -5255,16 +5288,22 @@ function catalogoModuloFijoCEA(ss,area,nivel,tipo){
 }
 function fijarIdentidadModulosCEA(ss,area,ids){
   const sheet=ss.getSheetByName('Calificaciones_Registros');if(!sheet||sheet.getLastRow()<2)return;
-  const filas=sheet.getDataRange().getValues(),campos=columnasModuloCEA(filas);
+  const filas=sheet.getDataRange().getValues();
+  const teniaCols=filas[0].includes('ModuloNumero')&&filas[0].includes('ModuloCodigoFijo');
+  const campos=columnasModuloCEA(filas);
+  let modificado=!teniaCols;
   for(const fila of filas.slice(1)){
     if(areaCanonicaCEA(fila[2])!==areaCanonicaCEA(area)||(ids&&!ids.has(String(fila[0]))))continue;
     let numero=posicionFilaModuloCEA(fila,filas[0]);
     const catalogo=catalogoModuloFijoCEA(ss,fila[2],fila[4],fila[1]);
     if(!numero){const nombre=String(fila[5]||'').replace(/^[^:]+:\s*/, '').trim();const candidatos=catalogo.filter(m=>m.nombre===nombre);if(candidatos.length===1)numero=candidatos[0].numero;}
     exigirCEA(numero,'Hay una planilla antigua sin número de módulo verificable. No se cambió la malla ni las notas. Revisa su identificación antes de continuar.','MODULO_AMBIGUO');
-    fila[campos.numero]=numero;fila[campos.codigo]=catalogo[numero-1].codigo;
+    const codFijo=catalogo[numero-1].codigo;
+    if(Number(fila[campos.numero])!==numero||String(fila[campos.codigo]||'')!==codFijo){
+      fila[campos.numero]=numero;fila[campos.codigo]=codFijo;modificado=true;
+    }
   }
-  escribirTablaCEA(ss,'Calificaciones_Registros',filas);
+  if(modificado)escribirTablaCEA(ss,'Calificaciones_Registros',filas);
 }
 function actualizarEtiquetasMallaCEA(ss,area){
   const sheet=ss.getSheetByName('Calificaciones_Registros');if(!sheet||sheet.getLastRow()<2)return;

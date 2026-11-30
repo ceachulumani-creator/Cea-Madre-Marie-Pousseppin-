@@ -21091,7 +21091,7 @@ async function adminLogin(event) {
   estadoAccesoInstitucional('Iniciando sesión…');
   let token;
   try {
-    const acceso = await ceaPersistencia.request({action: 'login', user, pass}, 20000);
+    const acceso = await ceaPersistencia.request({action: 'login', user, pass, incluirDatos: true}, 25000);
     const role = acceso.role === 'admin' ? 'director' : acceso.role;
     if (!acceso.token || !['director', 'docente'].includes(role)) {
       throw new Error(acceso.message || 'No se pudo validar el acceso.');
@@ -21101,15 +21101,33 @@ async function adminLogin(event) {
     token = acceso.token;
     ceaPersistencia.clearPrivate();
     credencialesDocentesActuales.clear();
-    lsSet('cea_session', {
+    const nuevaSesion = {
       role, token, user: acceso.user || user, name: acceso.name || user,
       areaKey: acceso.areaKey, comision: acceso.comision === true || /^(si|true)$/i.test(String(acceso.comision))
-    });
+    };
+    lsSet('cea_session', nuevaSesion);
 
     estadoLapicesDirectosVisibles = true;
     window.modoEdicionHorarioActivo = role === 'director';
     mostrarClaveAcceso(false);
-    await abrirPanelConSesion(lsGet('cea_session', null));
+    if (acceso.data && typeof acceso.data === 'object') {
+      if (!activarVistaPanelInstitucional(nuevaSesion, true)) return;
+      try {
+        window.ceaCriterios?.preload(acceso.data.criteriosEvaluaciones, token);
+        window.ceaFirmaDocente?.cargar(acceso.data.firmaDocente, token);
+        window.precargarAsistencia?.(token, acceso.data.asistenciaPeriodo);
+        ceaPersistencia.loaded(acceso.data);
+        await aplicarDatosGoogleSheets(acceso.data);
+        void window.panelLocal?.guardarCopia(nuevaSesion, acceso.data)?.catch?.(console.warn);
+        if (getSessionToken() !== token) return;
+        if (role === 'docente') mostrarPanelDocente(nuevaSesion.areaKey);
+        else await mostrarPanelAdmin();
+      } finally {
+        cerrarEsperaPanelInstitucional();
+      }
+    } else {
+      await abrirPanelConSesion(nuevaSesion);
+    }
   } catch (error) {
     if (token && getSessionToken() === token) adminLogout();
     const mensaje = error.code === 'TIEMPO_AGOTADO'

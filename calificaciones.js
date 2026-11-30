@@ -1124,7 +1124,9 @@
       const sufijo = ' - ' + nivel;
       const nombreHistorico = textoGuardado.endsWith(sufijo) ? textoGuardado.slice(0, -sufijo.length) : textoGuardado;
       const nombreGuardado = Array.isArray(guardado) ? guardado[1] : guardado?.nombre;
-      const nombre = (normalizarCadena(nombreHistorico) !== 'modulo ' + numero && nombreHistorico) || nombreGuardado || 'Módulo ' + numero;
+      const tieneGuardado = nombreGuardado && normalizarCadena(nombreGuardado) !== 'modulo ' + numero;
+      const tieneHistorico = nombreHistorico && normalizarCadena(nombreHistorico) !== 'modulo ' + numero;
+      const nombre = (tieneGuardado ? nombreGuardado : '') || (tieneHistorico ? nombreHistorico : '') || nombreGuardado || 'Módulo ' + numero;
       return {codigo, nombre, completo: nombre + ' - ' + nivel, areaKey, numero};
     });
   }
