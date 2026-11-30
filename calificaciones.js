@@ -6006,6 +6006,7 @@
     const campos = camposEditadosCalif.get(registro);
     const cambios = (soloNotas || window.ceaCriterios?.pending()) ? [...(campos?.values() || [])] : null;
     mostrarProgresoGuardadoCalif(registro, 'enviando', 0);
+    window.ceaSaveFx?.startMorph?.();
     const tarea = (async () => {
       try {
         const confirmados = await persistirPlanillaCalificaciones(
@@ -6037,15 +6038,18 @@
         });
         mostrarProgresoGuardadoCalif(registro, pendiente || local ? 'pendiente' : 'confirmado', pendiente || local ? 0 : 100, local ? 'Guardado en este dispositivo · Pendiente de sincronización' : '');
         if (!pendiente) {
-          window.ceaSaveFx?.celebrate(
+          window.ceaSaveFx?.finishSuccess?.(
             null,
             local ? 'Guardado en este dispositivo' : '¡Guardado correctamente!',
             local ? 'Pendiente de sincronización' : 'Los cambios se almacenaron con éxito'
           );
+        } else {
+          window.ceaSaveFx?.cancelMorph?.();
         }
         return !pendiente;
       } catch (error) {
         if (!soloNotas && !cambiosPendientesCalif.has(registro)) cambiosPendientesCalif.set(registro, 1);
+        window.ceaSaveFx?.cancelMorph?.();
         mostrarProgresoGuardadoCalif(registro, 'error', 0, error.message || 'No se pudo guardar. Vuelve a pulsar Guardar.');
         return false;
       }
@@ -9531,6 +9535,7 @@ ${firmasRegistro(registro)}
     guardandoNotasBoletin = true;
     estadoBotonesGuardarBoletin();
     mostrarProgresoGuardadoCalif(null, 'enviando', 0);
+    window.ceaSaveFx?.startMorph?.();
     try {
       const pendientes = [...notasBoletinPendientes];
       const planillas = new Map();
@@ -9556,15 +9561,18 @@ ${firmasRegistro(registro)}
       if (!pendiente) registrosPreparadosBoletinCalif.clear();
       mostrarProgresoGuardadoCalif(null, pendiente || respuesta.pendienteLocal ? 'pendiente' : 'confirmado', pendiente || respuesta.pendienteLocal ? 0 : 100, respuesta.pendienteLocal ? 'Guardado en este dispositivo · Pendiente de sincronización' : '');
       if (!pendiente) {
-        window.ceaSaveFx?.celebrate(
+        window.ceaSaveFx?.finishSuccess?.(
           null,
           respuesta.pendienteLocal ? 'Guardado en este dispositivo' : '¡Guardado correctamente!',
           respuesta.pendienteLocal ? 'Pendiente de sincronización' : 'Los cambios del boletín se almacenaron con éxito'
         );
+      } else {
+        window.ceaSaveFx?.cancelMorph?.();
       }
       return !pendiente;
     } catch (error) {
       if (generacion !== generacionSesionBoletin) return false;
+      window.ceaSaveFx?.cancelMorph?.();
       mostrarProgresoGuardadoCalif(null, 'error', 0, error.message || 'No se pudo guardar el boletín.');
       return false;
     } finally {

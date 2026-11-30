@@ -133,23 +133,41 @@
     }
   }
 
-  function celebrate(originBtn, title, subtitle) {
+  function resolveBtn(originBtn) {
+    return (originBtn?.isConnected ? originBtn : null) || (lastSaveBtn?.isConnected ? lastSaveBtn : null);
+  }
+
+  function startMorph(originBtn) {
+    const btn = resolveBtn(originBtn);
+    if (!btn) return null;
+    const r = btn.getBoundingClientRect();
+    if (r.width) lastSaveRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+    btn.classList.remove('cea-save-check-ready');
+    btn.classList.add('cea-save-morph');
+    return btn;
+  }
+
+  function cancelMorph(originBtn) {
+    const btn = resolveBtn(originBtn);
+    if (!btn) return;
+    btn.classList.remove('cea-save-check-ready', 'cea-save-morph');
+  }
+
+  function finishSuccess(originBtn, title, subtitle, onDone) {
     lastCelebratedAt = Date.now();
-    const btn = (originBtn?.isConnected ? originBtn : null) || (lastSaveBtn?.isConnected ? lastSaveBtn : null);
+    const btn = resolveBtn(originBtn);
     const rectSnap = (btn?.getBoundingClientRect?.().width ? btn.getBoundingClientRect() : null) || lastSaveRect;
 
     if (btn) {
-      // Paso 1: Contraer poco a poco hacia un círculo
-      btn.classList.remove('cea-save-check-ready');
-      btn.classList.add('cea-save-morph');
-
-      // Paso 2: Cuando ya se contrajo en círculo, aparece el check en el centro
+      if (!btn.classList.contains('cea-save-morph')) {
+        btn.classList.add('cea-save-morph');
+      }
+      // Paso 2: Aparece el check en el centro del círculo
       setTimeout(() => {
-        if (!btn.isConnected) return;
-        btn.classList.add('cea-save-check-ready');
-      }, 280);
+        if (btn.isConnected) btn.classList.add('cea-save-check-ready');
+      }, 60);
 
-      // Paso 3: Recién después de aparecer el check salen el pulso, partículas y ventana al centro
+      // Paso 3: Recién después del check salen las ondas sonar, partículas y ventana al centro
       setTimeout(() => {
         const { stage } = ensureStage();
         const rNow = btn.isConnected && btn.getBoundingClientRect().width ? btn.getBoundingClientRect() : rectSnap;
@@ -165,15 +183,29 @@
           stage.appendChild(ring);
         }
         launchProjectionModal(btn, rNow || rectSnap, title, subtitle);
-      }, 480);
+      }, 260);
 
       setTimeout(() => {
         btn.classList.remove('cea-save-check-ready', 'cea-save-morph');
-      }, 1800);
+        if (typeof onDone === 'function') onDone();
+      }, 1550);
     } else {
       setTimeout(() => {
         launchProjectionModal(null, rectSnap, title, subtitle);
+        if (typeof onDone === 'function') onDone();
       }, 120);
+    }
+  }
+
+  function celebrate(originBtn, title, subtitle, onDone) {
+    lastCelebratedAt = Date.now();
+    const btn = startMorph(originBtn);
+    if (btn) {
+      setTimeout(() => {
+        finishSuccess(btn, title, subtitle, onDone);
+      }, 300);
+    } else {
+      finishSuccess(null, title, subtitle, onDone);
     }
   }
 
@@ -207,5 +239,5 @@
     }
   }, true);
 
-  window.ceaSaveFx = { celebrate, close: closeProjectionModal };
+  window.ceaSaveFx = { startMorph, finishSuccess, cancelMorph, celebrate, close: closeProjectionModal };
 })();

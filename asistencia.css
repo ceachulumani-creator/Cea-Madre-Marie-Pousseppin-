@@ -456,6 +456,14 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   box-shadow: inset -4px 0 10px rgba(2, 44, 34, 0.42);
 }
 
+.pastilla-asistencia .capa-liquida-back-5 .capa-texto.texto-menta-oscuro {
+  position: absolute;
+  inset: 0;
+  color: #064e3b;
+  text-shadow: none;
+}
+
+.pastilla-asistencia .capa-liquida-mid-5 .capa-texto.texto-blanco,
 .pastilla-asistencia .capa-liquida-front-5 .capa-texto.texto-blanco {
   position: absolute;
   inset: 0;
@@ -1618,14 +1626,19 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
 }
 
 .asis .as-discard-btn {
-  padding: 9px 14px;
+  padding: 9px 18px;
   min-height: 40px;
-  border-radius: 10px;
+  border-radius: 9999px !important;
   border: 1px solid var(--as-border-strong);
   background: var(--as-surface-2);
   color: var(--as-muted);
   font-size: 0.82rem;
   font-weight: 700;
+}
+
+.asis .as-save-dock .guardar {
+  border-radius: 9999px !important;
+  padding: 9px 20px;
 }
 
 /* ── 10. DIÁLOGOS MODALES ── */

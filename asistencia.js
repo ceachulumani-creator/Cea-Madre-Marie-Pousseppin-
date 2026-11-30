@@ -274,8 +274,20 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
             <span class="asis-top-fecha-txt"></span>
             <b class="asis-top-hoy" hidden>HOY</b>
           </span>
-          <span class="capa-liquida-back-5" style="clip-path:url(#clipBack_5);-webkit-clip-path:url(#clipBack_5);" aria-hidden="true"></span>
-          <span class="capa-liquida-mid-5" style="clip-path:url(#clipMid_5);-webkit-clip-path:url(#clipMid_5);" aria-hidden="true"></span>
+          <span class="capa-liquida-back-5" style="clip-path:url(#clipBack_5);-webkit-clip-path:url(#clipBack_5);" aria-hidden="true">
+            <span class="capa-texto texto-menta-oscuro">
+              ${svg('calendario')}
+              <span class="asis-top-fecha-txt"></span>
+              <b class="asis-top-hoy" hidden>HOY</b>
+            </span>
+          </span>
+          <span class="capa-liquida-mid-5" style="clip-path:url(#clipMid_5);-webkit-clip-path:url(#clipMid_5);" aria-hidden="true">
+            <span class="capa-texto texto-blanco">
+              ${svg('calendario')}
+              <span class="asis-top-fecha-txt"></span>
+              <b class="asis-top-hoy" hidden>HOY</b>
+            </span>
+          </span>
           <span class="capa-liquida-front-5" style="clip-path:url(#clipFront_5);-webkit-clip-path:url(#clipFront_5);" aria-hidden="true">
             <span class="capa-texto texto-blanco">
               ${svg('calendario')}
@@ -320,8 +332,24 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
               <b>HOY</b>
               <i class="as-fecha-check" aria-hidden="true">${svg('check')}</i>
             </span>
-            <span class="capa-liquida-back-5" style="clip-path:url(#clipBack_5);-webkit-clip-path:url(#clipBack_5);" aria-hidden="true"></span>
-            <span class="capa-liquida-mid-5" style="clip-path:url(#clipMid_5);-webkit-clip-path:url(#clipMid_5);" aria-hidden="true"></span>
+            <span class="capa-liquida-back-5" style="clip-path:url(#clipBack_5);-webkit-clip-path:url(#clipBack_5);" aria-hidden="true">
+              <span class="capa-texto texto-menta-oscuro">
+                ${svg('calendario')}
+                <span class="as-fecha-desk"></span>
+                <span class="as-fecha-mob"></span>
+                <b>HOY</b>
+                <i class="as-fecha-check" aria-hidden="true">${svg('check')}</i>
+              </span>
+            </span>
+            <span class="capa-liquida-mid-5" style="clip-path:url(#clipMid_5);-webkit-clip-path:url(#clipMid_5);" aria-hidden="true">
+              <span class="capa-texto texto-blanco">
+                ${svg('calendario')}
+                <span class="as-fecha-desk"></span>
+                <span class="as-fecha-mob"></span>
+                <b>HOY</b>
+                <i class="as-fecha-check" aria-hidden="true">${svg('check')}</i>
+              </span>
+            </span>
             <span class="capa-liquida-front-5" style="clip-path:url(#clipFront_5);-webkit-clip-path:url(#clipFront_5);" aria-hidden="true">
               <span class="capa-texto texto-blanco">
                 ${svg('calendario')}
@@ -390,7 +418,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       </div>
       <div class="as-dock-btns">
         <button type="button" class="as-discard-btn btn-liquido">Descartar</button>
-        <button type="button" class="guardar btn-liquido" hidden>${svg('guardar')}<span>Guardar cambios</span></button>
+        <button type="button" class="guardar btn-liquido" hidden>${svg('guardar')}<span>Guardar</span></button>
       </div>
     </div>
 
@@ -718,11 +746,15 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     root.querySelectorAll('.lote button, .imprimir').forEach(b => { b.disabled = ocupado || !alumnos.length; });
     const listaCambios = cambios();
     const pendiente = listaCambios.length > 0;
-    root.querySelectorAll('.guardar').forEach(b => { b.hidden = !pendiente; b.disabled = ocupado; });
-
     const dock = el('.as-save-dock');
+    const celebrando = dock?.classList.contains('as-dock-celebrating');
+    root.querySelectorAll('.guardar').forEach(b => {
+      b.hidden = !pendiente && !b.classList.contains('cea-save-morph');
+      b.disabled = ocupado;
+    });
+
     const estabaOculto = dock.hidden;
-    dock.hidden = !pendiente;
+    dock.hidden = !pendiente && !celebrando;
     el('.as-dock-count').textContent = listaCambios.length === 1
       ? '1 cambio sin guardar'
       : `${listaCambios.length} cambios sin guardar`;
@@ -1443,9 +1475,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     if (ocupado || !listaCambios.length) return;
     ocupado = true;
     const btnOrigen = originBtn || [...root.querySelectorAll('.guardar')].find(b => !b.hidden && b.offsetParent !== null) || null;
+    const dock = el('.as-save-dock');
     const statusEl = el('.as-status-row small');
     statusEl.textContent = '';
     root.querySelectorAll('.guardar').forEach(b => { b.disabled = true; b.classList.add('is-loading'); });
+    window.ceaSaveFx?.startMorph?.(btnOrigen);
     try {
       const r = await enviarGoogleSheet({ action: 'guardar-asistencia', ...contexto, cambios: listaCambios });
       if (r.pendienteLocal) r.marcas = { ...marcas };
@@ -1457,13 +1491,19 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       if (cuenta === cuentaCache) cursosEnMemoria.set(claveCurso(contexto), historial);
       ocupado = false;
       statusEl.textContent = '';
-      if (window.ceaSaveFx?.celebrate) {
-        window.ceaSaveFx.celebrate(
+      if (dock) dock.classList.add('as-dock-celebrating');
+      if (window.ceaSaveFx?.finishSuccess) {
+        window.ceaSaveFx.finishSuccess(
           btnOrigen,
           r.pendienteLocal ? 'Guardado en este dispositivo' : '¡Guardado correctamente!',
-          r.pendienteLocal ? 'Pendiente de sincronización' : 'Los cambios se almacenaron con éxito'
+          r.pendienteLocal ? 'Pendiente de sincronización' : 'Los cambios se almacenaron con éxito',
+          () => {
+            dock?.classList.remove('as-dock-celebrating');
+            actualizarControles();
+          }
         );
       } else {
+        dock?.classList.remove('as-dock-celebrating');
         mostrarToastGuardado(
           r.pendienteLocal
             ? 'Guardado en este dispositivo · Pendiente de sincronización'
@@ -1474,7 +1514,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       }
     } catch (e) {
       ocupado = false;
-      statusEl.textContent = 'No se pudo guardar. Vuelve a pulsar Guardar cambios.';
+      window.ceaSaveFx?.cancelMorph?.(btnOrigen);
+      dock?.classList.remove('as-dock-celebrating');
+      statusEl.textContent = 'No se pudo guardar. Vuelve a pulsar Guardar.';
     } finally {
       root.querySelectorAll('.guardar').forEach(b => b.classList.remove('is-loading'));
     }
@@ -1928,11 +1970,28 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     densityBtn.querySelector('span').textContent = densidad === 'compacta' ? 'Compacta' : 'Cómoda';
   };
 
-  el('.as-discard-btn').onclick = () => {
+  el('.as-discard-btn').onclick = ev => {
     if (ocupado || !cambios().length) return;
+    const btn = ev.currentTarget;
+    const dock = el('.as-save-dock');
     borradores.delete(claveBorrador());
     marcas = { ...originales };
+    if (dock) dock.classList.add('as-dock-celebrating');
     pintar();
+    if (window.ceaSaveFx?.celebrate) {
+      window.ceaSaveFx.celebrate(
+        btn,
+        'Cambios descartados',
+        'Se restauraron los valores anteriores',
+        () => {
+          dock?.classList.remove('as-dock-celebrating');
+          actualizarControles();
+        }
+      );
+    } else {
+      dock?.classList.remove('as-dock-celebrating');
+      actualizarControles();
+    }
   };
 
   // Atajos de teclado en escritorio (P/A/F/L y flechas)

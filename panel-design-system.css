@@ -521,7 +521,8 @@
 }
 
 /* ── ANIMACIÓN GLOBAL DE GUARDADO (CONTRACCIÓN + CHECK + PARTÍCULAS + PROYECCIÓN) ── */
-.cea-save-morph {
+.cea-save-morph,
+.cea-save-morph:disabled {
   position: relative !important;
   overflow: visible !important;
   width: 44px !important;
@@ -532,6 +533,7 @@
   padding: 0 !important;
   border-radius: 9999px !important;
   flex: 0 0 44px !important;
+  opacity: 1 !important;
   color: transparent !important;
   font-size: 0 !important;
   background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
