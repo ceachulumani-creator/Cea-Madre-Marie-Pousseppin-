@@ -1153,29 +1153,85 @@
       ${editable ? editorNombreModuloHumanistica(modulos[numero - 1]) : ''}</div>`;
   }
 
+  function aplicarNombreModuloHumanistica(registro, area, numero, nombre) {
+    const claveMalla = 'cea_malla_' + area;
+    const mallaGuardada = lsGet(claveMalla, []);
+    const malla = Array.isArray(mallaGuardada) ? mallaGuardada : [];
+    const mismoNivel = nivel => normalizarNivelCanonica(nivel) === normalizarNivelCanonica(registro.nivel);
+    let curso = malla.find(item => mismoNivel(item.nivel));
+    if (!curso) {
+      curso = {nivel: registro.nivel, modulos: []};
+      malla.push(curso);
+    }
+    const codigo = numero === 1 ? area : area + '-M2';
+    const modulos = curso.modulos || [];
+    curso.modulos = modulos.filter(m => (Array.isArray(m) ? m[0] : m.codigo) !== codigo);
+    curso.modulos.push([codigo, nombre, numero]);
+    lsSet(claveMalla, malla);
+
+    const coincide = r => r?.tipo === 'humanistica' && (r.areaKey || r.carreraAreaKey) === area &&
+      mismoNivel(r.nivel) && numeroModuloHumanisticoCalif(r) === numero &&
+      coincidePeriodoMatricula(r, registro.gestion, registro.semestre);
+    const actualizar = r => { r.moduloNombre = nombre; r.modulo = nombre + ' - ' + r.nivel; };
+    const registros = getRegistros();
+    registros.filter(coincide).forEach(actualizar);
+    setRegistros(registros);
+    actualizar(registro);
+    if (!coincide(_registroActivo)) return;
+    actualizar(_registroActivo);
+
+    const contenedor = document.getElementById(getSessionSegura().role === 'docente' ? 'docente-planilla-container' : 'admin-planilla-container');
+    const plantilla = contenedor?.querySelector('template[data-barra-notas="registro"]');
+    const barra = contenedor?.closest('.docente-main-stage, .admin-main-stage')?.querySelector('.calif-acciones-barra-superior[data-barra-notas="registro"]');
+    for (const origen of [contenedor, plantilla?.content, barra]) {
+      if (!origen) continue;
+      origen.querySelectorAll('[data-nombre-modulo-humanistica]').forEach(input => {
+        input.value = nombre;
+        input.defaultValue = nombre;
+      });
+      origen.querySelectorAll('select[aria-label="Módulo"] option').forEach(opcion => {
+        if (!opcion.value.startsWith(codigo + '|||')) return;
+        opcion.value = codigo + '|||' + nombre;
+        opcion.textContent = 'Módulo ' + numero + ' · ' + nombre;
+      });
+      const pestana = origen.querySelector('.calif-modulo-tab-btn.active .calif-modulo-tab-name');
+      if (pestana) pestana.textContent = nombre;
+    }
+  }
+
   window.guardarNombreModuloHumanistica = async boton => {
-    if (boton.disabled || !guardarAntesDeCambiarPlanilla()) return;
+    if (boton.disabled) return;
     const registro = _registroActivo;
     if (registro?.tipo !== 'humanistica') return;
     const bloque = boton.closest('[data-editor-nombre-modulo]');
     if (!bloque) return;
-    const nombre = bloque.querySelector('[data-nombre-modulo-humanistica]').value.trim();
+    const campo = bloque.querySelector('[data-nombre-modulo-humanistica]');
+    const nombre = campo.value.trim();
     const estado = bloque.querySelector('[data-estado-nombre-modulo]');
     if (!nombre) { estado.textContent = 'Escribe el nombre del módulo.'; return; }
-    boton.disabled = true;
+
+    const area = registro.areaKey || registro.carreraAreaKey;
+    const numero = numeroModuloHumanisticoCalif(registro);
+    const token = getSessionSegura().token;
+    boton.disabled = campo.disabled = true;
     estado.textContent = 'Guardando…';
     try {
-      const respuesta = await sincronizarCalifGoogleSheet('guardar-malla', {carreraKey: registro.areaKey || registro.carreraAreaKey,
-        moduloHumanistico: {nivel: registro.nivel, numero: numeroModuloHumanisticoCalif(registro), nombre,gestion:registro.gestion,semestre:registro.semestre}});
-      if (respuesta.status !== 'success' || respuesta.pendienteLocal) throw new Error('El sistema aún no confirmó el nombre del módulo.');
-      await cargarDatosGoogleSheets(true);
-      if (_registroActivo?.id === registro.id) {
-        const resultado = obtenerOCrearRegistro({...registro, registroId: registro.id}, registro.semestre, registro.gestion, registro.paralelo);
-        renderPlanillaEvaluacion(resultado.registro, resultado.detalles, getSessionSegura().role === 'docente' ? 'docente' : 'director', {preserveScroll: true});
+      const respuesta = await sincronizarCalifGoogleSheet('guardar-malla', {carreraKey: area,
+        moduloHumanistico: {nivel: registro.nivel, numero, nombre, gestion: registro.gestion, semestre: registro.semestre}});
+      if (getSessionSegura().token !== token) return;
+      if (respuesta.status !== 'success' || respuesta.pendienteLocal) {
+        throw new Error('Google Sheets aún no confirmó el nombre del módulo.');
       }
+      aplicarNombreModuloHumanistica(registro, area, numero, nombre);
+      campo.value = nombre;
+      estado.textContent = 'Nombre guardado.';
+      if (!bloque.getClientRects().length) window.mostrarToastLive?.(estado.textContent);
     } catch (error) {
       estado.textContent = error.message || 'No se pudo guardar el nombre.';
-    } finally { boton.disabled = false; }
+      if (!bloque.getClientRects().length) window.mostrarToastLive?.(estado.textContent);
+    } finally {
+      boton.disabled = campo.disabled = false;
+    }
   };
 
   function obtenerMallaOficialTecnica(carreraKey, nivelNombre) {
