@@ -6,14 +6,14 @@
   const visible=el=>!!el?.getClientRects().length;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const icono='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-  function contexto(){
-    if(!movil()||!document.body.matches('.admin-panel-active,.docente-panel-active'))return null;
+  function contexto(ignorarAncho=false){
+    if((!ignorarAncho&&!movil())||!document.body.matches('.admin-panel-active,.docente-panel-active'))return null;
     const boletin=[...document.querySelectorAll('.cen-digital-viewer,.revision-notas')].find(visible);
     if(boletin)return {root:boletin,tipo:'boletin'};
     const root=[...document.querySelectorAll('#admin-planilla-container,#docente-planilla-container')].find(visible);
     return root?{root,tipo:'registro'}:null;
   }
-  function estado(){const e=window.estadoNotasMovil?.()||{};return {pendiente:actual?.tipo==='boletin'?e.pendienteBoletin:e.pendienteRegistro,guardando:ocupado||(actual?.tipo==='boletin'?e.guardandoBoletin:e.guardandoRegistro)};}
+  function estado(ctx=actual){const e=window.estadoNotasMovil?.()||{};return {pendiente:ctx?.tipo==='boletin'?e.pendienteBoletin:e.pendienteRegistro,guardando:ocupado||(ctx?.tipo==='boletin'?e.guardandoBoletin:e.guardandoRegistro)};}
   function marcar(el,clase){if(el&&!el.classList.contains(clase))el.classList.add(clase);}
   function fuentes(ctx){
     const r=ctx.root,boletin=ctx.tipo==='boletin';
@@ -62,23 +62,23 @@
       input.onchange=()=>{f.criterios.checked=input.checked;f.criterios.dispatchEvent(new Event('change',{bubbles:true}));programar();};
     }else slot.replaceChildren();
   }
-  async function guardar(){
-    if(!actual||estado().guardando)return false;
-    const ctx=actual;ocupado=true;actualizarPie();
+  async function guardar(ctxObj=actual){
+    if(!ctxObj||estado(ctxObj).guardando)return false;
+    const ctx=ctxObj;ocupado=true;actualizarPie();
     try{const ok=await (ctx.tipo==='boletin'?window.guardarNotasBoletin():window.guardarRegistroCalificaciones());if(ok!==true)throw Error('No se pudo guardar. Revisa las calificaciones e intenta nuevamente.');if(ctx===actual)aviso('Datos guardados correctamente.');return true;}
     catch(e){aviso(e.message);return false;}
     finally{ocupado=false;programar();}
   }
   function aviso(texto){const el=document.querySelector('.notas-movil-pie [role=status]');if(el)el.textContent=texto;}
-  async function confirmarPDF(){
-    if(!estado().pendiente)return true;
+  async function confirmarPDF(ctx=actual){
+    if(!estado(ctx).pendiente)return true;
     return new Promise(resolve=>{
       const d=document.createElement('dialog');d.className='criterios-dialog notas-movil-pdf-aviso';d.dataset.notasMovilUi='true';
       d.innerHTML='<h3>Hay cambios sin guardar</h3><p>Puedes guardar las notas antes de generar el PDF o descargar la versión que estás viendo.</p><p role="status"></p><div><button type="button" data-cancelar>Cancelar</button><button type="button" data-borrador>Guardar PDF sin guardar notas</button><button type="button" data-guardar>Guardar notas y PDF</button></div>';
       let resuelto=false;const terminar=v=>{if(resuelto)return;resuelto=true;d.close();resolve(v);};
       d.onclose=()=>{d.remove();if(!resuelto){resuelto=true;resolve(false);}};
       d.querySelector('[data-cancelar]').onclick=()=>terminar(false);d.querySelector('[data-borrador]').onclick=()=>terminar(true);
-      d.querySelector('[data-guardar]').onclick=async()=>{d.querySelectorAll('button').forEach(b=>b.disabled=true);d.querySelector('[role=status]').textContent='Guardando…';if(await guardar())terminar(true);else{d.querySelectorAll('button').forEach(b=>b.disabled=false);d.querySelector('[role=status]').textContent='No se guardaron las notas. Puedes volver a intentar.';}};
+      d.querySelector('[data-guardar]').onclick=async()=>{d.querySelectorAll('button').forEach(b=>b.disabled=true);d.querySelector('[role=status]').textContent='Guardando…';if(await guardar(ctx))terminar(true);else{d.querySelectorAll('button').forEach(b=>b.disabled=false);d.querySelector('[role=status]').textContent='No se guardaron las notas. Puedes volver a intentar.';}};
       document.body.append(d);window.mostrarDialogoAcademico?window.mostrarDialogoAcademico(d):d.showModal();
     });
   }
@@ -155,12 +155,13 @@
     return pdf.output('blob');
   }
   async function pdf(documento){
+    const ctx=actual||contexto(true);
     if(!documento?.html&&!documento?.todosModulos)documento=null;
-    if((!actual&&!documento)||estado().guardando||exportando||!await confirmarPDF())return;
-    const ctx=actual;exportando=true;actualizarPie();let frame,progreso;
+    if((!ctx&&!documento)||estado(ctx).guardando||exportando||!await confirmarPDF(ctx))return;
+    exportando=true;actualizarPie();let frame,progreso;
     try{
       progreso=progresoPDF();
-      if(typeof window.html2pdf!=='function'){aviso('Selecciona Guardar como PDF en la ventana de impresión.');ctx.tipo==='boletin'?window.imprimirCentralizadorOficial():window.imprimirRegistroOficial(true);return;}
+      if(typeof window.html2pdf!=='function'){aviso('Selecciona Guardar como PDF en la ventana de impresión.');ctx?.tipo==='boletin'?window.imprimirCentralizadorOficial?.():window.imprimirRegistroOficial?.(true);return;}
       if(ctx?.tipo==='registro')await window.ceaCriterios?.awaitReady(window.estadoNotasMovil?.().registro?.id);
       const doc=documento?.todosModulos&&!documento.html?await window.documentosTodosModulosCalif(documento.modoImpresion):documento||window.documentoNotasMovil(ctx.tipo),esRegistro=doc.tipo==='registro'||(!documento&&ctx?.tipo==='registro'),ancho=doc.horizontal?263.4:199.9,anchoPixeles=Math.ceil(ancho*96/25.4);
       aviso('Generando PDF…');let listo;
