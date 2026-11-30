@@ -184,10 +184,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         let d = 'M 0,0 ';
         for (let i = 0; i <= 28; i++) {
           const y = i / 28;
-          const bottleLine = (y - 0.5) * (0.24 + fluidTilt * 0.42) * env;
-          const gravityWedge = (Math.pow(y, 1.55) - 0.38) * 0.24 * env;
-          const streamW = (0.035 + fluidImpulso * 0.068) * (1 - fluidActual * 0.45);
-          const x = Math.max(fluidActual + bottleLine + gravityWedge, streamW * (1 - y * 0.25)) + Math.sin(y * Math.PI * 3.1 + fluidFase * 1.2) * 0.016 * env;
+          // Ola superficial amplia y erguida
+          const uprightTilt = (y - 0.5) * (0.045 + fluidTilt * 0.18) * env;
+          const wideWave = Math.sin(y * Math.PI * 2.15 + fluidFase * 1.15) * 0.048 * env
+            + Math.cos(y * Math.PI * 1.1 - fluidFase * 0.85) * 0.022 * env;
+          const x = fluidActual + uprightTilt + wideWave;
           const xClamped = Math.max(0, Math.min(1, x));
           d += `L ${xClamped.toFixed(4)},${y.toFixed(4)} `;
         }

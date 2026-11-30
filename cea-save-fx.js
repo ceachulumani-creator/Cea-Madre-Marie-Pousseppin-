@@ -141,6 +141,17 @@
     if (btn) {
       btn.classList.add('cea-save-morph');
       emitParticles(btn, ['#34d399', '#a7f3d0', '#ffffff', '#6ee7b7'], 28);
+      const { stage } = ensureStage();
+      const cx = rectSnap ? rectSnap.left + rectSnap.width / 2 : window.innerWidth / 2;
+      const cy = rectSnap ? rectSnap.top + rectSnap.height / 2 : window.innerHeight - 60;
+      for (let i = 0; i < 2; i++) {
+        const ring = document.createElement('div');
+        ring.className = 'cea-sonar-pulse-ring';
+        ring.style.left = `${cx}px`;
+        ring.style.top = `${cy}px`;
+        ring.style.animationDelay = `${i * 0.16}s`;
+        stage.appendChild(ring);
+      }
       setTimeout(() => {
         btn.classList.remove('cea-save-morph');
       }, 1450);
