@@ -1717,7 +1717,7 @@
     }
     body.docente-panel-active.docente-logged-in:not(.printing-kardex) #docente-stage-topbar {
       background: linear-gradient(135deg, #070f24 0%, #0f1f4a 55%, #17306e 100%) !important;
-      border-bottom: 3px solid #16a34a !important;
+      border-bottom: 2px solid #38bdf8 !important;
       padding: 10px 12px !important;
       border-radius: 0 0 20px 20px !important;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
@@ -1725,17 +1725,17 @@
     body.docente-panel-active.docente-logged-in .academic-drawer-panel {
       background: linear-gradient(180deg, #050a18 0%, #0b1633 55%, #11224d 100%) !important;
       color: #f8fafc !important;
-      border-right: 3px solid #16a34a !important;
+      border-right: 1px solid rgba(56, 189, 248, 0.35) !important;
       border-radius: 0 22px 22px 0 !important;
       box-shadow: 14px 0 40px rgba(0, 0, 0, 0.65) !important;
     }
     body.docente-panel-active.docente-logged-in .academic-drawer-header {
       background: linear-gradient(135deg, #070f24 0%, #11224d 60%, #1d4ed8 100%) !important;
-      border-bottom: 3px solid #eab308 !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
     }
     body.docente-panel-active.docente-logged-in .academic-drawer-subtitle,
     body.docente-panel-active.docente-logged-in .academic-drawer-group-title {
-      color: #86efac !important;
+      color: #7dd3fc !important;
     }
     body.docente-panel-active.docente-logged-in .academic-drawer-body .academic-drawer-item {
       border-radius: 12px !important;
@@ -1744,11 +1744,11 @@
       color: #e2e8f0 !important;
     }
     body.docente-panel-active.docente-logged-in .academic-drawer-body .academic-drawer-item.active {
-      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
-      border-left: 4px solid #bbf7d0 !important;
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%) !important;
+      border-left: 3px solid #7dd3fc !important;
       color: #ffffff !important;
       font-weight: 800 !important;
-      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35) !important;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38) !important;
     }
     body.docente-panel-active.docente-logged-in #docente-panel .panel-ventana-controles button {
       min-height: 42px !important;

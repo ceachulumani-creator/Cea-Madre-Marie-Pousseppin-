@@ -265,15 +265,20 @@
       [ctx.root.querySelector('[data-control=sobre100]'), 'Evaluar criterios sobre 100']]) {
       if (!origen) continue;
       const label = document.createElement('label');
+      label.className = 'notas-menu-switch-row';
+      const span = document.createElement('span');
+      span.textContent = texto;
       const control = origen.cloneNode();
       control.removeAttribute('id');
+      control.setAttribute('role', 'switch');
+      control.className = 'notas-menu-switch';
       control.checked = origen.checked;
       control.onchange = () => {
         origen.checked = control.checked;
         origen.dispatchEvent(new Event('change', {bubbles:true}));
         programar();
       };
-      label.append(control, ' ' + texto);
+      label.append(span, control);
       selects.append(label);
     }
     const nombreModulo=ctx.root.querySelector('[data-nombre-modulo-humanistica]');if(nombreModulo){const label=document.createElement('label');label.textContent='Nombre del módulo';const input=nombreModulo.cloneNode();input.removeAttribute('id');input.value=nombreModulo.value;input.oninput=()=>{nombreModulo.value=input.value;};label.append(input);selects.append(label);}

@@ -1,9 +1,9 @@
 @media screen and (max-width:900px){
-  .notas-movil-pie[popover]{inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:none;overflow:visible;color:#274633}
+  .notas-movil-pie[popover]{inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:none;overflow:visible;color:#f1f5f9}
   .notas-movil-pie{z-index:2147483000!important;isolation:isolate;transform:none!important}
   .notas-movil-pie::backdrop{display:none}
   .notas-movil-selectores:has([data-movil-selector=modulo]){grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) minmax(0,1.1fr)}
-  .notas-movil-pdf-progreso{border-top:5px solid #14532d}
+  .notas-movil-pdf-progreso{border-top:3px solid #38bdf8;background:#0b1633;color:#f1f5f9}
   body.movil-grados-activos #admin-panel #admin-planilla-container>.calif-card,
   body.movil-grados-activos #docente-panel #docente-planilla-container>.calif-card{padding:0!important;border:0!important;border-radius:0!important;transition:none!important}
   body.movil-grados-activos #admin-panel #admin-stage-topbar,
@@ -14,8 +14,8 @@
   body.movil-grados-activos .stage-topbar-title-area>div{display:none!important}
   body.movil-grados-activos :is(.calif-mobile-grades,.criterios-panel,.criterios-tabla-wrap,.movil-planilla-scroll){margin-left:0!important;margin-right:0!important;border-radius:0!important;padding-left:0!important;padding-right:0!important;width:100%!important;box-sizing:border-box}
   body.movil-grados-activos .movil-planilla-scroll{max-height:max(220px,calc(100dvh - var(--notas-movil-header,130px) - var(--notas-movil-pie,70px) - 32px))!important}
-  .notas-movil-pdf-listo [data-archivo]{overflow-wrap:anywhere;font-size:12px;color:#506758}
-  .notas-movil-pdf-listo a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:8px;background:#14532d;color:white;text-decoration:none;font-weight:700;box-sizing:border-box}
+  .notas-movil-pdf-listo [data-archivo]{overflow-wrap:anywhere;font-size:12px;color:#cbd5e1}
+  .notas-movil-pdf-listo a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;background:#2563eb;color:white;text-decoration:none;font-weight:700;box-sizing:border-box}
   body.movil-grados-activos :is(#admin-stage-topbar,#docente-stage-topbar) > :first-child {
     flex: 0 0 auto;
   }
@@ -30,16 +30,16 @@
   .notas-movil-ribbon > .notas-movil-selectores { order: 5; flex: 0 0 100%; }
   .notas-movil-ribbon > .notas-movil-criterios { order: 6; flex: 0 0 100%; }
   .notas-movil-criterios:empty { display: none; }
-  .notas-movil-titulo{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#d7efde}
-  .notas-movil-titulo button{display:grid;place-items:center;min-height:40px!important;width:40px;flex-shrink:0;border:1px solid #ffffff50;border-radius:8px;background:#ffffff18;color:#fff;padding:5px}
+  .notas-movil-titulo{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#cbd5e1}
+  .notas-movil-titulo button{display:grid;place-items:center;min-height:40px!important;width:40px;flex-shrink:0;border:1px solid rgba(96,165,250,.4);border-radius:10px;background:rgba(15,30,66,.85);color:#f8fafc;padding:5px}
   .notas-movil-selectores{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:6px}
-  .notas-movil-selectores label{display:grid;gap:2px;font-size:10px;font-weight:650;min-width:0}
-  :is(#admin-stage-topbar,#docente-stage-topbar) .notas-movil-selectores select{width:100%!important;min-width:0!important;min-height:36px!important;height:36px;padding:4px 6px!important;font-size:13px!important;border:1px solid #b5d5c0;border-radius:8px;background:#f5fbf7;color:#123d23;font-weight:700}
-  .notas-movil-criterios label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;min-height:30px;cursor:pointer}
-  .notas-movil-criterios input{width:34px;height:20px;min-height:20px!important;appearance:none;border:1px solid #b2c9ba;border-radius:14px;background:#718e7b;position:relative;padding:0!important;flex-shrink:0}
-  .notas-movil-criterios input::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .16s ease}
-  .notas-movil-criterios input:checked{background:#eab308;border-color:#eab308}
-  .notas-movil-criterios input:checked::after{transform:translateX(14px)}
+  .notas-movil-selectores label{display:grid;gap:2px;font-size:10px;font-weight:650;min-width:0;color:#93c5fd}
+  :is(#admin-stage-topbar,#docente-stage-topbar) .notas-movil-selectores select{width:100%!important;min-width:0!important;min-height:36px!important;height:36px;padding:4px 6px!important;font-size:13px!important;border:1px solid rgba(96,165,250,.38);border-radius:10px;background:#0b1633;color:#f8fafc;font-weight:700}
+  .notas-movil-criterios label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;min-height:30px;cursor:pointer;color:#e2e8f0}
+  .notas-movil-criterios input{width:38px;height:22px;min-height:22px!important;appearance:none;border:1px solid rgba(148,163,184,.45);border-radius:999px;background:#334155;position:relative;padding:0!important;flex-shrink:0;transition:background .18s ease,border-color .18s ease}
+  .notas-movil-criterios input::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .16s ease}
+  .notas-movil-criterios input:checked{background:#22c55e;border-color:#4ade80}
+  .notas-movil-criterios input:checked::after{transform:translateX(16px)}
   body.movil-grados-activos :is(#admin-stage-topbar,#docente-stage-topbar)>.calif-acciones-barra-superior,
   body.movil-grados-activos #docente-stage-topbar>div:nth-child(2):not(.panel-ventana-controles):not(.notas-movil-ribbon){display:none!important}
   body.movil-grados-activos :is(#admin-planilla-container,#docente-planilla-container) :is(.calif-sheet-header-banner,.calif-actions-bar,.calif-sheet-paralelos-bar,.calif-course-switch,.calif-modulo-tabs-bar-wrap,.calif-sheet-meta-grid,.calif-meta-grid,.calif-sheet-footer-summary,.boletin-publicacion,.calif-sheet-info-grid){display:none!important}
@@ -60,12 +60,12 @@
   .boletin-tabla-movil .movil-centralizador-nota{width:100%!important;min-width:0!important;height:44px;min-height:44px;padding:0!important;border:1px solid #c6d8cd;border-radius:8px;background:#f8fbf9;color:#14532d;font-size:17px!important;font-weight:650;text-align:center;box-sizing:border-box;appearance:textfield}
   .boletin-tabla-movil .movil-planilla th.movil-dimension{width:52px!important;text-align:center!important}
   .boletin-tabla-movil .movil-planilla tbody td.movil-dimension{padding-inline:4px!important;text-align:center!important;font-variant-numeric:tabular-nums;font-size:17px!important;font-weight:700;color:#14532d}
-  .notas-movil-pie{position:fixed;z-index:450;bottom:0;left:0;right:0;display:grid;gap:4px;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-top:1px solid #c9d9ce;background:#f4f8f5f5;backdrop-filter:blur(8px);box-shadow:0 -4px 18px #123b211a;color:#274633}
+  .notas-movil-pie{position:fixed;z-index:450;bottom:0;left:0;right:0;display:grid;gap:6px;padding:8px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-top:1px solid rgba(96,165,250,.32);background:rgba(10,19,43,.95);backdrop-filter:blur(12px);box-shadow:0 -8px 26px rgba(2,6,23,.55);color:#f1f5f9}
   .notas-movil-pie>div{display:flex;justify-content:flex-end;gap:8px}
-  .notas-movil-pie button{min-height:44px;flex:1;border-radius:10px;border:1px solid #b3c9bb;background:#fff;color:#14532d;font:750 14px/1.2 sans-serif;padding:10px 14px;cursor:pointer}
-  .notas-movil-pie [data-movil-guardar]{background:#15803d;color:white;border-color:#166534}
-  .notas-movil-pie[data-pendiente=true]{background:#fff8def5;border-color:#eab308}
-  .notas-movil-pie [data-movil-pdf]{background:#14532d;color:white;border-color:#14532d}
+  .notas-movil-pie button{min-height:44px;flex:1;border-radius:12px;border:1px solid rgba(148,163,184,.3);background:#172554;color:#f8fafc;font:750 13.5px/1.2 sans-serif;padding:10px 12px;cursor:pointer}
+  .notas-movil-pie [data-movil-guardar]{background:#16a34a;color:#fff;border-color:#4ade80}
+  .notas-movil-pie[data-pendiente=true]{background:rgba(15,23,42,.97);border-top:2px solid #f59e0b}
+  .notas-movil-pie [data-movil-pdf]{background:#2563eb;color:#fff;border-color:#60a5fa}
   .notas-movil-pie[hidden]{display:none!important}
   body.movil-grados-activos.notas-movil-teclado .notas-movil-ribbon > :is(.notas-movil-selectores,.notas-movil-criterios) {
     display: none;
@@ -92,27 +92,34 @@
   .notas-movil-pie button:disabled{opacity:.65;animation:none;cursor:wait}
   .notas-movil-pie [role=status]{margin:0;font-size:11px;line-height:1.3;text-align:center;max-height:36px;overflow:auto}
   .notas-movil-pie [role=status]:empty{display:none}
-  .notas-movil-menu{width:min(430px,calc(100vw - 24px));box-sizing:border-box;border:1px solid #bad4c2;border-top:5px solid #14532d;border-radius:18px;padding:16px;max-height:85dvh;overflow:auto;background:#f7faf8;color:#193d28}
-  .notas-movil-menu::backdrop{background:#06201280;backdrop-filter:blur(3px)}
-  .notas-menu-titulo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-  .notas-menu-titulo h3{margin:0;font-size:17px}
-  .notas-menu-titulo button{margin:0;width:36px;min-height:36px;border:0;border-radius:8px;background:#e6efe9;color:#14532d;font-size:22px}
-  .notas-menu-selectores{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-bottom:12px;border-bottom:1px solid #d2e0d7}
-  .notas-menu-selectores label{display:grid;gap:4px;font-size:12px;font-weight:700}
-  .notas-menu-selectores :is(select,input:not([type=checkbox])){width:100%;min-height:42px;box-sizing:border-box;padding:8px;border:1px solid #bdd3c5;border-radius:8px;font-size:16px;background:#fff;color:#193d28}
-  .notas-menu-selectores input[type=checkbox]{width:22px;height:22px;accent-color:#166534}
-  .notas-menu-acciones{display:grid;gap:7px;padding-top:12px}
-  .notas-menu-acciones button{width:100%;min-height:43px;text-align:left;padding:10px 12px;border:1px solid #c9dbd0;border-radius:9px;background:#fff;color:#14532d;font-size:13px;font-weight:650;cursor:pointer}
-  .notas-menu-acciones button:disabled{opacity:.45}
-  .notas-movil-menu details{margin-top:12px;font-size:12px}
-  #academic-mobile-drawer .academic-drawer-panel{background:#063b17!important;color:#fff!important;border-left:1px solid #247342}
-  #academic-mobile-drawer :is(.academic-drawer-header,.academic-drawer-body){background:#063b17!important;color:#fff!important}
-  #academic-mobile-drawer :is(.academic-drawer-title,.academic-drawer-subtitle,.academic-drawer-group-title,.academic-mobile-search){color:#d2efdb!important}
-  #academic-mobile-drawer .academic-drawer-group-title{color:#facc15!important;border-color:#ffffff20!important}
-  #academic-mobile-drawer .academic-drawer-item{color:#fff!important;background:transparent!important;border-color:#ffffff20!important}
-  #academic-mobile-drawer .academic-drawer-item:is(:hover,[aria-current=page]){background:#ffffff18!important;color:#fde047!important}
-  #academic-mobile-drawer .academic-drawer-close{background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff40}
-  #academic-mobile-drawer .academic-mobile-search input{background:#eff8f2!important;color:#163c25;border:1px solid #81b294}
+  .notas-movil-menu{width:min(430px,calc(100vw - 20px));box-sizing:border-box;border:1px solid rgba(96,165,250,.35);border-top:3px solid #38bdf8;border-radius:22px;padding:18px;max-height:86dvh;overflow:auto;background:linear-gradient(180deg,#0f1d3d 0%,#081126 100%);color:#f1f5f9;box-shadow:0 24px 60px rgba(2,6,23,.72)}
+  .notas-movil-menu::backdrop{background:rgba(2,6,23,.68);backdrop-filter:blur(4px)}
+  .notas-menu-titulo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .notas-menu-titulo h3{margin:0;font-size:17px;font-weight:800;color:#f8fafc}
+  .notas-menu-titulo button{margin:0;width:36px;min-height:36px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(30,41,59,.8);color:#e2e8f0;font-size:20px;cursor:pointer}
+  .notas-menu-selectores{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-bottom:14px;border-bottom:1px solid rgba(148,163,184,.2)}
+  .notas-menu-selectores label:not(.notas-menu-switch-row){display:grid;gap:5px;font-size:11.5px;font-weight:700;color:#93c5fd}
+  .notas-menu-selectores :is(select,input:not([type=checkbox])){width:100%;min-height:42px;box-sizing:border-box;padding:8px 10px;border:1px solid rgba(96,165,250,.35);border-radius:12px;font-size:15px;background:#0b1633;color:#f8fafc;font-weight:600}
+  .notas-menu-switch-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,.22);background:rgba(15,30,66,.75);color:#f1f5f9;font-size:13px;font-weight:700;cursor:pointer}
+  .notas-menu-switch{width:42px!important;height:24px!important;min-height:24px!important;appearance:none;-webkit-appearance:none;border:1.5px solid rgba(148,163,184,.45);border-radius:999px;background:#334155;position:relative;flex-shrink:0;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+  .notas-menu-switch::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s ease}
+  .notas-menu-switch:checked{background:#22c55e;border-color:#4ade80}
+  .notas-menu-switch:checked::after{transform:translateX(18px)}
+  .notas-menu-selectores input[type=checkbox]:not(.notas-menu-switch){width:22px;height:22px;accent-color:#38bdf8}
+  .notas-menu-acciones{display:grid;gap:8px;padding-top:14px}
+  .notas-menu-acciones button{width:100%;min-height:44px;text-align:left;padding:10px 14px;border:1px solid rgba(148,163,184,.24);border-radius:12px;background:rgba(15,30,66,.88);color:#f1f5f9;font-size:13.5px;font-weight:700;cursor:pointer;transition:transform .12s ease,border-color .15s ease}
+  .notas-menu-acciones button:hover:not(:disabled){border-color:#60a5fa}
+  .notas-menu-acciones button:disabled{opacity:.42}
+  .notas-movil-menu details{margin-top:12px;font-size:12px;color:#cbd5e1}
+  #academic-mobile-drawer .academic-drawer-panel{background:linear-gradient(180deg,#060d1f 0%,#0b1633 58%,#0f1f4a 100%)!important;color:#f8fafc!important;border-right:1px solid rgba(56,189,248,.3)!important;border-left:none!important;border-radius:0 22px 22px 0!important;box-shadow:14px 0 40px rgba(2,6,23,.68)!important}
+  #academic-mobile-drawer .academic-drawer-header{background:linear-gradient(135deg,#081229 0%,#11224d 65%,#1d4ed8 100%)!important;color:#f8fafc!important;border-bottom:1px solid rgba(56,189,248,.35)!important}
+  #academic-mobile-drawer .academic-drawer-body{background:transparent!important;color:#f8fafc!important}
+  #academic-mobile-drawer :is(.academic-drawer-title,.academic-drawer-subtitle,.academic-mobile-search){color:#e2e8f0!important}
+  #academic-mobile-drawer .academic-drawer-group-title{color:#7dd3fc!important;border-color:rgba(148,163,184,.2)!important;font-size:11px;letter-spacing:.08em}
+  #academic-mobile-drawer .academic-drawer-item{color:#e2e8f0!important;background:rgba(15,29,61,.55)!important;border:1px solid rgba(148,163,184,.16)!important;border-radius:12px!important;margin:4px 8px!important}
+  #academic-mobile-drawer .academic-drawer-item:is(:hover,.active,[aria-current=page]){background:linear-gradient(135deg,#2563eb 0%,#0284c7 100%)!important;border-left:3px solid #7dd3fc!important;color:#ffffff!important;font-weight:800!important;box-shadow:0 4px 14px rgba(37,99,235,.38)!important}
+  #academic-mobile-drawer .academic-drawer-close{background:rgba(30,41,59,.85)!important;color:#f8fafc!important;border:1px solid rgba(148,163,184,.35)!important;border-radius:10px!important}
+  #academic-mobile-drawer .academic-mobile-search input{background:#081229!important;color:#f8fafc!important;border:1px solid rgba(96,165,250,.4)!important;border-radius:10px!important}
 }
 @media screen and (max-width:900px) and (max-height:550px){
   body.movil-grados-activos :is(#admin-stage-topbar,#docente-stage-topbar)>:first-child p{display:none!important}
@@ -121,13 +128,13 @@
 @media(min-width:901px){.notas-movil-ribbon,.notas-movil-pie,.boletin-tabla-movil{display:none!important}}
 @media(prefers-reduced-motion:reduce){.notas-movil-criterios input::after{transition:none}}
 @media print{.notas-movil-ribbon,.notas-movil-pie,.notas-movil-menu,.boletin-tabla-movil{display:none!important}}
-.notas-movil-pdf-alcance{width:min(500px,calc(100vw - 24px));box-sizing:border-box;padding:20px;border:1px solid #bad4c2;border-top:5px solid #14532d;border-radius:18px;background:#f7faf8;color:#193d28}
-.notas-movil-pdf-alcance::backdrop{background:#06201280;backdrop-filter:blur(3px)}
+.notas-movil-pdf-alcance{width:min(500px,calc(100vw - 24px));box-sizing:border-box;padding:20px;border:1px solid rgba(96,165,250,.35);border-top:3px solid #38bdf8;border-radius:20px;background:linear-gradient(180deg,#0f1d3d 0%,#081126 100%);color:#f1f5f9}
+.notas-movil-pdf-alcance::backdrop{background:rgba(2,6,23,.68);backdrop-filter:blur(4px)}
 .notas-pdf-opciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.notas-pdf-opciones button{min-width:0;min-height:58px;padding:10px;border:1px solid #b9d1c1;border-radius:10px;background:#fff;color:#14532d;font-weight:700;line-height:1.3}
-.notas-pdf-opciones [data-pdf-actual]{background:#facc15;border-color:#eab308;color:#3e3200}
-.notas-pdf-opciones [data-pdf-todos]{background:#14532d;border-color:#14532d;color:#fff}
-.notas-pdf-opciones [data-cancelar]{grid-column:1/-1;justify-self:center;min-height:44px;min-width:130px}
+.notas-pdf-opciones button{min-width:0;min-height:58px;padding:10px;border:1px solid rgba(148,163,184,.28);border-radius:12px;background:#172554;color:#f8fafc;font-weight:700;line-height:1.3}
+.notas-pdf-opciones [data-pdf-actual]{background:#2563eb;border-color:#60a5fa;color:#fff}
+.notas-pdf-opciones [data-pdf-todos]{background:#16a34a;border-color:#4ade80;color:#fff}
+.notas-pdf-opciones [data-cancelar]{grid-column:1/-1;justify-self:center;min-height:44px;min-width:130px;background:#1e293b}
 @media screen and (max-width:900px){
   body.movil-grados-activos.movil-grados-activos.movil-grados-activos :is(#admin-stage-body,#admin-stage-content,#docente-stage-content){padding-left:0!important;padding-right:0!important;padding-top:0!important}
   body.movil-grados-activos.movil-grados-activos.movil-grados-activos :is(#admin-planilla-container,#docente-planilla-container)>.calif-card{padding:0!important;border:0!important;border-radius:0!important}
