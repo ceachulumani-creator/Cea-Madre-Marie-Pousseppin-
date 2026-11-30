@@ -429,19 +429,55 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   text-shadow: none;
 }
 
-.pastilla-asistencia .capa-liquida {
+.pastilla-asistencia .capa-liquida-back-5 {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(90deg, #0d9488 0%, #10b981 58%, #22c55e 100%);
   pointer-events: none;
+  background: linear-gradient(90deg, rgba(167, 243, 208, 0.88) 0%, rgba(110, 231, 183, 0.92) 60%, rgba(209, 250, 229, 0.96) 100%);
+  box-shadow: inset -6px 0 12px rgba(4, 120, 87, 0.35);
 }
 
-.pastilla-asistencia .capa-liquida .capa-texto.texto-blanco {
+.pastilla-asistencia .capa-liquida-mid-5 {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.86) 0%, rgba(5, 150, 105, 0.92) 62%, rgba(52, 211, 153, 0.96) 100%);
+  box-shadow: inset -6px 0 12px rgba(2, 44, 34, 0.45);
+}
+
+.pastilla-asistencia .capa-liquida-front-5 {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(90deg, #065f46 0%, #059669 48%, #10b981 82%, #34d399 100%);
+  box-shadow: inset -4px 0 10px rgba(2, 44, 34, 0.42);
+}
+
+.pastilla-asistencia .capa-liquida-front-5 .capa-texto.texto-blanco {
   position: absolute;
   inset: 0;
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.soda-bubble-5 {
+  position: absolute;
+  bottom: 4px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.18) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  animation: bubbleRise_5 var(--dur, 1.3s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bubbleRise_5 {
+  0% { transform: translate(0, 0) scale(0.35); opacity: 0; }
+  20% { opacity: 0.98; }
+  100% { transform: translate(var(--drift, 8px), calc(-1 * var(--rise, 46px))) scale(1.15); opacity: 0; }
 }
 
 #docente-stage-topbar .asis-top-fecha.is-full,

@@ -139,27 +139,42 @@
     const rectSnap = (btn?.getBoundingClientRect?.().width ? btn.getBoundingClientRect() : null) || lastSaveRect;
 
     if (btn) {
+      // Paso 1: Contraer poco a poco hacia un círculo
+      btn.classList.remove('cea-save-check-ready');
       btn.classList.add('cea-save-morph');
-      emitParticles(btn, ['#34d399', '#a7f3d0', '#ffffff', '#6ee7b7'], 28);
-      const { stage } = ensureStage();
-      const cx = rectSnap ? rectSnap.left + rectSnap.width / 2 : window.innerWidth / 2;
-      const cy = rectSnap ? rectSnap.top + rectSnap.height / 2 : window.innerHeight - 60;
-      for (let i = 0; i < 2; i++) {
-        const ring = document.createElement('div');
-        ring.className = 'cea-sonar-pulse-ring';
-        ring.style.left = `${cx}px`;
-        ring.style.top = `${cy}px`;
-        ring.style.animationDelay = `${i * 0.16}s`;
-        stage.appendChild(ring);
-      }
-      setTimeout(() => {
-        btn.classList.remove('cea-save-morph');
-      }, 1450);
-    }
 
-    setTimeout(() => {
-      launchProjectionModal(btn, rectSnap, title, subtitle);
-    }, 180);
+      // Paso 2: Cuando ya se contrajo en círculo, aparece el check en el centro
+      setTimeout(() => {
+        if (!btn.isConnected) return;
+        btn.classList.add('cea-save-check-ready');
+      }, 280);
+
+      // Paso 3: Recién después de aparecer el check salen el pulso, partículas y ventana al centro
+      setTimeout(() => {
+        const { stage } = ensureStage();
+        const rNow = btn.isConnected && btn.getBoundingClientRect().width ? btn.getBoundingClientRect() : rectSnap;
+        const cx = rNow ? rNow.left + rNow.width / 2 : window.innerWidth / 2;
+        const cy = rNow ? rNow.top + rNow.height / 2 : window.innerHeight - 60;
+        if (btn.isConnected) emitParticles(btn, ['#34d399', '#a7f3d0', '#ffffff', '#6ee7b7'], 28);
+        for (let i = 0; i < 2; i++) {
+          const ring = document.createElement('div');
+          ring.className = 'cea-sonar-pulse-ring';
+          ring.style.left = `${cx}px`;
+          ring.style.top = `${cy}px`;
+          ring.style.animationDelay = `${i * 0.16}s`;
+          stage.appendChild(ring);
+        }
+        launchProjectionModal(btn, rNow || rectSnap, title, subtitle);
+      }, 480);
+
+      setTimeout(() => {
+        btn.classList.remove('cea-save-check-ready', 'cea-save-morph');
+      }, 1800);
+    } else {
+      setTimeout(() => {
+        launchProjectionModal(null, rectSnap, title, subtitle);
+      }, 120);
+    }
   }
 
   function isSaveButton(btn) {

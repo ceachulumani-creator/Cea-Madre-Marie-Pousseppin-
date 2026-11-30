@@ -145,20 +145,68 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     clipSvg.setAttribute('width', '0');
     clipSvg.setAttribute('height', '0');
     clipSvg.style.cssText = 'position:absolute; pointer-events:none;';
-    clipSvg.innerHTML = `<defs><clipPath id="clipAsistencia_5" clipPathUnits="objectBoundingBox"><path id="rutaAsistencia_5" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath></defs>`;
+    clipSvg.innerHTML = `<defs>
+      <clipPath id="clipBack_5" clipPathUnits="objectBoundingBox"><path id="rutaBack_5" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="clipMid_5" clipPathUnits="objectBoundingBox"><path id="rutaMid_5" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="clipFront_5" clipPathUnits="objectBoundingBox"><path id="rutaFront_5" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+    </defs>`;
     document.body.append(clipSvg);
   }
 
-  let fluidActual = 0, fluidObjetivo = 0, fluidFase = 0, fluidImpulso = 0, fluidTilt = 0, fluidTiltVel = 0;
+  let fluidActual = 0, fluidObjetivo = 0, fluidFase = 5.75, fluidImpulso = 0;
   let fluidRaf = 0;
+
+  function lanzarBurbujasPill(cantidad) {
+    if (fluidObjetivo <= 0.02) return;
+    const pills = [
+      document.querySelector('#docente-stage-topbar .asis-top-fecha.pastilla-asistencia'),
+      root?.querySelector('.fecha-larga.pastilla-asistencia')
+    ].filter(b => b && b.offsetWidth > 0);
+    const maxFill = Math.max(8, Math.min(96, fluidObjetivo * 96));
+    pills.forEach(btn => {
+      const maxRise = Math.max(18, (btn.offsetHeight || 44) - 8);
+      for (let i = 0; i < cantidad; i++) {
+        const b = document.createElement('span');
+        b.className = 'soda-bubble-5';
+        const size = 3.2 + Math.random() * 3.4;
+        const dur = 1.1 + Math.random() * 0.6;
+        b.style.width = size.toFixed(1) + 'px';
+        b.style.height = size.toFixed(1) + 'px';
+        b.style.left = (2 + Math.random() * (maxFill - 3)).toFixed(1) + '%';
+        b.style.setProperty('--drift', ((Math.random() - 0.5) * 12).toFixed(1) + 'px');
+        b.style.setProperty('--rise', maxRise + 'px');
+        b.style.setProperty('--dur', dur.toFixed(2) + 's');
+        b.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's';
+        btn.appendChild(b);
+        setTimeout(() => b.remove(), (dur + 0.45) * 1000);
+      }
+    });
+  }
 
   function actualizarFluidoObjetivo(pct) {
     const nuevo = Math.max(0, Math.min(1, (pct || 0) / 100));
     if (Math.abs(nuevo - fluidObjetivo) > 0.002) {
+      const subio = nuevo > fluidObjetivo;
       fluidImpulso = 0.85;
-      fluidTiltVel += (nuevo >= fluidObjetivo ? 0.16 : -0.16);
       fluidObjetivo = nuevo;
+      if (subio && nuevo > 0) {
+        lanzarBurbujasPill(12);
+        setTimeout(() => { if (fluidObjetivo > 0.02) lanzarBurbujasPill(6); }, 420);
+      }
     }
+  }
+
+  function frenteX5(y, env, kAncho, kAlto, layerType) {
+    const p = fluidActual;
+    const isBack = layerType === 'Back';
+    const isMid = layerType === 'Mid';
+    const layerLead = (isBack ? 0.088 : isMid ? 0.044 : 0) * (1 + fluidImpulso * 0.25) * env * kAncho;
+    const f = fluidFase + (isBack ? 2.1 : isMid ? 1.05 : 0);
+    const uprightSlope = (y - 0.5) * 0.10 * env * kAncho;
+    const balancedGravity = (Math.pow(y, 1.45) - 0.42) * 0.10 * env * kAncho;
+    const topTrickle = (0.020 + fluidImpulso * 0.030) * Math.pow(1 - y, 1.65) * kAncho;
+    const deepWave = (Math.sin(y * Math.PI * 2.2 * kAlto + f * 0.90) * 0.025 + Math.cos(y * Math.PI * 3.8 * kAlto - f * 0.58) * 0.010) * env * kAncho;
+    return p + layerLead + uprightSlope + balancedGravity + (isBack ? 0 : topTrickle) + deepWave;
   }
 
   function animarFluido() {
@@ -167,32 +215,45 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       fluidRaf = 0;
       return;
     }
-    fluidActual += (fluidObjetivo - fluidActual) * 0.068;
-    fluidTiltVel += (-14.0 * fluidTilt - 3.6 * fluidTiltVel) * 0.016;
-    fluidTilt += fluidTiltVel * 0.016;
-    fluidImpulso *= 0.93;
-    fluidFase += 0.06 + fluidImpulso * 0.09;
+    const visiblePill = [
+      document.querySelector('#docente-stage-topbar .asis-top-fecha.pastilla-asistencia'),
+      root?.querySelector('.fecha-larga.pastilla-asistencia')
+    ].find(b => b && b.offsetWidth > 0);
+    const wReal = visiblePill?.offsetWidth || 260;
+    const hReal = visiblePill?.offsetHeight || 40;
+    const kAncho = Math.max(0.30, Math.min(1.25, 320 / wReal));
+    const kAlto = Math.max(0.65, Math.min(1.45, hReal / 68));
 
-    const ruta = document.getElementById('rutaAsistencia_5');
-    if (ruta) {
+    fluidActual += (fluidObjetivo - fluidActual) * 0.028;
+    fluidImpulso *= 0.955;
+    fluidFase += 0.019 + fluidImpulso * 0.026;
+
+    const rutaFront = document.getElementById('rutaFront_5');
+    const rutaMid = document.getElementById('rutaMid_5');
+    const rutaBack = document.getElementById('rutaBack_5');
+    if (rutaFront && rutaMid && rutaBack) {
       if (fluidActual <= 0.001) {
-        ruta.setAttribute('d', 'M 0,0 L 0,0 L 0,1 L 0,1 Z');
+        const empty = 'M 0,0 L 0,0 L 0,1 L 0,1 Z';
+        rutaFront.setAttribute('d', empty);
+        rutaMid.setAttribute('d', empty);
+        rutaBack.setAttribute('d', empty);
       } else if (fluidActual >= 0.999) {
-        ruta.setAttribute('d', 'M 0,0 L 1,0 L 1,1 L 0,1 Z');
+        const full = 'M 0,0 L 1,0 L 1,1 L 0,1 Z';
+        rutaFront.setAttribute('d', full);
+        rutaMid.setAttribute('d', full);
+        rutaBack.setAttribute('d', full);
       } else {
         const env = Math.sin(fluidActual * Math.PI);
-        let d = 'M 0,0 ';
+        let dF = 'M 0,0 ', dM = 'M 0,0 ', dB = 'M 0,0 ';
         for (let i = 0; i <= 28; i++) {
           const y = i / 28;
-          // Ola superficial amplia y erguida
-          const uprightTilt = (y - 0.5) * (0.045 + fluidTilt * 0.18) * env;
-          const wideWave = Math.sin(y * Math.PI * 2.15 + fluidFase * 1.15) * 0.048 * env
-            + Math.cos(y * Math.PI * 1.1 - fluidFase * 0.85) * 0.022 * env;
-          const x = fluidActual + uprightTilt + wideWave;
-          const xClamped = Math.max(0, Math.min(1, x));
-          d += `L ${xClamped.toFixed(4)},${y.toFixed(4)} `;
+          dF += 'L ' + Math.max(0, Math.min(1, frenteX5(y, env, kAncho, kAlto, 'Front'))).toFixed(4) + ',' + y.toFixed(4) + ' ';
+          dM += 'L ' + Math.max(0, Math.min(1, frenteX5(y, env, kAncho, kAlto, 'Mid'))).toFixed(4) + ',' + y.toFixed(4) + ' ';
+          dB += 'L ' + Math.max(0, Math.min(1, frenteX5(y, env, kAncho, kAlto, 'Back'))).toFixed(4) + ',' + y.toFixed(4) + ' ';
         }
-        ruta.setAttribute('d', d + 'L 0,1 Z');
+        rutaFront.setAttribute('d', dF + 'L 0,1 Z');
+        rutaMid.setAttribute('d', dM + 'L 0,1 Z');
+        rutaBack.setAttribute('d', dB + 'L 0,1 Z');
       }
     }
     fluidRaf = requestAnimationFrame(animarFluido);
@@ -213,7 +274,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
             <span class="asis-top-fecha-txt"></span>
             <b class="asis-top-hoy" hidden>HOY</b>
           </span>
-          <span class="capa-liquida" style="clip-path: url(#clipAsistencia_5); -webkit-clip-path: url(#clipAsistencia_5);" aria-hidden="true">
+          <span class="capa-liquida-back-5" style="clip-path:url(#clipBack_5);-webkit-clip-path:url(#clipBack_5);" aria-hidden="true"></span>
+          <span class="capa-liquida-mid-5" style="clip-path:url(#clipMid_5);-webkit-clip-path:url(#clipMid_5);" aria-hidden="true"></span>
+          <span class="capa-liquida-front-5" style="clip-path:url(#clipFront_5);-webkit-clip-path:url(#clipFront_5);" aria-hidden="true">
             <span class="capa-texto texto-blanco">
               ${svg('calendario')}
               <span class="asis-top-fecha-txt"></span>
@@ -257,7 +320,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
               <b>HOY</b>
               <i class="as-fecha-check" aria-hidden="true">${svg('check')}</i>
             </span>
-            <span class="capa-liquida" style="clip-path: url(#clipAsistencia_5); -webkit-clip-path: url(#clipAsistencia_5);" aria-hidden="true">
+            <span class="capa-liquida-back-5" style="clip-path:url(#clipBack_5);-webkit-clip-path:url(#clipBack_5);" aria-hidden="true"></span>
+            <span class="capa-liquida-mid-5" style="clip-path:url(#clipMid_5);-webkit-clip-path:url(#clipMid_5);" aria-hidden="true"></span>
+            <span class="capa-liquida-front-5" style="clip-path:url(#clipFront_5);-webkit-clip-path:url(#clipFront_5);" aria-hidden="true">
               <span class="capa-texto texto-blanco">
                 ${svg('calendario')}
                 <span class="as-fecha-desk"></span>
