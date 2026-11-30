@@ -58,6 +58,131 @@
     color: #ffffff;
   }
 
+  /* Tipografía Lexend unificada en Director, Docente, Drawer y Modales */
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel, #academic-mobile-drawer, dialog.criterios-dialog, dialog.notas-movil-menu, .notas-movil-pie),
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel, #academic-mobile-drawer, dialog.criterios-dialog, dialog.notas-movil-menu, .notas-movil-pie) * {
+    font-family: 'Lexend', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  /* ── Unificación Modo Oscuro Moderno para Director (#admin-panel) y Docente (#docente-panel) ── */
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) :is(
+    [style*="color:#063b17"],
+    [style*="color: #063b17"],
+    [style*="color:#14532d"],
+    [style*="color: #14532d"],
+    [style*="color:#15803d"],
+    [style*="color:#166534"]
+  ) {
+    color: #93c5fd !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) svg:is([stroke="#063b17"], [stroke="#15803d"], [stroke="#166534"], [stroke="#14532d"]) {
+    stroke: #7dd3fc !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) :is(
+    .calif-card[style*="background:#fff"],
+    .calif-card[style*="background: #fff"],
+    .calif-card[style*="background:#ffffff"],
+    .calif-card[style*="background: #ffffff"],
+    div[style*="background:#ffffff"],
+    div[style*="background: #ffffff"],
+    div[style*="background:#f0fdf4"],
+    div[style*="background: #f0fdf4"],
+    div[style*="background:#f8fafc"],
+    div[style*="background: #f8fafc"]
+  ) {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    border-color: rgba(59, 95, 168, 0.55) !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) :is(
+    .calif-sheet-header-banner,
+    div[style*="background:#063b17"],
+    div[style*="background: #063b17"],
+    div[style*="background:#14532d"],
+    div[style*="background:#166534"],
+    div[style*="linear-gradient"][style*="#063b17"],
+    div[style*="linear-gradient"][style*="#15803d"]
+  ) {
+    background: linear-gradient(135deg, #0b1633 0%, #132652 60%, #1d4ed8 100%) !important;
+    color: #f8fafc !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) :is(
+    .btn-calif-action-menu,
+    .lreg-btn-reset,
+    .mosaic-mode-btn:not(.active),
+    button[style*="background:#ffffff"],
+    button[style*="background: #ffffff"],
+    button[style*="background:#fff"]
+  ) {
+    background: #122247 !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(96, 165, 250, 0.4) !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) :is(
+    .mosaic-mode-btn.active,
+    button[style*="background:#063b17"],
+    button[style*="background: #063b17"],
+    button[style*="background:#15803d"],
+    button[style*="background:#166534"]
+  ) {
+    background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%) !important;
+    color: #ffffff !important;
+    border-color: #60a5fa !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) .calif-modulo-active-pill {
+    background: rgba(37, 99, 235, 0.25) !important;
+    border: 1px solid rgba(96, 165, 250, 0.45) !important;
+    color: #e0f2fe !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) :is(.boletin-publicacion, .calif-publicacion-card, [class*="publicacion"]) {
+    background: #0f1d3d !important;
+    border-color: #38bdf8 !important;
+    color: #f1f5f9 !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) .lreg-toolbar-title {
+    color: #f8fafc !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) td[style*="background:#14532d"],
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) td[style*="background: #14532d"] {
+    background: rgba(22, 163, 74, 0.22) !important;
+    color: #86efac !important;
+    font-weight: 800 !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#modal-gestion-paralelos-unified, #calif-salir-sin-guardar) :is(.calif-modal-box, .calif-modal-confirm-card, > div) {
+    background: linear-gradient(180deg, #0f1d3d 0%, #081126 100%) !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(96, 165, 250, 0.35) !important;
+    border-top: 3px solid #38bdf8 !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) #crear-par-letra {
+    background: #081229 !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(96, 165, 250, 0.45) !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) .selector-notas-boton {
+    border: 1.5px solid rgba(96, 165, 250, 0.5) !important;
+    background: #081229 !important;
+    color: #f8fafc !important;
+  }
+
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) .selector-notas-boton svg {
+    color: #7dd3fc !important;
+    stroke: currentColor !important;
+  }
+
   body:is(.admin-panel-active, .docente-panel-active) :is(td, th, .calif-stat-pill, .ph-kpi-val, .ph-kpi-pct) {
     font-variant-numeric: tabular-nums;
   }

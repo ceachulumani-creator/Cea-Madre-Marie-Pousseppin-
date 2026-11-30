@@ -259,7 +259,7 @@
     if(f.nivel)selects.append(copiarSelect(f.nivel,'Nivel','nivel-menu'));
     if(f.paralelo)selects.append(copiarSelect(f.paralelo,'Paralelo','paralelo-menu'));else selects.append(listaBotones(f.paralelos,'Paralelo','paralelo-menu',window.estadoNotasMovil?.().registro?.paralelo));
     if(f.modulos.length)selects.append(listaBotones(f.modulos,'Módulo','modulo'));
-    const otras=ctx.tipo==='boletin'?f.selectores:[...ctx.ribbon.closest('header').querySelectorAll('select')].filter(s=>!s.closest('[data-notas-movil-ui]'));
+    const otras=ctx.tipo==='boletin'?f.selectores:[...ctx.ribbon.closest('header').querySelectorAll('select')].filter(s=>!s.closest('[data-notas-movil-ui]')&&!s.closest('.calif-topbar-selects'));
     otras.filter(s=>s!==f.nivel&&s!==f.paralelo&&!s.disabled).forEach(s=>{const label=s.parentElement.querySelector('label')?.textContent.trim()||s.closest('label')?.firstChild?.textContent.trim()||'Selección';selects.append(copiarSelect(s,label));});
     for (const [origen, texto] of [[f.criterios, 'Evaluar con criterios'],
       [ctx.root.querySelector('[data-control=sobre100]'), 'Evaluar criterios sobre 100']]) {
@@ -296,7 +296,7 @@
     const botones=[...(publicar?[publicar]:[]),...ctx.root.querySelectorAll('button')];
     botones.forEach(b=>{
       if(b.closest('[data-notas-movil-ui]')||b.closest('.criterios-movil')||b.closest('.movil-planilla')||b.closest('.calif-mobile-grades')||b.matches('.calif-paralelo-pill,.calif-modulo-tab-btn')||f.modulos.includes(b)||b.disabled)return;
-      const action=b.getAttribute('onclick')||'',a=b.dataset.accion||'',texto=b.textContent.replace(/\s+/g,' ').trim();
+      const action=b.getAttribute('onclick')||'',a=b.dataset.accion||'',texto=(b.querySelector('strong')?.textContent||b.textContent).replace(/\s+/g,' ').trim();
       if(!texto||/toggleDropdown|imprimir|guardarRegistro|guardarNotasBoletin/i.test(action)||['nuevo','vista-movil','mover','restaurar'].includes(a)||(!action&&!['copiar','recargar'].includes(a)&&!b.matches('[data-publicar-registro],[data-publicar-boletin]')))return;
       const key=/publicar/i.test(action+texto)?'publicar':texto.toLowerCase();if(usados.has(key))return;usados.add(key);agregar(texto,()=>b.click(),b.disabled);
     });

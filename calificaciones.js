@@ -2190,6 +2190,7 @@
 
     if (tabName === 'impresion_masiva') {
       const ambito = tabActiva === 'humanistica' ? 'area_humanistica' : 'especialidad';
+      const gestiones = (typeof getGestionesDisponibles === 'function' ? getGestionesDisponibles() : [_gestionActiva || '2026']);
       const semestresMasivos = ['Segundo Semestre', 'Primer Semestre'];
       const nivelesLista = tabActiva === 'humanistica'
         ? NIVELES_HUMANISTICA_OFICIALES.map(n => n.nivel)
