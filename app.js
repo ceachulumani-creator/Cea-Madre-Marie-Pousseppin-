@@ -21112,19 +21112,15 @@ async function adminLogin(event) {
     mostrarClaveAcceso(false);
     if (acceso.data && typeof acceso.data === 'object') {
       if (!activarVistaPanelInstitucional(nuevaSesion, true)) return;
-      try {
-        window.ceaCriterios?.preload(acceso.data.criteriosEvaluaciones, token);
-        window.ceaFirmaDocente?.cargar(acceso.data.firmaDocente, token);
-        window.precargarAsistencia?.(token, acceso.data.asistenciaPeriodo);
-        ceaPersistencia.loaded(acceso.data);
-        await aplicarDatosGoogleSheets(acceso.data);
-        void window.panelLocal?.guardarCopia(nuevaSesion, acceso.data)?.catch?.(console.warn);
-        if (getSessionToken() !== token) return;
-        if (role === 'docente') mostrarPanelDocente(nuevaSesion.areaKey);
-        else await mostrarPanelAdmin();
-      } finally {
-        cerrarEsperaPanelInstitucional();
-      }
+      window.ceaCriterios?.preload(acceso.data.criteriosEvaluaciones, token);
+      window.ceaFirmaDocente?.cargar(acceso.data.firmaDocente, token);
+      window.precargarAsistencia?.(token, acceso.data.asistenciaPeriodo);
+      ceaPersistencia.loaded(acceso.data);
+      await aplicarDatosGoogleSheets(acceso.data);
+      void window.panelLocal?.guardarCopia(nuevaSesion, acceso.data)?.catch?.(console.warn);
+      if (getSessionToken() !== token) return;
+      if (role === 'docente') mostrarPanelDocente(nuevaSesion.areaKey);
+      else await mostrarPanelAdmin();
     } else {
       await abrirPanelConSesion(nuevaSesion);
     }
