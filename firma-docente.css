@@ -88,15 +88,31 @@
   border-radius: 6px;
   background: #f8fafc;
 }
-.firma-docente-lienzo::before {
+.firma-docente-lienzo::after {
   position: absolute;
-  top: 77%;
-  right: 5%;
-  left: 5%;
-  border-top: 1px dashed #83918b;
+  z-index: 1;
+  inset: 13% 9% 23%;
+  border: 1px dashed rgba(100, 116, 139, .56);
+  border-bottom-style: solid;
   pointer-events: none;
   content: '';
 }
+.firma-docente-ajustes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.firma-docente-ajustes label { display: flex; align-items: center; gap: 6px; font-size: .84rem; }
+.firma-docente-dialogo .firma-docente-ayuda { font-size: .79rem; line-height: 1.45; }
+.firma-docente-dialogo canvas:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.firma-docente-cursor {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #1d4ed8;
+  border-radius: 50%;
+  background: #ffffffc9;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.firma-docente-cursor.punta-activa { width: 7px; height: 7px; background: #1d4ed8; }
 .firma-docente-dialogo canvas {
   position: relative;
   display: block;

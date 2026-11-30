@@ -38,6 +38,20 @@
     limpio: {size:5.8, smoothing:.65, streamline:.57},
     marcado: {size:7, smoothing:.5, streamline:.44}
   };
+  // La presión calculada usa el mismo formato que la presión del lápiz para
+  // reproducir el grosor al volver a abrir o imprimir la firma.
+  function aplicarGrosorPorVelocidad(trazo, muestras) {
+    const total = muestras.at(-1);
+    if (trazo.length < 2 || !total?.distancia) return;
+    const rapidez = Math.min(1, Math.max(0, (total.distancia / Math.max(1, total.tiempo) - .25) / .9));
+    for (let i = 0; i < trazo.length; i++) {
+      const avance = muestras[i].distancia / total.distancia;
+      const centro = Math.min(1, Math.min(avance, 1 - avance) / .21);
+      const grosor = .9 - rapidez * (.14 + .64 * (1 - centro));
+      trazo[i][2] = Math.round(grosor * 1000);
+    }
+  }
+
   function dibujar(lienzo, trazos, color, acabado = 'natural') {
     const ctx = lienzo.getContext('2d');
     ctx.clearRect(0, 0, lienzo.width, lienzo.height);
@@ -55,10 +69,10 @@
       return;
     }
     for (const trazo of trazos) {
-      const presionReal = trazo.some(punto => punto.length === 3 && punto[2] !== 500);
+      const presionRegistrada = trazo.some(punto => punto.length === 3);
       const puntos = trazo.map(([x, y, presion]) => [x, y, (presion ?? 500) / 1000]);
       const contorno = window.ceaTrazoLibre(puntos, {
-        ...(acabados[acabado] || acabados.natural), thinning:.55, simulatePressure:!presionReal, last:true
+        ...(acabados[acabado] || acabados.natural), thinning:.55, simulatePressure:!presionRegistrada, last:true
       });
       if (!contorno.length) continue;
       ctx.beginPath();
@@ -141,37 +155,78 @@
     const flecha = sentido => `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g ${sentido === 'adelante' ? 'transform="translate(24 0) scale(-1 1)"' : ''}><path d="M8 3 4 7l4 4M4 7h9a6 6 0 0 1 0 12h-2"/></g></svg>`;
     const dialogo = document.createElement('dialog');
     dialogo.className = 'firma-docente-dialogo';
-    dialogo.innerHTML = `<h3>Firma digital</h3><p>Dibuja tu firma con el mouse o con el dedo.</p>
-      <label>Color de tinta <select><option value="negro">Negro</option><option value="azul">Azul bolígrafo</option></select></label>
-      <div class="firma-docente-lienzo"><canvas width="${lado}" height="${alto}" aria-label="Recuadro para dibujar la firma"></canvas></div>
+    dialogo.innerHTML = `<h3>Firma digital</h3><p>Firma con el ratón, el dedo o el teclado.</p>
+      <div class="firma-docente-ajustes">
+        <label>Tinta <select data-tinta><option value="negro">Negro</option><option value="azul">Azul bolígrafo</option></select></label>
+        <label><input type="checkbox" data-estabilizador checked> Estabilizador de líneas</label>
+      </div>
+      <div class="firma-docente-lienzo">
+        <canvas tabindex="0" width="${lado}" height="${alto}" aria-label="Lienzo para dibujar la firma" aria-describedby="firma-guia-teclado"></canvas>
+        <span class="firma-docente-cursor" aria-hidden="true" hidden></span>
+      </div>
+      <p id="firma-guia-teclado" class="firma-docente-ayuda">El recuadro es una guía. Con el teclado, usa las flechas para moverte y Espacio para bajar o levantar la punta.</p>
       <div class="firma-docente-botones"><button type="button" data-deshacer title="Deshacer" aria-label="Deshacer">${flecha('atrás')}</button>
       <button type="button" data-rehacer title="Rehacer" aria-label="Rehacer">${flecha('adelante')}</button><button type="button" data-borrar>Borrar todo</button></div>
-      <button type="button" data-restablecer-firma hidden>Volver al acabado automático</button>
       <p role="status" aria-live="polite"></p><div class="firma-docente-botones">
       <button type="button" data-cancelar>Cancelar</button><button type="button" data-confirmar>Guardar firma</button></div>`;
-    const lienzo = dialogo.querySelector('canvas'), tinta = dialogo.querySelector('select');
+    const lienzo = dialogo.querySelector('canvas'), tinta = dialogo.querySelector('[data-tinta]');
+    const estabilizador = dialogo.querySelector('[data-estabilizador]');
+    const cursor = dialogo.querySelector('.firma-docente-cursor');
     const deshacer = dialogo.querySelector('[data-deshacer]'), rehacer = dialogo.querySelector('[data-rehacer]');
     const borrar = dialogo.querySelector('[data-borrar]'), confirmar = dialogo.querySelector('[data-confirmar]');
     const cancelar = dialogo.querySelector('[data-cancelar]'), estado = dialogo.querySelector('[role=status]');
     const trazos = structuredClone(original?.trazos || []), futuros = [];
-    const restablecer = dialogo.querySelector('[data-restablecer-firma]');
-    let puntero = null, ocupadaEditor = false;
-    let acabado = original?.acabado || 'natural';
-    const presion = evento => evento.pointerType === 'pen' && evento.pressure > 0
-      ? [Math.round(evento.pressure * 1000)] : [];
+    let puntero = null, ocupadaEditor = false, dibujandoConTeclado = false;
+    let posicionTeclado = [lado * .15, Math.round(alto * .65)];
+    const acabado = original?.acabado || 'natural';
+    let gesto = null;
+
+    function iniciarTrazo(posicion, tiempo, presion = null) {
+      gesto = {distancia:0, inicio:tiempo, anterior:posicion, tiempoAnterior:tiempo, muestras:[{distancia:0, tiempo:0}], lapiz:presion !== null};
+      trazos.push([[...posicion, presion ?? 900]]);
+      futuros.length = 0;
+    }
+
+    function agregarPunto(posicion, tiempo, presion = null, finalizar = false) {
+      const trazo = trazos.at(-1);
+      const anterior = trazo.at(-1);
+      const distancia = Math.hypot(posicion[0] - gesto.anterior[0], posicion[1] - gesto.anterior[1]);
+      const velocidad = distancia / Math.max(1, tiempo - gesto.tiempoAnterior);
+      const peso = estabilizador.checked && !finalizar ? Math.min(.85, .25 + velocidad * .35) : 1;
+      const punto = posicion.map((valor, eje) => Math.round(anterior[eje] + (valor - anterior[eje]) * peso));
+      if (Math.hypot(punto[0] - anterior[0], punto[1] - anterior[1]) < 3) return false;
+      gesto.distancia += distancia;
+      gesto.anterior = posicion;
+      gesto.tiempoAnterior = tiempo;
+      gesto.muestras.push({distancia:gesto.distancia, tiempo:Math.max(1, tiempo - gesto.inicio)});
+      trazo.push([...punto, presion ?? anterior[2]]);
+      return true;
+    }
+    const presionLapiz = evento => evento.pointerType === 'pen' ? Math.round(evento.pressure * 1000) : null;
     const tieneTrazo = () => trazos.some(trazo => trazo.length > 1);
     tinta.value = original?.color || 'azul';
     const puntos = () => trazos.reduce((total, trazo) => total + trazo.length, 0);
-    function actualizar() {
+    const pintar = () => {
+      if (gesto && !gesto.lapiz) aplicarGrosorPorVelocidad(trazos.at(-1), gesto.muestras);
       dibujar(lienzo, trazos, tinta.value, acabado);
-      deshacer.disabled = ocupadaEditor || puntero !== null || !trazos.length;
-      rehacer.disabled = ocupadaEditor || puntero !== null || !futuros.length;
+    };
+
+    function actualizar() {
+      pintar();
+      const dibujando = puntero !== null || dibujandoConTeclado;
+      deshacer.disabled = ocupadaEditor || dibujando || !trazos.length;
+      rehacer.disabled = ocupadaEditor || dibujando || !futuros.length;
       borrar.disabled = deshacer.disabled;
-      confirmar.disabled = ocupadaEditor || puntero !== null || !tieneTrazo();
-      tinta.disabled = ocupadaEditor;
-      cancelar.disabled = ocupadaEditor;
-      restablecer.hidden = acabado === 'natural';
-      restablecer.disabled = ocupadaEditor || puntero !== null;
+      confirmar.disabled = ocupadaEditor || dibujando || !tieneTrazo();
+      tinta.disabled = estabilizador.disabled = cancelar.disabled = ocupadaEditor;
+      cursor.classList.toggle('punta-activa', dibujandoConTeclado);
+    }
+
+    function terminarTrazo() {
+      if (gesto && !gesto.lapiz) aplicarGrosorPorVelocidad(trazos.at(-1), gesto.muestras);
+      gesto = null;
+      if (trazos.at(-1)?.length === 1) trazos.pop();
+      actualizar();
     }
     function posicion(evento) {
       const rect = lienzo.getBoundingClientRect();
@@ -181,38 +236,79 @@
     lienzo.onpointerdown = evento => {
       if (ocupadaEditor || puntero !== null || evento.button !== 0 || puntos() >= maxPuntos) return;
       evento.preventDefault();
+      if (dibujandoConTeclado) {
+        dibujandoConTeclado = false;
+        terminarTrazo();
+      }
+      cursor.hidden = true;
       puntero = evento.pointerId;
       lienzo.setPointerCapture(puntero);
-      trazos.push([[...posicion(evento), ...presion(evento)]]);
-      futuros.length = 0;
+      iniciarTrazo(posicion(evento), evento.timeStamp, presionLapiz(evento));
       actualizar();
     };
     lienzo.onpointermove = evento => {
       if (evento.pointerId !== puntero) return;
-      const trazo = trazos.at(-1);
       let disponibles = maxPuntos - puntos();
       const muestras = evento.getCoalescedEvents?.();
       for (const muestra of muestras?.length ? muestras : [evento]) {
         if (!disponibles) break;
-        const anterior = trazo.at(-1), actual = posicion(muestra);
-        const distancia = Math.hypot(actual[0] - anterior[0], actual[1] - anterior[1]);
-        if (distancia < 3) continue;
-        const peso = distancia < 11 ? .56 : .77;
-        trazo.push([...actual.map((valor, eje) => Math.round(anterior[eje] * (1 - peso) + valor * peso)), ...presion(muestra)]);
-        disponibles--;
+        const presion = gesto.lapiz ? Math.round(muestra.pressure * 1000) : null;
+        if (agregarPunto(posicion(muestra), muestra.timeStamp, presion)) disponibles--;
       }
-      dibujar(lienzo, trazos, tinta.value, acabado);
+      pintar();
     };
     lienzo.onpointerup = lienzo.onpointercancel = lienzo.onlostpointercapture = evento => {
       if (evento.pointerId !== puntero) return;
+      if (evento.type === 'pointerup' && trazos.at(-1).length > 1 && puntos() < maxPuntos) {
+        agregarPunto(posicion(evento), evento.timeStamp, null, true);
+      }
       puntero = null;
-      actualizar();
+      terminarTrazo();
+    };
+
+    const direcciones = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]};
+    lienzo.onkeydown = evento => {
+      const direccion = direcciones[evento.key];
+      if (ocupadaEditor || puntero !== null || !(direccion || evento.code === 'Space')) return;
+      evento.preventDefault();
+      cursor.hidden = false;
+      if (evento.code === 'Space') {
+        if (!evento.repeat) {
+          if (dibujandoConTeclado) {
+            dibujandoConTeclado = false;
+            terminarTrazo();
+          } else if (puntos() < maxPuntos) {
+            dibujandoConTeclado = true;
+            iniciarTrazo(posicionTeclado, evento.timeStamp);
+            actualizar();
+          }
+        }
+      } else {
+        const paso = evento.shiftKey ? 4 : 12;
+        const siguiente = [
+          Math.max(0, Math.min(lado, posicionTeclado[0] + direccion[0] * paso)),
+          Math.max(0, Math.min(alto, posicionTeclado[1] + direccion[1] * paso))
+        ];
+        if (dibujandoConTeclado && puntos() < maxPuntos &&
+            (siguiente[0] !== posicionTeclado[0] || siguiente[1] !== posicionTeclado[1])) {
+          agregarPunto(siguiente, evento.timeStamp, null, true);
+          pintar();
+        }
+        posicionTeclado = siguiente;
+      }
+      cursor.style.left = posicionTeclado[0] / lado * 100 + '%';
+      cursor.style.top = posicionTeclado[1] / alto * 100 + '%';
+    };
+    lienzo.onblur = () => {
+      cursor.hidden = true;
+      if (!dibujandoConTeclado) return;
+      dibujandoConTeclado = false;
+      terminarTrazo();
     };
     deshacer.onclick = () => { futuros.push(trazos.pop()); actualizar(); };
     rehacer.onclick = () => { trazos.push(futuros.pop()); actualizar(); };
     borrar.onclick = () => { trazos.length = futuros.length = 0; actualizar(); };
     tinta.onchange = actualizar;
-    restablecer.onclick = () => { acabado = 'natural'; estado.textContent = ''; actualizar(); };
     cancelar.onclick = () => dialogo.close();
     confirmar.onclick = async () => {
       ocupada = ocupadaEditor = true;
@@ -230,7 +326,13 @@
         actualizar();
       }
     };
-    dialogo.addEventListener('cancel', evento => { if (ocupadaEditor) evento.preventDefault(); });
+    dialogo.addEventListener('cancel', evento => {
+      if (ocupadaEditor || dibujandoConTeclado) evento.preventDefault();
+      if (dibujandoConTeclado) {
+        dibujandoConTeclado = false;
+        terminarTrazo();
+      }
+    });
     dialogo.onclose = () => dialogo.remove();
     document.body.append(dialogo);
     actualizar();
