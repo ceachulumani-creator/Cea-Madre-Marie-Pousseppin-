@@ -1118,10 +1118,13 @@
       const guardado = curso?.modulos?.find(item => (Array.isArray(item) ? item[0] : item.codigo) === codigo);
       const registros = lsGet(CALIF_STORAGE_KEYS.REGISTROS,[]);
       const historico = (Array.isArray(registros)?registros:[]).find(r=>r.areaKey===areaKey && normalizarNivelCanonica(r.nivel)===normalizarNivelCanonica(nivel) && coincidePeriodoMatricula(r,gestion,semestre) && numeroModuloHumanisticoCalif(r)===numero);
-      const textoGuardado = String(historico?.modulo || '').trim();
-      const sufijo = ' - '+nivel;
-      const nombreHistorico = textoGuardado.endsWith(sufijo) ? textoGuardado.slice(0,-sufijo.length) : textoGuardado;
-      const nombre = nombreHistorico || (Array.isArray(guardado) ? guardado[1] : guardado?.nombre) || 'Módulo ' + numero;
+      const prefijo = codigo + ': ';
+      const etiqueta = String(historico?.modulo || '').trim();
+      const textoGuardado = etiqueta.toLowerCase().startsWith(prefijo.toLowerCase()) ? etiqueta.slice(prefijo.length) : etiqueta;
+      const sufijo = ' - ' + nivel;
+      const nombreHistorico = textoGuardado.endsWith(sufijo) ? textoGuardado.slice(0, -sufijo.length) : textoGuardado;
+      const nombreGuardado = Array.isArray(guardado) ? guardado[1] : guardado?.nombre;
+      const nombre = (normalizarCadena(nombreHistorico) !== 'modulo ' + numero && nombreHistorico) || nombreGuardado || 'Módulo ' + numero;
       return {codigo, nombre, completo: nombre + ' - ' + nivel, areaKey, numero};
     });
   }
@@ -1131,6 +1134,15 @@
     return /-M2\b/i.test(String(registro.moduloCodigo || '')) || /-HUM[A-Z0-9]*M2-\d{4}-S[12]-P/i.test(String(registro.id || '')) ? 2 : 1;
   }
 
+  function editorNombreModuloHumanistica(modulo) {
+    const nombre = normalizarCadena(modulo.nombre) === 'modulo ' + modulo.numero ? '' : modulo.nombre;
+    return `<div class="calif-editor-nombre-modulo" data-editor-nombre-modulo>
+      <input type="text" class="calif-filter-input" data-nombre-modulo-humanistica maxlength="160"
+        aria-label="Nombre del módulo ${modulo.numero}" placeholder="Nombre del módulo" value="${escapeHTML(nombre)}">
+      <button type="button" class="btn-calif btn-calif-secondary" onclick="window.guardarNombreModuloHumanistica(this)">Guardar nombre</button>
+      <span data-estado-nombre-modulo role="status"></span></div>`;
+  }
+
   function selectorModulosHumanisticaCalif(registro, modo, editable) {
     const areaKey = registro.areaKey || registro.carreraAreaKey;
     const modulos = obtenerMallaOficialHumanistica(areaKey, registro.nivel,registro.gestion,registro.semestre);
@@ -1138,25 +1150,24 @@
     return `<div class="calif-modulo-tabs-bar-wrap">
       <div class="calif-modulo-tabs-bar">${modulos.map(modulo => `<button type="button" class="calif-modulo-tab-btn ${modulo.numero === numero ? 'active' : ''}" onclick="window.cambiarModuloPlanilla(${argumentosCalif(areaKey, registro.nivel, modulo.codigo, modulo.nombre, registro.paralelo || 'A', modo)})">
         <span class="calif-modulo-tab-num">MÓDULO ${modulo.numero}</span><span class="calif-modulo-tab-name">${escapeHTML(modulo.nombre)}</span></button>`).join('')}</div>
-      ${editable ? `<div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:12px">
-        <label>Nombre del módulo ${numero}<input class="calif-filter-input" data-nombre-modulo-humanistica maxlength="160" placeholder="Escribe el nombre del módulo" value="${escapeHTML(/^Módulo [12]$/.test(modulos[numero - 1].nombre) ? '' : modulos[numero - 1].nombre)}"></label>
-        <button type="button" class="btn-calif btn-calif-secondary" onclick="window.guardarNombreModuloHumanistica(this)">Guardar nombre</button>
-        <span data-estado-nombre-modulo role="status"></span></div>` : ''}</div>`;
+      ${editable ? editorNombreModuloHumanistica(modulos[numero - 1]) : ''}</div>`;
   }
 
   window.guardarNombreModuloHumanistica = async boton => {
     if (boton.disabled || !guardarAntesDeCambiarPlanilla()) return;
     const registro = _registroActivo;
     if (registro?.tipo !== 'humanistica') return;
-    const bloque = boton.closest('.calif-modulo-tabs-bar-wrap');
+    const bloque = boton.closest('[data-editor-nombre-modulo]');
+    if (!bloque) return;
     const nombre = bloque.querySelector('[data-nombre-modulo-humanistica]').value.trim();
     const estado = bloque.querySelector('[data-estado-nombre-modulo]');
     if (!nombre) { estado.textContent = 'Escribe el nombre del módulo.'; return; }
     boton.disabled = true;
     estado.textContent = 'Guardando…';
     try {
-      await sincronizarCalifGoogleSheet('guardar-malla', {carreraKey: registro.areaKey,
+      const respuesta = await sincronizarCalifGoogleSheet('guardar-malla', {carreraKey: registro.areaKey || registro.carreraAreaKey,
         moduloHumanistico: {nivel: registro.nivel, numero: numeroModuloHumanisticoCalif(registro), nombre,gestion:registro.gestion,semestre:registro.semestre}});
+      if (respuesta.status !== 'success' || respuesta.pendienteLocal) throw new Error('El sistema aún no confirmó el nombre del módulo.');
       await cargarDatosGoogleSheets(true);
       if (_registroActivo?.id === registro.id) {
         const resultado = obtenerOCrearRegistro({...registro, registroId: registro.id}, registro.semestre, registro.gestion, registro.paralelo);
@@ -4988,8 +4999,9 @@
                 const numAct = numeroModuloHumanisticoCalif(registro);
                 return modsHum.length ? `
                   <select class="calif-filter-select calif-topbar-select" aria-label="Módulo" onchange="window.cambiarModuloSelectPlanilla(this, ${argumentosCalif(areaHum, registro.nivel, registro.paralelo || 'A', modo)})">
-                    ${modsHum.map(modItem => `<option value="${escapeHTML(modItem.codigo)}|||${escapeHTML(modItem.nombre)}" ${modItem.numero === numAct ? 'selected' : ''}>M${modItem.numero} · ${escapeHTML(modItem.nombre)}</option>`).join('')}
+                    ${modsHum.map(modItem => `<option value="${escapeHTML(modItem.codigo)}|||${escapeHTML(modItem.nombre)}" ${modItem.numero === numAct ? 'selected' : ''}>Módulo ${modItem.numero}${normalizarCadena(modItem.nombre) === 'modulo ' + modItem.numero ? '' : ' · ' + escapeHTML(modItem.nombre)}</option>`).join('')}
                   </select>
+                  ${puedeEditar && !esBloqueado ? editorNombreModuloHumanistica(modsHum[numAct - 1]) : ''}
                 ` : '<span class="calif-topbar-modulo">' + escapeHTML(moduloTitulo) + '</span>';
               })() : '<span class="calif-topbar-modulo">' + escapeHTML(moduloTitulo) + '</span>'}
               ${paralelosDisponiblesPlanilla.length ? `
@@ -5745,7 +5757,7 @@
       acciones.append(fuente.content.cloneNode(true));
       const variante = fuente.dataset.barraNotas;
       if (variante) acciones.dataset.barraNotas = variante;
-      const guardar = acciones.querySelector('.btn-topbar-guardar, button[onclick*="guardar"]');
+      const guardar = acciones.querySelector(':scope > .btn-topbar-guardar, :scope > button[onclick*="guardar"]');
       const pdfBtn = acciones.querySelector('.btn-topbar-pdf');
       const impresiones = [...acciones.querySelectorAll('button[onclick*="imprimir"], .btn-topbar-imprimir')].filter(b => b !== pdfBtn);
       const informacion = document.createElement('div');
@@ -10561,8 +10573,15 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
                 <th style="padding:6px 10px;text-align:left;min-width:180px;vertical-align:middle" class="col-sticky-name th-main-cat">APELLIDOS Y NOMBRES</th>
                 ${datos.modulos.map((m, idx) => `
                   <th class="th-dimension" style="padding:6px 8px;text-align:center;min-width:120px;max-width:180px;vertical-align:middle" title="${escapeHTML(m.nombre)}">
+                    ${m.numero ? `
+                      <span style="display:inline-flex;align-items:baseline;justify-content:center;gap:5px;font-size:0.76rem;line-height:1.2">
+                        <strong style="white-space:nowrap;color:#bfdbfe">Módulo ${m.numero}</strong>
+                        ${normalizarCadena(m.nombre) === 'modulo ' + m.numero ? '' : `<span style="text-align:left;overflow-wrap:anywhere;color:#ffffff">${escapeHTML(m.nombre)}</span>`}
+                      </span>
+                    ` : `
                     <span style="display:block;font-size:0.68rem;font-weight:800;letter-spacing:0.5px;color:#bfdbfe;text-transform:uppercase;margin-bottom:2px">MÓDULO ${idx + 1}</span>
                     <span style="display:block;font-size:0.76rem;font-weight:700;line-height:1.2;word-break:break-word;white-space:normal;color:#ffffff">${escapeHTML(m.nombre)}</span>
+                    `}
                   </th>
                 `).join('')}
                 <th style="padding:6px 6px;text-align:center;width:90px;vertical-align:middle" class="th-sub-cat">
