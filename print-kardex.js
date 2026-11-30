@@ -55,13 +55,13 @@
     document.body.classList.remove('print-orientation-landscape', 'print-turno-hum', 'print-turno-tec');
   }
 
-  function prepararContenidoSegunDiseno(data, page1, page2, diseno = disenoActivo) {
+  function prepararContenidoSegunDiseno(data, page1, page2, diseno, docenteId) {
     if (diseno === 2 && typeof window.prepararContenidoKardexDiseno2DOM === 'function') {
-      window.prepararContenidoKardexDiseno2DOM(data, page1, page2);
+      window.prepararContenidoKardexDiseno2DOM(data, page1, page2, docenteId);
     } else if (typeof window.prepararContenidoKardexDiseno1DOM === 'function') {
-      window.prepararContenidoKardexDiseno1DOM(data, page1, page2);
+      window.prepararContenidoKardexDiseno1DOM(data, page1, page2, docenteId);
     } else if (typeof window.prepararContenidoKardexDOM === 'function') {
-      window.prepararContenidoKardexDOM(data, page1, page2);
+      window.prepararContenidoKardexDOM(data, page1, page2, docenteId);
     }
   }
 
@@ -90,7 +90,7 @@
     const page1 = document.getElementById('kardex-print-page-1');
     const page2 = document.getElementById('kardex-print-page-2');
 
-    prepararContenidoSegunDiseno(data, page1, page2, diseno);
+    prepararContenidoSegunDiseno(data, page1, page2, diseno, docenteId);
 
     printArea.style.display = 'block';
     document.body.classList.add('printing-kardex');
@@ -111,7 +111,8 @@
     };
     window.addEventListener('afterprint', limpiarKardexPrint, { once: true });
 
-    setTimeout(() => {
+    setTimeout(async () => {
+      await window.ceaFirmaDocente?.esperarImagenes(printArea);
       window.print();
     }, 150);
   }
@@ -173,7 +174,7 @@
       const docenteId = docenteObj.id;
       const data = kardexMap[docenteId] || (typeof KARDEX_MODEL_DEFAULT !== 'undefined' ? JSON.parse(JSON.stringify(KARDEX_MODEL_DEFAULT)) : {});
 
-      prepararContenidoSegunDiseno(data, page1, page2, diseno);
+      prepararContenidoSegunDiseno(data, page1, page2, diseno, docenteId);
       const p1HTML = page1.innerHTML;
       const p2HTML = page2.innerHTML;
       const p1Class = page1.className;
@@ -215,7 +216,8 @@
     };
     window.addEventListener('afterprint', limpiarKardexBatch, { once: true });
 
-    setTimeout(() => {
+    setTimeout(async () => {
+      await window.ceaFirmaDocente?.esperarImagenes(printArea);
       window.print();
     }, 150);
   }

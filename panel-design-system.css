@@ -142,7 +142,7 @@
     color: #e0f2fe !important;
   }
 
-  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) :is(.boletin-publicacion, .calif-publicacion-card, [class*="publicacion"]) {
+  body:is(.admin-panel-active, .docente-panel-active) :is(#admin-panel, #docente-panel) .calif-publicacion-card {
     background: #0f1d3d !important;
     border-color: #38bdf8 !important;
     color: #f1f5f9 !important;

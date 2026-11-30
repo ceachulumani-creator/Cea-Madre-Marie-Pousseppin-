@@ -750,7 +750,7 @@
         <div style="margin-top:auto;margin-bottom:0;padding-bottom:1mm;display:flex;justify-content:center;page-break-inside:avoid">
           <div style="width:340px;text-align:center">
             <!-- Espacio amplio reservado para sello de goma y rúbrica manual -->
-            <div style="height:72px"></div>
+            <div style="height:72px">${window.ceaFirmaDocente?.imagen(null, 'director') || ''}</div>
             <div style="border-top:1.8px solid #0f4a1e;padding-top:4px">
               <strong style="display:block;font-size:9pt;color:#0f4a1e;font-weight:800;margin:0;line-height:1.2">${escapeHTML(directorNom)}</strong>
               <span style="display:block;font-size:7.4pt;color:#334155;font-weight:700;margin:2px 0 0 0;line-height:1.15">Director(a) Institucional</span>
@@ -788,7 +788,8 @@
     window.addEventListener('afterprint', limpiarPrintEstadisticas, { once: true });
 
     // Disparar ventana de impresión oficial
-    setTimeout(() => {
+    setTimeout(async () => {
+      await window.ceaFirmaDocente?.esperarImagenes(document);
       window.print();
     }, 150);
   }
