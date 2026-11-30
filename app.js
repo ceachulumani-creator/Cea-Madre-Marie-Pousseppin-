@@ -21005,7 +21005,27 @@ async function abrirPanelConSesion(session) {
     return false;
   }
   if (!activarVistaPanelInstitucional(session, true)) return false;
+  let abiertoConCopiaLocal = false;
   try {
+    try {
+      await cargarDatosGoogleSheets(true, {silencioso:true, acceso:true, copiaLocal:true});
+      if (getSessionToken() !== session.token) return false;
+      abiertoConCopiaLocal = true;
+      if (session.role === 'docente') mostrarPanelDocente(session.areaKey);
+      else await mostrarPanelAdmin();
+    } catch (_) {
+      // Sin copia local vigente: continúa con descarga directa del servidor.
+    }
+
+    if (abiertoConCopiaLocal) {
+      cargarDatosGoogleSheets(true, {silencioso:true, acceso:true}).then(() => {
+        if (getSessionToken() !== session.token) return;
+        if (session.role === 'docente') mostrarPanelDocente(session.areaKey);
+        else void mostrarPanelAdmin();
+      }).catch(err => console.warn('Sincronización en segundo plano:', err));
+      return true;
+    }
+
     await cargarDatosGoogleSheets(true, {silencioso:true, acceso:true});
     if (getSessionToken() !== session.token) return false;
     if (session.role === 'docente') mostrarPanelDocente(session.areaKey);
@@ -21037,6 +21057,19 @@ async function abrirPanelConSesion(session) {
     return false;
   }
 }
+
+let _precalentadoLoginHecho = false;
+function precalentarServidorLogin() {
+  if (_precalentadoLoginHecho || getSessionToken()) return;
+  _precalentadoLoginHecho = true;
+  const url = typeof obtenerGoogleSheetURL === 'function' ? obtenerGoogleSheetURL() : '';
+  if (url && navigator.onLine) {
+    fetch(url + (url.includes('?') ? '&' : '?') + 'ping=1&_t=' + Date.now(), {method: 'GET', cache: 'no-store'}).catch(() => {});
+  }
+}
+document.addEventListener('focusin', ev => {
+  if (ev.target?.id === 'admin-user' || ev.target?.id === 'admin-pass') precalentarServidorLogin();
+});
 
 async function adminLogin(event) {
   event?.preventDefault();

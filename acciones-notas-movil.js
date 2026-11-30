@@ -143,7 +143,10 @@
       // horizontal recorten las páginas verticales en html2canvas.
       const copia=pagina.cloneNode(true),contenedor=frame.contentDocument.createElement('div');
       contenedor.style.cssText='position:absolute;left:0;top:0;width:'+ancho+'mm;background:#fff;z-index:10';
-      copia.style.width=ancho+'mm';contenedor.append(copia);frame.contentDocument.body.append(contenedor);
+      copia.style.width=ancho+'mm';
+      copia.querySelectorAll('.calif-print-signatures').forEach(sig=>{sig.style.justifyItems='center';});
+      copia.querySelectorAll('.calif-print-nombre').forEach(nom=>{nom.style.justifySelf='center';nom.style.margin='0 auto';nom.style.textAlign='center';});
+      contenedor.append(copia);frame.contentDocument.body.append(contenedor);
       let canvas;
       try{canvas=await tiempoPDF(motor().set({margin:8,jsPDF:{unit:'mm',format:'letter',orientation:horizontalPagina?'landscape':'portrait'},html2canvas:{scale:2,foreignObjectRendering:true,allowTaint:false,useCORS:true,imageTimeout:8000,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:Math.ceil(ancho*96/25.4)},pagebreak:{mode:[],avoid:[]}}).from(copia).toCanvas().get('canvas'),60000,'No se pudo preparar una página del PDF.');}finally{contenedor.remove();}
       if(!canvas.width||!canvas.height)throw Error('La página generada está vacía.');
@@ -169,7 +172,7 @@
       else{
         frame=document.createElement('iframe');frame.className='notas-movil-pdf-frame';frame.title='Documento académico PDF';frame.style.cssText='position:fixed;left:-12000px;top:0;width:'+anchoPixeles+'px;height:1000px;border:0';
         listo=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error('No se pudo preparar el documento PDF.'));});
-        frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><base href="'+esc(document.baseURI)+'"><link rel="stylesheet" href="calificaciones-impresion.css?v=74.02"><style>html,body{margin:0;padding:0;width:'+ancho+'mm;max-width:none;background:white}.cen-doc-page{width:100%!important;max-width:none!important;box-sizing:border-box}</style></head><body>'+doc.html+'</body></html>';
+        frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><base href="'+esc(document.baseURI)+'"><link rel="stylesheet" href="calificaciones-impresion.css?v=74.03"><style>html,body{margin:0;padding:0;width:'+ancho+'mm;max-width:none;background:white}.cen-doc-page{width:100%!important;max-width:none!important;box-sizing:border-box}</style></head><body>'+doc.html+'</body></html>';
         document.body.append(frame);
       }
       await tiempoPDF(listo,15000,'No se pudo preparar el documento. Intenta nuevamente.');const contenido=frame.contentDocument;

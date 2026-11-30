@@ -6659,7 +6659,7 @@ ${firmasRegistro(registro)}
     const escapar=valor=>String(valor).replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
     frame.documentoListo=new Promise((resolve,reject)=>{frame.onload=async()=>{try{const doc=frame.contentDocument;await Promise.race([Promise.all([...doc.images].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve())),new Promise(r=>setTimeout(r,2000))]);if(doc.fonts?.ready)await Promise.race([doc.fonts.ready,new Promise(r=>setTimeout(r,2000))]);resolve(doc);}catch(error){reject(error);}};frame.onerror=()=>reject(Error('No se pudo preparar el documento de impresión.'));});
     const lote=html.includes('calif-print-lote-modulos');
-    frame.srcdoc='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Valoración del módulo</title><base href="'+escapar(document.baseURI)+'"><link rel="stylesheet" href="calificaciones-impresion.css?v=74.02"><style>'+(lote?'':'@page{size:letter '+(horizontal?'landscape':'portrait')+';margin:'+(horizontal?'7mm 10mm 10mm 10mm':'7mm 8mm 10mm 15mm')+'}')+'html,body{margin:0;padding:0;width:'+ancho+'mm;max-width:none}</style></head><body>'+html+'</body></html>';
+    frame.srcdoc='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Valoración del módulo</title><base href="'+escapar(document.baseURI)+'"><link rel="stylesheet" href="calificaciones-impresion.css?v=74.03"><style>'+(lote?'':'@page{size:letter '+(horizontal?'landscape':'portrait')+';margin:'+(horizontal?'7mm 10mm 10mm 10mm':'7mm 8mm 10mm 15mm')+'}')+'html,body{margin:0;padding:0;width:'+ancho+'mm;max-width:none}</style></head><body>'+html+'</body></html>';
     document.body.append(frame);return frame;
   };
   window.imprimirDocumentoCalif = function(html,horizontal){
