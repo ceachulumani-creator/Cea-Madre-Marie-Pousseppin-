@@ -4973,7 +4973,16 @@
                     return `<option value="${escapeHTML(modItem.codigo)}|||${escapeHTML(modItem.nombre)}" ${esActivo ? 'selected' : ''}>M${idx + 1} · ${escapeHTML(modItem.nombre || modItem.codigo)}</option>`;
                   }).join('')}
                 </select>
-              ` : ''}
+              ` : !esTecnica ? (() => {
+                const areaHum = registro.areaKey || registro.carreraAreaKey;
+                const modsHum = obtenerMallaOficialHumanistica(areaHum, registro.nivel, registro.gestion, registro.semestre);
+                const numAct = numeroModuloHumanisticoCalif(registro);
+                return modsHum.length ? `
+                  <select class="calif-filter-select calif-topbar-select" aria-label="Módulo" onchange="window.cambiarModuloSelectPlanilla(this, ${argumentosCalif(areaHum, registro.nivel, registro.paralelo || 'A', modo)})">
+                    ${modsHum.map(modItem => `<option value="${escapeHTML(modItem.codigo)}|||${escapeHTML(modItem.nombre)}" ${modItem.numero === numAct ? 'selected' : ''}>M${modItem.numero} · ${escapeHTML(modItem.nombre)}</option>`).join('')}
+                  </select>
+                ` : '';
+              })() : ''}
               ${paralelosDisponiblesPlanilla.length > 1 ? `
                 <select class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="window.cambiarParaleloEnPlanilla(${argumentosCalif(registro.carreraAreaKey || registro.areaKey, registro.nivel, registro.moduloCodigo || '', registro.moduloNombre || '')}, this.value, ${argumentosCalif(modo)})">
                   ${paralelosDisponiblesPlanilla.map(p => `<option value="${escapeHTML(p)}" ${p === (registro.paralelo || 'A') ? 'selected' : ''}>Paralelo "${escapeHTML(p)}"</option>`).join('')}
@@ -5704,8 +5713,15 @@
     else indicador.children[2].value = porcentaje;
     const guardar = topbar.closest('.calif-acciones-barra-superior')?.querySelector('.calif-guardar-destacado');
     if (guardar) {
+      guardar.dataset.estado = estado;
       guardar.classList.toggle('calif-guardar-pendiente', estado === 'pendiente' || estado === 'error');
       guardar.setAttribute('aria-busy', String(estado === 'enviando'));
+      if (completado) {
+        clearTimeout(guardar._ceaConfirmTimer);
+        guardar._ceaConfirmTimer = setTimeout(() => {
+          if (guardar.dataset.estado === 'confirmado') delete guardar.dataset.estado;
+        }, 1800);
+      }
     }
   }
 
@@ -17428,6 +17444,7 @@ function renderVistaListaRegistrosDirector(container, tipo = 'tecnica') {
     const sGes = _gestionActiva || '2026';
     const { registro, detalles } = await obtenerOCrearRegistro(asigSeleccionada, sSem, sGes, paralelo || 'A');
     renderPlanillaEvaluacion(registro, detalles, 'docente');
+    window.ceaMotion?.animateView?.(planSlot);
   };
 
   window.cerrarModuloEvaluacionDocente = function() {
@@ -17443,6 +17460,7 @@ function renderVistaListaRegistrosDirector(container, tipo = 'tecnica') {
       coursesContainer.style.display = 'block';
     }
     renderCursosDocenteSimplificado(window._docTabActiva || 'tecnica');
+    window.ceaMotion?.animateView?.(coursesContainer);
   };
 
   window.seleccionarNivelDesdeSubmenu = function(nivel) {

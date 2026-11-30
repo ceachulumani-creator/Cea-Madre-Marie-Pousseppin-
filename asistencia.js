@@ -2,55 +2,62 @@
 const borradores = new Map();
 let cuentaCache, gestionPrecargada;
 const cursosEnMemoria = new Map();
+
 function activarCuenta(token) {
   if (cuentaCache !== token) {
-    cuentaCache = token; gestionPrecargada = null;
-    cursosEnMemoria.clear(); borradores.clear();
+    cuentaCache = token;
+    gestionPrecargada = null;
+    cursosEnMemoria.clear();
+    borradores.clear();
   }
 }
-window.precargarAsistencia = (token,periodo) => {
+
+window.precargarAsistencia = (token, periodo) => {
   activarCuenta(token);
   if (!token || !periodo) return;
   gestionPrecargada = String(periodo.gestion);
   for (const clave of cursosEnMemoria.keys()) {
     if (JSON.parse(clave)[3] === gestionPrecargada) cursosEnMemoria.delete(clave);
   }
-  for (const [clave,historial] of Object.entries(periodo.cursos)) cursosEnMemoria.set(clave,historial);
+  for (const [clave, historial] of Object.entries(periodo.cursos)) cursosEnMemoria.set(clave, historial);
 };
+
 function claveCurso(c) {
-  return JSON.stringify([c.areaKey,c.nivel,c.modulo,c.gestion,c.semestre,c.paralelo].map(String));
+  return JSON.stringify([c.areaKey, c.nivel, c.modulo, c.gestion, c.semestre, c.paralelo].map(String));
 }
+
 function historialLocal(c) {
-  return cursosEnMemoria.get(claveCurso(c)) || (String(c.gestion)===gestionPrecargada ? {} : null);
+  return cursosEnMemoria.get(claveCurso(c)) || (String(c.gestion) === gestionPrecargada ? {} : null);
 }
 
 const lecturas = new Map();
-function leerCurso(c,token) {
-  const clave=claveCurso(c), solicitud=JSON.stringify([token,clave]);
+function leerCurso(c, token) {
+  const clave = claveCurso(c), solicitud = JSON.stringify([token, clave]);
   if (!lecturas.has(solicitud)) {
-    const datos={...c,action:'obtener-asistencia',historial:true,token};
-    const lectura=window.ceaPersistencia?.request ? window.ceaPersistencia.request(datos) : enviarGoogleSheet(datos);
-    lecturas.set(solicitud,lectura.then(r=>{
+    const datos = { ...c, action: 'obtener-asistencia', historial: true, token };
+    const lectura = window.ceaPersistencia?.request ? window.ceaPersistencia.request(datos) : enviarGoogleSheet(datos);
+    lecturas.set(solicitud, lectura.then(r => {
       if (!r.historial) throw Error('Registro incompleto.');
-      if (cuentaCache===token) cursosEnMemoria.set(clave,r.historial);
+      if (cuentaCache === token) cursosEnMemoria.set(clave, r.historial);
       return historialLocal(c) || r.historial;
-    }).finally(()=>lecturas.delete(solicitud)));
+    }).finally(() => lecturas.delete(solicitud)));
   }
   return lecturas.get(solicitud);
 }
-window.anticiparAsistencia = (cursos,gestion,semestre) => {
-  const token=lsGet('cea_session',null)?.token;
+
+window.anticiparAsistencia = (cursos, gestion, semestre) => {
+  const token = lsGet('cea_session', null)?.token;
   if (!token || !navigator.onLine || !cursos.length) return;
   activarCuenta(token);
-  const anterior=window.panelLocal?.modulo('asistencia',gestion,semestre);
-  const hoyIso=new Date().toISOString().slice(0,10);
+  const anterior = window.panelLocal?.modulo('asistencia', gestion, semestre);
+  const hoyIso = new Date().toISOString().slice(0, 10);
   const cola = [];
-  const primero=cursos.find(a=>a.nivel===anterior?.nivel && a.areaKey===anterior.areaKey && a.moduloCodigo===anterior.modulo) || cursos[0];
+  const primero = cursos.find(a => a.nivel === anterior?.nivel && a.areaKey === anterior.areaKey && a.moduloCodigo === anterior.modulo) || cursos[0];
   if (primero) cola.push(primero);
   for (const a of cursos) { if (a !== primero) cola.push(a); }
   const pendientes = cola.map(a => ({
-    areaKey:a.areaKey,nivel:a.nivel,modulo:a.moduloCodigo,gestion,semestre,
-    paralelo:(a===primero && anterior?.paralelo) ? anterior.paralelo : 'A',fecha:hoyIso
+    areaKey: a.areaKey, nivel: a.nivel, modulo: a.moduloCodigo, gestion, semestre,
+    paralelo: (a === primero && anterior?.paralelo) ? anterior.paralelo : 'A', fecha: hoyIso
   })).filter(c => !historialLocal(c));
   if (!pendientes.length) return;
   let idx = 0;
@@ -62,435 +69,1642 @@ window.anticiparAsistencia = (cursos,gestion,semestre) => {
   };
   for (let i = 0; i < Math.min(3, pendientes.length); i++) void correr();
 };
+
+function reduceMotion() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function iniciales(nombre) {
+  const partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return 'E';
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+}
+
+function desplazarIso(iso, delta) {
+  const d = new Date(iso + 'T12:00:00');
+  d.setDate(d.getDate() + delta);
+  if (d.getDay() === 0) d.setDate(d.getDate() + (delta >= 0 ? 1 : -1));
+  return d.toISOString().slice(0, 10);
+}
+
 window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRegistro, firmasRegistro) {
-  const estados = [['P','Presentes','✓'],['A','Atrasos','◷'],['F','Faltas','✕'],['L','Licencias','▤']];
+  const estados = [
+    ['P', 'Presente', 'Presentes'],
+    ['A', 'Atraso', 'Atrasos'],
+    ['F', 'Falta', 'Faltas'],
+    ['L', 'Licencia', 'Licencias']
+  ];
+
   const trazos = {
-    P:'<path d="m5 12 4 4L19 6"/>', A:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
-    F:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
-    L:'<path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6"/>',
-    lista:'<path d="M3 6h14M3 11h10M3 16h6m4 0 3 3 5-6"/>',
-    grupo:'<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2m0-14a3 3 0 0 1 0 6m3 2a6 6 0 0 1 3 5"/>',
-    calendario:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/>'
+    P: '<path d="m5 12 4 4L19 6"/>',
+    A: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+    F: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+    L: '<path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6"/>',
+    lista: '<path d="M3 6h14M3 11h10M3 16h6m4 0 3 3 5-6"/>',
+    grupo: '<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2m0-14a3 3 0 0 1 0 6m3 2a6 6 0 0 1 3 5"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/>',
+    buscar: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    chevL: '<path d="m15 18-6-6 6-6"/>',
+    chevR: '<path d="m9 18 6-6-6-6"/>',
+    imprimir: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+    pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6m-3 3 3 3 3-3"/>',
+    guardar: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    matriz: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+    tarjetas: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/>',
+    densidad: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    limpiar: '<path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6"/>',
+    stats: '<rect x="4" y="10" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="13" width="4" height="7" rx="1"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>'
   };
-  const svg = k => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+trazos[k]+'</svg>';
-  stage.innerHTML = `<section class="asis"><template class="calif-acciones-superiores"><div class="calif-topbar-selects"><select class="calif-filter-select calif-topbar-select asis-top-nivel" aria-label="Nivel"></select><select class="calif-filter-select calif-topbar-select calif-topbar-select-par asis-top-paralelo" aria-label="Paralelo" style="display:none"></select><select class="calif-filter-select calif-topbar-select asis-top-modulo" aria-label="Módulo"></select></div><div class="calif-estado-planilla"></div><button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" onclick="document.querySelector('#docente-panel .asis .guardar')?.click()">Guardar</button><button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.querySelector('#docente-panel .asis .herramientas .actual')?.click()">Imprimir</button><button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.querySelector('#docente-panel .asis .dia .pdf')?.click()">Guardar PDF</button></template><header><h2>Registro de asistencia</h2><div class="herramientas"><button class="imprimir todas">Imprimir todos</button><button class="imprimir actual">Imprimir</button><button class="guardar escritorio" hidden>Guardar cambios</button></div></header>
-    <div class="filtros"><label>Nivel<select class="nivel"></select></label><label>Paralelo<select class="paralelo"></select></label><label>Módulo<select class="modulo"></select></label></div>
-    <div class="dia"><button class="fecha-larga">${svg('calendario')}<span></span><b>HOY</b></button><input type="hidden"><button class="imprimir pdf">PDF</button><button class="alternar" aria-label="Acciones para toda la lista" aria-expanded="false">${svg('lista')}</button></div>
-    <div class="conteos"></div><div class="lote"></div><small role="status"></small><button class="reintentar" hidden>Volver a cargar</button>
-    <div class="lista"></div><div class="matriz"></div><div class="pie"><button class="guardar" hidden>Guardar cambios</button></div><dialog class="confirmacion"><form method="dialog"><div class="emblema"></div><h3></h3><p></p><div><button value="cancelar" autofocus>Cancelar</button><button value="confirmar">Confirmar</button></div></form></dialog>
-    <dialog class="opciones"><h3></h3><div></div></dialog>
-    <dialog class="calendario"><header><h3>Calendario de asistencia</h3><button aria-label="Cerrar">×</button></header>
-    <nav><button aria-label="Mes anterior">‹</button><strong></strong><button aria-label="Mes siguiente">›</button></nav>
-    <div class="dias"></div><button class="aceptar">Confirmar selección</button></dialog></section>`;
+
+  const svg = (k, cls = '') =>
+    `<svg aria-hidden="true" class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trazos[k] || ''}</svg>`;
+
+  let vistaDesktop = localStorage.getItem('cea_asis_vista') === 'lista' ? 'lista' : 'matriz';
+  let densidad = localStorage.getItem('cea_asis_densidad') === 'compacta' ? 'compacta' : 'comoda';
+  let filtroEstado = 'TODOS';
+  let filtroBusqueda = '';
+  let filtroMes = 'TODOS';
+
+  if (!document.getElementById('svg-motor-agua')) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svgEl = document.createElementNS(svgNS, 'svg');
+    svgEl.id = 'svg-motor-agua';
+    svgEl.setAttribute('aria-hidden', 'true');
+    svgEl.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;';
+    svgEl.innerHTML = `<defs><filter id="filtro-inmersion-c2" filterUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900" color-interpolation-filters="sRGB"><feImage id="fe-mapa-normal" href="" x="0" y="0" width="1440" height="900" preserveAspectRatio="none" result="mapaNormal" /><feDisplacementMap id="fe-desplazamiento" in="SourceGraphic" in2="mapaNormal" scale="0" xChannelSelector="R" yChannelSelector="G" /></filter></defs>`;
+    document.body.append(svgEl);
+  }
+
+  if (!document.getElementById('svg-clip-asistencia')) {
+    const svgClipNS = 'http://www.w3.org/2000/svg';
+    const clipSvg = document.createElementNS(svgClipNS, 'svg');
+    clipSvg.id = 'svg-clip-asistencia';
+    clipSvg.setAttribute('width', '0');
+    clipSvg.setAttribute('height', '0');
+    clipSvg.style.cssText = 'position:absolute; pointer-events:none;';
+    clipSvg.innerHTML = `<defs><clipPath id="clipAsistencia_5" clipPathUnits="objectBoundingBox"><path id="rutaAsistencia_5" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath></defs>`;
+    document.body.append(clipSvg);
+  }
+
+  let fluidActual = 0, fluidObjetivo = 0, fluidFase = 0, fluidImpulso = 0, fluidTilt = 0, fluidTiltVel = 0;
+  let fluidRaf = 0;
+
+  function actualizarFluidoObjetivo(pct) {
+    const nuevo = Math.max(0, Math.min(1, (pct || 0) / 100));
+    if (Math.abs(nuevo - fluidObjetivo) > 0.002) {
+      fluidImpulso = 0.85;
+      fluidTiltVel += (nuevo >= fluidObjetivo ? 0.16 : -0.16);
+      fluidObjetivo = nuevo;
+    }
+  }
+
+  function animarFluido() {
+    if (!root?.isConnected && fluidRaf) {
+      cancelAnimationFrame(fluidRaf);
+      fluidRaf = 0;
+      return;
+    }
+    fluidActual += (fluidObjetivo - fluidActual) * 0.068;
+    fluidTiltVel += (-14.0 * fluidTilt - 3.6 * fluidTiltVel) * 0.016;
+    fluidTilt += fluidTiltVel * 0.016;
+    fluidImpulso *= 0.93;
+    fluidFase += 0.06 + fluidImpulso * 0.09;
+
+    const ruta = document.getElementById('rutaAsistencia_5');
+    if (ruta) {
+      if (fluidActual <= 0.001) {
+        ruta.setAttribute('d', 'M 0,0 L 0,0 L 0,1 L 0,1 Z');
+      } else if (fluidActual >= 0.999) {
+        ruta.setAttribute('d', 'M 0,0 L 1,0 L 1,1 L 0,1 Z');
+      } else {
+        const env = Math.sin(fluidActual * Math.PI);
+        let d = 'M 0,0 ';
+        for (let i = 0; i <= 28; i++) {
+          const y = i / 28;
+          const bottleLine = (y - 0.5) * (0.24 + fluidTilt * 0.42) * env;
+          const gravityWedge = (Math.pow(y, 1.55) - 0.38) * 0.24 * env;
+          const streamW = (0.035 + fluidImpulso * 0.068) * (1 - fluidActual * 0.45);
+          const x = Math.max(fluidActual + bottleLine + gravityWedge, streamW * (1 - y * 0.25)) + Math.sin(y * Math.PI * 3.1 + fluidFase * 1.2) * 0.016 * env;
+          const xClamped = Math.max(0, Math.min(1, x));
+          d += `L ${xClamped.toFixed(4)},${y.toFixed(4)} `;
+        }
+        ruta.setAttribute('d', d + 'L 0,1 Z');
+      }
+    }
+    fluidRaf = requestAnimationFrame(animarFluido);
+  }
+
+  stage.innerHTML = `
+  <section class="asis as-shell" id="superficie-agua" data-vista="${vistaDesktop}" data-densidad="${densidad}">
+    <template class="calif-acciones-superiores">
+      <div class="calif-topbar-selects">
+        <select class="calif-filter-select calif-topbar-select asis-top-nivel" aria-label="Nivel"></select>
+        <select class="calif-filter-select calif-topbar-select calif-topbar-select-par asis-top-paralelo" aria-label="Paralelo" style="display:none"></select>
+        <select class="calif-filter-select calif-topbar-select asis-top-modulo" aria-label="Módulo"></select>
+      </div>
+      <div class="asis-top-fecha-group">
+        <button type="button" class="asis-top-fecha pastilla-asistencia" onclick="document.querySelector('#docente-panel .asis .fecha-larga')?.click()" title="Cambiar fecha de asistencia">
+          <span class="capa-texto">
+            ${svg('calendario')}
+            <span class="asis-top-fecha-txt"></span>
+            <b class="asis-top-hoy" hidden>HOY</b>
+          </span>
+          <span class="capa-liquida" style="clip-path: url(#clipAsistencia_5); -webkit-clip-path: url(#clipAsistencia_5);" aria-hidden="true">
+            <span class="capa-texto texto-blanco">
+              ${svg('calendario')}
+              <span class="asis-top-fecha-txt"></span>
+              <b class="asis-top-hoy" hidden>HOY</b>
+            </span>
+          </span>
+        </button>
+        <button type="button" class="asis-top-add-dia btn-liquido" onclick="document.querySelector('#docente-panel .asis .fecha-larga')?.click()" title="Añadir o elegir día de clase" aria-label="Añadir día de clase">+</button>
+      </div>
+      <div class="asis-top-conteos" aria-label="Resumen rápido"></div>
+      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('#docente-panel .asis .as-btn-print-trigger')?.click()">Imprimir</button>
+      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('#docente-panel .asis .dia .pdf')?.click()">Guardar PDF</button>
+    </template>
+
+    <header class="as-header">
+      <div class="as-title-block">
+        <div class="as-title-row">
+          <h2>Registro de asistencia</h2>
+          <span class="as-curso-pill"></span>
+        </div>
+        <p class="as-subtitle">Gestión ${gestion} · ${semestre}</p>
+      </div>
+      <button type="button" class="as-btn-print-trigger" hidden aria-hidden="true"></button>
+    </header>
+
+    <div class="as-sticky-head">
+      <div class="filtros">
+        <label class="as-nivel-field"><span>Nivel</span><select class="nivel"></select></label>
+        <label class="as-paralelo-field"><span>Paralelo</span><select class="paralelo"></select></label>
+        <label class="as-modulo-field"><span>Módulo</span><select class="modulo"></select></label>
+      </div>
+
+      <div class="dia as-date-bar">
+        <div class="as-date-nav">
+          <button type="button" class="as-nav-step as-prev-day" aria-label="Día anterior" title="Día anterior">${svg('chevL')}</button>
+          <button type="button" class="fecha-larga pastilla-asistencia" aria-haspopup="dialog">
+            <span class="capa-texto">
+              ${svg('calendario')}
+              <span class="as-fecha-desk"></span>
+              <span class="as-fecha-mob"></span>
+              <b>HOY</b>
+              <i class="as-fecha-check" aria-hidden="true">${svg('check')}</i>
+            </span>
+            <span class="capa-liquida" style="clip-path: url(#clipAsistencia_5); -webkit-clip-path: url(#clipAsistencia_5);" aria-hidden="true">
+              <span class="capa-texto texto-blanco">
+                ${svg('calendario')}
+                <span class="as-fecha-desk"></span>
+                <span class="as-fecha-mob"></span>
+                <b>HOY</b>
+                <i class="as-fecha-check" aria-hidden="true">${svg('check')}</i>
+              </span>
+            </span>
+          </button>
+          <button type="button" class="as-nav-step as-next-day" aria-label="Día siguiente" title="Día siguiente">${svg('chevR')}</button>
+          <button type="button" class="as-today-jump" hidden>Ir a hoy</button>
+        </div>
+        <input type="hidden">
+        <button type="button" class="pdf" hidden aria-hidden="true"></button>
+        <div class="as-mobile-actions">
+          <button type="button" class="as-mob-circle as-mob-stats" aria-label="Ver progreso y resumen" aria-expanded="false" title="Progreso">${svg('stats')}</button>
+          <button type="button" class="as-mob-circle as-mob-search" aria-label="Buscar estudiante" aria-expanded="false" title="Buscar">${svg('buscar')}</button>
+          <button type="button" class="as-mob-circle imprimir mob-print btn-liquido" aria-label="Imprimir o guardar PDF" title="Imprimir / PDF">${svg('imprimir')}</button>
+          <button type="button" class="as-mob-circle alternar" aria-label="Acciones para toda la lista" aria-expanded="false" title="Marcar todos">${svg('lista')}</button>
+        </div>
+      </div>
+
+      <div class="as-summary-panel">
+        <div class="conteos" role="group" aria-label="Resumen y filtro por estado"></div>
+        <div class="as-progress-wrap" aria-label="Progreso de asistencia">
+          <div class="as-progress-track"><div class="as-progress-fill-ok"></div><div class="as-progress-fill-warn"></div></div>
+          <span class="as-progress-label">0% marcado</span>
+        </div>
+      </div>
+
+      <div class="as-toolbar">
+        <div class="as-search-box">
+          ${svg('buscar')}
+          <input type="search" class="as-search-input" placeholder="Buscar estudiante…" aria-label="Buscar estudiante" autocomplete="off" autocorrect="off" autocapitalize="none">
+          <button type="button" class="as-search-clear" hidden aria-label="Limpiar búsqueda">×</button>
+        </div>
+        <div class="as-meses" role="group" aria-label="Filtrar por mes" hidden></div>
+        <div class="lote" role="group" aria-label="Acciones en lote"></div>
+        <div class="as-toolbar-views">
+          <div class="as-view-switch" role="group" aria-label="Modo de vista">
+            <button type="button" class="as-seg-btn" data-set-vista="matriz" aria-pressed="${vistaDesktop === 'matriz'}">${svg('matriz')}<span>Matriz</span></button>
+            <button type="button" class="as-seg-btn" data-set-vista="lista" aria-pressed="${vistaDesktop === 'lista'}">${svg('tarjetas')}<span>Lista rápida</span></button>
+          </div>
+          <button type="button" class="as-icon-btn as-density-btn" title="Alternar densidad de filas" aria-pressed="${densidad === 'compacta'}">${svg('densidad')}<span>${densidad === 'compacta' ? 'Compacta' : 'Cómoda'}</span></button>
+        </div>
+        <div class="as-hscroll-nav" aria-label="Navegar fechas">
+          <button type="button" class="as-hscroll-btn as-hscroll-left" title="Ver fechas anteriores" aria-label="Desplazar a fechas anteriores">${svg('chevL')}</button>
+          <button type="button" class="as-hscroll-btn as-hscroll-right" title="Ver fechas siguientes" aria-label="Desplazar a fechas siguientes">${svg('chevR')}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="as-status-row">
+      <small role="status"></small>
+      <button type="button" class="reintentar" hidden>Volver a cargar</button>
+    </div>
+
+    <div class="lista"></div>
+    <div class="matriz"></div>
+
+    <div class="pie as-save-dock" hidden>
+      <div class="as-dock-info">
+        <span class="as-dock-dot"></span>
+        <strong class="as-dock-count">0 cambios sin guardar</strong>
+      </div>
+      <div class="as-dock-btns">
+        <button type="button" class="as-discard-btn btn-liquido">Descartar</button>
+        <button type="button" class="guardar btn-liquido" hidden>${svg('guardar')}<span>Guardar cambios</span></button>
+      </div>
+    </div>
+
+    <dialog class="confirmacion">
+      <form method="dialog">
+        <div class="emblema"></div>
+        <h3></h3>
+        <p></p>
+        <div>
+          <button value="cancelar" autofocus>Cancelar</button>
+          <button value="confirmar">Confirmar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="opciones">
+      <h3></h3>
+      <div></div>
+    </dialog>
+
+    <dialog class="calendario">
+      <header>
+        <div class="as-cal-title">
+          ${svg('calendario')}
+          <h3>Calendario de asistencia</h3>
+        </div>
+        <button type="button" class="as-cal-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </header>
+      <nav>
+        <button type="button" class="as-cal-nav" aria-label="Mes anterior">${svg('chevL')}</button>
+        <strong></strong>
+        <button type="button" class="as-cal-nav" aria-label="Mes siguiente">${svg('chevR')}</button>
+      </nav>
+      <div class="dias"></div>
+      <div class="as-cal-legend">
+        <span><i class="as-dot-data"></i> Con asistencia</span>
+        <span><i class="as-dot-hoy"></i> Hoy</span>
+      </div>
+      <div class="as-cal-footer">
+        <button type="button" class="as-cal-hoy">Ir a hoy</button>
+        <button type="button" class="aceptar">Confirmar fecha</button>
+      </div>
+    </dialog>
+
+    <dialog class="as-student-sheet" aria-label="Detalle de asistencia del estudiante">
+      <div class="as-sheet-handle" aria-hidden="true"></div>
+      <header class="as-sheet-head">
+        <div class="as-sheet-user">
+          <span class="as-sheet-avatar" aria-hidden="true"></span>
+          <div>
+            <h3 class="as-sheet-name"></h3>
+            <p class="as-sheet-sub"></p>
+          </div>
+        </div>
+        <button type="button" class="as-sheet-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </header>
+      <div class="as-sheet-body"></div>
+    </dialog>
+  </section>`;
+
   const root = stage.querySelector('.asis');
   const el = q => root.querySelector(q);
-  const modulo = el('.modulo'), paralelo = el('.paralelo'), fecha = el('input');
+  const modulo = el('.modulo'), paralelo = el('.paralelo'), fecha = el('input[type="hidden"]');
   const hoy = new Date();
-  fecha.value = new Date(hoy - hoy.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  fecha.value = new Date(hoy - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const fechaHoy = fecha.value;
-  const formatoFecha = new Intl.DateTimeFormat('es-BO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const fechaLarga = () => fecha.value ? formatoFecha.format(new Date(fecha.value+'T12:00:00')) : 'Elegir fecha';
+  const formatoFecha = new Intl.DateTimeFormat('es-BO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const formatoFechaTop = new Intl.DateTimeFormat('es-BO', { weekday: 'long', day: 'numeric', month: 'long' });
+  const formatoFechaCorta = new Intl.DateTimeFormat('es-BO', { weekday: 'short', day: 'numeric', month: 'short' });
+  const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  const fechaLarga = () => fecha.value ? formatoFecha.format(new Date(fecha.value + 'T12:00:00')) : 'Elegir fecha';
+  const fechaTop = () => fecha.value ? cap(formatoFechaTop.format(new Date(fecha.value + 'T12:00:00')).replace(/,/g, '')) : 'Elegir fecha';
+  const fechaCorta = () => fecha.value ? formatoFechaCorta.format(new Date(fecha.value + 'T12:00:00')).replace(/,/g, '') : 'Fecha';
+
   const nivel = el('.nivel');
-  [...new Set(cursos.map(a => a.nivel))].forEach(n => nivel.add(new Option(n,n)));
-  let recordado = window.panelLocal?.modulo('asistencia',gestion,semestre);
-  const inicial = recordado && cursos.find(a=>a.nivel===recordado.nivel && a.areaKey===recordado.areaKey && a.moduloCodigo===recordado.modulo);
-  if (inicial) nivel.value=inicial.nivel;
+  [...new Set(cursos.map(a => a.nivel))].forEach(n => nivel.add(new Option(n, n)));
+  let recordado = window.panelLocal?.modulo('asistencia', gestion, semestre);
+  const inicial = recordado && cursos.find(a => a.nivel === recordado.nivel && a.areaKey === recordado.areaKey && a.moduloCodigo === recordado.modulo);
+  if (inicial) nivel.value = inicial.nivel;
+
   function elegirNivel() {
     modulo.replaceChildren();
-    cursos.forEach((a,i) => {
-      if (a.nivel === nivel.value) modulo.add(new Option(a.moduloNombre,i));
+    cursos.forEach((a, i) => {
+      if (a.nivel === nivel.value) modulo.add(new Option(a.moduloNombre, i));
     });
-    if (recordado && inicial) modulo.value=String(cursos.indexOf(inicial));
+    if (recordado && inicial) modulo.value = String(cursos.indexOf(inicial));
     opciones();
   }
+
   let alumnos = [], marcas = {}, originales = {}, historial = {}, contexto, ocupado = true, revision = 0;
   const cuenta = lsGet('cea_session', null)?.token;
   activarCuenta(cuenta);
-  function claveBorrador() { return JSON.stringify([cuenta,contexto]); }
+
+  function claveBorrador() { return JSON.stringify([cuenta, contexto]); }
+
   function cambios() {
     return alumnos.filter(a => (marcas[a.id] || '') !== (originales[a.id] || ''))
-      .map(a => ({id:a.id,estado:marcas[a.id] || ''}));
+      .map(a => ({ id: a.id, estado: marcas[a.id] || '' }));
   }
-  function marcar(lote) {
-    if (ocupado) return;
-    for (const {id,estado} of lote) {
-      const anterior=marcas[id] || '';
-      if (anterior===estado) continue;
-      if (estado) marcas[id]=estado; else delete marcas[id];
-      const par=filas.get(id);
+
+  const filas = new Map();
+
+  function coincideFiltros(a) {
+    if (filtroBusqueda) {
+      const q = filtroBusqueda.toLowerCase();
+      if (!a.nombre.toLowerCase().includes(q)) return false;
+    }
+    const est = marcas[a.id] || '';
+    if (filtroEstado === 'SIN') return !est;
+    if (filtroEstado !== 'TODOS') return est === filtroEstado;
+    return true;
+  }
+
+  function aplicarFiltrosDOM() {
+    let visibles = 0;
+    for (const a of alumnos) {
+      const par = filas.get(a.id);
       if (!par) continue;
-      for (const fila of [par.movil,par.escritorio]) {
-        fila.dataset.estado=estado;
+      const show = coincideFiltros(a);
+      if (show) visibles++;
+      if (par.movil) par.movil.hidden = !show;
+      if (par.escritorio) par.escritorio.hidden = !show;
+    }
+    let emptyEl = root.querySelector('.as-empty-filter');
+    if (alumnos.length && visibles === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'as-empty-filter';
+        emptyEl.innerHTML = `<p>No hay estudiantes que coincidan con el filtro actual.</p><button type="button" class="as-reset-filters">Mostrar todos (${alumnos.length})</button>`;
+        emptyEl.querySelector('button').onclick = () => {
+          filtroEstado = 'TODOS';
+          filtroBusqueda = '';
+          el('.as-search-input').value = '';
+          el('.as-search-clear').hidden = true;
+          aplicarFiltrosDOM();
+          actualizarControles();
+        };
+        el('.matriz').after(emptyEl);
+      }
+      emptyEl.hidden = false;
+    } else if (emptyEl) {
+      emptyEl.hidden = true;
+    }
+  }
+
+  const COLORES_PULSO = {
+    P: '#22c55e',
+    A: '#f59e0b',
+    F: '#ef4444',
+    L: '#0ea5e9'
+  };
+
+  function animarBoton(btn, ev, estadoColor = '') {
+    if (!btn || reduceMotion()) return;
+    const rect = btn.getBoundingClientRect();
+    const x = ev?.clientX ? ev.clientX - rect.left : rect.width / 2;
+    const y = ev?.clientY ? ev.clientY - rect.top : rect.height / 2;
+    for (const [cls, scaleEnd, dur] of [['as-droplet', 2.2, 300]]) {
+      const drop = document.createElement('span');
+      drop.className = cls;
+      drop.style.left = x + 'px';
+      drop.style.top = y + 'px';
+      btn.append(drop);
+      const anim = drop.animate?.([
+        { transform: 'translate(-50%, -50%) scale(0.1)', opacity: 0.72 },
+        { transform: `translate(-50%, -50%) scale(${scaleEnd})`, opacity: 0 }
+      ], { duration: dur, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      if (anim) anim.onfinish = () => drop.remove();
+      else setTimeout(() => drop.remove(), dur + 20);
+    }
+
+    const letra = estadoColor || btn.dataset.letra || btn.dataset.color || '';
+    const tono = COLORES_PULSO[letra];
+    if (tono) {
+      // Doble pulso concéntrico hacia el exterior ("tic-tic")
+      [0, 125].forEach((delay, idx) => {
+        const ring = document.createElement('span');
+        ring.className = 'as-pulse-ring';
+        ring.style.borderColor = tono;
+        ring.style.borderRadius = getComputedStyle(btn).borderRadius || '10px';
+        btn.append(ring);
+        const animRing = ring.animate?.([
+          { transform: 'scale(0.96)', opacity: idx === 0 ? 0.85 : 0.6 },
+          { transform: `scale(${idx === 0 ? 1.42 : 1.62})`, opacity: 0 }
+        ], { duration: 420, delay, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+        if (animRing) animRing.onfinish = () => ring.remove();
+        else setTimeout(() => ring.remove(), 460 + delay);
+      });
+    }
+  }
+
+  function marcar(lote, botonOrigen = null, ev = null) {
+    if (ocupado) return;
+    for (const { id, estado } of lote) {
+      const anterior = marcas[id] || '';
+      if (anterior === estado) continue;
+      if (estado) marcas[id] = estado; else delete marcas[id];
+      const par = filas.get(id);
+      if (!par) continue;
+      for (const fila of [par.movil, par.escritorio].filter(Boolean)) {
+        fila.dataset.estado = estado;
+        const numBtn = fila.querySelector('.as-card-num');
+        if (numBtn) numBtn.dataset.color = estado;
         for (const boton of fila.querySelectorAll('[aria-pressed]')) {
-          const activo=boton.dataset.letra===estado;
-          boton.dataset.color=activo ? estado : ''; boton.setAttribute('aria-pressed',activo);
+          const activo = boton.dataset.letra === estado;
+          boton.dataset.color = activo ? estado : '';
+          boton.setAttribute('aria-pressed', String(activo));
         }
       }
-      const celdas=par.escritorio.cells, inicio=celdas.length-5;
-      for (const [i,[letra]] of estados.entries()) {
-        const celda=celdas[inicio+i]; celda.textContent=Number(celda.textContent)+(letra===estado)-(letra===anterior);
+      if (par.escritorio) {
+        const celdas = par.escritorio.cells;
+        const inicio = celdas.length - 6;
+        for (const [i, [letra]] of estados.entries()) {
+          const celda = celdas[inicio + i];
+          celda.textContent = Number(celda.textContent) + (letra === estado) - (letra === anterior);
+        }
+        const diasTrab = Number(celdas[inicio].textContent) + Number(celdas[inicio + 1].textContent);
+        celdas[inicio + 4].textContent = diasTrab;
+        const totalDias = Math.max(1, Object.keys({ ...historial, [fecha.value]: marcas }).length);
+        celdas[inicio + 5].textContent = Math.round((diasTrab / totalDias) * 100) + '%';
       }
-      celdas[inicio+4].textContent=Number(celdas[inicio].textContent)+Number(celdas[inicio+1].textContent);
     }
+    if (botonOrigen) animarBoton(botonOrigen, ev, lote[0]?.estado || '');
     const lotePendiente = cambios();
-    if (lotePendiente.length) borradores.set(claveBorrador(),lotePendiente);
+    if (lotePendiente.length) borradores.set(claveBorrador(), lotePendiente);
     else borradores.delete(claveBorrador());
-    el('small').textContent = '';
+    el('.as-status-row small').textContent = '';
+    aplicarFiltrosDOM();
     actualizarControles();
   }
-  const filas=new Map();
+
   function opciones() {
     const a = cursos[modulo.value];
-    const anterior = recordado?.paralelo || paralelo.value; recordado=null;
+    const anterior = recordado?.paralelo || paralelo.value;
+    recordado = null;
     paralelo.replaceChildren();
-    if (a) getParalelosHabilitadosCurso(a.areaKey,a.nivel,gestion).forEach(p => paralelo.add(new Option(p,p)));
+    if (a) getParalelosHabilitadosCurso(a.areaKey, a.nivel, gestion).forEach(p => paralelo.add(new Option(p, p)));
     if ([...paralelo.options].some(o => o.value === anterior)) paralelo.value = anterior;
     cargar();
   }
-  function pintar() {
-    const lista=el('.lista'); lista.replaceChildren(); filas.clear();
-    alumnos.forEach((a,i) => {
-      const fila = document.createElement('div'); fila.className = 'alumno'; fila.dataset.estado = marcas[a.id] || '';
-      const numero = document.createElement('span'); numero.textContent = i+1;
-      const nombre = document.createElement('strong'); nombre.textContent = a.nombre;
-      fila.append(numero,nombre);
-      estados.forEach(([letra,titulo]) => {
-        const b = document.createElement('button');
-        b.innerHTML = '<span>'+letra+'</span><em>'+titulo+'</em>';
-        b.title = titulo; b.setAttribute('aria-label',a.nombre+' · '+titulo);
-        const activo = marcas[a.id] === letra;
-        b.dataset.letra=letra; b.setAttribute('aria-pressed',activo); b.dataset.color = activo ? letra : '';
-        b.disabled = ocupado;
-        b.onclick = () => marcar([{id:a.id,estado:marcas[a.id]===letra ? '' : letra}]);
-        fila.append(b);
-      });
-      lista.append(fila); filas.set(a.id,{movil:fila});
-    });
-    pintarMatriz(); actualizarControles();
-  }
+
   let chipsConteos = null;
   function asegurarChipsConteos() {
     const conteos = el('.conteos');
-    if (chipsConteos && conteos.children.length === 5) return chipsConteos;
+    if (chipsConteos && conteos.children.length === 6) return chipsConteos;
     conteos.replaceChildren();
-    chipsConteos = [...estados.map(([letra, nombre]) => [letra, nombre, letra]), ['total', 'Lista tomada', 'grupo']].map(([letra, nombre, icono]) => {
-      const s = document.createElement('span');
-      const txt = document.createTextNode('0');
-      s.innerHTML = svg(icono);
-      s.append(txt);
-      s.title = nombre;
-      s.setAttribute('aria-label', nombre);
-      conteos.append(s);
-      return {s, txt, letra, nombre};
+    const defs = [
+      ['TODOS', 'Total', 'grupo'],
+      ['P', 'Presentes', 'P'],
+      ['A', 'Atrasos', 'A'],
+      ['F', 'Faltas', 'F'],
+      ['L', 'Licencias', 'L'],
+      ['SIN', 'Sin marcar', 'lista']
+    ];
+    chipsConteos = defs.map(([clave, nombre, icono]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'as-kpi-chip';
+      b.dataset.filtro = clave;
+      b.innerHTML = `${svg(icono)}<span class="as-kpi-lbl">${nombre}</span><strong class="as-kpi-val">0</strong>`;
+      b.onclick = () => {
+        filtroEstado = (filtroEstado === clave && clave !== 'TODOS') ? 'TODOS' : clave;
+        aplicarFiltrosDOM();
+        actualizarControles();
+      };
+      conteos.append(b);
+      return { b, valEl: b.querySelector('.as-kpi-val'), clave, nombre };
     });
     return chipsConteos;
   }
-  function actualizarControles(){
+
+  function actualizarControles() {
     const chips = asegurarChipsConteos();
-    const cuentas = {P:0, A:0, F:0, L:0};
+    const cuentas = { P: 0, A: 0, F: 0, L: 0 };
     for (let i = 0; i < alumnos.length; i++) {
       const e = marcas[alumnos[i].id];
       if (e && cuentas[e] !== undefined) cuentas[e]++;
     }
     let total = 0;
-    for (const [letra, nombre] of estados) {
+    for (const [letra, , plural] of estados) {
       const n = cuentas[letra];
       total += n;
-      const contador = el('.resumen-acciones [data-letra="'+letra+'"]');
-      if (contador) { contador.textContent = letra+' · '+n; contador.dataset.color = n ? letra : ''; }
-    }
-    for (const item of chips) {
-      if (item.letra === 'total') {
-        const val = total+'/'+alumnos.length;
-        if (item.txt.nodeValue !== val) item.txt.nodeValue = val;
-        item.s.title = 'Lista tomada '+total+' de '+alumnos.length;
-        item.s.setAttribute('aria-label', item.s.title);
-        item.s.dataset.color = total ? 'total' : '';
-      } else {
-        const n = cuentas[item.letra], val = String(n);
-        if (item.txt.nodeValue !== val) item.txt.nodeValue = val;
-        item.s.title = item.nombre+' '+n;
-        item.s.setAttribute('aria-label', item.s.title);
-        item.s.dataset.color = n ? item.letra : '';
+      const contador = el('.resumen-acciones [data-letra="' + letra + '"]');
+      if (contador) {
+        contador.textContent = letra + ' · ' + n;
+        contador.dataset.color = n ? letra : '';
+        contador.title = plural + ' · ' + n;
       }
     }
-    root.querySelectorAll('.lote button,.imprimir').forEach(b => b.disabled = ocupado || !alumnos.length);
-    const pendiente = cambios().length > 0;
-    root.querySelectorAll('.guardar').forEach(b => {b.hidden = !pendiente; b.disabled = ocupado;});
+    const sinMarcar = Math.max(0, alumnos.length - total);
+
+    for (const item of chips) {
+      let val = '0';
+      if (item.clave === 'TODOS') {
+        val = `${total}/${alumnos.length}`;
+        item.b.dataset.color = total ? 'total' : '';
+      } else if (item.clave === 'SIN') {
+        val = String(sinMarcar);
+        item.b.hidden = sinMarcar === 0 && filtroEstado !== 'SIN';
+        item.b.dataset.color = sinMarcar ? 'SIN' : '';
+      } else {
+        const n = cuentas[item.clave];
+        val = String(n);
+        item.b.dataset.color = n ? item.clave : '';
+      }
+      if (item.valEl.textContent !== val) item.valEl.textContent = val;
+      item.b.setAttribute('aria-pressed', String(filtroEstado === item.clave));
+    }
+
+    const totalAl = Math.max(1, alumnos.length);
+    const pctOk = Math.round(((cuentas.P + cuentas.A) / totalAl) * 100);
+    const pctResto = Math.round(((cuentas.F + cuentas.L) / totalAl) * 100);
+    const pctMarcado = Math.round((total / totalAl) * 100);
+    el('.as-progress-fill-ok').style.width = (alumnos.length ? pctOk : 0) + '%';
+    el('.as-progress-fill-warn').style.width = (alumnos.length ? pctResto : 0) + '%';
+    el('.as-progress-label').textContent = alumnos.length
+      ? `${pctMarcado}% registrado · ${pctOk}% asistencia efectiva`
+      : 'Sin estudiantes';
+
+    const cur = cursos[modulo.value];
+    el('.as-curso-pill').textContent = cur
+      ? `${cur.nivel} · Par. ${paralelo.value || 'A'} · ${cur.moduloNombre} (${alumnos.length})`
+      : 'Sin curso';
+
+    root.querySelectorAll('.lote button, .imprimir').forEach(b => { b.disabled = ocupado || !alumnos.length; });
+    const listaCambios = cambios();
+    const pendiente = listaCambios.length > 0;
+    root.querySelectorAll('.guardar').forEach(b => { b.hidden = !pendiente; b.disabled = ocupado; });
+
+    const dock = el('.as-save-dock');
+    const estabaOculto = dock.hidden;
+    dock.hidden = !pendiente;
+    el('.as-dock-count').textContent = listaCambios.length === 1
+      ? '1 cambio sin guardar'
+      : `${listaCambios.length} cambios sin guardar`;
+    if (pendiente && estabaOculto && !reduceMotion() && window.gsap) {
+      window.gsap.fromTo(dock, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: 'power3.out', overwrite: 'auto' });
+    }
+
     const topGuardar = document.querySelector('#docente-stage-topbar .btn-topbar-guardar');
     if (topGuardar) topGuardar.disabled = !pendiente || ocupado;
-    el('.fecha-larga span').textContent = fechaLarga();
-    el('.fecha-larga b').hidden = fecha.value !== fechaHoy;
-    [nivel,modulo,paralelo,fecha].forEach(c => c.disabled = pendiente && ocupado);
+
+    const pctActual = alumnos.length ? pctMarcado : 0;
+    actualizarFluidoObjetivo(pctActual);
+    if (!fluidRaf) animarFluido();
+
+    const fechaBtnMob = el('.fecha-larga');
+    if (fechaBtnMob) {
+      fechaBtnMob.classList.toggle('is-full', alumnos.length > 0 && pctMarcado >= 100);
+      fechaBtnMob.classList.toggle('is-empty', alumnos.length === 0 || pctMarcado <= 0);
+    }
+    const fDeskTxt = fechaLarga();
+    const fMobTxt = fechaTop();
+    const esHoy = fecha.value === fechaHoy;
+    root.querySelectorAll('.fecha-larga .as-fecha-desk').forEach(n => { n.textContent = fDeskTxt; });
+    root.querySelectorAll('.fecha-larga .as-fecha-mob').forEach(n => { n.textContent = fMobTxt; });
+    root.querySelectorAll('.fecha-larga b').forEach(n => { n.hidden = !esHoy; });
+    el('.as-today-jump').hidden = fecha.value === fechaHoy;
+    root.classList.toggle('as-single-paralelo', paralelo.options.length <= 1);
+    [nivel, modulo, paralelo, fecha].forEach(c => { c.disabled = pendiente && ocupado; });
+
+    const topbar = document.getElementById('docente-stage-topbar');
+    if (topbar) {
+      const topFechaBtn = topbar.querySelector('.asis-top-fecha');
+      const topConteos = topbar.querySelector('.asis-top-conteos');
+      if (topFechaBtn) {
+        topFechaBtn.classList.toggle('is-full', alumnos.length > 0 && pctMarcado >= 100);
+        topFechaBtn.classList.toggle('is-empty', alumnos.length === 0 || pctMarcado <= 0);
+      }
+      topbar.querySelectorAll('.asis-top-fecha-txt').forEach(n => { n.textContent = fMobTxt; });
+      topbar.querySelectorAll('.asis-top-hoy').forEach(n => { n.hidden = !esHoy; });
+      if (topConteos) {
+        topConteos.innerHTML = `
+          <span class="asis-tc-chip" data-color="total">${svg('grupo')}<span>Total</span><strong>${total}/${alumnos.length}</strong></span>
+          <span class="asis-tc-chip" data-color="${cuentas.P ? 'P' : ''}"><span>Presentes</span><strong>${cuentas.P}</strong></span>
+          <span class="asis-tc-chip" data-color="${cuentas.A ? 'A' : ''}"><span>Atrasos</span><strong>${cuentas.A}</strong></span>
+          <span class="asis-tc-chip" data-color="${cuentas.F ? 'F' : ''}"><span>Faltas</span><strong>${cuentas.F}</strong></span>
+          <span class="asis-tc-chip" data-color="${cuentas.L ? 'L' : ''}"><span>Licencias</span><strong>${cuentas.L}</strong></span>`;
+      }
+    }
   }
+
   function semana(d) {
-    const t = new Date(d+'T12:00:00');
-    t.setDate(t.getDate()-(t.getDay()+4)%7);
+    const t = new Date(d + 'T12:00:00');
+    t.setDate(t.getDate() - (t.getDay() + 4) % 7);
     return t.toDateString();
   }
-  function fechasRegistro(fechas,inicio,fin) {
-    return fechas.slice(inicio,fin).map((d,i) => {
-      const dia = new Date(d+'T12:00:00'), anterior = fechas[inicio+i-1];
-      const mesLargo = dia.toLocaleDateString('es-BO',{month:'long'});
-      return {d,diaNum:dia.getDay(),mes:d.slice(0,7),nombreMes:mesLargo.slice(0,3),nombreMesLargo:mesLargo,
-        numero:dia.getDate(),nombreDia:dia.toLocaleDateString('es-BO',{weekday:'long'}),
-        primera:!anterior || semana(d)!==semana(anterior)};
+
+  function fechasRegistro(fechas, inicio, fin) {
+    return fechas.slice(inicio, fin).map((d, i) => {
+      const dia = new Date(d + 'T12:00:00'), anterior = fechas[inicio + i - 1];
+      const mesLargo = dia.toLocaleDateString('es-BO', { month: 'long' });
+      return {
+        d, diaNum: dia.getDay(), mes: d.slice(0, 7), nombreMes: mesLargo.slice(0, 3), nombreMesLargo: mesLargo,
+        numero: dia.getDate(), nombreDia: dia.toLocaleDateString('es-BO', { weekday: 'long' }),
+        primera: !anterior || semana(d) !== semana(anterior)
+      };
     });
   }
+
   let seleccionado;
-  function pintarMatriz() {
-    const dias = {...historial,[fecha.value]:marcas};
-    const fechas = Object.keys(dias).sort();
-    const tabla = document.createElement('table');
-    const head = tabla.createTHead(), primera = head.insertRow(), segunda = head.insertRow();
-    function titulo(fila,texto,columnas=1,filas=1) {
-      const th = document.createElement('th'); th.textContent = texto;
-      th.colSpan = columnas; th.rowSpan = filas; fila.append(th); return th;
+
+  const studentSheet = el('.as-student-sheet');
+  studentSheet.querySelector('.as-sheet-close').onclick = () => studentSheet.close();
+  studentSheet.onclick = ev => { if (ev.target === studentSheet) studentSheet.close(); };
+
+  function abrirDetalleEstudiante(a) {
+    let cursoSheet = cursos[modulo.value];
+    let diasSheet = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+    let sheetScope = 'modulo'; // 'modulo' | 'mes'
+    let sheetEstado = 'TODOS'; // 'TODOS' | 'P' | 'A' | 'F' | 'L'
+    let mesSel = (fecha.value || fechaHoy).slice(0, 7);
+    let showMesPicker = false;
+    let showModPicker = false;
+
+    const modulosNivel = cursos.filter(c => c.nivel === nivel.value);
+    const bodyEl = studentSheet.querySelector('.as-sheet-body');
+    const nombresEstado = { P: 'Presente', A: 'Atraso', F: 'Falta', L: 'Licencia' };
+
+    studentSheet.querySelector('.as-sheet-avatar').textContent = iniciales(a.nombre);
+    studentSheet.querySelector('.as-sheet-name').textContent = a.nombre;
+
+    async function seleccionarModuloSheet(c) {
+      cursoSheet = c;
+      showModPicker = false;
+      if (c === cursos[modulo.value]) {
+        diasSheet = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+        renderSheetBody();
+        return;
+      }
+      const ctxOtro = { areaKey: c.areaKey, nivel: c.nivel, modulo: c.moduloCodigo, gestion, semestre, paralelo: paralelo.value, fecha: fecha.value };
+      let histOtro = historialLocal(ctxOtro);
+      if (!histOtro && cuenta) {
+        bodyEl.innerHTML = '<p class="as-sheet-empty">Cargando asistencia del módulo…</p>';
+        histOtro = await leerCurso(ctxOtro, cuenta).catch(() => ({}));
+      }
+      diasSheet = histOtro || {};
+      const fList = Object.keys(diasSheet).sort();
+      if (fList.length && !fList.some(d => d.startsWith(mesSel))) mesSel = fList[fList.length - 1].slice(0, 7);
+      renderSheetBody();
     }
-    titulo(primera,'N.º',1,4); titulo(primera,'Apellidos y nombres',1,4);
-    const cab = titulo(primera,'Fechas de clase ',fechas.length);
-    const agregar = document.createElement('button'); agregar.textContent = '+'; agregar.title = 'Elegir fecha de clase';
-    agregar.disabled = fecha.disabled; agregar.onclick = abrirCalendario;
-    cab.append(agregar);
-    const resumen = titulo(primera,'Resumen de asistencia · '+fecha.value.split('-').reverse().join('/'),5);
-    const acciones = document.createElement('div'); acciones.className = 'resumen-acciones';
-    estados.forEach(([letra,nombre]) => {
-      const b = document.createElement('span');
-      const n = alumnos.filter(a => marcas[a.id] === letra).length;
-      b.textContent = letra+' · '+n;
-      b.dataset.letra=letra; b.dataset.color = n ? letra : '';
-      b.title = nombre+' · '+n; acciones.append(b);
+
+    function renderSheetBody() {
+      const fechasAll = Object.keys(diasSheet).sort();
+      const mesesDisp = [...new Set(fechasAll.map(d => d.slice(0, 7)))];
+      if (mesesDisp.length && !mesesDisp.includes(mesSel)) mesSel = mesesDisp[mesesDisp.length - 1];
+
+      const totales = estados.map(([letra]) => fechasAll.filter(d => diasSheet[d][a.id] === letra).length);
+      const diasTrab = totales[0] + totales[1];
+      const pctMod = fechasAll.length ? Math.round((diasTrab / fechasAll.length) * 100) : 0;
+
+      const fechasMes = fechasAll.filter(d => d.startsWith(mesSel));
+      const totMes = fechasMes.length ? fechasMes.filter(d => diasSheet[d][a.id] === 'P' || diasSheet[d][a.id] === 'A').length : 0;
+      const pctMes = fechasMes.length ? Math.round((totMes / fechasMes.length) * 100) : 0;
+
+      studentSheet.querySelector('.as-sheet-sub').textContent = cursoSheet
+        ? `${cursoSheet.nivel} · ${cursoSheet.moduloNombre}`
+        : 'Resumen de asistencia';
+
+      const baseFechas = (sheetScope === 'mes' ? fechasMes : fechasAll).slice().reverse();
+      const filtradas = sheetEstado === 'TODOS'
+        ? baseFechas
+        : baseFechas.filter(d => (diasSheet[d][a.id] || '') === sheetEstado);
+
+      const recientesHtml = filtradas.map(d => {
+        const est = diasSheet[d][a.id] || '';
+        const lbl = cap(new Intl.DateTimeFormat('es-BO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d + 'T12:00:00')).replace(/,/g, ''));
+        return `<div class="as-sheet-hist-row" data-estado="${est}"><span>${lbl}</span><strong data-color="${est || ''}">${est || '—'}</strong></div>`;
+      }).join('');
+
+      const mesNombre = mesSel
+        ? cap(new Date(mesSel + '-01T12:00:00').toLocaleDateString('es-BO', { month: 'long' }))
+        : 'Mes';
+      const scopeLabel = sheetScope === 'mes'
+        ? `${mesNombre} (${filtradas.length})`
+        : `Módulo (${filtradas.length})`;
+
+      const modsPickerHtml = (showModPicker && modulosNivel.length > 1)
+        ? `<div class="as-sheet-pickers">${modulosNivel.map((c, idx) => `<button type="button" class="as-sheet-pick-pill ${c.moduloCodigo === cursoSheet?.moduloCodigo ? 'is-active' : ''}" data-pick-mod="${idx}">${c.moduloNombre}</button>`).join('')}</div>`
+        : '';
+
+      const mesPickerHtml = (showMesPicker && mesesDisp.length)
+        ? `<div class="as-sheet-pickers">${mesesDisp.map(m => {
+            const nom = cap(new Date(m + '-01T12:00:00').toLocaleDateString('es-BO', { month: 'long' }));
+            return `<button type="button" class="as-sheet-pick-pill ${m === mesSel ? 'is-active' : ''}" data-pick-mes="${m}">${nom}</button>`;
+          }).join('')}</div>`
+        : '';
+
+      bodyEl.innerHTML = `
+        <div class="as-sheet-pct-grid">
+          <button type="button" class="as-sheet-pct-card ${sheetScope === 'modulo' ? 'is-active' : ''}" data-sheet-scope="modulo">
+            <span>Asistencia del módulo ${modulosNivel.length > 1 ? '▾' : ''}</span>
+            <strong>${pctMod}%</strong>
+            <div class="as-sheet-bar"><i style="width:${pctMod}%"></i></div>
+            <small>${diasTrab} de ${fechasAll.length} días trabajados</small>
+          </button>
+          <button type="button" class="as-sheet-pct-card ${sheetScope === 'mes' ? 'is-active' : ''}" data-sheet-scope="mes">
+            <span>Asistencia de ${mesNombre.toLowerCase()} ${mesesDisp.length > 1 ? '▾' : ''}</span>
+            <strong>${pctMes}%</strong>
+            <div class="as-sheet-bar"><i style="width:${pctMes}%"></i></div>
+            <small>${totMes} de ${fechasMes.length} días del mes</small>
+          </button>
+        </div>
+        ${modsPickerHtml}${mesPickerHtml}
+        <div class="as-sheet-counts-grid">
+          <button type="button" class="as-sheet-stat ${sheetEstado === 'P' ? 'is-selected' : ''}" data-color="P" data-sheet-est="P"><span>Presentes</span><strong>${totales[0]}</strong></button>
+          <button type="button" class="as-sheet-stat ${sheetEstado === 'A' ? 'is-selected' : ''}" data-color="A" data-sheet-est="A"><span>Atrasos</span><strong>${totales[1]}</strong></button>
+          <button type="button" class="as-sheet-stat ${sheetEstado === 'F' ? 'is-selected' : ''}" data-color="F" data-sheet-est="F"><span>Faltas</span><strong>${totales[2]}</strong></button>
+          <button type="button" class="as-sheet-stat ${sheetEstado === 'L' ? 'is-selected' : ''}" data-color="L" data-sheet-est="L"><span>Licencias</span><strong>${totales[3]}</strong></button>
+        </div>
+        <div class="as-sheet-hist">
+          <div class="as-sheet-hist-head">
+            <h4>${scopeLabel}${sheetEstado !== 'TODOS' ? ` · ${nombresEstado[sheetEstado]}` : ''}</h4>
+            ${sheetEstado !== 'TODOS' ? '<button type="button" class="as-sheet-clear">Ver todos</button>' : ''}
+          </div>
+          <div class="as-sheet-hist-list">${recientesHtml || '<p class="as-sheet-empty">Sin registros para este filtro</p>'}</div>
+        </div>`;
+
+      bodyEl.querySelector('[data-sheet-scope="modulo"]').onclick = () => {
+        sheetScope = 'modulo';
+        showMesPicker = false;
+        if (modulosNivel.length > 1) showModPicker = !showModPicker;
+        renderSheetBody();
+      };
+      bodyEl.querySelector('[data-sheet-scope="mes"]').onclick = () => {
+        sheetScope = 'mes';
+        showModPicker = false;
+        if (mesesDisp.length > 1) showMesPicker = !showMesPicker;
+        renderSheetBody();
+      };
+      bodyEl.querySelectorAll('[data-pick-mod]').forEach(btn => {
+        btn.onclick = () => void seleccionarModuloSheet(modulosNivel[Number(btn.dataset.pickMod)]);
+      });
+      bodyEl.querySelectorAll('[data-pick-mes]').forEach(btn => {
+        btn.onclick = () => { mesSel = btn.dataset.pickMes; sheetScope = 'mes'; showMesPicker = false; renderSheetBody(); };
+      });
+      bodyEl.querySelectorAll('[data-sheet-est]').forEach(btn => {
+        btn.onclick = () => {
+          const est = btn.dataset.sheetEst;
+          sheetEstado = sheetEstado === est ? 'TODOS' : est;
+          renderSheetBody();
+        };
+      });
+      const clearBtn = bodyEl.querySelector('.as-sheet-clear');
+      if (clearBtn) clearBtn.onclick = () => { sheetEstado = 'TODOS'; renderSheetBody(); };
+    }
+
+    renderSheetBody();
+
+    studentSheet.showModal();
+    // Propuesta 3 — Agua Densa + Caústica Sutil (optimizada a 60fps con disparo instantáneo en pointerdown)
+  const CONFIG_AGUA = {
+    velocidad: 4.5,
+    anchoOnda: 58,
+    amplitudMax: 27,
+    distanciaMax: 185,
+    tipoPerfil: 'viscoso',
+    duracionHundimiento: 340
+  };
+  const filtroAgua = document.getElementById('filtro-inmersion-c2');
+  const feMapaAgua = document.getElementById('fe-mapa-normal');
+  const feDespAgua = document.getElementById('fe-desplazamiento');
+  const canvasAgua = document.createElement('canvas');
+  const ctxAgua = canvasAgua.getContext('2d', { willReadFrequently: true });
+  const ESCALA_AGUA = 0.28;
+  let ondaAgua = null;
+  let superficieAgua = root;
+
+  function sdRoundedBox(px, py, cx, cy, hw, hh, r) {
+    const rx = px - cx, ry = py - cy;
+    const qx = Math.abs(rx) - (hw - r), qy = Math.abs(ry) - (hh - r);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+    const len = Math.hypot(ox, oy);
+    const dist = len + Math.min(Math.max(qx, qy), 0) - r;
+    let nx = 0, ny = 0;
+    if (len > 0.0001) { nx = (Math.sign(rx) * ox) / len; ny = (Math.sign(ry) * oy) / len; }
+    else if (qx > qy) { nx = Math.sign(rx) || 1; } else { ny = Math.sign(ry) || 1; }
+    return { dist, nx, ny };
+  }
+
+  function animarAgua() {
+    if (!ondaAgua || !superficieAgua || !superficieAgua.isConnected) {
+      ondaAgua = null;
+      if (feDespAgua) feDespAgua.setAttribute('scale', '0');
+      if (superficieAgua) superficieAgua.style.filter = 'none';
+      return;
+    }
+    ondaAgua.dist += CONFIG_AGUA.velocidad;
+    const prog = Math.min(1, ondaAgua.dist / CONFIG_AGUA.distanciaMax);
+    const amp = CONFIG_AGUA.amplitudMax * Math.min(1, ondaAgua.dist / 14) * Math.pow(1 - prog, 1.65);
+
+    const wM = canvasAgua.width, hM = canvasAgua.height;
+    const img = ctxAgua.createImageData(wM, hM);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) { d[i] = 128; d[i + 1] = 128; d[i + 2] = 128; d[i + 3] = 255; }
+
+    const cx = ondaAgua.cx * ESCALA_AGUA, cy = ondaAgua.cy * ESCALA_AGUA;
+    const hw = ondaAgua.hw * ESCALA_AGUA, hh = ondaAgua.hh * ESCALA_AGUA;
+    const rad = Math.min(ondaAgua.rad * ESCALA_AGUA, hw, hh);
+    const dCresta = ondaAgua.dist * ESCALA_AGUA, sigma = (CONFIG_AGUA.anchoOnda * 0.36) * ESCALA_AGUA;
+    const corte = sigma * 3.1;
+
+    const minX = Math.max(0, Math.floor(cx - hw - dCresta - corte - 2));
+    const maxX = Math.min(wM - 1, Math.ceil(cx + hw + dCresta + corte + 2));
+    const minY = Math.max(0, Math.floor(cy - hh - dCresta - corte - 2));
+    const maxY = Math.min(hM - 1, Math.ceil(cy + hh + dCresta + corte + 2));
+
+    for (let py = minY; py <= maxY; py++) {
+      for (let px = minX; px <= maxX; px++) {
+        const { dist, nx, ny } = sdRoundedBox(px, py, cx, cy, hw, hh, rad);
+        if (dist > -2 && Math.abs(dist - dCresta) <= corte) {
+          const masc = dist >= 3 ? 1 : (dist + 2) / 5;
+          const u = (dist - dCresta) / sigma;
+          const g = Math.exp(-0.5 * u * u);
+          const perf = CONFIG_AGUA.tipoPerfil === 'laminar'
+            ? (-u * 1.15 + 0.35 * (1 - u * u)) * g
+            : -u * 1.35 * g;
+          const idx = (py * wM + px) * 4;
+          d[idx] = Math.max(0, Math.min(255, Math.round(128 + nx * perf * masc * 127)));
+          d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + ny * perf * masc * 127)));
+        }
+      }
+    }
+
+    ctxAgua.putImageData(img, 0, 0);
+    feMapaAgua.setAttribute('href', canvasAgua.toDataURL('image/png'));
+    feDespAgua.setAttribute('scale', amp.toFixed(2));
+    if (amp > 0.05) superficieAgua.style.filter = 'url(#filtro-inmersion-c2)';
+
+    if (prog < 1 && amp > 0.12) requestAnimationFrame(animarAgua);
+    else { ondaAgua = null; feDespAgua.setAttribute('scale', '0'); superficieAgua.style.filter = 'none'; }
+  }
+
+  function dispararAgua(btn) {
+    if (!btn || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
+    if (superficieAgua) superficieAgua.style.filter = 'none';
+    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar') ? document.getElementById('docente-panel') : root) || root;
+
+    btn.classList.remove('sumergido');
+    void btn.offsetWidth;
+    btn.classList.add('sumergido');
+    setTimeout(() => btn.classList.remove('sumergido'), CONFIG_AGUA.duracionHundimiento);
+
+    const w = Math.max(1, superficieAgua.offsetWidth), h = Math.max(1, superficieAgua.offsetHeight);
+    filtroAgua.setAttribute('width', w); filtroAgua.setAttribute('height', h);
+    feMapaAgua.setAttribute('width', w); feMapaAgua.setAttribute('height', h);
+    canvasAgua.width = Math.max(1, Math.floor(w * ESCALA_AGUA));
+    canvasAgua.height = Math.max(1, Math.floor(h * ESCALA_AGUA));
+
+    const rSup = superficieAgua.getBoundingClientRect();
+    const rBtn = btn.getBoundingClientRect();
+    ondaAgua = {
+      cx: (rBtn.left - rSup.left) + rBtn.width * 0.5,
+      cy: (rBtn.top - rSup.top) + rBtn.height * 0.5,
+      hw: rBtn.width * 0.5, hh: rBtn.height * 0.5,
+      rad: parseFloat(getComputedStyle(btn).borderTopLeftRadius) || 16,
+      dist: 0
+    };
+    requestAnimationFrame(animarAgua);
+  }
+
+  document.addEventListener('pointerdown', ev => {
+    if (!root.isConnected) return;
+    const btn = ev.target?.closest?.('.btn-liquido');
+    if (btn && !btn.disabled) dispararAgua(btn);
+  }, { capture: true, passive: true });
+
+  if (!reduceMotion() && window.gsap) {
+      window.gsap.fromTo(studentSheet, { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity' });
+    }
+  }
+
+  function pintar() {
+    const lista = el('.lista');
+    lista.replaceChildren();
+    filas.clear();
+    const dias = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+    const fechasAll = Object.keys(dias).sort();
+
+    alumnos.forEach((a, i) => {
+      const fila = document.createElement('div');
+      fila.className = 'alumno';
+      fila.dataset.estado = marcas[a.id] || '';
+      fila.tabIndex = 0;
+
+      const totalesAl = estados.map(([letra]) => fechasAll.filter(d => dias[d][a.id] === letra).length);
+      const pctAl = fechasAll.length ? Math.round(((totalesAl[0] + totalesAl[1]) / fechasAll.length) * 100) : 0;
+      const mesActual = (fecha.value || fechaHoy).slice(0, 7);
+      const fechasMes = fechasAll.filter(d => d.startsWith(mesActual));
+      const totMes = fechasMes.length
+        ? fechasMes.filter(d => dias[d][a.id] === 'P' || dias[d][a.id] === 'A').length
+        : 0;
+      const pctMes = fechasMes.length ? Math.round((totMes / fechasMes.length) * 100) : 0;
+
+      const info = document.createElement('div');
+      info.className = 'as-card-info';
+      info.innerHTML = `
+        <button type="button" class="as-card-num" data-color="${marcas[a.id] || ''}" aria-expanded="false" title="Ver porcentaje de asistencia">${i + 1}</button>
+        <span class="as-card-avatar" aria-hidden="true">${iniciales(a.nombre)}</span>
+        <div class="as-card-text">
+          <strong></strong>
+          <span class="as-card-meta">P:${totalesAl[0]} · A:${totalesAl[1]} · F:${totalesAl[2]} · L:${totalesAl[3]} · ${pctAl}%</span>
+        </div>`;
+      info.querySelector('strong').textContent = a.nombre;
+
+      const detail = document.createElement('div');
+      detail.className = 'as-card-detail';
+      detail.hidden = true;
+      detail.innerHTML = `
+        <span class="as-det-badge">Módulo: <strong>${pctAl}%</strong></span>
+        <span class="as-det-badge">Mes: <strong>${pctMes}%</strong></span>
+        <span class="as-det-counts">P:${totalesAl[0]} · A:${totalesAl[1]} · F:${totalesAl[2]} · L:${totalesAl[3]}</span>`;
+
+      const numBtn = info.querySelector('.as-card-num');
+      numBtn.onclick = ev => { ev.stopPropagation(); abrirDetalleEstudiante(a); };
+
+      let holdTimer = null;
+      fila.addEventListener('pointerdown', ev => {
+        if (ev.target.closest('button')) return;
+        holdTimer = setTimeout(() => { holdTimer = null; abrirDetalleEstudiante(a); }, 420);
+      });
+      const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+      fila.addEventListener('pointerup', cancelHold);
+      fila.addEventListener('pointermove', cancelHold);
+      fila.addEventListener('pointercancel', cancelHold);
+
+      const btns = document.createElement('div');
+      btns.className = 'as-card-actions';
+      estados.forEach(([letra, singular]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = `<span>${letra}</span><em>${singular}</em>`;
+        b.title = singular;
+        b.setAttribute('aria-label', `${a.nombre} · ${singular}`);
+        const activo = marcas[a.id] === letra;
+        b.dataset.letra = letra;
+        b.setAttribute('aria-pressed', String(activo));
+        b.dataset.color = activo ? letra : '';
+        b.disabled = ocupado;
+        b.onclick = ev => {
+          seleccionado = a.id;
+          marcar([{ id: a.id, estado: marcas[a.id] === letra ? '' : letra }], b, ev);
+        };
+        btns.append(b);
+      });
+
+      fila.append(info, btns, detail);
+      lista.append(fila);
+      filas.set(a.id, { movil: fila });
     });
-    resumen.append(acciones);
+
+    pintarMatriz();
+    aplicarFiltrosDOM();
+    actualizarControles();
+
+    if (!reduceMotion() && window.gsap && alumnos.length) {
+      const targets = vistaDesktop === 'lista' || window.innerWidth <= 900
+        ? lista.querySelectorAll('.alumno:not([hidden])')
+        : root.querySelectorAll('.matriz tbody tr:not([hidden])');
+      if (targets.length && targets.length <= 60) {
+        window.gsap.fromTo(targets, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.012, ease: 'power2.out', clearProps: 'transform,opacity', overwrite: 'auto' });
+      }
+    }
+  }
+
+  function pintarMeses(fechasAll) {
+    const mesesBar = el('.as-meses');
+    const mesesUnicos = [...new Set(fechasAll.map(d => d.slice(0, 7)))];
+    if (mesesUnicos.length <= 1) {
+      mesesBar.hidden = true;
+      filtroMes = 'TODOS';
+      return;
+    }
+    mesesBar.hidden = false;
+    if (filtroMes !== 'TODOS' && !mesesUnicos.includes(filtroMes)) filtroMes = 'TODOS';
+    mesesBar.replaceChildren();
+    const mkBtn = (val, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'as-mes-chip';
+      b.textContent = label;
+      b.setAttribute('aria-pressed', String(filtroMes === val));
+      b.onclick = () => {
+        filtroMes = val;
+        pintarMatriz();
+        aplicarFiltrosDOM();
+      };
+      return b;
+    };
+    mesesBar.append(mkBtn('TODOS', 'Todos'));
+    for (const m of mesesUnicos) {
+      const dt = new Date(m + '-01T12:00:00');
+      const nombre = dt.toLocaleDateString('es-BO', { month: 'short' });
+      mesesBar.append(mkBtn(m, nombre.charAt(0).toUpperCase() + nombre.slice(1)));
+    }
+  }
+
+  function pintarMatriz() {
+    const dias = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+    const fechasAll = Object.keys(dias).sort();
+    pintarMeses(fechasAll);
+    const fechasFiltradas = filtroMes === 'TODOS'
+      ? fechasAll
+      : fechasAll.filter(d => d.startsWith(filtroMes) || d === fecha.value);
+    const fechas = fecha.value
+      ? [fecha.value, ...fechasFiltradas.filter(d => d !== fecha.value)]
+      : fechasFiltradas;
+
+    const medidor = document.createElement('canvas').getContext('2d');
+    medidor.font = '700 13.5px Lexend, Inter, system-ui, sans-serif';
+    let maxNomPx = medidor.measureText('Apellidos y nombres').width;
+    for (const a of alumnos) maxNomPx = Math.max(maxNomPx, medidor.measureText(a.nombre || '').width);
+    const colNombreW = Math.min(390, Math.max(195, Math.ceil(maxNomPx) + 56));
+    el('.matriz').style.setProperty('--as-nombre-col-w', colNombreW + 'px');
+
+    const tabla = document.createElement('table');
+    const head = tabla.createTHead(), segunda = head.insertRow();
+    function titulo(fila, texto, columnas = 1, filasSpan = 1) {
+      const th = document.createElement('th');
+      th.textContent = texto;
+      th.colSpan = columnas;
+      th.rowSpan = filasSpan;
+      fila.append(th);
+      return th;
+    }
+    titulo(segunda, 'N.º', 1, 3);
+    titulo(segunda, 'Apellidos y nombres', 1, 3);
+
+    let sumaTrab = 0;
+    for (const a of alumnos) {
+      sumaTrab += fechasAll.filter(d => dias[d][a.id] === 'P' || dias[d][a.id] === 'A').length;
+    }
+    const pctGlobal = (alumnos.length && fechasAll.length)
+      ? Math.round((sumaTrab / (alumnos.length * fechasAll.length)) * 100)
+      : 0;
+
     const numeros = head.insertRow(), diasSemana = head.insertRow();
     let mesAnterior, grupo;
-    const metaFechas = fechasRegistro(fechas,0,fechas.length);
-    metaFechas.forEach(({d,diaNum,mes,nombreMes,numero,nombreDia,primera}) => {
-      if (mes !== mesAnterior) {grupo=titulo(segunda,nombreMes); grupo.className='mes'; mesAnterior=mes;}
-      else grupo.colSpan++;
-      const numeroCelda = titulo(numeros,numero);
+    const metaFechas = fechasRegistro(fechas, 0, fechas.length);
+    metaFechas.forEach(({ d, diaNum, mes, nombreMes, nombreMesLargo, numero, nombreDia, primera: esPrimera }) => {
+      if (mes !== mesAnterior) {
+        grupo = titulo(segunda, nombreMesLargo);
+        grupo.dataset.corto = nombreMes;
+        grupo.dataset.largo = nombreMesLargo;
+        grupo.className = 'mes';
+        mesAnterior = mes;
+      } else {
+        grupo.colSpan++;
+      }
+      const numeroCelda = titulo(numeros, numero);
       numeroCelda.dataset.dia = String(diaNum);
-      if (primera) numeroCelda.classList.add('inicio-semana');
-      const th = titulo(diasSemana,nombreDia);
+      if (esPrimera) numeroCelda.classList.add('inicio-semana');
+      const th = titulo(diasSemana, nombreDia);
       th.dataset.dia = String(diaNum);
-      th.className = 'dia-semana'+(primera?' inicio-semana':'')+(diaNum===3?' dia-miercoles':'')+(diaNum>=4&&diaNum<=6?' dia-jue-sab':'');
-      if (d === fecha.value) {th.classList.add('fecha-activa');
-        const menu = document.createElement('button'); menu.className = 'menu-fecha'; menu.innerHTML = svg('lista');
-        menu.setAttribute('aria-label','Acciones para toda la lista'); menu.disabled = ocupado || !alumnos.length;
-        menu.onclick = () => opcionesDialogo('Marcar toda la lista', [...estados.map(([letra,nombre]) => ['Todos · '+nombre,()=>confirmarLote(letra),letra]),['Limpiar',()=>confirmarLote(''),'limpiar']]);
-        th.append(menu); return;}
-      th.tabIndex = 0; th.title = 'Doble clic o Intro para editar esta fecha';
-      const editar = () => {if (!ocupado) {cambiarFecha(d);}};
-      numeroCelda.ondblclick = editar; th.ondblclick = editar; th.onkeydown = e => {if (e.key === 'Enter') editar();};
+      th.className = 'dia-semana' + (esPrimera ? ' inicio-semana' : '') + (diaNum === 3 ? ' dia-miercoles' : '') + (diaNum >= 4 && diaNum <= 6 ? ' dia-jue-sab' : '');
+      if (d === fecha.value) {
+        th.classList.add('fecha-activa');
+        return;
+      }
+      th.tabIndex = 0;
+      th.title = 'Doble clic o Intro para editar esta fecha';
+      const editar = () => { if (!ocupado) cambiarFecha(d); };
+      numeroCelda.ondblclick = editar;
+      th.ondblclick = editar;
+      th.onkeydown = e => { if (e.key === 'Enter') editar(); };
     });
-    [...estados.map(e=>e[1]),'Días trab.'].forEach(v => titulo(segunda,v,1,3));
+
+    [...estados.map(e => e[2]), 'Días trab.'].forEach(v => {
+      const th = titulo(segunda, v, 1, 3);
+      th.className = 'as-resumen-th';
+    });
+    const thAsistGlobal = titulo(segunda, '', 1, 3);
+    thAsistGlobal.className = 'as-resumen-th as-resumen-global-th';
+    thAsistGlobal.innerHTML = `<div class="as-th-g-wrap"><span class="as-th-g-lbl">% Asistencia</span><span class="as-th-g-pills"><b class="as-th-g-dias">${fechasAll.length}d</b><b class="as-th-g-pct">${pctGlobal}%</b></span></div>`;
+
     const body = tabla.createTBody();
-    alumnos.forEach((a,i) => {
-      const fila = body.insertRow(); filas.get(a.id).escritorio=fila; fila.dataset.estado = marcas[a.id] || '';
-      fila.classList.toggle('elegida',seleccionado === a.id);
-      fila.onclick = () => {seleccionado = a.id; body.querySelector('.elegida')?.classList.remove('elegida'); fila.classList.add('elegida');};
-      fila.insertCell().textContent = i+1; fila.insertCell().textContent = a.nombre;
-      metaFechas.forEach(({d,diaNum,primera}) => {
+    alumnos.forEach((a, i) => {
+      const fila = body.insertRow();
+      const par = filas.get(a.id);
+      if (par) par.escritorio = fila;
+      fila.dataset.estado = marcas[a.id] || '';
+      fila.classList.toggle('elegida', seleccionado === a.id);
+      fila.onclick = () => {
+        seleccionado = a.id;
+        body.querySelector('.elegida')?.classList.remove('elegida');
+        fila.classList.add('elegida');
+      };
+      const cNum = fila.insertCell();
+      const btnNumDesk = document.createElement('button');
+      btnNumDesk.type = 'button';
+      btnNumDesk.className = 'as-card-num';
+      btnNumDesk.dataset.color = marcas[a.id] || '';
+      btnNumDesk.textContent = i + 1;
+      btnNumDesk.title = 'Ver detalle de asistencia';
+      btnNumDesk.onclick = ev => { ev.stopPropagation(); abrirDetalleEstudiante(a); };
+      cNum.append(btnNumDesk);
+      const cNom = fila.insertCell();
+      cNom.innerHTML = `<div class="as-td-nombre"><span class="as-row-avatar" aria-hidden="true">${iniciales(a.nombre)}</span><span></span></div>`;
+      cNom.querySelector('span:last-child').textContent = a.nombre;
+
+      metaFechas.forEach(({ d, diaNum, primera: esPrimera }) => {
         const celda = fila.insertCell(), valor = dias[d][a.id] || '';
         celda.dataset.estado = valor;
         celda.dataset.dia = String(diaNum);
-        if (primera) celda.classList.add('inicio-semana');
+        if (esPrimera) celda.classList.add('inicio-semana');
         if (diaNum === 3) celda.classList.add('dia-miercoles');
         else if (diaNum >= 4 && diaNum <= 6) celda.classList.add('dia-jue-sab');
-        if (d !== fecha.value) {celda.textContent = valor; celda.className='marca-historica'; return;}
-        const opciones = document.createElement('div'); opciones.className = 'marcas-dia';
-        estados.forEach(([letra,nombre]) => {
-          const b = document.createElement('button'); b.textContent = letra; b.disabled = ocupado;
-          b.title = a.nombre+' · '+nombre; b.dataset.color = letra === valor ? letra : '';
-          b.dataset.letra=letra; b.setAttribute('aria-pressed',String(letra === valor));
-          b.onclick = () => {seleccionado = a.id; marcar([{id:a.id,estado:marcas[a.id]===letra ? '' : letra}]);};
-          opciones.append(b);
+        if (d !== fecha.value) {
+          celda.textContent = valor;
+          celda.classList.add('marca-historica');
+          return;
+        }
+        const opcs = document.createElement('div');
+        opcs.className = 'marcas-dia';
+        estados.forEach(([letra, singular]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = letra;
+          b.disabled = ocupado;
+          b.title = `${a.nombre} · ${singular}`;
+          b.dataset.color = letra === valor ? letra : '';
+          b.dataset.letra = letra;
+          b.setAttribute('aria-pressed', String(letra === valor));
+          b.onclick = ev => {
+            ev.stopPropagation();
+            seleccionado = a.id;
+            body.querySelector('.elegida')?.classList.remove('elegida');
+            fila.classList.add('elegida');
+            marcar([{ id: a.id, estado: marcas[a.id] === letra ? '' : letra }], b, ev);
+          };
+          opcs.append(b);
         });
-        celda.append(opciones);
+        celda.append(opcs);
       });
-      const totales = estados.map(([letra]) => fechas.filter(d => dias[d][a.id] === letra).length);
-      [...totales,totales[0]+totales[1]].forEach(n => fila.insertCell().textContent = n);
+
+      const totales = estados.map(([letra]) => fechasAll.filter(d => dias[d][a.id] === letra).length);
+      const diasTrab = totales[0] + totales[1];
+      const pct = fechasAll.length ? Math.round((diasTrab / fechasAll.length) * 100) + '%' : '0%';
+      [...totales, diasTrab, pct].forEach((val, idx) => {
+        const td = fila.insertCell();
+        td.textContent = val;
+        if (idx === 5) td.className = 'as-td-pct';
+      });
     });
+
     el('.matriz').replaceChildren(tabla);
+    tabla.querySelectorAll('thead th.mes').forEach(th => {
+      if (th.colSpan === 1 && th.getBoundingClientRect().width < 78 && th.dataset.corto) {
+        th.textContent = th.dataset.corto;
+        th.title = th.dataset.largo;
+      }
+    });
+    el('.matriz').scrollLeft = 0;
+    requestAnimationFrame(() => { if (root.isConnected) el('.matriz').scrollLeft = 0; });
   }
+
   async function cargar() {
     const turno = ++revision, a = cursos[modulo.value];
-    ocupado = true; alumnos = []; marcas = {}; originales = {}; historial = {}; el('.reintentar').hidden = true;
-    if (!a || !fecha.value) {pintar(); el('small').textContent = a ? 'Selecciona la fecha.' : 'Sin módulos asignados.'; return;}
-    contexto = {areaKey:a.areaKey,nivel:a.nivel,modulo:a.moduloCodigo,gestion,semestre,paralelo:paralelo.value,fecha:fecha.value};
-    window.panelLocal?.modulo('asistencia',gestion,semestre,contexto);
-    el('small').textContent = '';
+    ocupado = true;
+    alumnos = [];
+    marcas = {};
+    originales = {};
+    historial = {};
+    el('.reintentar').hidden = true;
+    const statusEl = el('.as-status-row small');
+    if (!a || !fecha.value) {
+      pintar();
+      statusEl.textContent = a ? 'Selecciona la fecha.' : 'Sin módulos asignados.';
+      return;
+    }
+    contexto = { areaKey: a.areaKey, nivel: a.nivel, modulo: a.moduloCodigo, gestion, semestre, paralelo: paralelo.value, fecha: fecha.value };
+    window.panelLocal?.modulo('asistencia', gestion, semestre, contexto);
+    statusEl.textContent = '';
     try {
-      alumnos = obtenerEstudiantesParaCurso(a.areaKey,a.nivel,paralelo.value,gestion,semestre).map(e => ({
-        id:String(e.matriculaId || e.id || e.ci || ''),nombre:e.nombreCompleto || [e.paterno,e.materno,e.nombres].filter(Boolean).join(' ')
-      })).sort((a,b) => a.nombre.localeCompare(b.nombre,'es'));
-      if (alumnos.some(a => !a.id) || new Set(alumnos.map(a=>a.id)).size !== alumnos.length) throw Error('Revisa las matrículas sin identificador o duplicadas.');
+      alumnos = obtenerEstudiantesParaCurso(a.areaKey, a.nivel, paralelo.value, gestion, semestre).map(e => ({
+        id: String(e.matriculaId || e.id || e.ci || ''),
+        nombre: e.nombreCompleto || [e.paterno, e.materno, e.nombres].filter(Boolean).join(' ')
+      })).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
+      if (alumnos.some(x => !x.id) || new Set(alumnos.map(x => x.id)).size !== alumnos.length) {
+        throw Error('Revisa las matrículas sin identificador o duplicadas.');
+      }
       historial = historialLocal(contexto);
       if (!historial) {
         historial = {};
-        // Permitir marcar de inmediato mientras se recupera el historial en segundo plano.
         ocupado = false;
         originales = {};
         marcas = {};
-        for (const {id,estado} of borradores.get(claveBorrador()) || []) marcas[id] = estado;
+        for (const { id, estado } of borradores.get(claveBorrador()) || []) marcas[id] = estado;
         pintar();
-        el('small').textContent = 'Sincronizando historial del curso…';
-        const registros = await leerCurso(contexto,cuenta);
+        statusEl.textContent = 'Sincronizando historial del curso…';
+        const registros = await leerCurso(contexto, cuenta);
         if (turno !== revision || !root.isConnected || cuenta !== cuentaCache) return;
         historial = registros;
       }
       originales = historial[fecha.value] || {};
       const borradorActual = borradores.get(claveBorrador());
-      marcas = {...originales};
+      marcas = { ...originales };
       if (borradorActual) {
-        for (const {id,estado} of borradorActual) {
+        for (const { id, estado } of borradorActual) {
           if (estado) marcas[id] = estado; else delete marcas[id];
         }
       }
       ocupado = false;
-      el('small').textContent = alumnos.length ? '' : 'Sin estudiantes matriculados en este curso.';
-    } catch(e) {if (turno !== revision) return; el('small').textContent = 'No se pudo cargar el registro.'; el('.reintentar').hidden = false;}
+      statusEl.textContent = alumnos.length ? '' : 'Sin estudiantes matriculados en este curso.';
+    } catch (e) {
+      if (turno !== revision) return;
+      statusEl.textContent = 'No se pudo cargar el registro.';
+      el('.reintentar').hidden = false;
+    }
     pintar();
   }
-  async function guardar(cambios) {
-    if (ocupado || !cambios.length) return;
-    ocupado = true;
-    el('small').textContent = 'Guardando…';
-    root.querySelectorAll('.guardar').forEach(b => b.disabled = true);
-    try {
-      const r = await enviarGoogleSheet({action:'guardar-asistencia',...contexto,cambios});
-      if (r.pendienteLocal) {
-        r.marcas={...marcas};
+
+  function mostrarToastGuardado(texto, originBtn, esLocal = false) {
+    document.querySelectorAll('.as-save-toast').forEach(t => t.remove());
+    const toast = document.createElement('div');
+    toast.className = 'as-save-toast';
+    toast.setAttribute('role', 'status');
+    if (esLocal) toast.dataset.local = 'true';
+    toast.innerHTML = `<span class="as-toast-ico">${svg('check')}</span><span class="as-toast-txt"></span>`;
+    toast.querySelector('.as-toast-txt').textContent = texto;
+    document.body.append(toast);
+
+    const rect = originBtn?.getBoundingClientRect?.();
+    const dx = rect && rect.width ? (rect.left + rect.width / 2) - (window.innerWidth / 2) : 0;
+    const dy = rect && rect.height ? (rect.top + rect.height / 2) - (window.innerHeight / 2) : 140;
+
+    if (!reduceMotion() && toast.animate) {
+      toast.animate([
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.12)`, opacity: 0.35, filter: 'blur(3px)' },
+        { transform: 'translate(-50%, -50%) scale(1.07)', opacity: 1, filter: 'blur(0px)', offset: 0.72 },
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, filter: 'blur(0px)' }
+      ], { duration: 540, easing: 'cubic-bezier(0.18, 1.18, 0.32, 1)', fill: 'forwards' });
+    }
+
+    setTimeout(() => {
+      if (!toast.isConnected) return;
+      if (!reduceMotion() && toast.animate) {
+        const out = toast.animate([
+          { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+          { transform: 'translate(-50%, -58%) scale(0.88)', opacity: 0 }
+        ], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+        out.onfinish = () => toast.remove();
+      } else {
+        toast.remove();
       }
+    }, 2600);
+  }
+
+  async function guardar(listaCambios, originBtn = null) {
+    if (ocupado || !listaCambios.length) return;
+    ocupado = true;
+    const btnOrigen = originBtn || [...root.querySelectorAll('.guardar')].find(b => !b.hidden && b.offsetParent !== null) || null;
+    const statusEl = el('.as-status-row small');
+    statusEl.textContent = '';
+    root.querySelectorAll('.guardar').forEach(b => { b.disabled = true; b.classList.add('is-loading'); });
+    try {
+      const r = await enviarGoogleSheet({ action: 'guardar-asistencia', ...contexto, cambios: listaCambios });
+      if (r.pendienteLocal) r.marcas = { ...marcas };
       if (!r.marcas) throw Error('Guardado sin confirmar.');
       borradores.delete(claveBorrador());
-      originales = r.marcas; marcas = {...originales}; historial = {...(historialLocal(contexto) || historial),[fecha.value]:originales};
-      if (cuenta === cuentaCache) cursosEnMemoria.set(claveCurso(contexto),historial);
-      ocupado = false; el('small').textContent = r.pendienteLocal ? 'Guardado en este dispositivo · Pendiente de sincronización' : 'Guardado';
-      el('small').toggleAttribute('data-guardado-local', Boolean(r.pendienteLocal));
-    } catch(e) {ocupado = false; el('small').textContent = 'No se pudo guardar. Vuelve a pulsar Guardar cambios.';}
-    modulo.disabled = paralelo.disabled = fecha.disabled = false; pintar();
+      originales = r.marcas;
+      marcas = { ...originales };
+      historial = { ...(historialLocal(contexto) || historial), [fecha.value]: originales };
+      if (cuenta === cuentaCache) cursosEnMemoria.set(claveCurso(contexto), historial);
+      ocupado = false;
+      statusEl.textContent = '';
+      mostrarToastGuardado(
+        r.pendienteLocal
+          ? 'Guardado en este dispositivo · Pendiente de sincronización'
+          : 'Se guardaron los datos correctamente',
+        btnOrigen,
+        Boolean(r.pendienteLocal)
+      );
+    } catch (e) {
+      ocupado = false;
+      statusEl.textContent = 'No se pudo guardar. Vuelve a pulsar Guardar cambios.';
+    } finally {
+      root.querySelectorAll('.guardar').forEach(b => b.classList.remove('is-loading'));
+    }
+    modulo.disabled = paralelo.disabled = fecha.disabled = false;
+    pintar();
   }
+
   let temporizador, loteSolicitado;
   function mostrarLote(abierto) {
     clearTimeout(temporizador);
-    root.classList.toggle('abierto',abierto);
-    el('.alternar').setAttribute('aria-expanded',String(abierto));
-    if (abierto) temporizador = setTimeout(() => mostrarLote(false),5000);
+    root.classList.toggle('abierto', abierto);
+    el('.alternar').setAttribute('aria-expanded', String(abierto));
+    if (abierto) temporizador = setTimeout(() => mostrarLote(false), 6000);
   }
-  for (const evento of ['pointerdown','pointermove','keydown','focusin']) {
-    el('.lote').addEventListener(evento,() => {if (root.classList.contains('abierto')) mostrarLote(true);});
+  for (const evento of ['pointerdown', 'pointermove', 'keydown', 'focusin']) {
+    el('.lote').addEventListener(evento, () => { if (root.classList.contains('abierto')) mostrarLote(true); });
   }
-  const dialogo = el('dialog');
+
+  const dialogo = el('dialog.confirmacion');
   function confirmarLote(letra) {
     if (ocupado || !alumnos.length) return;
     mostrarLote(false);
     loteSolicitado = letra;
-    const singular = {P:'presente',A:'atraso',F:'falta',L:'licencia'};
-    dialogo.querySelector('h3').textContent = letra ? '¿Marcar todos como '+singular[letra]+'?' : '¿Limpiar todas las marcas?';
-    dialogo.querySelector('p').textContent = 'Esta acción cambiará la asistencia de los '+alumnos.length+' estudiantes de '+nivel.value+', paralelo '+paralelo.value+', módulo '+modulo.selectedOptions[0].text+', para el '+fechaLarga()+'. Se aplicará al pulsar Guardar cambios.';
+    const singular = { P: 'presente', A: 'atraso', F: 'falta', L: 'licencia' };
+    dialogo.querySelector('h3').textContent = letra ? '¿Marcar todos como ' + singular[letra] + '?' : '¿Limpiar todas las marcas?';
+    dialogo.querySelector('p').textContent = `Esta acción cambiará la asistencia de los ${alumnos.length} estudiantes de ${nivel.value}, paralelo ${paralelo.value}, módulo ${modulo.selectedOptions[0]?.text || ''}, para el ${fechaLarga()}. Se aplicará al pulsar Guardar cambios.`;
     dialogo.dataset.estado = letra;
-    dialogo.querySelector('.emblema').innerHTML = svg(letra || 'lista');
-    dialogo.returnValue = ''; dialogo.showModal();
+    dialogo.querySelector('.emblema').innerHTML = svg(letra || 'limpiar');
+    dialogo.returnValue = '';
+    dialogo.showModal();
   }
+
   dialogo.querySelector('form').onsubmit = e => {
     e.preventDefault();
     dialogo.close();
-    if (e.submitter?.value === 'confirmar') marcar(alumnos.map(a => ({id:a.id,estado:loteSolicitado})));
+    if (e.submitter?.value === 'confirmar') marcar(alumnos.map(a => ({ id: a.id, estado: loteSolicitado })));
   };
+
   const loteTitle = document.createElement('span');
   loteTitle.className = 'lote-titulo';
   loteTitle.textContent = 'Marcar todos:';
   el('.lote').append(loteTitle);
-  [...estados,['','Limpiar','Limpiar']].forEach(([letra,nombre,icono]) => {
-    const b = document.createElement('button'); b.textContent = letra ? 'Todos '+letra : 'Limpiar';
-    b.dataset.color = letra || 'total'; b.title = letra ? 'Marcar a todos como '+nombre : 'Limpiar todas las marcas'; b.setAttribute('aria-label',b.title);
+  [...estados, ['', 'Limpiar', 'Limpiar']].forEach(([letra, , plural]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = letra
+      ? `<span>Todo ${letra}</span>`
+      : `<span class="lote-lbl-desk">Limpiar</span><span class="lote-ico-mob">${svg('undo')}</span>`;
+    b.dataset.color = letra || 'limpiar-mob';
+    b.title = letra ? 'Marcar a todos como ' + plural : 'Limpiar todas las marcas';
+    b.setAttribute('aria-label', b.title);
     b.onclick = () => confirmarLote(letra);
     el('.lote').append(b);
   });
+
   el('.alternar').onclick = () => mostrarLote(!root.classList.contains('abierto'));
   el('.reintentar').onclick = cargar;
-  function opcionesDialogo(titulo, opciones) {
+
+  function opcionesDialogo(titulo, listaOpciones, originBtn = null) {
     const modal = el('.opciones');
     modal.querySelector('h3').textContent = titulo;
-    const botones = modal.querySelector('div'); botones.replaceChildren();
-    [...opciones,['Cancelar',()=>{}]].forEach(([texto,accion,color]) => {
-      const b = document.createElement('button'); b.textContent = texto;
+    const botones = modal.querySelector('div');
+    botones.replaceChildren();
+    [...listaOpciones, ['Cancelar', () => {}]].forEach(([texto, accion, color]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn-liquido';
+      b.textContent = texto;
       if (color) b.dataset.color = color;
-      b.onclick = () => {modal.close(); accion();}; botones.append(b);
+      b.onclick = () => {
+        setTimeout(() => { modal.close(); accion(); }, 130);
+      };
+      botones.append(b);
     });
     modal.showModal();
+    const origen = originBtn || window.__asModalOriginEl;
+    window.__asModalOriginEl = null;
+    if (!reduceMotion() && origen?.getBoundingClientRect && modal.animate) {
+      const oRect = origen.getBoundingClientRect();
+      const mRect = modal.getBoundingClientRect();
+      if (oRect.width && mRect.width) {
+        const dx = (oRect.left + oRect.width / 2) - (mRect.left + mRect.width / 2);
+        const dy = (oRect.top + oRect.height / 2) - (mRect.top + mRect.height / 2);
+        modal.animate([
+          { transform: `translate(${dx}px, ${dy}px) scale(0.08)`, opacity: 0.35, filter: 'blur(4px)' },
+          { transform: 'translate(0, 0) scale(1.03)', opacity: 1, filter: 'blur(0px)', offset: 0.76 },
+          { transform: 'translate(0, 0) scale(1)', opacity: 1, filter: 'blur(0px)' }
+        ], { duration: 460, easing: 'cubic-bezier(0.18, 1.15, 0.32, 1)' });
+      }
+    }
   }
+
   function interceptar(continuar) {
     if (!root.isConnected || !cambios().length) return false;
-    if (!ocupado) opcionesDialogo('Hay cambios sin guardar',[
-      ['Guardar cambios',async () => {await guardar(cambios()); if (!cambios().length) continuar();}],
-      ['Continuar sin guardar',() => {borradores.delete(claveBorrador()); marcas = {...originales}; pintar(); continuar();}]
+    if (!ocupado) opcionesDialogo('Hay cambios sin guardar', [
+      ['Guardar cambios', async () => { await guardar(cambios()); if (!cambios().length) continuar(); }, 'P'],
+      ['Continuar sin guardar', () => { borradores.delete(claveBorrador()); marcas = { ...originales }; pintar(); continuar(); }]
     ]);
     return true;
   }
   window.interceptarSalidaAsistencia = interceptar;
-  const protegido = accion => {if (!interceptar(accion)) accion();};
+  const protegido = accion => { if (!interceptar(accion)) accion(); };
+
   function cambiarFecha(valor) {
-    if (valor !== fecha.value) protegido(() => {fecha.value = valor; cargar();});
+    if (valor && valor !== fecha.value) protegido(() => { fecha.value = valor; cargar(); });
   }
+
   const calendario = el('.calendario');
   let seleccionFecha, mes;
   function pintarCalendario() {
     const y = mes.getFullYear(), m = mes.getMonth();
-    calendario.querySelector('strong').textContent = mes.toLocaleDateString('es-BO',{month:'long',year:'numeric'});
-    const dias = calendario.querySelector('.dias'); dias.replaceChildren();
-    for (const nombre of ['L','M','Mi','J','V','S','D']) {
-      const s = document.createElement('strong'); s.textContent = nombre; dias.append(s);
+    calendario.querySelector('strong').textContent = mes.toLocaleDateString('es-BO', { month: 'long', year: 'numeric' });
+    const dias = calendario.querySelector('.dias');
+    dias.replaceChildren();
+    for (const nombre of ['L', 'M', 'Mi', 'J', 'V', 'S', 'D']) {
+      const s = document.createElement('strong');
+      s.textContent = nombre;
+      dias.append(s);
     }
-    for (let i=0;i<(mes.getDay()+6)%7;i++) dias.append(document.createElement('span'));
-    for (let n=1;n<=new Date(y,m+1,0).getDate();n++) {
-      const valor = [y,String(m+1).padStart(2,'0'),String(n).padStart(2,'0')].join('-');
-      const b = document.createElement('button'); b.textContent = n;
-      b.setAttribute('aria-pressed',valor===seleccionFecha);
-      if (valor===fechaHoy) {const hoy = document.createElement('small'); hoy.textContent='HOY'; b.append(hoy);}
-      b.onclick = () => {seleccionFecha=valor; pintarCalendario();}; dias.append(b);
+    for (let i = 0; i < (mes.getDay() + 6) % 7; i++) dias.append(document.createElement('span'));
+    for (let n = 1; n <= new Date(y, m + 1, 0).getDate(); n++) {
+      const valor = [y, String(m + 1).padStart(2, '0'), String(n).padStart(2, '0')].join('-');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = n;
+      b.setAttribute('aria-pressed', String(valor === seleccionFecha));
+      if (historial[valor]) b.classList.add('has-data');
+      if (valor === fechaHoy) {
+        b.classList.add('is-hoy');
+        const hoyEl = document.createElement('small');
+        hoyEl.textContent = 'HOY';
+        b.append(hoyEl);
+      }
+      b.onclick = () => { seleccionFecha = valor; pintarCalendario(); };
+      dias.append(b);
     }
   }
+
   function abrirCalendario() {
     if (fecha.disabled) return;
-    if (window.abrirCalendarioAcademico) {
-      window.abrirCalendarioAcademico(fecha.value, 'Calendario de asistencia', valor => {
-        if (root.isConnected && !fecha.disabled) cambiarFecha(valor);
-      });
+    seleccionFecha = fecha.value;
+    mes = new Date(seleccionFecha.slice(0, 7) + '-01T12:00:00');
+    pintarCalendario();
+    calendario.showModal();
+    // Propuesta 3 — Agua Densa + Caústica Sutil (optimizada a 60fps con disparo instantáneo en pointerdown)
+  const CONFIG_AGUA = {
+    velocidad: 4.5,
+    anchoOnda: 58,
+    amplitudMax: 27,
+    distanciaMax: 185,
+    tipoPerfil: 'viscoso',
+    duracionHundimiento: 340
+  };
+  const filtroAgua = document.getElementById('filtro-inmersion-c2');
+  const feMapaAgua = document.getElementById('fe-mapa-normal');
+  const feDespAgua = document.getElementById('fe-desplazamiento');
+  const canvasAgua = document.createElement('canvas');
+  const ctxAgua = canvasAgua.getContext('2d', { willReadFrequently: true });
+  const ESCALA_AGUA = 0.28;
+  let ondaAgua = null;
+  let superficieAgua = root;
+
+  function sdRoundedBox(px, py, cx, cy, hw, hh, r) {
+    const rx = px - cx, ry = py - cy;
+    const qx = Math.abs(rx) - (hw - r), qy = Math.abs(ry) - (hh - r);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+    const len = Math.hypot(ox, oy);
+    const dist = len + Math.min(Math.max(qx, qy), 0) - r;
+    let nx = 0, ny = 0;
+    if (len > 0.0001) { nx = (Math.sign(rx) * ox) / len; ny = (Math.sign(ry) * oy) / len; }
+    else if (qx > qy) { nx = Math.sign(rx) || 1; } else { ny = Math.sign(ry) || 1; }
+    return { dist, nx, ny };
+  }
+
+  function animarAgua() {
+    if (!ondaAgua || !superficieAgua || !superficieAgua.isConnected) {
+      ondaAgua = null;
+      if (feDespAgua) feDespAgua.setAttribute('scale', '0');
+      if (superficieAgua) superficieAgua.style.filter = 'none';
       return;
     }
-    seleccionFecha = fecha.value; mes = new Date(seleccionFecha.slice(0,7)+'-01T12:00:00');
-    pintarCalendario(); calendario.showModal();
+    ondaAgua.dist += CONFIG_AGUA.velocidad;
+    const prog = Math.min(1, ondaAgua.dist / CONFIG_AGUA.distanciaMax);
+    const amp = CONFIG_AGUA.amplitudMax * Math.min(1, ondaAgua.dist / 14) * Math.pow(1 - prog, 1.65);
+
+    const wM = canvasAgua.width, hM = canvasAgua.height;
+    const img = ctxAgua.createImageData(wM, hM);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) { d[i] = 128; d[i + 1] = 128; d[i + 2] = 128; d[i + 3] = 255; }
+
+    const cx = ondaAgua.cx * ESCALA_AGUA, cy = ondaAgua.cy * ESCALA_AGUA;
+    const hw = ondaAgua.hw * ESCALA_AGUA, hh = ondaAgua.hh * ESCALA_AGUA;
+    const rad = Math.min(ondaAgua.rad * ESCALA_AGUA, hw, hh);
+    const dCresta = ondaAgua.dist * ESCALA_AGUA, sigma = (CONFIG_AGUA.anchoOnda * 0.36) * ESCALA_AGUA;
+    const corte = sigma * 3.1;
+
+    const minX = Math.max(0, Math.floor(cx - hw - dCresta - corte - 2));
+    const maxX = Math.min(wM - 1, Math.ceil(cx + hw + dCresta + corte + 2));
+    const minY = Math.max(0, Math.floor(cy - hh - dCresta - corte - 2));
+    const maxY = Math.min(hM - 1, Math.ceil(cy + hh + dCresta + corte + 2));
+
+    for (let py = minY; py <= maxY; py++) {
+      for (let px = minX; px <= maxX; px++) {
+        const { dist, nx, ny } = sdRoundedBox(px, py, cx, cy, hw, hh, rad);
+        if (dist > -2 && Math.abs(dist - dCresta) <= corte) {
+          const masc = dist >= 3 ? 1 : (dist + 2) / 5;
+          const u = (dist - dCresta) / sigma;
+          const g = Math.exp(-0.5 * u * u);
+          const perf = CONFIG_AGUA.tipoPerfil === 'laminar'
+            ? (-u * 1.15 + 0.35 * (1 - u * u)) * g
+            : -u * 1.35 * g;
+          const idx = (py * wM + px) * 4;
+          d[idx] = Math.max(0, Math.min(255, Math.round(128 + nx * perf * masc * 127)));
+          d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + ny * perf * masc * 127)));
+        }
+      }
+    }
+
+    ctxAgua.putImageData(img, 0, 0);
+    feMapaAgua.setAttribute('href', canvasAgua.toDataURL('image/png'));
+    feDespAgua.setAttribute('scale', amp.toFixed(2));
+    if (amp > 0.05) superficieAgua.style.filter = 'url(#filtro-inmersion-c2)';
+
+    if (prog < 1 && amp > 0.12) requestAnimationFrame(animarAgua);
+    else { ondaAgua = null; feDespAgua.setAttribute('scale', '0'); superficieAgua.style.filter = 'none'; }
   }
+
+  function dispararAgua(btn) {
+    if (!btn || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
+    if (superficieAgua) superficieAgua.style.filter = 'none';
+    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar') ? document.getElementById('docente-panel') : root) || root;
+
+    btn.classList.remove('sumergido');
+    void btn.offsetWidth;
+    btn.classList.add('sumergido');
+    setTimeout(() => btn.classList.remove('sumergido'), CONFIG_AGUA.duracionHundimiento);
+
+    const w = Math.max(1, superficieAgua.offsetWidth), h = Math.max(1, superficieAgua.offsetHeight);
+    filtroAgua.setAttribute('width', w); filtroAgua.setAttribute('height', h);
+    feMapaAgua.setAttribute('width', w); feMapaAgua.setAttribute('height', h);
+    canvasAgua.width = Math.max(1, Math.floor(w * ESCALA_AGUA));
+    canvasAgua.height = Math.max(1, Math.floor(h * ESCALA_AGUA));
+
+    const rSup = superficieAgua.getBoundingClientRect();
+    const rBtn = btn.getBoundingClientRect();
+    ondaAgua = {
+      cx: (rBtn.left - rSup.left) + rBtn.width * 0.5,
+      cy: (rBtn.top - rSup.top) + rBtn.height * 0.5,
+      hw: rBtn.width * 0.5, hh: rBtn.height * 0.5,
+      rad: parseFloat(getComputedStyle(btn).borderTopLeftRadius) || 16,
+      dist: 0
+    };
+    requestAnimationFrame(animarAgua);
+  }
+
+  document.addEventListener('pointerdown', ev => {
+    if (!root.isConnected) return;
+    const btn = ev.target?.closest?.('.btn-liquido');
+    if (btn && !btn.disabled) dispararAgua(btn);
+  }, { capture: true, passive: true });
+
+  if (!reduceMotion() && window.gsap) {
+      window.gsap.fromTo(calendario, { opacity: 0, scale: 0.94, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: 'back.out(1.4)', clearProps: 'transform,opacity' });
+    }
+  }
+
   el('.fecha-larga').onclick = abrirCalendario;
-  calendario.querySelector('header button').onclick = () => calendario.close();
-  calendario.querySelectorAll('nav button').forEach((b,i) => b.onclick = () => {mes.setMonth(mes.getMonth()+(i?1:-1)); pintarCalendario();});
-  calendario.querySelector('.aceptar').onclick = () => {calendario.close(); cambiarFecha(seleccionFecha);};
-  function vigilar(selector,accion) {
+  el('.as-prev-day').onclick = () => { if (!ocupado && fecha.value) cambiarFecha(desplazarIso(fecha.value, -1)); };
+  el('.as-next-day').onclick = () => { if (!ocupado && fecha.value) cambiarFecha(desplazarIso(fecha.value, 1)); };
+  el('.as-today-jump').onclick = () => { if (!ocupado) cambiarFecha(fechaHoy); };
+  calendario.querySelector('.as-cal-close').onclick = () => calendario.close();
+  calendario.querySelectorAll('.as-cal-nav').forEach((b, i) => b.onclick = () => { mes.setMonth(mes.getMonth() + (i ? 1 : -1)); pintarCalendario(); });
+  calendario.querySelector('.as-cal-hoy').onclick = () => {
+    seleccionFecha = fechaHoy;
+    mes = new Date(fechaHoy.slice(0, 7) + '-01T12:00:00');
+    pintarCalendario();
+  };
+  calendario.querySelector('.aceptar').onclick = () => { calendario.close(); cambiarFecha(seleccionFecha); };
+
+  function vigilar(selector, accion) {
     selector.onchange = () => {
       const nuevo = selector.value;
       if (contexto && cambios().length) {
         selector.value = selector === nivel ? contexto.nivel : selector === paralelo ? contexto.paralelo :
-          cursos.findIndex(a => a.areaKey===contexto.areaKey && a.nivel===contexto.nivel && a.moduloCodigo===contexto.modulo);
+          cursos.findIndex(a => a.areaKey === contexto.areaKey && a.nivel === contexto.nivel && a.moduloCodigo === contexto.modulo);
       }
-      protegido(() => {selector.value=nuevo; accion();});
+      protegido(() => { selector.value = nuevo; accion(); });
     };
   }
+
   let exportando = false;
   async function imprimir(todos, descargar = false) {
     if (exportando) return;
     exportando = true;
-    el('small').textContent = descargar ? 'Preparando PDF…' : 'Preparando impresión…';
+    el('.as-status-row small').textContent = descargar ? 'Preparando PDF…' : 'Preparando impresión…';
     const frame = document.createElement('iframe');
     frame.title = 'Documento de asistencia';
     frame.style.cssText = 'position:fixed;left:-15000px;top:0;width:261.4mm;height:199.9mm;border:0;pointer-events:none';
     document.body.append(frame);
     const w = frame.contentWindow;
-    const actual = cursos[modulo.value], curso = {...contexto};
-    const lista = todos ? cursos.filter(a => a.areaKey===actual.areaKey && a.nivel===actual.nivel) : [actual];
-    const roster = alumnos.slice(), diasActuales = {...historial};
-    if (Object.keys(marcas).length || historial[curso.fecha]) diasActuales[curso.fecha] = {...marcas};
+    const actual = cursos[modulo.value], curso = { ...contexto };
+    const lista = todos ? cursos.filter(a => a.areaKey === actual.areaKey && a.nivel === actual.nivel) : [actual];
+    const roster = alumnos.slice(), diasActuales = { ...historial };
+    if (Object.keys(marcas).length || historial[curso.fecha]) diasActuales[curso.fecha] = { ...marcas };
     const medidor = document.createElement('canvas').getContext('2d');
     medidor.font = 'bold 8pt Arial';
     const anchoNombrePx = (() => {
@@ -503,110 +1717,234 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const anchoRestanteMm = ANCHO_HOJA_MM - ANCHO_NUM_MM - anchoNombreMm;
     const capacidad = Math.max(10, Math.floor(anchoRestanteMm / 5.5) - 5);
     const estilosDoc = `@page{size:letter landscape;margin:8mm 9mm}*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}:host,body{font:9pt Arial;color:black;margin:0}section{display:flow-root;width:261.4mm;background:white}section+section{break-before:page;page-break-before:always}table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;margin-top:4pt;font-size:8pt}td,th{border:0.6pt solid #acc3b2;border-radius:3pt;padding:1.4pt 2pt;text-align:center;overflow:hidden}th:nth-child(2),td:nth-child(2){text-align:left;overflow-wrap:break-word;padding:1.4pt 3pt}thead{display:table-header-group}th{background:#f1f7f2}th.mes{text-transform:capitalize;color:black;white-space:nowrap}.firmas{display:flex;justify-content:space-around;break-inside:avoid;padding-top:15mm}.firmas span{width:32%;border-top:1px solid #335640;text-align:center;padding-top:3pt;font-weight:bold}th.semana,th.semana .rotar-wrap,th.semana span{background:#17603a;color:white!important}tr:nth-child(even) td{background:#e4f1e7;font-weight:bold}tr{break-inside:avoid}section .calif-print-header *{color:#334155!important}section .calif-print-header h1{color:#063b17!important}section .calif-print-header div:nth-child(2)>div:first-of-type{color:#0c5825!important}section .calif-print-meta-grid{color:#000000!important}section .calif-print-meta-grid strong{color:#063b17!important;font-weight:700!important}.dia-vertical{padding:2pt 0;vertical-align:middle}.resumen-vertical{padding:2pt 0;vertical-align:middle}.rotar-wrap{display:flex;align-items:center;justify-content:center;width:100%;height:50pt;margin:0 auto;overflow:visible}.resumen-vertical .rotar-wrap{height:72pt}.rotar-wrap span{display:inline-block;white-space:nowrap;transform:rotate(-90deg);transform-origin:center center;line-height:12pt;font-size:7.5pt}.calif-print-signatures{display:flex;justify-content:space-around;break-inside:avoid;text-align:center;margin-top:1mm}.calif-print-signature-box{width:38%}.calif-print-sello{height:16mm!important;max-height:20mm!important}.calif-print-nombre{width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid;padding-top:1pt;font-weight:bold;font-size:7pt;line-height:1}.calif-print-cargo,.calif-print-detalle{font-size:6.2pt;line-height:1;margin:0;padding:0;color:#475569}.calif-print-cargo{font-weight:bold}`;
-    w.document.write('<!doctype html><meta charset="utf-8"><title>Registro de asistencia</title><style>'+estilosDoc+'</style><body>Preparando registro…</body>');
+    w.document.write('<!doctype html><meta charset="utf-8"><title>Registro de asistencia</title><style>' + estilosDoc + '</style><body>Preparando registro…</body>');
     w.document.close();
     try {
       const informes = w.document.createDocumentFragment();
-      const resumenTitulos = [...estados.map(e=>e[1]),'Días trabajados'];
+      const resumenTitulos = [...estados.map(e => e[2]), 'Días trabajados'];
       for (const a of lista) {
-        const dias = a===actual ? diasActuales : historialLocal({...curso,modulo:a.moduloCodigo}) || (await enviarGoogleSheet({action:'obtener-asistencia',...curso,modulo:a.moduloCodigo,historial:true})).historial;
+        const dias = a === actual ? diasActuales : historialLocal({ ...curso, modulo: a.moduloCodigo }) || (await enviarGoogleSheet({ action: 'obtener-asistencia', ...curso, modulo: a.moduloCodigo, historial: true })).historial;
         const fechas = Object.keys(dias).sort();
-        for (let inicio=0;inicio<Math.max(1,fechas.length);inicio+=capacidad) {
-          const bloque = fechas.slice(inicio,inicio+capacidad);
+        for (let inicio = 0; inicio < Math.max(1, fechas.length); inicio += capacidad) {
+          const bloque = fechas.slice(inicio, inicio + capacidad);
           const totalColsRestantes = Math.max(1, bloque.length) + 5;
           const anchoColMm = +(anchoRestanteMm / totalColsRestantes).toFixed(3);
           const anchoColPx = anchoColMm * 96 / 25.4;
           const mesesGrupos = [];
-          const diasMeta = fechasRegistro(fechas,inicio,inicio+capacidad);
+          const diasMeta = fechasRegistro(fechas, inicio, inicio + capacidad);
           for (const d of diasMeta) {
             const ult = mesesGrupos[mesesGrupos.length - 1];
-            if (!ult || ult.mes !== d.mes) mesesGrupos.push({mes:d.mes, nombreCorto:d.nombreMes, nombreCompleto:d.nombreMesLargo, span:1});
+            if (!ult || ult.mes !== d.mes) mesesGrupos.push({ mes: d.mes, nombreCorto: d.nombreMes, nombreCompleto: d.nombreMesLargo, span: 1 });
             else ult.span++;
           }
 
-          const filasPorPagina = Math.max(1,roster.length);
-          for (let desde=0;desde<Math.max(1,roster.length);desde+=filasPorPagina) {
-          const pagina = w.document.createElement('section');
-          pagina.innerHTML = cabeceraRegistro({...a,modulo:a.moduloNombre,gestion,semestre,paralelo:curso.paralelo},'REGISTRO DE ASISTENCIA','ASISTENCIA POR MÓDULO —').replace(/FECHA DE EMISI[ÓO]N:/gi,'FECHA:');
-          const tabla = w.document.createElement('table'), head = tabla.createTHead();
-          const colgroup = w.document.createElement('colgroup');
-          const c1 = w.document.createElement('col'); c1.style.width = ANCHO_NUM_MM+'mm';
-          const c2 = w.document.createElement('col'); c2.style.width = anchoNombreMm+'mm';
-          colgroup.append(c1, c2);
-          for (let k=0; k<bloque.length+5; k++) {
-            const ck = w.document.createElement('col'); ck.style.width = anchoColMm+'mm';
-            colgroup.append(ck);
-          }
-          tabla.append(colgroup);
-          const meses = head.insertRow(), numeros = head.insertRow(), diasSemana = head.insertRow();
-          function titulo(fila,texto,clase='',alto=1) {
-            const celda = w.document.createElement('th');
-            celda.textContent = texto; celda.className = clase; celda.rowSpan = alto;
-            fila.append(celda); return celda;
-          }
-          function crearRotado(celda, texto) {
-            const wrap = w.document.createElement('div'); wrap.className = 'rotar-wrap';
-            const span = w.document.createElement('span'); span.textContent = texto;
-            wrap.append(span); celda.append(wrap);
-          }
-          titulo(meses,'N.º','',3); titulo(meses,'Apellidos y nombres','',3);
-          for (const g of mesesGrupos) {
-            const cabeCompleto = medidor.measureText(g.nombreCompleto).width <= (g.span * anchoColPx - 8);
-            const encabezadoMes = titulo(meses, cabeCompleto ? g.nombreCompleto : g.nombreCorto, 'mes');
-            encabezadoMes.colSpan = g.span;
-          }
-          diasMeta.forEach(({numero,nombreDia,primera}) => {
-            titulo(numeros,numero);
-            const diaCelda = titulo(diasSemana,'','dia-vertical'+(primera?' semana':''));
-            crearRotado(diaCelda, nombreDia);
-          });
-          resumenTitulos.forEach(v=>{
-            const celda=titulo(meses,'','dia-vertical resumen-vertical',3);
-            crearRotado(celda, v);
-          });
-          const body=tabla.createTBody();
-          roster.slice(desde,desde+filasPorPagina).forEach((est,i) => {
-            const fila=body.insertRow(), totales=estados.map(([v])=>fechas.filter(d=>dias[d][est.id]===v).length);
-            const celdasValores = [...bloque.map(d=>dias[d][est.id]||''),...totales,totales[0]+totales[1]];
-            [desde+i+1,est.nombre,...celdasValores].forEach(v=>fila.insertCell().textContent=v);
-          });
-          pagina.append(tabla);
-          if (inicio+bloque.length >= fechas.length && desde+filasPorPagina >= roster.length) {
-            pagina.insertAdjacentHTML('beforeend',firmasRegistro(a));
-          }
-          informes.append(pagina);
+          const filasPorPagina = Math.max(1, roster.length);
+          for (let desde = 0; desde < Math.max(1, roster.length); desde += filasPorPagina) {
+            const pagina = w.document.createElement('section');
+            pagina.innerHTML = cabeceraRegistro({ ...a, modulo: a.moduloNombre, gestion, semestre, paralelo: curso.paralelo }, 'REGISTRO DE ASISTENCIA', 'ASISTENCIA POR MÓDULO —').replace(/FECHA DE EMISI[ÓO]N:/gi, 'FECHA:');
+            const tabla = w.document.createElement('table'), head = tabla.createTHead();
+            const colgroup = w.document.createElement('colgroup');
+            const c1 = w.document.createElement('col'); c1.style.width = ANCHO_NUM_MM + 'mm';
+            const c2 = w.document.createElement('col'); c2.style.width = anchoNombreMm + 'mm';
+            colgroup.append(c1, c2);
+            for (let k = 0; k < bloque.length + 5; k++) {
+              const ck = w.document.createElement('col'); ck.style.width = anchoColMm + 'mm';
+              colgroup.append(ck);
+            }
+            tabla.append(colgroup);
+            const meses = head.insertRow(), numeros = head.insertRow(), diasSemana = head.insertRow();
+            function titulo(fila, texto, clase = '', alto = 1) {
+              const celda = w.document.createElement('th');
+              celda.textContent = texto; celda.className = clase; celda.rowSpan = alto;
+              fila.append(celda); return celda;
+            }
+            function crearRotado(celda, texto) {
+              const wrap = w.document.createElement('div'); wrap.className = 'rotar-wrap';
+              const span = w.document.createElement('span'); span.textContent = texto;
+              wrap.append(span); celda.append(wrap);
+            }
+            titulo(meses, 'N.º', '', 3); titulo(meses, 'Apellidos y nombres', '', 3);
+            for (const g of mesesGrupos) {
+              const cabeCompleto = medidor.measureText(g.nombreCompleto).width <= (g.span * anchoColPx - 8);
+              const encabezadoMes = titulo(meses, cabeCompleto ? g.nombreCompleto : g.nombreCorto, 'mes');
+              encabezadoMes.colSpan = g.span;
+            }
+            diasMeta.forEach(({ numero, nombreDia, primera }) => {
+              titulo(numeros, numero);
+              const diaCelda = titulo(diasSemana, '', 'dia-vertical' + (primera ? ' semana' : ''));
+              crearRotado(diaCelda, nombreDia);
+            });
+            resumenTitulos.forEach(v => {
+              const celda = titulo(meses, '', 'dia-vertical resumen-vertical', 3);
+              crearRotado(celda, v);
+            });
+            const body = tabla.createTBody();
+            roster.slice(desde, desde + filasPorPagina).forEach((est, i) => {
+              const fila = body.insertRow(), totales = estados.map(([v]) => fechas.filter(d => dias[d][est.id] === v).length);
+              const celdasValores = [...bloque.map(d => dias[d][est.id] || ''), ...totales, totales[0] + totales[1]];
+              [desde + i + 1, est.nombre, ...celdasValores].forEach(v => fila.insertCell().textContent = v);
+            });
+            pagina.append(tabla);
+            if (inicio + bloque.length >= fechas.length && desde + filasPorPagina >= roster.length) {
+              pagina.insertAdjacentHTML('beforeend', firmasRegistro(a));
+            }
+            informes.append(pagina);
           }
         }
       }
       w.document.body.replaceChildren(informes);
       if (descargar) {
-        const hojas=await prepararHojasAsistencia(w.document);
+        const hojas = await prepararHojasAsistencia(w.document);
         const pdf = await crearPdfAsistencia(hojas);
         const url = URL.createObjectURL(pdf.output('blob'));
         const enlace = document.createElement('a');
-        enlace.href=url; enlace.download=['Asistencia',curso.nivel,todos?'Todos los módulos':actual.moduloNombre,curso.paralelo,gestion].join(' - ').replace(/[^\p{L}\p{N} ._-]/gu,'')+'.pdf';
+        enlace.href = url;
+        enlace.download = ['Asistencia', curso.nivel, todos ? 'Todos los módulos' : actual.moduloNombre, curso.paralelo, gestion].join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
         document.body.append(enlace); enlace.click(); enlace.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),60000);
-        frame.remove(); el('small').textContent='Descarga de PDF iniciada.';
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        frame.remove();
+        el('.as-status-row small').textContent = 'Descarga de PDF iniciada.';
       } else {
         await window.paginarHojasAsistencia(w.document);
         w.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), { once: true });
         setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
         w.focus();
         w.print();
-        el('small').textContent = '';
+        el('.as-status-row small').textContent = '';
       }
-    } catch (error) {frame.remove(); el('small').textContent='No se pudo preparar el registro. '+(error.message || 'Vuelve a intentar.');}
-    finally {exportando=false;}
+    } catch (error) {
+      frame.remove();
+      el('.as-status-row small').textContent = 'No se pudo preparar el registro. ' + (error.message || 'Vuelve a intentar.');
+    } finally {
+      exportando = false;
+    }
   }
-  el('.pdf').onclick = () => opcionesDialogo('Guardar PDF',[
-    ['Guardar PDF de este módulo',()=>imprimir(false,true)],['Guardar PDF de todos los módulos',()=>imprimir(true,true)]
-  ]);
-  el('.actual').onclick = () => opcionesDialogo('Imprimir Asistencia',[
-    ['Imprimir este módulo',()=>imprimir(false)],['Imprimir todos los módulos',()=>imprimir(true)]
-  ]);
-  el('.todas').onclick = () => imprimir(true);
-  root.querySelectorAll('.guardar').forEach(b => b.onclick = () => guardar(cambios()));
+
+  // Controles de búsqueda, vista, densidad y acciones
+  const searchInput = el('.as-search-input');
+  const searchClear = el('.as-search-clear');
+  searchInput.oninput = () => {
+    filtroBusqueda = searchInput.value.trim();
+    searchClear.hidden = !filtroBusqueda;
+    aplicarFiltrosDOM();
+  };
+  searchClear.onclick = () => {
+    searchInput.value = '';
+    filtroBusqueda = '';
+    searchClear.hidden = true;
+    aplicarFiltrosDOM();
+    searchInput.focus();
+  };
+
+  root.querySelectorAll('[data-set-vista]').forEach(btn => {
+    btn.onclick = () => {
+      vistaDesktop = btn.dataset.setVista;
+      localStorage.setItem('cea_asis_vista', vistaDesktop);
+      root.dataset.vista = vistaDesktop;
+      root.querySelectorAll('[data-set-vista]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    };
+  });
+
+  const densityBtn = el('.as-density-btn');
+  densityBtn.onclick = () => {
+    densidad = densidad === 'compacta' ? 'comoda' : 'compacta';
+    localStorage.setItem('cea_asis_densidad', densidad);
+    root.dataset.densidad = densidad;
+    densityBtn.setAttribute('aria-pressed', String(densidad === 'compacta'));
+    densityBtn.querySelector('span').textContent = densidad === 'compacta' ? 'Compacta' : 'Cómoda';
+  };
+
+  el('.as-discard-btn').onclick = () => {
+    if (ocupado || !cambios().length) return;
+    borradores.delete(claveBorrador());
+    marcas = { ...originales };
+    pintar();
+  };
+
+  // Atajos de teclado en escritorio (P/A/F/L y flechas)
+  root.addEventListener('keydown', e => {
+    if (ocupado || !alumnos.length) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    const key = e.key.toUpperCase();
+    const mapKey = { P: 'P', '1': 'P', A: 'A', '2': 'A', F: 'F', '3': 'F', L: 'L', '4': 'L' };
+    if (mapKey[key] && seleccionado) {
+      e.preventDefault();
+      const visibles = alumnos.filter(coincideFiltros);
+      const idx = visibles.findIndex(a => a.id === seleccionado);
+      marcar([{ id: seleccionado, estado: mapKey[key] }]);
+      if (idx >= 0 && idx + 1 < visibles.length) {
+        seleccionado = visibles[idx + 1].id;
+        const par = filas.get(seleccionado);
+        root.querySelector('.matriz tbody .elegida')?.classList.remove('elegida');
+        par?.escritorio?.classList.add('elegida');
+      }
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const visibles = alumnos.filter(coincideFiltros);
+      if (!visibles.length) return;
+      e.preventDefault();
+      const idx = visibles.findIndex(a => a.id === seleccionado);
+      const nextIdx = e.key === 'ArrowDown'
+        ? Math.min(visibles.length - 1, idx + 1)
+        : Math.max(0, (idx < 0 ? 0 : idx - 1));
+      seleccionado = visibles[nextIdx].id;
+      root.querySelector('.matriz tbody .elegida')?.classList.remove('elegida');
+      filas.get(seleccionado)?.escritorio?.classList.add('elegida');
+    }
+  });
+
+  const abrirPdf = ev => opcionesDialogo('Guardar PDF', [
+    ['Guardar PDF de este módulo', () => imprimir(false, true)],
+    ['Guardar PDF de todos los módulos', () => imprimir(true, true)]
+  ], ev?.currentTarget);
+  const abrirImprimir = ev => opcionesDialogo('Imprimir Asistencia', [
+    ['Imprimir este módulo', () => imprimir(false)],
+    ['Imprimir todos los módulos', () => imprimir(true)]
+  ], ev?.currentTarget);
+  const abrirImprimirMovil = ev => opcionesDialogo('Imprimir o Exportar PDF', [
+    ['Imprimir este módulo', () => imprimir(false)],
+    ['Imprimir todos los módulos', () => imprimir(true)],
+    ['Guardar PDF de este módulo', () => imprimir(false, true)],
+    ['Guardar PDF de todos los módulos', () => imprimir(true, true)]
+  ], ev?.currentTarget);
+
+  const mobStatsBtn = el('.as-mob-stats');
+  const mobSearchBtn = el('.as-mob-search');
+  if (mobStatsBtn) {
+    mobStatsBtn.onclick = () => {
+      const open = root.classList.toggle('as-show-stats');
+      mobStatsBtn.setAttribute('aria-expanded', String(open));
+    };
+  }
+  if (mobSearchBtn) {
+    mobSearchBtn.onclick = () => {
+      const open = root.classList.toggle('as-show-search');
+      mobSearchBtn.setAttribute('aria-expanded', String(open));
+      if (open) setTimeout(() => searchInput.focus(), 60);
+    };
+  }
+
+  el('.pdf').onclick = abrirPdf;
+  el('.as-btn-print-trigger').onclick = abrirImprimir;
+  el('.mob-print').onclick = abrirImprimirMovil;
+  root.querySelectorAll('.guardar').forEach(b => b.onclick = ev => guardar(cambios(), ev.currentTarget));
+
+  const moverTablaOFecha = dir => {
+    const mEl = el('.matriz');
+    const maxScroll = Math.max(0, mEl.scrollWidth - mEl.clientWidth);
+    if (maxScroll > 4) {
+      const enInicio = dir < 0 && mEl.scrollLeft <= 2;
+      const enFin = dir > 0 && mEl.scrollLeft >= maxScroll - 2;
+      if (!enInicio && !enFin) {
+        mEl.scrollBy({ left: dir * 240, behavior: 'smooth' });
+        return;
+      }
+    }
+    if (!ocupado && fecha.value) cambiarFecha(desplazarIso(fecha.value, dir));
+  };
+  el('.as-hscroll-left').onclick = () => moverTablaOFecha(-1);
+  el('.as-hscroll-right').onclick = () => moverTablaOFecha(1);
+
   function sincronizarSelectsTopbarAsis() {
     window.refrescarTopbarCalif?.();
     const topbar = document.getElementById('docente-stage-topbar');
@@ -631,10 +1969,133 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       tMod.onchange = () => { modulo.value = tMod.value; modulo.dispatchEvent(new Event('change')); };
     }
   }
+
   vigilar(nivel, () => { elegirNivel(); sincronizarSelectsTopbarAsis(); });
   vigilar(modulo, () => { opciones(); sincronizarSelectsTopbarAsis(); });
   vigilar(paralelo, () => { cargar(); sincronizarSelectsTopbarAsis(); });
+
   elegirNivel();
-  setTimeout(sincronizarSelectsTopbarAsis, 0);
+  setTimeout(() => { sincronizarSelectsTopbarAsis(); actualizarControles(); }, 0);
+
+  // Propuesta 3 — Agua Densa + Caústica Sutil (optimizada a 60fps con disparo instantáneo en pointerdown)
+  const CONFIG_AGUA = {
+    velocidad: 4.5,
+    anchoOnda: 58,
+    amplitudMax: 27,
+    distanciaMax: 185,
+    tipoPerfil: 'viscoso',
+    duracionHundimiento: 340
+  };
+  const filtroAgua = document.getElementById('filtro-inmersion-c2');
+  const feMapaAgua = document.getElementById('fe-mapa-normal');
+  const feDespAgua = document.getElementById('fe-desplazamiento');
+  const canvasAgua = document.createElement('canvas');
+  const ctxAgua = canvasAgua.getContext('2d', { willReadFrequently: true });
+  const ESCALA_AGUA = 0.28;
+  let ondaAgua = null;
+  let superficieAgua = root;
+
+  function sdRoundedBox(px, py, cx, cy, hw, hh, r) {
+    const rx = px - cx, ry = py - cy;
+    const qx = Math.abs(rx) - (hw - r), qy = Math.abs(ry) - (hh - r);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+    const len = Math.hypot(ox, oy);
+    const dist = len + Math.min(Math.max(qx, qy), 0) - r;
+    let nx = 0, ny = 0;
+    if (len > 0.0001) { nx = (Math.sign(rx) * ox) / len; ny = (Math.sign(ry) * oy) / len; }
+    else if (qx > qy) { nx = Math.sign(rx) || 1; } else { ny = Math.sign(ry) || 1; }
+    return { dist, nx, ny };
+  }
+
+  function animarAgua() {
+    if (!ondaAgua || !superficieAgua || !superficieAgua.isConnected) {
+      ondaAgua = null;
+      if (feDespAgua) feDespAgua.setAttribute('scale', '0');
+      if (superficieAgua) superficieAgua.style.filter = 'none';
+      return;
+    }
+    ondaAgua.dist += CONFIG_AGUA.velocidad;
+    const prog = Math.min(1, ondaAgua.dist / CONFIG_AGUA.distanciaMax);
+    const amp = CONFIG_AGUA.amplitudMax * Math.min(1, ondaAgua.dist / 14) * Math.pow(1 - prog, 1.65);
+
+    const wM = canvasAgua.width, hM = canvasAgua.height;
+    const img = ctxAgua.createImageData(wM, hM);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) { d[i] = 128; d[i + 1] = 128; d[i + 2] = 128; d[i + 3] = 255; }
+
+    const cx = ondaAgua.cx * ESCALA_AGUA, cy = ondaAgua.cy * ESCALA_AGUA;
+    const hw = ondaAgua.hw * ESCALA_AGUA, hh = ondaAgua.hh * ESCALA_AGUA;
+    const rad = Math.min(ondaAgua.rad * ESCALA_AGUA, hw, hh);
+    const dCresta = ondaAgua.dist * ESCALA_AGUA, sigma = (CONFIG_AGUA.anchoOnda * 0.36) * ESCALA_AGUA;
+    const corte = sigma * 3.1;
+
+    const minX = Math.max(0, Math.floor(cx - hw - dCresta - corte - 2));
+    const maxX = Math.min(wM - 1, Math.ceil(cx + hw + dCresta + corte + 2));
+    const minY = Math.max(0, Math.floor(cy - hh - dCresta - corte - 2));
+    const maxY = Math.min(hM - 1, Math.ceil(cy + hh + dCresta + corte + 2));
+
+    for (let py = minY; py <= maxY; py++) {
+      for (let px = minX; px <= maxX; px++) {
+        const { dist, nx, ny } = sdRoundedBox(px, py, cx, cy, hw, hh, rad);
+        if (dist > -2 && Math.abs(dist - dCresta) <= corte) {
+          const masc = dist >= 3 ? 1 : (dist + 2) / 5;
+          const u = (dist - dCresta) / sigma;
+          const g = Math.exp(-0.5 * u * u);
+          const perf = CONFIG_AGUA.tipoPerfil === 'laminar'
+            ? (-u * 1.15 + 0.35 * (1 - u * u)) * g
+            : -u * 1.35 * g;
+          const idx = (py * wM + px) * 4;
+          d[idx] = Math.max(0, Math.min(255, Math.round(128 + nx * perf * masc * 127)));
+          d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + ny * perf * masc * 127)));
+        }
+      }
+    }
+
+    ctxAgua.putImageData(img, 0, 0);
+    feMapaAgua.setAttribute('href', canvasAgua.toDataURL('image/png'));
+    feDespAgua.setAttribute('scale', amp.toFixed(2));
+    if (amp > 0.05) superficieAgua.style.filter = 'url(#filtro-inmersion-c2)';
+
+    if (prog < 1 && amp > 0.12) requestAnimationFrame(animarAgua);
+    else { ondaAgua = null; feDespAgua.setAttribute('scale', '0'); superficieAgua.style.filter = 'none'; }
+  }
+
+  function dispararAgua(btn) {
+    if (!btn || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
+    if (superficieAgua) superficieAgua.style.filter = 'none';
+    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar') ? document.getElementById('docente-panel') : root) || root;
+
+    btn.classList.remove('sumergido');
+    void btn.offsetWidth;
+    btn.classList.add('sumergido');
+    setTimeout(() => btn.classList.remove('sumergido'), CONFIG_AGUA.duracionHundimiento);
+
+    const w = Math.max(1, superficieAgua.offsetWidth), h = Math.max(1, superficieAgua.offsetHeight);
+    filtroAgua.setAttribute('width', w); filtroAgua.setAttribute('height', h);
+    feMapaAgua.setAttribute('width', w); feMapaAgua.setAttribute('height', h);
+    canvasAgua.width = Math.max(1, Math.floor(w * ESCALA_AGUA));
+    canvasAgua.height = Math.max(1, Math.floor(h * ESCALA_AGUA));
+
+    const rSup = superficieAgua.getBoundingClientRect();
+    const rBtn = btn.getBoundingClientRect();
+    ondaAgua = {
+      cx: (rBtn.left - rSup.left) + rBtn.width * 0.5,
+      cy: (rBtn.top - rSup.top) + rBtn.height * 0.5,
+      hw: rBtn.width * 0.5, hh: rBtn.height * 0.5,
+      rad: parseFloat(getComputedStyle(btn).borderTopLeftRadius) || 16,
+      dist: 0
+    };
+    requestAnimationFrame(animarAgua);
+  }
+
+  document.addEventListener('pointerdown', ev => {
+    if (!root.isConnected) return;
+    const btn = ev.target?.closest?.('.btn-liquido');
+    if (btn && !btn.disabled) dispararAgua(btn);
+  }, { capture: true, passive: true });
+
+  if (!reduceMotion() && window.gsap) {
+    window.gsap.fromTo(root, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out', clearProps: 'transform,opacity' });
+  }
 };
 })();

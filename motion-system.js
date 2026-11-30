@@ -206,15 +206,43 @@
   }
 
   function animarVistaPanel(contenedor) {
-    if (!contenedor || !window.gsap) return;
+    if (!contenedor) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const target = contenedor.firstElementChild || contenedor;
-    window.gsap.fromTo(
-      target,
-      { y: 10, opacity: 0.88 },
-      { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform,opacity' }
-    );
+    if (window.gsap) {
+      window.gsap.fromTo(
+        target,
+        { y: 8, opacity: 0.9 },
+        { y: 0, opacity: 1, duration: 0.22, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform,opacity' }
+      );
+    }
   }
+
+  // Protección anti-doble clic en Imprimir / Descargar PDF sin bloquear la UI
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target?.closest?.('.btn-topbar-imprimir, .btn-topbar-pdf, .horario-imprimir');
+    if (!btn || btn.disabled) return;
+    if (btn.dataset.printing === 'true') {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      return;
+    }
+    btn.dataset.printing = 'true';
+    btn.setAttribute('aria-busy', 'true');
+    clearTimeout(btn._ceaPrintTimer);
+    btn._ceaPrintTimer = setTimeout(() => {
+      delete btn.dataset.printing;
+      btn.removeAttribute('aria-busy');
+    }, 750);
+  }, true);
+
+  window.addEventListener('afterprint', () => {
+    document.querySelectorAll('[data-printing="true"]').forEach((btn) => {
+      clearTimeout(btn._ceaPrintTimer);
+      delete btn.dataset.printing;
+      btn.removeAttribute('aria-busy');
+    });
+  });
 
   function destruir() {
     clearTimeout(refreshTimer);
