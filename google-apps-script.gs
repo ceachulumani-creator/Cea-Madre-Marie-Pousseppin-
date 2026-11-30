@@ -2449,8 +2449,12 @@ function procesarSolicitudCEA(e, auth) {
         const cabReg = sheetReg.getRange(1, 1, 1, Math.max(19, sheetReg.getLastColumn())).getValues()[0];
         let colNum = cabReg.indexOf('ModuloNumero') + 1;
         let colCod = cabReg.indexOf('ModuloCodigoFijo') + 1;
-        if (!colNum) { colNum = cabReg.length + 1; sheetReg.getRange(1, colNum).setValue('ModuloNumero'); cabReg.push('ModuloNumero'); }
-        if (!colCod) { colCod = cabReg.length + 1; sheetReg.getRange(1, colCod).setValue('ModuloCodigoFijo'); cabReg.push('ModuloCodigoFijo'); }
+        if (!colNum) { colNum = cabReg.length + 1; cabReg.push('ModuloNumero'); }
+        if (!colCod) { colCod = cabReg.length + 1; cabReg.push('ModuloCodigoFijo'); }
+        const maxCol = Math.max(colNum, colCod);
+        if (sheetReg.getMaxColumns() < maxCol) sheetReg.insertColumnsAfter(sheetReg.getMaxColumns(), maxCol - sheetReg.getMaxColumns());
+        sheetReg.getRange(1, colNum).setValue('ModuloNumero');
+        sheetReg.getRange(1, colCod).setValue('ModuloCodigoFijo');
         sheetReg.getRange(filaRegEnc, colNum).setValue(Number(reg.moduloNumero));
         sheetReg.getRange(filaRegEnc, colCod).setValue(String(reg.moduloCodigo || moduloReg.split(':')[0]));
       }
@@ -4037,7 +4041,7 @@ function doPost(e) {
       : ['guardar-subida-estudiante', 'guardar-lote-subida-estudiantes'].includes(data.action) ? ['Control_Subida_Estudiantes']
       : ['guardar-estado-boletin', 'guardar-estados-boletin'].includes(data.action) ? ['Control_Subida_Centralizadores']
       : data.action === 'actualizar-matriculas' ? ['Matriculas_Oficiales', 'Papelera_Matriculas', 'Calificaciones_Registros', 'Calificaciones_Detalle']
-      : CEA_COLECCIONES[data.action] ? [CEA_COLECCIONES[data.action]]
+      : CEA_COLECCIONES[data.action] ? [CEA_COLECCIONES[data.action] === 'ParalelosCEA' ? 'Director_y_Textos' : CEA_COLECCIONES[data.action]]
       : data.action === 'guardar-asistencia' ? [] : null;
     if(criteriosPreparados?.eliminados?.length&&hojasDeGuardado)hojasDeGuardado.push('Papelera_Matriculas');
     if (!readOnly && data.action !== 'visita' && (!Array.isArray(hojasDeGuardado) || hojasDeGuardado.length > 0)) {
