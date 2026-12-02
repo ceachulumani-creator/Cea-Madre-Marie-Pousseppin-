@@ -5757,32 +5757,50 @@ dialog[open]{position:fixed;inset:0;margin:auto!important}
 
 @media screen {
   .cen-digital-table-wrap.cen-centralizador-table-wrap {
-    display: flex;
-    justify-content: center;
+    display: block;
     overflow-x: auto;
   }
   .cen-digital-table.cen-centralizador-table {
-    width: auto !important;
+    width: max-content !important;
     min-width: 0 !important;
-    max-width: 100%;
+    max-width: none !important;
     margin: 0 auto !important;
     table-layout: auto !important;
   }
   .cen-digital-table.cen-centralizador-table th.col-sticky-name,
   .cen-digital-table.cen-centralizador-table td.col-sticky-name {
     white-space: nowrap !important;
-    width: 1% !important;
+    width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
   }
   .calif-eval-table tbody tr:nth-child(even) td.calif-cell-total.numeral-reprobado,
   .cen-digital-table tbody tr:nth-child(even) td.cen-celda-reprobada {
-    box-shadow: inset 0 0 0 2px #ff2d2d !important;
-    border-color: #ff2d2d !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 77, 77, 0.75) !important;
+    border-color: rgba(255, 77, 77, 0.75) !important;
   }
   .calif-eval-table tbody tr:nth-child(odd) td.calif-cell-total.numeral-reprobado,
   .cen-digital-table tbody tr:nth-child(odd) td.cen-celda-reprobada {
-    box-shadow: inset 0 0 0 1px rgba(255, 77, 77, 0.75) !important;
-    border-color: rgba(255, 77, 77, 0.75) !important;
+    box-shadow: inset 0 0 0 0.65px rgba(255, 77, 77, 0.5) !important;
+    border-color: rgba(255, 77, 77, 0.45) !important;
+  }
+  .calif-progreso-guardado[data-estado="confirmado"] {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #15803d, #16a34a) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.45), 0 0 10px rgba(34, 197, 94, 0.28);
+  }
+  .calif-progreso-guardado[data-estado="confirmado"] progress {
+    accent-color: #ffffff;
+  }
+  .calif-progreso-guardado[data-estado="error"] {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #b91c1c, #dc2626) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45), 0 0 10px rgba(239, 68, 68, 0.28);
+  }
+  .calif-progreso-guardado:is([data-estado="confirmado"], [data-estado="error"]) span {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   }
 }

@@ -1442,12 +1442,12 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   color: var(--as-soft);
 }
 .asis .matriz tbody tr:nth-child(even) td.as-td-pct.is-reprobado-pct {
-  box-shadow: inset 0 0 0 2px #ff2d2d !important;
-  border-color: #ff2d2d !important;
-}
-.asis .matriz tbody tr:nth-child(odd) td.as-td-pct.is-reprobado-pct {
   box-shadow: inset 0 0 0 1px rgba(255, 77, 77, 0.75) !important;
   border-color: rgba(255, 77, 77, 0.75) !important;
+}
+.asis .matriz tbody tr:nth-child(odd) td.as-td-pct.is-reprobado-pct {
+  box-shadow: inset 0 0 0 0.65px rgba(255, 77, 77, 0.5) !important;
+  border-color: rgba(255, 77, 77, 0.45) !important;
 }
 
 /* ── 8. VISTA LISTA RÁPIDA (DESKTOP + MÓVIL) ── */
