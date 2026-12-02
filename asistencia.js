@@ -781,9 +781,12 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         }
         const diasTrab = Number(celdas[inicio].textContent) + Number(celdas[inicio + 1].textContent);
         celdas[inicio + 4].textContent = diasTrab;
-        const totalDias = Math.max(1, Object.keys({ ...historial, [fecha.value]: marcas }).length);
+        const cantFechas = Object.keys({ ...historial, [fecha.value]: marcas }).length;
+        const totalDias = Math.max(1, cantFechas);
         const totNums = [0, 1, 2, 3].map(k => Number(celdas[inicio + k].textContent) || 0);
-        celdas[inicio + 5].textContent = calcularPorcentajeAsis(totNums, totalDias) + '%';
+        const pctVal = calcularPorcentajeAsis(totNums, totalDias);
+        celdas[inicio + 5].textContent = pctVal + '%';
+        celdas[inicio + 5].classList.toggle('is-reprobado-pct', cantFechas > 0 && pctVal < 51);
       }
     }
     if (botonOrigen) animarBoton(botonOrigen, ev, lote[0]?.estado || '');
@@ -1823,12 +1826,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
       const totales = estados.map(([letra]) => fechasAll.filter(d => (dias[d] && dias[d][a.id]) === letra).length);
       const diasTrab = totales[0] + totales[1];
-      const pct = calcularPorcentajeAsis(totales, fechasAll.length) + '%';
+      const pctNum = calcularPorcentajeAsis(totales, fechasAll.length);
+      const pct = pctNum + '%';
       [...totales, diasTrab, pct].forEach((val, idx) => {
         const td = fila.insertCell();
         td.textContent = val;
         if (idx === 5) {
-          td.className = 'as-td-pct';
+          td.className = 'as-td-pct' + (fechasAll.length > 0 && pctNum < 51 ? ' is-reprobado-pct' : '');
           td.title = 'Mantén presionado 5 s para editar porcentaje';
           vincularHold(td, 5000, () => abrirEditorPorcentaje(a, fechasAll));
         }

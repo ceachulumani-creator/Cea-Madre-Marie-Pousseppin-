@@ -5864,7 +5864,7 @@
           </td>
         `}
 
-        <td class="calif-cell-total ${isReprobado ? 'total-reprobado' : ''}" id="cell-total-${i}">
+        <td class="calif-cell-total ${isReprobado ? 'total-reprobado' : ''} ${tieneNotaIngresadaCalif(d, esTecnica) && Number(d.notaFinal) < 51 ? 'numeral-reprobado' : ''}" id="cell-total-${i}">
           ${mostrarNotaCalif(d.notaFinal)}
         </td>
 
@@ -5922,8 +5922,10 @@
       const obsCell = rowEl?.querySelector(`#cell-obs-${idx}`);
 
       if (totalCell) {
-        totalCell.textContent = tieneNotaIngresadaCalif(_detallesActivos[idx], tipo === 'tecnica') ? _detallesActivos[idx].notaFinal : '-';
+        const tieneNotaTotal = tieneNotaIngresadaCalif(_detallesActivos[idx], tipo === 'tecnica');
+        totalCell.textContent = tieneNotaTotal ? _detallesActivos[idx].notaFinal : '-';
         totalCell.classList.toggle('total-reprobado', _detallesActivos[idx].observacion === 'POSTERGADO');
+        totalCell.classList.toggle('numeral-reprobado', tieneNotaTotal && Number(_detallesActivos[idx].notaFinal) < 51);
       }
 
       if (obsCell) obsCell.innerHTML = controlObservacionCalif(_detallesActivos[idx], idx, true);
@@ -11250,7 +11252,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
             <thead>
               <tr>
                 <th style="padding:6px 6px;text-align:center;width:40px;vertical-align:middle" class="col-sticky-num th-main-cat">N°</th>
-                <th style="padding:6px 10px;text-align:left;min-width:180px;vertical-align:middle" class="col-sticky-name th-main-cat">APELLIDOS Y NOMBRES</th>
+                <th style="padding:6px 10px;text-align:left;vertical-align:middle" class="col-sticky-name th-main-cat">APELLIDOS Y NOMBRES</th>
                 ${datos.modulos.map((m, idx) => `
                   <th class="th-dimension" style="padding:6px 8px;text-align:center;min-width:120px;max-width:180px;vertical-align:middle" title="${escapeHTML(m.nombre)}">
                     <span style="display:block;font-size:0.70rem;font-weight:800;letter-spacing:0.4px;color:#bfdbfe;text-transform:uppercase;margin-bottom:2px;text-align:center">Módulo ${m.numero || (idx + 1)}</span>
@@ -11280,10 +11282,11 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
                     <td style="padding:6px 10px;font-weight:700;color:#f1f5f9" class="col-sticky-name">${escapeHTML(est.nombreCompleto)}</td>
                     ${datos.modulos.map((m, mIdx) => {
                       const notaVal = (est.notas && est.notas[mIdx] !== null && est.notas[mIdx] !== undefined) ? est.notas[mIdx] : '';
+                      const celdaModReprobada = notaVal !== '' && Number(notaVal) < 51 ? 'cen-celda-reprobada' : '';
                       const puedeEditarFila = !esDocente || window._docenteCentralizadorModoEdicion;
                       if (!puedeEditarFila) {
                         return `
-                          <td style="padding:6px 4px;text-align:center">
+                          <td class="${celdaModReprobada}" style="padding:6px 4px;text-align:center">
                             <span class="cen-digital-nota-badge" id="cen-badge-${i}-${mIdx}" style="display:inline-block;min-width:38px;padding:3px 6px;border-radius:8px;font-weight:800;font-size:0.85rem;background:#081229;border:1px solid #3558a3;color:${notaVal !== '' && notaVal >= 51 ? '#4ade80' : (notaVal === '' ? '#94a3b8' : '#fca5a5')}">
                               ${notaVal === '' ? '-' : notaVal}
                             </span>
@@ -11291,12 +11294,12 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
                         `;
                       }
                       return `
-                        <td style="padding:4px;text-align:center">
+                        <td class="${celdaModReprobada}" style="padding:4px;text-align:center">
                           <input type="number" min="0" max="100" inputmode="numeric" enterkeyhint="next" class="cen-digital-nota-input" id="cen-input-${i}-${mIdx}" value="${notaVal}" placeholder="-" style="width:58px;padding:4px 6px;text-align:center;font-weight:800;border:1.5px solid #38bdf8;border-radius:8px;background:#081229;color:#ffffff" oninput="window.alEditarNotaDesdeCentralizador('${escapeHTML(cKey)}', '${escapeHTML(nNom)}', '${escapeHTML(g)}', '${escapeHTML(s)}', '${escapeHTML(p)}', ${i}, ${mIdx}, this.value, '${escapeHTML(estKey)}', true)">
                         </td>
                       `;
                     }).join('')}
-                    <td id="cen-prom-${i}" style="padding:6px;text-align:center;font-weight:800;color:#4ade80;background:rgba(22,163,74,0.14)">
+                    <td id="cen-prom-${i}" class="${est.promedio !== '' && est.promedio != null && Number(est.promedio) < 51 ? 'cen-celda-reprobada' : ''}" style="padding:6px;text-align:center;font-weight:800;color:#4ade80;background:rgba(22,163,74,0.14)">
                       ${controlPromedioBoletin(est, i)}
                     </td>
                     <td id="cen-est-${i}" data-estado-boletin-fila="${i}" data-estado-boletin-vista="${puedeEditarEstado ? 'centralizador' : ''}" style="padding:6px;text-align:center">
@@ -11381,9 +11384,14 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     datos.estudiantes[estIndex].promedio = nuevoProm;
 
     // Actualizar celdas en el DOM
+    const celdaModReprobada = nuevoValor !== '' && val < 51;
+    for (const id of ['cen-input-' + estIndex + '-' + mIdx, 'rev-input-' + estIndex + '-' + mIdx, 'cen-badge-' + estIndex + '-' + mIdx]) {
+      document.getElementById(id)?.closest('td')?.classList.toggle('cen-celda-reprobada', celdaModReprobada);
+    }
     for (const prefijo of ['cen', 'rev']) {
       const celda = document.getElementById(prefijo + '-prom-' + estIndex);
       if (celda) {
+        celda.classList.toggle('cen-celda-reprobada', nuevoProm !== null && nuevoProm < 51);
         const valor = celda.querySelector('[data-valor-promedio]');
         if (valor) valor.textContent = nuevoProm ?? '-';
         const input = celda.querySelector('[data-promedio-boletin]');
@@ -11503,7 +11511,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   function redistribuirDimensionesAleatorio(det, total, tipo) {
     const nota = Math.max(0, Math.min(100, Math.round(Number(total) || 0)));
     const tecnica = tipo !== 'humanistica';
-    const campos = tecnica ? ['saber', 'proceso', 'producto', 'ser', 'decidir'] : ['saber', 'hacer', 'ser', 'decidir'];
+    const campos = tecnica ? ['saber', 'proceso', 'producto', 'ser', 'decidir'] : ['hacer', 'saber', 'ser', 'decidir'];
     const maximos = tecnica ? [30, 20, 20, 10, 10] : [40, 30, 10, 10];
     const hetero = Math.round(nota * 0.9);
     const valores = maximos.map(maximo => Math.floor(maximo * hetero / 90));

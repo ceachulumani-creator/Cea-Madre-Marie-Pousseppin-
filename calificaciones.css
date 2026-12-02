@@ -5754,3 +5754,35 @@ dialog[open]{position:fixed;inset:0;margin:auto!important}
 :is(#docente-panel, #admin-panel, #docente-main-stage, #admin-main-stage, #docente-stage-content, #admin-stage-body, .docente-desktop-layout, .admin-desktop-layout):has(.calif-afiliacion-container) {
   overflow: visible !important;
 }
+
+@media screen {
+  .cen-digital-table-wrap.cen-centralizador-table-wrap {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .cen-digital-table.cen-centralizador-table {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    margin: 0 auto !important;
+    table-layout: auto !important;
+  }
+  .cen-digital-table.cen-centralizador-table th.col-sticky-name,
+  .cen-digital-table.cen-centralizador-table td.col-sticky-name {
+    white-space: nowrap !important;
+    width: 1% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  .calif-eval-table tbody tr:nth-child(even) td.calif-cell-total.numeral-reprobado,
+  .cen-digital-table tbody tr:nth-child(even) td.cen-celda-reprobada {
+    box-shadow: inset 0 0 0 2px #ff2d2d !important;
+    border-color: #ff2d2d !important;
+  }
+  .calif-eval-table tbody tr:nth-child(odd) td.calif-cell-total.numeral-reprobado,
+  .cen-digital-table tbody tr:nth-child(odd) td.cen-celda-reprobada {
+    box-shadow: inset 0 0 0 1px rgba(255, 77, 77, 0.75) !important;
+    border-color: rgba(255, 77, 77, 0.75) !important;
+  }
+}
