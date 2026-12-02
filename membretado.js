@@ -1050,6 +1050,7 @@
       document.body.appendChild(a); a.click();
       setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
     } finally {
+      window.limpiarCeaPrintFx?.();
       if (btn) { btn.disabled = false; btn.textContent = txtOrig; }
     }
   }
@@ -1068,6 +1069,7 @@
       document.body.appendChild(a); a.click();
       setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
     } finally {
+      window.limpiarCeaPrintFx?.();
       if (btn) { btn.disabled = false; btn.textContent = txtOrig; }
     }
   }
@@ -1261,6 +1263,7 @@
       document.body.appendChild(a); a.click();
       setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
     } finally {
+      window.limpiarCeaPrintFx?.();
       if (btn) { btn.disabled = false; btn.textContent = txtOrig; }
     }
   }
@@ -1285,22 +1288,21 @@
     if (!_host) return;
     _host.innerHTML = `
       <div class="memb-wrap">
+        <template class="calif-acciones-superiores">
+          <div class="calif-topbar-selects"></div>
+          <div class="calif-estado-planilla"></div>
+          <button type="button" class="btn-calif" data-topbar-extra onclick="window.__membAccion?.('png')" style="min-height:38px;height:38px;padding:0 16px;border-radius:9999px;font-weight:800;font-size:0.80rem;background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid #7dd3fc;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 3px 10px rgba(2,132,199,0.28)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Descargar PNG</span>
+          </button>
+          <button type="button" class="btn-calif" data-topbar-extra onclick="window.__membAccion?.('docx')" style="min-height:38px;height:38px;padding:0 16px;border-radius:9999px;font-weight:800;font-size:0.80rem;background:linear-gradient(135deg,#4f46e5,#3730a3);color:#ffffff;border:1px solid #a5b4fc;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 3px 10px rgba(79,70,229,0.28)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <span>Descargar Word</span>
+          </button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="window.__membAccion?.('pdf')">PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="window.__membAccion?.('print')">Imprimir</button>
+        </template>
         <div class="memb-toolbar">
-          <div class="memb-top-row">
-            <div>
-              <h2 class="memb-title">
-                <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-                Membretado Institucional — CEA «Madre Marie Poussepín»
-              </h2>
-              <p class="memb-sub">Hoja membretada oficial en Tamaño Carta u Oficio con curvas, trazos geométricos y colores institucionales.</p>
-            </div>
-            <div class="memb-actions">
-              <button type="button" class="memb-btn memb-btn-print" id="memb-btn-print">Imprimir</button>
-              <button type="button" class="memb-btn memb-btn-pdf" id="memb-btn-pdf">PDF</button>
-              <button type="button" class="memb-btn memb-btn-png" id="memb-btn-png">Descargar PNG</button>
-              <button type="button" class="memb-btn memb-btn-docx" id="memb-btn-docx">Descargar Word</button>
-            </div>
-          </div>
 
           <div class="memb-controls-row">
             <div class="memb-design-group">
@@ -1359,14 +1361,12 @@
     if (ln) ln.onchange = () => { _state.lineasGuia = ln.checked; renderUI(); };
     const gs = _host.querySelector('#memb-sel-guide-style');
     if (gs) gs.onchange = () => { _state.estiloGuia = gs.value; renderUI(); };
-    const bp = _host.querySelector('#memb-btn-print');
-    if (bp) bp.onclick = imprimirMembretado;
-    const bpdf = _host.querySelector('#memb-btn-pdf');
-    if (bpdf) bpdf.onclick = descargarPDFMembretado;
-    const bpng = _host.querySelector('#memb-btn-png');
-    if (bpng) bpng.onclick = descargarPNGMembretado;
-    const bdocx = _host.querySelector('#memb-btn-docx');
-    if (bdocx) bdocx.onclick = descargarWordMembretado;
+    window.__membAccion = tipo => {
+      if (tipo === 'print') imprimirMembretado();
+      else if (tipo === 'pdf') descargarPDFMembretado();
+      else if (tipo === 'png') descargarPNGMembretado();
+      else if (tipo === 'docx') descargarWordMembretado();
+    };
 
     requestAnimationFrame(ajustarEscalaMovil);
   }

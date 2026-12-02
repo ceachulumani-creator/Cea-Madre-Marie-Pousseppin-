@@ -855,7 +855,7 @@ async function cargarDatosGoogleSheets(forzar = false, {silencioso = false, acce
       const peticion = {action: 'obtener-datos-privados', token: session.token};
       try {
         if (copiaLocal || !navigator.onLine) throw new TypeError('Usar copia local');
-        result = await ceaPersistencia.request(peticion, 25000);
+        result = await ceaPersistencia.request(peticion, 65000);
         if (getSessionToken()===session.token && revisionLocal===_ultimaEdicionLocalTimestamp) {
           await window.panelLocal.guardarCopia(session,result.data).catch(console.warn);
           await window.panelLocal.superponer(session,result.data).catch(console.warn);
@@ -19543,11 +19543,9 @@ function ejecutarImpresionReporteOrganizado(areaFiltro = 'todas', incluirDashboa
 
         <!-- FIRMA DEL DIRECTOR -->
         <div class="report-firma-unica" style="margin-top:16px;display:flex;justify-content:center;page-break-inside:avoid">
-          <div class="report-firma-box" style="width:300px;text-align:center;border-top:1.8px solid #0f4a1e;padding-top:3px;line-height:1.15">
-            ${window.ceaFirmaDocente?.imagen(null, 'director') || ''}<strong style="display:block;font-size:8.2pt;color:#0f4a1e;font-weight:800;margin:0;line-height:1.2">${escapeHTML(directorNom)}</strong>
-            <span style="display:block;font-size:7pt;color:#334155;font-weight:700;margin:1px 0 0 0;line-height:1.15">Director(a) Institucional</span>
-            <span class="institucion-sub" style="display:block;font-size:6.4pt;color:#64748b;margin:0;line-height:1.15">CEA "Madre Marie Poussepin" — Chulumani</span>
-          </div>
+          ${typeof window.bloqueFirmaOficialCEA === 'function'
+            ? window.bloqueFirmaOficialCEA(directorNom, 'DIRECTOR', 'CEA Madre Marie Poussepin — Chulumani', window.ceaFirmaDocente?.imagen(null, 'director', {ampliada:true}) || '')
+            : `<div class="calif-print-signature-box" style="width:42%;text-align:center"><div class="calif-print-sello" style="height:20mm;display:flex;align-items:flex-end;justify-content:center">${window.ceaFirmaDocente?.imagen(null, 'director', {ampliada:true}) || ''}</div><div class="calif-print-nombre" style="width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:2pt 0 0;font-size:8pt;font-weight:700;line-height:1.02;color:#111">${escapeHTML(directorNom)}</div><div class="calif-print-cargo" style="font-size:7.2pt;font-weight:700;line-height:1.02;color:#475569">DIRECTOR</div><div class="calif-print-detalle" style="font-size:7.2pt;line-height:1.02;color:#475569">CEA MADRE MARIE POUSSEPIN — CHULUMANI</div></div>`}
         </div>
       </div>
     `;
@@ -19608,15 +19606,9 @@ function ejecutarImpresionReporteOrganizado(areaFiltro = 'todas', incluirDashboa
 
         <!-- CASILLA DE FIRMA OFICIAL ÚNICA: EXCLUSIVAMENTE DIRECTOR(A) INSTITUCIONAL -->
         <div class="report-firma-unica" style="margin-top:${firmaMarginTop};padding-top:20px;display:flex;justify-content:center;page-break-inside:avoid;--firma-margin-top:${firmaMarginTop}">
-          <div class="report-firma-box" style="width:340px;text-align:center;border-top:none !important">
-            <!-- Espacio amplio reservado para sello de goma y firma manual del Director -->
-            <div style="height:65px">${window.ceaFirmaDocente?.imagen(null, 'director') || ''}</div>
-            <div style="border-top:1.8px solid #0f4a1e;padding-top:4px;line-height:1.15">
-              <strong style="display:block;font-size:8.8pt;color:#0f4a1e;font-weight:800;margin:0;line-height:1.2">${escapeHTML(directorNom)}</strong>
-              <span style="display:block;font-size:7.4pt;color:#334155;font-weight:700;margin:1px 0 0 0;line-height:1.15">Director(a) Institucional</span>
-              <span class="institucion-sub" style="display:block;font-size:6.8pt;color:#64748b;margin:0;line-height:1.15">CEA "Madre Marie Poussepin" — Chulumani</span>
-            </div>
-          </div>
+          ${typeof window.bloqueFirmaOficialCEA === 'function'
+            ? window.bloqueFirmaOficialCEA(directorNom, 'DIRECTOR', 'CEA Madre Marie Poussepin — Chulumani', window.ceaFirmaDocente?.imagen(null, 'director', {ampliada:true}) || '')
+            : `<div class="calif-print-signature-box" style="width:42%;text-align:center"><div class="calif-print-sello" style="height:20mm;display:flex;align-items:flex-end;justify-content:center">${window.ceaFirmaDocente?.imagen(null, 'director', {ampliada:true}) || ''}</div><div class="calif-print-nombre" style="width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:2pt 0 0;font-size:8pt;font-weight:700;line-height:1.02;color:#111">${escapeHTML(directorNom)}</div><div class="calif-print-cargo" style="font-size:7.2pt;font-weight:700;line-height:1.02;color:#475569">DIRECTOR</div><div class="calif-print-detalle" style="font-size:7.2pt;line-height:1.02;color:#475569">CEA MADRE MARIE POUSSEPIN — CHULUMANI</div></div>`}
         </div>
       </div>
     `;
@@ -21005,6 +20997,7 @@ async function abrirPanelConSesion(session) {
     estadoAccesoInstitucional('Ingresa con una cuenta de ' + rolPanelInstalado + ' para abrir este panel.', true);
     return false;
   }
+  
   if (!activarVistaPanelInstitucional(session, true)) return false;
   let abiertoConCopiaLocal = false;
   try {
@@ -21042,7 +21035,7 @@ async function abrirPanelConSesion(session) {
       return true;
     } else {
       activarVistaPanelInstitucional(session, true);
-      estadoAccesoInstitucional('No se pudo completar el acceso. Vuelve a intentar.', true);
+      estadoAccesoInstitucional('No se pudo completar el acceso. ' + (error?.message || 'Vuelve a intentar.'), true);
       const acceso = document.getElementById('admin-login');
       acceso?.setAttribute('aria-busy', 'false');
       if (acceso) {
@@ -21091,7 +21084,7 @@ async function adminLogin(event) {
   estadoAccesoInstitucional('Iniciando sesión…');
   let token;
   try {
-    const acceso = await ceaPersistencia.request({action: 'login', user, pass, incluirDatos: true}, 25000);
+    const acceso = await ceaPersistencia.request({action: 'login', user, pass}, 25000);
     const role = acceso.role === 'admin' ? 'director' : acceso.role;
     if (!acceso.token || !['director', 'docente'].includes(role)) {
       throw new Error(acceso.message || 'No se pudo validar el acceso.');
@@ -26243,7 +26236,7 @@ const KARDEX_PDF_INLINE_STYLES = `
   }
   .kardex-d2-header {
     display: flex !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
     width: 100% !important;
     margin-bottom: 4px !important;
@@ -26625,6 +26618,9 @@ function mostrarModalAvisoDescargaPdfKardex(nombreArchivo, blob) {
     }
     _ultimoKardexPdfBlobUrl = URL.createObjectURL(blob);
   }
+  window.limpiarCeaPrintFx?.();
+  if (typeof mostrarToastLive === 'function') mostrarToastLive('PDF descargado: ' + (nombreArchivo || 'Kardex_Docente.pdf'));
+  return;
 
   let modal = document.getElementById('modal-aviso-kardex-pdf-descargado');
   if (!modal) {
@@ -26917,8 +26913,8 @@ async function guardarPDFUnKardex(docenteId, diseno = 1) {
     }
 
     const wMm = 175.9; // Ancho útil exacto entre márgenes laterales de 20mm (215.9 - 40 = 175.9 mm)
-    const yMmP1 = 2.5;  // PÁGINA 1: Empieza más arriba (2.5 mm del borde superior de la hoja)
-    const yMmP2 = 14.0; // PÁGINA 2: Margen superior óptimo (14 mm) asegurando espacio completo a firmas y fecha
+    const yMmP1 = Number(diseno) === 2 ? 10 : 2.5;
+    const yMmP2 = Number(diseno) === 2 ? 20 : 14;
 
     // PÁGINA 1: Altura natural proporcional exacta (NUNCA achatada ni deformada)
     const naturalHMm1 = (canvas1.height * wMm) / canvas1.width;
@@ -27161,8 +27157,8 @@ async function guardarPDFTodosLosKardex(filtradosSolamente = false, diseno = 1) 
     };
 
     const wMm = 175.9;
-    const yMmP1 = 2.5;  // PÁGINA 1: Empieza más arriba (2.5 mm del borde superior de la hoja)
-    const yMmP2 = 14.0; // PÁGINA 2: Margen superior óptimo (14 mm) asegurando espacio completo a firmas y fecha
+    const yMmP1 = Number(diseno) === 2 ? 10 : 2.5;
+    const yMmP2 = Number(diseno) === 2 ? 20 : 14;
     const maxHMmP1 = 279.4 - yMmP1 - 10.0; // 259.4 mm (asegura margen inferior de 1 cm)
     const maxHMmP2 = 279.4 - yMmP2 - 10.0;
 
@@ -27386,14 +27382,8 @@ async function ejecutarAccionDisenoKardex(diseno, elem) {
     elem.querySelector('[data-kardex-estado]').textContent = '…';
   }
 
-  // Mostrar el modal de progreso inmediatamente
-  ProgresoKardexPDF.iniciar(
-    kardexSelectorModo === 'pdf-lote' ? 'Generando Expediente de Kárdex en PDF' : 'Generando Kárdex Docente Oficial',
-    'Iniciando procesador de alta resolución...'
-  );
-
   cerrarModalSelectorDisenoKardex();
-
+  window.activarCeaPrintFx?.('pdf', kardexSelectorModo === 'pdf-lote', document.querySelector('#docente-stage-topbar .btn-topbar-pdf'));
   try {
     if (kardexSelectorModo === 'pdf') {
       await guardarPDFUnKardex(kardexSelectorTargetId, diseno);
@@ -27401,8 +27391,8 @@ async function ejecutarAccionDisenoKardex(diseno, elem) {
       await guardarPDFTodosLosKardex(true, diseno);
     }
   } finally {
+    window.limpiarCeaPrintFx?.();
     restablecerModalSelectorDisenoKardex();
-    ProgresoKardexPDF.cerrar();
   }
 }
 

@@ -32,23 +32,20 @@
     if (document.head) {
       document.head.appendChild(styleTag);
     }
-    // D2 empieza más arriba (3mm). D1 empieza a 8mm.
-    const supHoja1 = (diseno === 2 || diseno === '2') ? '3mm' : '8mm';
-    styleTag.innerHTML = `
+    const formatoDos = Number(diseno) === 2;
+    styleTag.textContent = formatoDos ? '' : `
       @page {
         size: letter portrait !important;
-        margin: 20mm 20mm 4mm 20mm !important;
+        margin: 20mm 20mm 4mm !important;
       }
-      @page :first {
-        margin-top: ${supHoja1} !important;
-      }
+      @page :first { margin-top: 8mm !important; }
       @page kardex_page1 {
         size: letter portrait !important;
-        margin: ${supHoja1} 20mm 4mm 20mm !important;
+        margin: 8mm 20mm 4mm !important;
       }
       @page kardex_page2 {
         size: letter portrait !important;
-        margin: 20mm 20mm 4mm 20mm !important;
+        margin: 20mm 20mm 4mm !important;
       }
     `;
     document.body.classList.add('print-orientation-portrait');
@@ -65,9 +62,41 @@
     }
   }
 
+  function imprimirKardexFormatoDos(contenido) {
+    document.querySelector('iframe.kardex-documento-impresion')?.remove();
+    const frame = document.createElement('iframe');
+    frame.className = 'kardex-documento-impresion';
+    frame.title = 'Kárdex docente · Formato 2';
+    frame.style.cssText = 'position:fixed;left:-12000px;top:0;width:666px;height:1000px;border:0';
+    const base = document.baseURI.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    frame.srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8">
+      <title>Kárdex docente</title><base href="${base}">
+      <link rel="stylesheet" href="print-kardex.css?v=2026.424">
+      <link rel="stylesheet" href="kardex-diseno2.css?v=2026.421">
+      <style>@page { size: letter portrait; margin: 0 20mm 4mm; }</style>
+      </head><body class="printing-kardex diseno-2"><div id="kardex-print-area">${contenido}</div></body></html>`;
+    frame.addEventListener('load', async () => {
+      const vista = frame.contentWindow;
+      await Promise.race([
+        Promise.all([...frame.contentDocument.images].map(imagen => imagen.decode().catch(() => {}))),
+        new Promise(resolve => setTimeout(resolve, 2000))
+      ]);
+      if (!frame.isConnected) return;
+      vista.addEventListener('afterprint', () => {
+        frame.remove();
+        window.limpiarCeaPrintFx?.();
+      }, {once:true});
+      vista.focus();
+      vista.print();
+    }, {once:true});
+    document.body.append(frame);
+    return frame;
+  }
+
   function prepararEImprimirKardex(docenteId, diseno = disenoActivo) {
     setKardexDisenoActivo(diseno);
-    aplicarOrientacionKardex(diseno);
+    diseno = getKardexDisenoActivo();
+    if (diseno !== 2) aplicarOrientacionKardex(diseno);
 
     const kardexMap = (typeof getKardexDocentesStorage === 'function')
       ? getKardexDocentesStorage()
@@ -91,6 +120,11 @@
     const page2 = document.getElementById('kardex-print-page-2');
 
     prepararContenidoSegunDiseno(data, page1, page2, diseno, docenteId);
+    if (diseno === 2) {
+      const contenido = printArea.innerHTML;
+      printArea.replaceChildren();
+      return imprimirKardexFormatoDos(contenido);
+    }
 
     printArea.style.display = 'block';
     document.body.classList.add('printing-kardex');
@@ -103,6 +137,7 @@
       if (printCleaned) return;
       printCleaned = true;
       document.body.classList.remove('printing-kardex', 'diseno-1', 'diseno-2');
+      document.getElementById('cea-dynamic-page-orientation')?.remove();
       if (printArea) {
         printArea.innerHTML = '';
         printArea.style.display = 'none';
@@ -119,7 +154,8 @@
 
   function prepararEImprimirTodosLosKardex(filtradosSolamente = false, diseno = disenoActivo) {
     setKardexDisenoActivo(diseno);
-    aplicarOrientacionKardex(diseno);
+    diseno = getKardexDisenoActivo();
+    if (diseno !== 2) aplicarOrientacionKardex(diseno);
 
     const kardexMap = (typeof getKardexDocentesStorage === 'function')
       ? getKardexDocentesStorage()
@@ -195,6 +231,7 @@
     page1.remove();
     page2.remove();
 
+    if (diseno === 2) return imprimirKardexFormatoDos(htmlBatch);
     printArea.innerHTML = htmlBatch;
     printArea.style.display = 'block';
 
@@ -208,6 +245,7 @@
       if (batchCleaned) return;
       batchCleaned = true;
       document.body.classList.remove('printing-kardex', 'diseno-1', 'diseno-2');
+      document.getElementById('cea-dynamic-page-orientation')?.remove();
       if (printArea) {
         printArea.innerHTML = '';
         printArea.style.display = 'none';

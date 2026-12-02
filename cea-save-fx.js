@@ -189,6 +189,25 @@
     launchProjectionModal(btn, btn?.getBoundingClientRect(), 'Cambios descartados', '', true);
   }
 
+  function pulsar(btn, color = '#38bdf8') {
+    const rect = btn?.getBoundingClientRect?.();
+    if (!rect || !rect.width) return;
+    const { stage } = ensureStage();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    playSonarPing(780, 1160);
+    for (let i = 0; i < 2; i++) {
+      const ring = document.createElement('div');
+      ring.className = 'cea-sonar-pulse-ring';
+      ring.style.left = `${cx}px`;
+      ring.style.top = `${cy}px`;
+      ring.style.borderColor = color;
+      ring.style.animationDelay = `${i * 0.14}s`;
+      stage.appendChild(ring);
+      setTimeout(() => ring.remove(), 950);
+    }
+  }
+
   function aviso(texto, icono = '↶') {
     document.querySelector('.cea-save-notice')?.remove();
     const nodo = document.createElement('div');
@@ -251,5 +270,5 @@
     accion.tareas.push(tarea.catch(() => null));
   }
 
-  window.ceaSaveFx = { startMorph, finishSuccess, cancelMorph, failed, aviso, descartar, seguirEscritura, close: closeProjectionModal };
+  window.ceaSaveFx = { startMorph, finishSuccess, cancelMorph, failed, aviso, descartar, pulsar, seguirEscritura, close: closeProjectionModal };
 })();

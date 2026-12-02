@@ -186,6 +186,7 @@ const NOMBRE_HOJA_CALCULO = "BD_OFICIAL_CEA_MADRE_MARIE_POUSSEPIN";
 const SPREADSHEET_ID_MANUAL = ""; // Opcional: ID de la hoja del sistema institucional si se desea fijar manualmente
 
 function obtenerSpreadsheetPrincipal() {
+  if (typeof libroSupabaseCEA !== 'undefined' && libroSupabaseCEA) return libroSupabaseCEA;
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('CEA_SPREADSHEET_ID') || SPREADSHEET_ID_MANUAL;
   if (id) return SpreadsheetApp.openById(id);
@@ -741,8 +742,28 @@ function leerDatosCEA(auth, precargarCriterios = false) {
     }
 
     // 21. Control de Subida de Centralizadores
+    const regsHumAntigua = new Set();
+    califRegistrosList.forEach(reg => {
+      if (reg.tipo === 'humanistica') {
+        const yaEs3040 = Array.isArray(reg.criterios) && reg.criterios.some(c => c.id === 'saber' && Number(c.max) === 30) && reg.criterios.some(c => c.id === 'hacer' && Number(c.max) === 40);
+        if (!yaEs3040) {
+          regsHumAntigua.add(reg.id);
+          reg.criterios = criteriosHumanisticaCEA();
+        }
+      }
+    });
     const tiposRegistro = new Map(califRegistrosList.map(registro => [registro.id, registro.tipo]));
-    califDetallesList.forEach(detalle => recalcularDetalleLeidoCEA(detalle, tiposRegistro.get(detalle.idRegistro) || 'tecnica'));
+    califDetallesList.forEach(detalle => {
+      if (regsHumAntigua.has(detalle.idRegistro)) {
+        if (detalle.saber !== '' && detalle.saber != null && Number.isFinite(Number(detalle.saber))) {
+          detalle.saber = Math.min(30, Math.max(0, Math.round(Number(detalle.saber) * 30 / 40)));
+        }
+        if (detalle.hacer !== '' && detalle.hacer != null && Number.isFinite(Number(detalle.hacer))) {
+          detalle.hacer = Math.min(40, Math.max(0, Math.round(Number(detalle.hacer) * 40 / 30)));
+        }
+      }
+      recalcularDetalleLeidoCEA(detalle, tiposRegistro.get(detalle.idRegistro) || 'tecnica');
+    });
 
     const controlSubidaCentralizadoresObj = {};
     const sheetSubCent = ss.getSheetByName("Control_Subida_Centralizadores");
@@ -2365,11 +2386,11 @@ function procesarSolicitudCEA(e, auth) {
 
       const esTecnicaBackend = (reg.tipo || "tecnica") === "tecnica";
       const maxSer = 10;
-      const maxSaber = esTecnicaBackend ? 30 : 40;
+      const maxSaber = 30;
       const maxDecidir = 10;
       const maxProceso = 20;
       const maxProducto = 20;
-      const maxHacer = esTecnicaBackend ? 40 : 30;
+      const maxHacer = 40;
       const maxAutoeval = 10;
 
       for (let i = 0; i < detalles.length; i++) {
@@ -2393,7 +2414,7 @@ function procesarSolicitudCEA(e, auth) {
             (!esTecnicaBackend && vHacer !== null && (isNaN(vHacer) || vHacer < 0 || vHacer > maxHacer))) {
           return responseJSON({
             status: "error",
-            message: "VALIDACIÓN RECHAZADA: Calificaciones fuera de rango para " + nomEst + ". Límites: SER (10), SABER (" + maxSaber + "), DECIDIR (10), AUTOEVALUACIÓN (10)" + (esTecnicaBackend ? ", PROCESO (20), PRODUCTO (20)." : ", HACER (35).")
+            message: "VALIDACIÓN RECHAZADA: Calificaciones fuera de rango para " + nomEst + ". Límites: SER (10), SABER (" + maxSaber + "), DECIDIR (10), AUTOEVALUACIÓN (10)" + (esTecnicaBackend ? ", PROCESO (20), PRODUCTO (20)." : ", HACER (40).")
           });
         }
       }
@@ -3642,6 +3663,9 @@ function filtrarDatosCEA(data, auth, precargarCriterios = false) {
 
 function doGet(e) {
   // Las consultas públicas nunca aceptan un token por URL.
+  if (typeof ejecutarConSupabaseCEA === 'function' && usarSupabaseCEA()) {
+    return ejecutarConSupabaseCEA(() => leerDatosCEA(null));
+  }
   return leerDatosCEA(null);
 }
 
@@ -3912,6 +3936,13 @@ function guardarEstadosBoletinCEA(ss, data, auth) {
 }
 
 function doPost(e) {
+  if (typeof ejecutarConSupabaseCEA === 'function' && usarSupabaseCEA()) {
+    return ejecutarConSupabaseCEA(() => ejecutarPostCEA(e));
+  }
+  return ejecutarPostCEA(e);
+}
+
+function ejecutarPostCEA(e) {
   let lock;
   let hojasDeGuardado = null;
   const esHojaDeGuardado = sheet => hojasDeGuardado
@@ -3981,7 +4012,9 @@ function doPost(e) {
     }
     // Reintentos con el mismo identificador no vuelven a insertar formularios.
     const operationId = String(data.requestId || '');
-    const cache = CacheService.getScriptCache();
+    const cache = typeof libroSupabaseCEA !== 'undefined' && libroSupabaseCEA
+      ? libroSupabaseCEA.cacheConfirmado()
+      : CacheService.getScriptCache();
     const cacheKey = 'op_' + hashCEA([auth && auth.u, data.action, operationId]);
     if (operationId && cache.get(cacheKey)) {
       const confirmado=JSON.parse(cache.get(cacheKey));
@@ -4502,7 +4535,7 @@ function mallaSistemasCEA(modulos, nivel) {
 }
 
 function criteriosHumanisticaCEA() {
-  return Object.entries({ser: 10, saber: 40, hacer: 30, decidir: 10, autoevaluacion: 10}).map(([id, max]) =>
+  return Object.entries({ser: 10, saber: 30, hacer: 40, decidir: 10, autoevaluacion: 10}).map(([id, max]) =>
     ({id, nombre: id.toUpperCase(), max, categoria: id === 'autoevaluacion' ? 'Autoevaluación' : 'Heteroevaluación'}));
 }
 
@@ -4519,7 +4552,7 @@ function resultadoAutomaticoModuloCEA(detalle, campos) {
 function recalcularDetalleLeidoCEA(detalle, tipo) {
   const tecnica = tipo === 'tecnica';
   const limites = tecnica ? {ser: 10, saber: 30, decidir: 10, proceso: 20, producto: 20, autoevaluacion: 10}
-    : {ser: 10, saber: 40, decidir: 10, hacer: 30, autoevaluacion: 10};
+    : {ser: 10, saber: 30, decidir: 10, hacer: 40, autoevaluacion: 10};
   for(const campo of Object.keys(limites))if(detalle[campo]!==''&&detalle[campo]!=null&&Number.isFinite(Number(detalle[campo])))detalle[campo]=Math.round(Number(detalle[campo]));
   if(detalle.notaFinal!==''&&detalle.notaFinal!=null&&Number.isFinite(Number(detalle.notaFinal)))detalle.notaFinal=Math.round(Number(detalle.notaFinal));
   const tieneDimensiones = Object.keys(limites).some(campo => detalle[campo] !== '' && detalle[campo] != null);
@@ -4647,7 +4680,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
 }
 
 function limitesCriteriosCEA(tipo) {
-  return tipo === 'tecnica' ? {ser:10,saber:30,decidir:10,proceso:20,producto:20,autoevaluacion:10} : {ser:10,saber:40,hacer:30,decidir:10,autoevaluacion:10};
+  return tipo === 'tecnica' ? {ser:10,saber:30,decidir:10,proceso:20,producto:20,autoevaluacion:10} : {ser:10,saber:30,hacer:40,decidir:10,autoevaluacion:10};
 }
 
 function prepararCriteriosEvaluacionCEA(ss, data, auth) {

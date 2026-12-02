@@ -27,7 +27,7 @@
   const key = (detalle, criterio) => JSON.stringify([String(detalle), String(criterio)]);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sesion = () => lsGet('cea_session', {}) || {};
-  const limites = tipo => tipo === 'tecnica' ? {ser:10,saber:30,decidir:10,proceso:20,producto:20,autoevaluacion:10} : {ser:10,saber:40,hacer:30,decidir:10,autoevaluacion:10};
+  const limites = tipo => tipo === 'tecnica' ? {ser:10,saber:30,decidir:10,proceso:20,producto:20,autoevaluacion:10} : {ser:10,saber:30,hacer:40,decidir:10,autoevaluacion:10};
   const titulo = d => ({ser:'Ser',saber:'Saber',decidir:'Decidir',hacer:'Hacer',proceso:'Hacer · Proceso',producto:'Hacer · Producto',autoevaluacion:'Autoevaluación'}[d]);
   const nombre = d => [d.paterno,d.materno,d.nombres].filter(Boolean).join(' ') || d.nombreCompleto || d.ci || 'Estudiante';
   const valor = v => v == null || v === '' ? '' : Number(v);
@@ -94,10 +94,24 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     s.host.querySelectorAll('[data-numeral-detalle]').forEach(el=>{const d=s.detalles.find(f=>String(f.id)===el.dataset.numeralDetalle);if(d){el.textContent=numeral(s,d);if(el.classList.contains('movil-nota-final'))el.dataset.estado=numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado';}});
     s.host.querySelectorAll('[data-observacion-detalle]').forEach(el=>{const d=s.detalles.find(f=>String(f.id)===el.dataset.observacionDetalle);if(!d)return;const html=observacion(s,d,!!el.closest('.criterios-final-movil'));if(el.dataset.resultado!==html){el.innerHTML=html;el.dataset.resultado=html;}});
   }
+  function registrarAsistenciaDesdeNota(reg, detalle, dimension, pct) {
+    if (!reg || !detalle || pct == null || !Number.isFinite(Number(pct))) return;
+    const allSync = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_criterio_sync', {}) : null) || {};
+    const clave = [reg.areaKey, reg.nivel, reg.moduloCodigo, reg.gestion, reg.semestre, reg.paralelo || 'A'].join('|');
+    const sync = allSync[clave];
+    if (!sync || sync.dimension !== dimension) return;
+    const pend = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_desde_notas', {}) : null) || {};
+    pend[clave] = pend[clave] || {};
+    const idEst = detalle.matriculaId || detalle.id;
+    pend[clave][idEst] = Math.min(100, Math.max(0, Math.round(Number(pct))));
+    if (typeof window.lsSet === 'function') window.lsSet('cea_asistencia_desde_notas', pend);
+    else localStorage.setItem('cea_asistencia_desde_notas', JSON.stringify(pend));
+  }
   function ajustar(s,d,dim,v){
     const cs=grupo(s,dim);if(!s.data.habilitado||!cs.length)return;
     const ns=v===''||v==null?cs.map(()=> ''):distribuirCriteriosCEA(v,limites(s.registro.tipo)[dim],s.data.sobre100?100:limites(s.registro.tipo)[dim],cs.length,String(d.id)+dim);
     cs.forEach((c,i)=>{const k=key(d.id,c.id);s.notas.set(k,ns[i]);s.origenes.set(k,'automatico');});
+    if(v!==''&&v!=null)registrarAsistenciaDesdeNota(s.registro,d,dim,Number(v)*100/limites(s.registro.tipo)[dim]);
     s.forzadas.delete(key(d.id,dim));marcar(s,dim);
   }
   function menuPromedio(s,dim,x,y){
@@ -133,9 +147,11 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     return lineas.length?lineas:[''];
   }
   function anchoNotasCriterio(s,c,ctx){
-    const valores=new Set(['0']);
+    const activos=s.data.criterios.filter(x=>x.activo).length;
+    const minDigitos=activos<=8?46:activos<=14?40:32;
+    const valores=new Set(['100']);
     for(const d of s.detalles){const v=s.notas.get(key(d.id,c.id));if(v!==''&&v!=null)valores.add(String(v));}
-    return Math.max(28,Math.ceil(Math.max(...[...valores].map(v=>ctx.measureText(v).width)))+12);
+    return Math.max(minDigitos,Math.ceil(Math.max(...[...valores].map(v=>ctx.measureText(v).width)))+14);
   }
   function anchoPromedioCriterio(s,dim,ctx){
     const cantidad=grupo(s,dim).length;
@@ -182,7 +198,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
   function tablaCriteriosMovil(s,dimensiones){
     const cs=dim=>grupo(s,dim);
     const cantidad=dimensiones.reduce((n,dim)=>n+cs(dim).length+1,0),ancho=164+cantidad*38+144+40;
-    return '<div class="movil-planilla-tools"><span>Desliza las notas</span></div><div class="criterios-tabla-wrap movil-planilla-scroll" tabindex="0" aria-label="Notas de estudiantes; desliza horizontalmente"><table class="criterios-tabla criterios-registro movil-planilla" style="width:'+ancho+'px" aria-label="Registro móvil con criterios"><colgroup><col style="width:36px"><col style="width:128px">'+Array(cantidad).fill('<col style="width:38px">').join('')+'<col style="width:144px"><col style="width:40px"></colgroup><thead><tr><th rowspan="2" class="criterios-identidad movil-numero">N°</th><th rowspan="2" class="criterios-identidad movil-nombre">Estudiantes</th>'+dimensiones.map(dim=>'<th class="movil-grupo" colspan="'+(cs(dim).length+1)+'">'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')<button type="button" data-accion="nuevo" data-dimension="'+dim+'" aria-label="Añadir criterio de '+titulo(dim)+'">+</button></th>').join('')+'<th rowspan="2" class="movil-observacion">Observación</th><th rowspan="2" class="movil-final"><span>Nota final</span></th></tr><tr>'+dimensiones.map(dim=>cs(dim).map(c=>'<th class="movil-criterio" data-criterio-cabecera="'+esc(c.id)+'" tabindex="0" title="'+esc(c.titulo)+'"><span>'+esc(c.titulo)+'</span></th>').join('')+'<th class="movil-promedio" data-promedio-dimension="'+dim+'" tabindex="0"><span>'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')</span></th>').join('')+'</tr></thead><tbody>'+s.detalles.map((d,i)=>'<tr data-fila-criterios="'+esc(d.id)+'" class="'+(s.filaActiva===String(d.id)?'criterio-fila-activa':'')+'"><td class="criterios-identidad movil-numero">'+(i+1)+'</td><td class="criterios-identidad movil-nombre" title="'+esc(nombre(d))+'"><span>'+esc(nombre(d))+'</span></td>'+dimensiones.map(dim=>cs(dim).map(c=>'<td class="criterio-nota-celda">'+inputNota(s,d,c)+'</td>').join('')+'<td class="criterio-promedio movil-promedio" data-preview="'+esc(key(d.id,dim))+'">'+resultado(s,d,dim)+'</td>').join('')+'<td class="criterios-observacion movil-observacion" data-observacion-detalle="'+esc(d.id)+'">'+observacion(s,d)+'</td><td class="movil-final"><span class="movil-nota-final" data-numeral-detalle="'+esc(d.id)+'" data-estado="'+(numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado')+'">'+esc(numeral(s,d))+'</span></td></tr>').join('')+'</tbody></table></div>';
+    return '<div class="criterios-tabla-wrap movil-planilla-scroll" tabindex="0" aria-label="Notas de estudiantes; desliza horizontalmente"><table class="criterios-tabla criterios-registro movil-planilla" style="width:'+ancho+'px" aria-label="Registro móvil con criterios"><colgroup><col style="width:36px"><col style="width:128px">'+Array(cantidad).fill('<col style="width:38px">').join('')+'<col style="width:144px"><col style="width:40px"></colgroup><thead><tr><th rowspan="2" class="criterios-identidad movil-numero">N°</th><th rowspan="2" class="criterios-identidad movil-nombre">Estudiantes</th>'+dimensiones.map(dim=>'<th class="movil-grupo" colspan="'+(cs(dim).length+1)+'">'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')<button type="button" data-accion="nuevo" data-dimension="'+dim+'" aria-label="Añadir criterio de '+titulo(dim)+'">+</button></th>').join('')+'<th rowspan="2" class="movil-observacion">Observación</th><th rowspan="2" class="movil-final"><span>Nota final</span></th></tr><tr>'+dimensiones.map(dim=>cs(dim).map(c=>'<th class="movil-criterio" data-criterio-cabecera="'+esc(c.id)+'" tabindex="0" title="'+esc(c.titulo)+'"><span>'+esc(c.titulo)+'</span></th>').join('')+'<th class="movil-promedio" data-promedio-dimension="'+dim+'" tabindex="0"><span>'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')</span></th>').join('')+'</tr></thead><tbody>'+s.detalles.map((d,i)=>'<tr data-fila-criterios="'+esc(d.id)+'" class="'+(s.filaActiva===String(d.id)?'criterio-fila-activa':'')+'"><td class="criterios-identidad movil-numero">'+(i+1)+'</td><td class="criterios-identidad movil-nombre" title="'+esc(nombre(d))+'"><span>'+esc(nombre(d))+'</span></td>'+dimensiones.map(dim=>cs(dim).map(c=>'<td class="criterio-nota-celda">'+inputNota(s,d,c)+'</td>').join('')+'<td class="criterio-promedio movil-promedio" data-preview="'+esc(key(d.id,dim))+'">'+resultado(s,d,dim)+'</td>').join('')+'<td class="criterios-observacion movil-observacion" data-observacion-detalle="'+esc(d.id)+'">'+observacion(s,d)+'</td><td class="movil-final"><span class="movil-nota-final" data-numeral-detalle="'+esc(d.id)+'" data-estado="'+(numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado')+'">'+esc(numeral(s,d))+'</span></td></tr>').join('')+'</tbody></table></div>';
   }
   function actualizarDesplazamiento(s){
     const wrap=s.host.querySelector('.criterios-tabla-wrap'),barra=s.host.querySelector('.criterios-desplazamiento');if(!wrap||!barra)return;
@@ -190,9 +206,11 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     const fijos=44+['paterno','materno','nombres'].reduce((n,c)=>n+(parseFloat(css.getPropertyValue('--criterios-'+c))||0),0);
     wrap.classList.toggle('criterios-identidad-libre',wrap.clientWidth-fijos<100);
     const max=Math.max(0,wrap.scrollWidth-wrap.clientWidth),rango=barra.querySelector('input');
+    const prevHidden=barra.hidden,prevMax=rango.max,prevVal=rango.value;
     barra.hidden=max<2;rango.max=max;rango.value=wrap.scrollLeft;
     barra.querySelector('[data-desplazar="-1"]').disabled=wrap.scrollLeft<1;
     barra.querySelector('[data-desplazar="1"]').disabled=wrap.scrollLeft>=max-1;
+    if(prevHidden!==barra.hidden||prevMax!==rango.max||prevVal!==rango.value)window.actualizarAccionesSuperioresCalif?.();
   }
   function asegurarCeldaVisible(s,input){
     if(input.closest('.movil-planilla')){window.asegurarNotaMovil?.(input);return;}
@@ -229,8 +247,37 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     if(tabla){tabla.scrollLeft=vista.x;tabla.scrollTop=vista.y;}
     for(const {el,x,y} of vista.padres)if(el.isConnected){el.scrollLeft=x;el.scrollTop=y;}
   }
+  function aplicarAsistenciaEnCriterios(s) {
+    if (!s?.data?.habilitado || s._asistenciaAplicada) return;
+    s._asistenciaAplicada = true;
+    const allSync = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_criterio_sync', {}) : null) || {};
+    const reg = s.registro || {};
+    const clave = [reg.areaKey, reg.nivel, reg.moduloCodigo, reg.gestion, reg.semestre, reg.paralelo || 'A'].join('|');
+    const sync = allSync[clave];
+    if (!sync || !sync.dimension || !Object.prototype.hasOwnProperty.call(limites(reg.tipo), sync.dimension)) return;
+    let crit = s.data.criterios.find(c => c.activo && c.dimension === sync.dimension && String(c.titulo || '').trim().toLowerCase() === String(sync.titulo || 'Asistencia').trim().toLowerCase());
+    if (!crit) {
+      crit = { id: 'crit-asis-' + Date.now(), dimension: sync.dimension, titulo: sync.titulo || 'Asistencia', orden: s.data.criterios.length + 1, activo: true };
+      s.data.criterios.push(crit);
+      marcar(s, sync.dimension);
+    }
+    const maxDim = limites(reg.tipo)[sync.dimension];
+    let huboCambio = false;
+    for (const d of s.detalles) {
+      const pct = sync.notas?.[d.matriculaId] ?? sync.notas?.[d.id];
+      if (pct == null || pct === '') continue;
+      const val = s.data.sobre100 ? Math.round(Number(pct)) : Math.round(Number(pct) * maxDim / 100);
+      const k = key(d.id, crit.id);
+      if (String(s.notas.get(k) ?? '') !== String(val)) {
+        s.notas.set(k, val);
+        huboCambio = true;
+      }
+    }
+    if (huboCambio) marcar(s, sync.dimension);
+  }
   function dibujar(s) {
     if(!s.host.isConnected)return;
+    aplicarAsistenciaEnCriterios(s);
     const vista=capturarVista(s),redibujo=s.redibujo=(s.redibujo||0)+1;
     s.host.closest('#docente-planilla-container')?.classList.toggle('calif-con-criterios',!!s.data.habilitado);
     const movil=window.matchMedia('(max-width:900px)').matches;
@@ -239,17 +286,14 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     const d=s.detalles.find(d=>String(d.id)===s.alumno) || s.detalles[0];
     if(d)s.alumno=String(d.id);
     bloquearPromedios(s);
-    s.host.innerHTML=`<div class="criterios-interruptores">
-      <label><input type="checkbox" role="switch" data-control="habilitado" ${s.data.habilitado?'checked':''}> Evaluar con criterios</label>
-      ${s.data.habilitado?`<label><input type="checkbox" role="switch" data-control="sobre100" ${s.data.sobre100?'checked':''}> Evaluar criterios sobre 100</label>`:''}
-      <span>${s.data.habilitado?(s.data.sobre100?'Cada criterio sobre 100; el promedio se convierte a la dimensión.':'Cada criterio sobre el máximo de su dimensión.'):'Sin criterios: continúa llenando las dimensiones como hasta ahora.'}</span>
-      <button type="button" data-accion="recargar">Recargar criterios guardados</button>
-    </div><p data-estado-criterios role="status" aria-live="polite">${s.version!==s.confirmada?'Cambios pendientes de guardar.':'Preferencias cargadas. Activar esta opción no cambia las notas existentes.'}</p>
+    s.host.innerHTML=`<input type="checkbox" role="switch" data-control="habilitado" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" ${s.data.habilitado?'checked':''}>${s.data.habilitado?`<div class="criterios-interruptores"><label title="Evalúa cada criterio sobre 100 y convierte el promedio a la escala de su dimensión"><input type="checkbox" role="switch" data-control="sobre100" aria-label="Evaluar criterios sobre 100" ${s.data.sobre100?'checked':''}> Sobre 100</label></div>`:''}<p data-estado-criterios role="status" aria-live="polite" ${!s.data.habilitado?'hidden':''}>${s.version!==s.confirmada?'Cambios pendientes de guardar.':'Preferencias cargadas. Activar esta opción no cambia las notas existentes.'}</p>
     ${s.data.habilitado?`<p class="criterios-ayuda">Añade criterios con +. Las notas oficiales se mantienen hasta completar los criterios y pulsar Guardar. La autoevaluación admite sus propios criterios y suma hasta 10 puntos a la calificación final.</p><button type="button" data-accion="copiar">Copiar criterios de otro módulo</button>
     ${movil ? tablaCriteriosMovil(s,dimensiones) : tablaCriterios(s,dimensiones)}<div class="criterios-movil"><label>Estudiante<select data-control="alumno">${s.detalles.map(d=>`<option value="${esc(d.id)}" ${String(d.id)===s.alumno?'selected':''}>${esc(nombre(d))}</option>`).join('')}</select></label><label>Dimensión<select data-control="dimension">${dimensiones.map(dim=>`<option value="${dim}" ${dim===s.dimension?'selected':''}>${titulo(dim)} (${limites(s.registro.tipo)[dim]})</option>`).join('')}</select></label><button type="button" data-accion="nuevo" data-dimension="${s.dimension}">+ Añadir criterio</button>${d?grupo(s,s.dimension).map(c=>`<div class="criterio-movil-fila"><label><span data-criterio-cabecera="${esc(c.id)}" tabindex="0" title="Doble toque para editar; mantén pulsado para mover">${esc(c.titulo)}</span> ${inputNota(s,d,c)}</label></div>`).join('')+`<div class="criterio-promedio" data-preview="${esc(key(d.id,s.dimension))}">${resultado(s,d,s.dimension)}</div><div class="criterios-final-movil"><strong>Calificación final · Numeral (100): <span data-numeral-detalle="${esc(d.id)}">${esc(numeral(s,d))}</span></strong><div class="criterios-observacion" data-observacion-detalle="${esc(d.id)}">${observacion(s,d,true)}</div></div>`:''}</div>
     ${s.data.criterios.some(c=>!c.activo)?`<details><summary>Criterios archivados</summary>${s.data.criterios.filter(c=>!c.activo).map(c=>`<p>${esc(c.titulo)} · ${titulo(c.dimension)} <button type="button" data-accion="restaurar" data-id="${esc(c.id)}">Recuperar</button></p>`).join('')}</details>`:''}
     <p class="criterios-ayuda">Las dimensiones sin criterios se pueden completar en su casilla de promedio. Los promedios incompletos no reemplazan las notas oficiales. Heteroevaluación: 90 puntos; autoevaluación: 10 puntos; calificación final: 100 puntos.</p>`:''}`;
-    prepararDesplazamiento(s);window.ajustarCabeceraEstaticaCalif?.(s.host);restaurarVista(s,vista);
+    prepararDesplazamiento(s);restaurarVista(s,vista);
+    window.actualizarFiltroRegistroCalif?.();
+    window.actualizarAccionesSuperioresCalif?.();
     requestAnimationFrame(()=>{if(s.redibujo===redibujo)restaurarVista(s,vista);});
   }
   function refrescar(s) {
@@ -285,178 +329,258 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     const quitar=dialog.querySelector('[data-quitar-criterio]');if(quitar)quitar.onclick=()=>solicitarEliminarCriterio(s,criterio,dialog);
     dialog.addEventListener('close',()=>{dialog.remove();if(s.dialogoVista!==turno)return;restaurarVista(s,vista);requestAnimationFrame(()=>{if(s.dialogoVista===turno)restaurarVista(s,vista);});});
     dialog.querySelector('form').onsubmit=e=>{e.preventDefault();const titulo=dialog.querySelector('input').value.trim();if(!titulo)return;
-      if(criterio)criterio.titulo=titulo;else s.data.criterios.push({id:crypto.randomUUID(),dimension,titulo,orden:s.data.criterios.length,activo:true});
+      if(criterio)criterio.titulo=titulo;else s.data.criterios.push({id:window.ceaPersistencia.generarUUID(),dimension,titulo,orden:s.data.criterios.length,activo:true});
       marcar(s,dimension);dibujar(s);dialog.close();dialog.remove();};abrirDialogoCriterios(dialog);
   }
+  let _plantillasServidorCache = null;
+  let _criteriosOrigenCache = new Map();
   async function copiar(s) {
     const estado=s.host.querySelector('[data-estado-criterios]');
-    estado.textContent='Consultando módulos y paralelos disponibles…';
-    try {
-      let servidor=[];
-      try {
-        const respuesta=await enviarGoogleSheet({action:'obtener-plantillas-criterios'});
-        servidor=Array.isArray(respuesta?.plantillas)?respuesta.plantillas:[];
-      } catch(err){
-        console.warn('No se pudieron consultar plantillas remotas:', err);
-      }
-      if(sesion().token!==s.token||!s.host.isConnected)return;
+    const dialog=document.createElement('dialog');dialog.className='criterios-dialog criterios-copiar-dialogo';
+    const opcionTexto=p=>[p.modulo,p.nivel,'Par. '+(p.paralelo||'A'),p.gestion,p.semestre].filter(Boolean).join(' · ');
 
-      const mapaPlantillas=new Map();
+    const catalogo=window.catalogoCopiarCriterios?.(s.registro);
+    const construirMapaPlantillas=(servidor=[])=>{
+      const mapa=new Map();
       for(const p of servidor){
-        if(p&&p.id&&p.id!==s.registro.id)mapaPlantillas.set(p.id,{...p,fuente:'servidor'});
+        if(p&&p.id&&p.id!==s.registro.id)mapa.set(String(p.id),{...p,fuente:'servidor'});
+      }
+      for(const [clave,dato] of precargados.entries()){
+        if(!clave.startsWith(s.token+':')||!dato?.registroId||dato.registroId===s.registro.id)continue;
+        const activos=(dato.criterios||[]).filter(c=>c.activo);
+        if(!activos.length)continue;
+        const reg=window.getRegistros?.().find(r=>String(r.id)===String(dato.registroId));
+        if(!reg)continue;
+        mapa.set(String(reg.id),{
+          id:reg.id,areaKey:reg.areaKey||reg.carreraAreaKey,
+          modulo:reg.modulo||reg.moduloNombre||reg.moduloCodigo||'Módulo',
+          nivel:reg.nivel||'',paralelo:reg.paralelo||'A',gestion:reg.gestion||'',semestre:reg.semestre||'',
+          criteriosLocales:activos,fuente:'local'
+        });
       }
       for(const est of estados.values()){
         const r=est?.registro;
         if(!r||r.id===s.registro.id)continue;
         const activos=(est.data?.criterios||[]).filter(c=>c.activo);
         if(!activos.length)continue;
-        mapaPlantillas.set(r.id,{
-          id:r.id,
-          areaKey:r.areaKey||r.carreraAreaKey,
+        mapa.set(String(r.id),{
+          id:r.id,areaKey:r.areaKey||r.carreraAreaKey,
           modulo:r.modulo||r.moduloNombre||r.moduloCodigo||'Módulo',
-          nivel:r.nivel||'',
-          paralelo:r.paralelo||'A',
-          gestion:r.gestion||'',
-          semestre:r.semestre||'',
-          criteriosLocales:activos,
-          fuente:'local'
+          nivel:r.nivel||'',paralelo:r.paralelo||'A',gestion:r.gestion||'',semestre:r.semestre||'',
+          criteriosLocales:activos,fuente:'local'
         });
       }
+      return mapa;
+    };
 
-      const plantillas=[...mapaPlantillas.values()].sort((a,b)=>{
-        const mismoNivA=a.nivel===s.registro.nivel?0:1;
-        const mismoNivB=b.nivel===s.registro.nivel?0:1;
-        if(mismoNivA!==mismoNivB)return mismoNivA-mismoNivB;
-        return String(a.modulo||'').localeCompare(String(b.modulo||''),'es',{numeric:true})||
-          String(a.paralelo||'').localeCompare(String(b.paralelo||''),'es');
-      });
+    let mapaPlantillas=construirMapaPlantillas(_plantillasServidorCache||[]);
+    let plantillas=[...mapaPlantillas.values()];
+    let opcionesOrigen=[];
 
-      if(!plantillas.length){
-        estado.textContent='Todavía no tienes otro módulo o paralelo con criterios guardados.';
-        return;
-      }
+    const destinoTxt=[s.registro.gestion?'Gestión '+s.registro.gestion:'', s.registro.nivel, 'Paralelo '+(s.registro.paralelo||'A'), s.registro.modulo||s.registro.moduloNombre||s.registro.moduloCodigo].filter(Boolean).join(' · ');
 
-      const dialog=document.createElement('dialog');dialog.className='criterios-dialog';
-      dialog.style.maxWidth='560px';dialog.style.width='94vw';
-      const opcionTexto=p=>[p.modulo,p.nivel,'Par. '+(p.paralelo||'A'),p.gestion,p.semestre].filter(Boolean).join(' · ');
-
-      dialog.innerHTML=`<form>
-        <h3>Copiar criterios de otro módulo o paralelo</h3>
-        <label>Filtrar origen
-          <select name="filtro">
-            <option value="todos">Todos los módulos y paralelos (${plantillas.length})</option>
-            <option value="nivel">Mismo nivel (${esc(s.registro.nivel||'')}) — Módulos 1 al 5 / Paralelos</option>
-            <option value="paralelo">Otros paralelos del mismo módulo</option>
-          </select>
+    dialog.innerHTML=`<form>
+      <div class="criterios-copiar-head">
+        <h3>Copiar y pegar criterios</h3>
+        <button type="button" class="criterios-copiar-x" data-cancelar aria-label="Cerrar">×</button>
+      </div>
+      <div class="criterios-copiar-destino"><strong>Destino:</strong> <span>${esc(destinoTxt)}</span></div>
+      <div class="criterios-copiar-filtros">
+        <label>Gestión
+          <select name="gestion"></select>
         </label>
-        <label>Módulo / Paralelo de origen
+        <label>Nivel
+          <select name="nivel"></select>
+        </label>
+        <label>Paralelo
+          <select name="paralelo"></select>
+        </label>
+        <label>Módulo de origen
           <select name="origen"></select>
         </label>
-        <div data-preview-copia style="margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;max-height:190px;overflow-y:auto;font-size:0.8rem">
-          Cargando vista previa…
-        </div>
-        <p style="margin:6px 0;font-size:0.78rem;color:#475569">Solo se copian los criterios activos sin notas. Podrás ver cómo queda en la tabla y deberás pulsar <strong>Guardar</strong> para confirmar.</p>
-        <p role="status"></p>
+      </div>
+      <div class="criterios-copiar-toolbar">
+        <span data-resumen-sel>Elige en las columnas los criterios a pegar</span>
         <div>
-          <button type="button" data-cancelar>Cancelar</button>
-          <button type="submit">Copiar criterios</button>
+          <button type="button" data-sel-todos>Todos</button>
+          <button type="button" data-sel-ninguno>Ninguno</button>
         </div>
-      </form>`;
+      </div>
+      <div class="criterios-copiar-preview" data-preview-copia></div>
+      <p role="status"></p>
+      <div class="criterios-copiar-acciones">
+        <button type="button" data-cancelar>Cancelar</button>
+        <button type="submit">Pegar aquí</button>
+      </div>
+    </form>`;
 
-      document.body.append(dialog);
-      const selFiltro=dialog.querySelector('select[name="filtro"]');
-      const selOrigen=dialog.querySelector('select[name="origen"]');
-      const previewBox=dialog.querySelector('[data-preview-copia]');
-      const btnSubmit=dialog.querySelector('[type="submit"]');
-      const statusEl=dialog.querySelector('[role="status"]');
-      const cacheCriterios=new Map();
+    document.body.append(dialog);
+    const selGestion=dialog.querySelector('select[name="gestion"]');
+    const selNivel=dialog.querySelector('select[name="nivel"]');
+    const selParalelo=dialog.querySelector('select[name="paralelo"]');
+    const selOrigen=dialog.querySelector('select[name="origen"]');
+    const previewBox=dialog.querySelector('[data-preview-copia]');
+    const btnSubmit=dialog.querySelector('[type="submit"]');
+    const statusEl=dialog.querySelector('[role="status"]');
+    const resumenEl=dialog.querySelector('[data-resumen-sel]');
+    let listaActual=[];
 
-      const obtenerListaOrigen=async(origen)=>{
-        if(!origen)return [];
-        if(Array.isArray(origen.criteriosLocales))return origen.criteriosLocales;
-        if(cacheCriterios.has(origen.id))return cacheCriterios.get(origen.id);
-        const datos=await enviarGoogleSheet({action:'obtener-criterios-evaluacion',registro:{id:origen.id,areaKey:origen.areaKey}});
-        const lista=(datos?.criteriosEvaluacion?.criterios||[]).filter(c=>c.activo);
-        cacheCriterios.set(origen.id,lista);
-        return lista;
-      };
+    const actualizarContador=()=>{
+      const marcados=previewBox.querySelectorAll('input[type="checkbox"]:checked').length;
+      btnSubmit.disabled=marcados===0;
+      btnSubmit.textContent=marcados?`Pegar ${marcados} criterio${marcados===1?'':'s'}`:'Pegar aquí';
+    };
 
-      const renderPreview=async()=>{
-        const origen=plantillas.find(p=>p.id===selOrigen.value);
-        if(!origen){
-          previewBox.innerHTML='<span style="color:#64748b">No hay módulos disponibles en este filtro.</span>';
-          btnSubmit.disabled=true;
+    const obtenerListaOrigen=async(origen)=>{
+      if(!origen)return [];
+      if(Array.isArray(origen.criteriosLocales))return origen.criteriosLocales;
+      if(_criteriosOrigenCache.has(origen.id))return _criteriosOrigenCache.get(origen.id);
+      const datos=await enviarGoogleSheet({action:'obtener-criterios-evaluacion',registro:{id:origen.id,areaKey:origen.areaKey}});
+      const lista=(datos?.criteriosEvaluacion?.criterios||[]).filter(c=>c.activo);
+      _criteriosOrigenCache.set(origen.id,lista);
+      return lista;
+    };
+
+    const renderPreview=async()=>{
+      const origen=opcionesOrigen.find(p=>String(p.key)===selOrigen.value)||plantillas.find(p=>String(p.id)===selOrigen.value);
+      if(!origen || origen.sinCriterios){
+        listaActual=[];
+        previewBox.innerHTML='<span class="criterios-copiar-vacio">'+(origen?.sinCriterios?'✕ Este módulo aún no tiene criterios guardados.':'No hay módulos disponibles en este filtro.')+'</span>';
+        actualizarContador();
+        return;
+      }
+      const tieneLocal=Array.isArray(origen.criteriosLocales)||_criteriosOrigenCache.has(origen.id);
+      if(!tieneLocal){
+        btnSubmit.disabled=true;
+        previewBox.innerHTML='<span class="criterios-copiar-vacio">Cargando criterios del módulo…</span>';
+      }
+      try {
+        const lista=await obtenerListaOrigen(origen);
+        if(!dialog.isConnected)return;
+        const validos=lista.filter(c=>c.activo&&Object.prototype.hasOwnProperty.call(limites(s.registro.tipo),c.dimension));
+        listaActual=validos;
+        if(!validos.length){
+          previewBox.innerHTML='<span class="criterios-copiar-vacio">✕ Este módulo no tiene criterios activos compatibles.</span>';
+          actualizarContador();
           return;
         }
-        btnSubmit.disabled=true;
-        previewBox.innerHTML='<span style="color:#475569">Cargando vista previa de criterios…</span>';
-        try {
-          const lista=await obtenerListaOrigen(origen);
-          if(!dialog.isConnected)return;
-          const validos=lista.filter(c=>c.activo&&Object.prototype.hasOwnProperty.call(limites(s.registro.tipo),c.dimension));
-          if(!validos.length){
-            previewBox.innerHTML='<span style="color:#64748b">Este módulo no tiene criterios activos compatibles.</span>';
-            return;
-          }
-          const porDim=new Map();
-          for(const c of validos){
-            if(!porDim.has(c.dimension))porDim.set(c.dimension,[]);
-            porDim.get(c.dimension).push(c);
-          }
-          previewBox.innerHTML=[...porDim.entries()].map(([dim,items])=>`
-            <div style="margin-bottom:6px">
-              <strong style="color:#063b17;font-size:0.75rem;text-transform:uppercase">${esc(titulo(dim)||dim)} (${items.length})</strong>
-              <ul style="margin:2px 0 0 16px;padding:0">
-                ${items.map(it=>{
-                  const existe=s.data.criterios.some(c=>c.activo&&c.dimension===it.dimension&&c.titulo===it.titulo);
-                  return `<li style="color:${existe?'#94a3b8':'#0f172a'}">${esc(it.titulo)}${existe?' <em>(ya existe)</em>':''}</li>`;
-                }).join('')}
-              </ul>
-            </div>
-          `).join('');
-          btnSubmit.disabled=false;
-        } catch(err){
-          previewBox.innerHTML=`<span style="color:#b91c1c">${esc(err.message||'No se pudo cargar la vista previa.')}</span>`;
+        const ordenBase=['ser','saber','hacer','decidir','autoevaluacion'];
+        const porDim=new Map();
+        for(const d of ['ser','saber','hacer','decidir'])if(Object.prototype.hasOwnProperty.call(limites(s.registro.tipo),d))porDim.set(d,[]);
+        for(const c of validos){
+          if(!porDim.has(c.dimension))porDim.set(c.dimension,[]);
+          porDim.get(c.dimension).push(c);
         }
-      };
+        const entradas=[...porDim.entries()].sort((a,b)=>ordenBase.indexOf(a[0])-ordenBase.indexOf(b[0]));
+        previewBox.innerHTML=`<div class="criterios-copiar-columnas" data-cols="${entradas.length}">${entradas.map(([dim,items])=>`
+          <div class="criterios-copiar-grupo">
+            <div class="criterios-copiar-dim">${esc(titulo(dim)||dim)} (${items.length})</div>
+            <div class="criterios-copiar-chips">
+              ${items.length?items.map((it)=>{
+                const existe=s.data.criterios.some(c=>c.activo&&c.dimension===it.dimension&&c.titulo===it.titulo);
+                return `<label class="criterio-copiar-chip ${existe?'is-exists':''}"><input type="checkbox" data-criterio-pick="${esc(it.id)}" data-dim="${esc(it.dimension)}" ${existe?'':'checked'}><span>${esc(it.titulo)}${existe?' <em>(ya está)</em>':''}</span></label>`;
+              }).join(''):'<span class="criterios-copiar-vacio">Sin criterios</span>'}
+            </div>
+          </div>
+        `).join('')}</div>`;
+        actualizarContador();
+      } catch(err){
+        previewBox.innerHTML=`<span class="criterios-copiar-vacio">${esc(err.message||'No se pudieron cargar los criterios.')}</span>`;
+        actualizarContador();
+      }
+    };
 
-      const poblarOrigen=()=>{
-        const f=selFiltro.value;
-        const filtradas=plantillas.filter(p=>{
-          if(f==='nivel')return p.nivel===s.registro.nivel;
-          if(f==='paralelo')return p.nivel===s.registro.nivel&&String(p.modulo||'').toLowerCase()===String(s.registro.modulo||'').toLowerCase();
-          return true;
+    const poblarOrigen=(nivelCambio='gestion')=>{
+      if(catalogo){
+        const gestSet=new Set([...catalogo.gestiones, ...plantillas.map(p=>String(p.gestion||'')).filter(Boolean)]);
+        const gestiones=[...gestSet].sort((a,b)=>b.localeCompare(a,'es',{numeric:true}));
+        const prevG=selGestion.value;
+        selGestion.innerHTML=gestiones.map(g=>`<option value="${esc(g)}">Gestión ${esc(g)}</option>`).join('');
+        if(gestiones.includes(prevG))selGestion.value=prevG;
+        else if(nivelCambio==='gestion'&&s.registro.gestion&&gestiones.includes(String(s.registro.gestion)))selGestion.value=String(s.registro.gestion);
+        const gAct=selGestion.value;
+
+        const nivs=catalogo.niveles;
+        const prevN=selNivel.value;
+        selNivel.innerHTML=nivs.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        if(nivs.includes(prevN))selNivel.value=prevN;
+        else if(s.registro.nivel&&nivs.includes(s.registro.nivel))selNivel.value=s.registro.nivel;
+        const nAct=selNivel.value;
+
+        const pars=catalogo.paralelosDe(nAct, gAct);
+        const prevP=selParalelo.value;
+        selParalelo.innerHTML=pars.map(p=>`<option value="${esc(p)}">Paralelo ${esc(p)}</option>`).join('');
+        if(pars.includes(prevP))selParalelo.value=prevP;
+        else if(pars.includes(String(s.registro.paralelo||'A').toUpperCase()))selParalelo.value=String(s.registro.paralelo||'A').toUpperCase();
+        selParalelo.closest('label').hidden=pars.length<=1;
+        const pAct=selParalelo.value||'A';
+
+        const mods=catalogo.modulosDe(nAct, gAct);
+        const norm=v=>String(v||'').trim().toLowerCase();
+        opcionesOrigen=mods.map((m,i)=>{
+          const reg=catalogo.registroDe(gAct, nAct, pAct, m.codigo, m.nombre);
+          const pl=(reg && mapaPlantillas.get(String(reg.id))) || plantillas.find(p=>
+            String(p.gestion||'')===gAct && p.nivel===nAct && String(p.paralelo||'A').toUpperCase()===pAct &&
+            (norm(p.modulo).includes(norm(m.nombre))||norm(p.modulo).includes(norm(m.codigo)))
+          );
+          const esActual=reg && String(reg.id)===String(s.registro.id);
+          const tiene=!esActual && Boolean(pl);
+          const labelMod=`${m.codigo||'M'+(i+1)} · ${m.nombre||''}${esActual?' (actual)':tiene?' ✓':' ✕'}`;
+          return pl && !esActual ? {...pl, key:String(pl.id), labelMod, sinCriterios:false} : {key:'empty-'+i, labelMod, sinCriterios:true};
         });
-        selOrigen.innerHTML=filtradas.map(p=>`<option value="${esc(p.id)}">${esc(opcionTexto(p))}</option>`).join('');
+        const prevO=selOrigen.value;
+        selOrigen.innerHTML=opcionesOrigen.map(o=>`<option value="${esc(o.key)}">${esc(o.labelMod)}</option>`).join('');
+        if(opcionesOrigen.some(o=>o.key===prevO))selOrigen.value=prevO;
+        else {
+          const primeroCon=opcionesOrigen.find(o=>!o.sinCriterios);
+          if(primeroCon)selOrigen.value=primeroCon.key;
+        }
         void renderPreview();
-      };
+        return;
+      }
+    };
 
-      selFiltro.onchange=poblarOrigen;
-      selOrigen.onchange=()=>void renderPreview();
-      poblarOrigen();
+    previewBox.addEventListener('change',actualizarContador);
+    dialog.querySelector('[data-sel-todos]').onclick=()=>{previewBox.querySelectorAll('input[type="checkbox"]').forEach(c=>{c.checked=true;});actualizarContador();};
+    dialog.querySelector('[data-sel-ninguno]').onclick=()=>{previewBox.querySelectorAll('input[type="checkbox"]').forEach(c=>{c.checked=false;});actualizarContador();};
+    selGestion.onchange=()=>poblarOrigen('nivel');
+    selNivel.onchange=()=>poblarOrigen('paralelo');
+    selParalelo.onchange=()=>poblarOrigen('origen');
+    selOrigen.onchange=()=>void renderPreview();
+    poblarOrigen('gestion');
 
-      dialog.querySelector('[data-cancelar]').onclick=()=>dialog.close();
-      dialog.addEventListener('close',()=>dialog.remove());
-      dialog.querySelector('form').onsubmit=async e=>{
-        e.preventDefault();btnSubmit.disabled=true;statusEl.textContent='Copiando criterios…';
-        try {
-          const origen=plantillas.find(p=>p.id===selOrigen.value);
-          const lista=await obtenerListaOrigen(origen);
-          if(sesion().token!==s.token||!s.host.isConnected){dialog.close();return;}
-          let cantidad=0;
-          for(const criterio of lista){
-            if(!criterio.activo||!Object.prototype.hasOwnProperty.call(limites(s.registro.tipo),criterio.dimension)||s.data.criterios.some(c=>c.activo&&c.dimension===criterio.dimension&&c.titulo===criterio.titulo))continue;
-            s.data.criterios.push({...criterio,id:crypto.randomUUID(),orden:s.data.criterios.length});
-            s.tocadas.add(criterio.dimension);
-            cantidad++;
-          }
-          marcar(s);dibujar(s);
-          s.host.querySelector('[data-estado-criterios]').textContent=`${cantidad} criterios copiados sin notas. Revisa la tabla y pulsa Guardar para confirmarlos.`;
-          dialog.close();
-        } catch(error){statusEl.textContent=error.message;btnSubmit.disabled=false;}
-      };
-      abrirDialogoCriterios(dialog);
-    } catch(error){estado.textContent=error.message;}
+    dialog.querySelectorAll('[data-cancelar]').forEach(b=>{b.onclick=()=>dialog.close();});
+    dialog.addEventListener('close',()=>dialog.remove());
+    dialog.querySelector('form').onsubmit=async e=>{
+      e.preventDefault();
+      const elegidos=new Set([...previewBox.querySelectorAll('input[type="checkbox"]:checked')].map(c=>c.dataset.criterioPick));
+      if(!elegidos.size)return;
+      let cantidad=0;
+      for(const criterio of listaActual){
+        if(!elegidos.has(String(criterio.id)))continue;
+        if(!criterio.activo||!Object.prototype.hasOwnProperty.call(limites(s.registro.tipo),criterio.dimension)||s.data.criterios.some(c=>c.activo&&c.dimension===criterio.dimension&&c.titulo===criterio.titulo))continue;
+        s.data.criterios.push({...criterio,id:window.ceaPersistencia.generarUUID(),orden:s.data.criterios.length});
+        s.tocadas.add(criterio.dimension);
+        cantidad++;
+      }
+      marcar(s);dibujar(s);
+      if(estado)estado.textContent=`${cantidad} criterios pegados sin notas. Pulsa Guardar para confirmarlos.`;
+      dialog.close();
+    };
+    abrirDialogoCriterios(dialog);
+
+    // Actualizar en segundo plano desde Google Sheets sin congelar la apertura
+    void (async()=>{
+      try {
+        const respuesta=await enviarGoogleSheet({action:'obtener-plantillas-criterios'});
+        const servidor=Array.isArray(respuesta?.plantillas)?respuesta.plantillas:[];
+        _plantillasServidorCache=servidor;
+        if(!dialog.isConnected||sesion().token!==s.token||!s.host.isConnected)return;
+        mapaPlantillas=construirMapaPlantillas(servidor);
+        plantillas=[...mapaPlantillas.values()];
+        poblarOrigen('origen');
+      } catch(err){}
+    })();
   }
   function moverCriterio(s,id,destino){
     const c=s.data.criterios.find(c=>c.id===id),otro=s.data.criterios.find(c=>c.id===destino);
@@ -526,6 +650,15 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       s.host.querySelectorAll('.criterio-nota').forEach(other=>{if(other!==input&&other.dataset.detalle===input.dataset.detalle&&other.dataset.criterio===c.id)other.value=input.value;});
       s.origenes.set(key(input.dataset.detalle,c.id),'manual');
       const d=s.detalles.find(d=>String(d.id)===input.dataset.detalle),m=media(s,d.id,c.dimension);
+      if(input.value!==''&&Number.isFinite(Number(input.value))){
+        const allSync=(typeof window.lsGet==='function'?window.lsGet('cea_asistencia_criterio_sync',{}):null)||{};
+        const reg=s.registro||{}, clave=[reg.areaKey,reg.nivel,reg.moduloCodigo,reg.gestion,reg.semestre,reg.paralelo||'A'].join('|');
+        const sync=allSync[clave];
+        if(sync && sync.dimension===c.dimension && String(c.titulo||'').trim().toLowerCase()===String(sync.titulo||'Asistencia').trim().toLowerCase()){
+          const pct=s.data.sobre100?Number(input.value):(Number(input.value)*100/limites(reg.tipo)[c.dimension]);
+          registrarAsistenciaDesdeNota(reg,d,c.dimension,pct);
+        }
+      }
       if(m.completo){s.forzadas.add(key(d.id,c.dimension));oficial(s,d,c.dimension,m.valor);}
       marcar(s,c.dimension);refrescar(s);
     });
@@ -537,12 +670,11 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
         s.data.habilitado=e.target.checked;
         if(s.data.habilitado&&!grupo(s,'autoevaluacion').length){
           s.data.criterios.push(
-            {id:crypto.randomUUID(),dimension:'autoevaluacion',titulo:'Ser',orden:s.data.criterios.length,activo:true},
-            {id:crypto.randomUUID(),dimension:'autoevaluacion',titulo:'Decidir',orden:s.data.criterios.length+1,activo:true}
+            {id:window.ceaPersistencia.generarUUID(),dimension:'autoevaluacion',titulo:'Ser',orden:s.data.criterios.length,activo:true},
+            {id:window.ceaPersistencia.generarUUID(),dimension:'autoevaluacion',titulo:'Decidir',orden:s.data.criterios.length+1,activo:true}
           );
-          marcar(s,'autoevaluacion');
         }
-        dibujar(s);window.dispatchEvent(new Event('cea-edicion-academica'));return;
+        marcar(s);dibujar(s);return;
       }
       if(control==='sobre100'){
         const sobre=e.target.checked;
@@ -592,14 +724,33 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     });
   }
   const api = window.ceaCriterios = {
+    cambiarInterruptor(host, nombre, habilitado){
+      const control=host?.querySelector('[data-control="'+nombre+'"]');
+      if(!control?.isConnected||control.disabled)return;
+      const nuevoEstado=habilitado ?? !control.checked;
+      if(control.checked===nuevoEstado)return;
+      control.checked=nuevoEstado;
+      control.dispatchEvent(new Event('change',{bubbles:true}));
+    },
     initialHTML(registro){
       if(sesion().role!=='docente')return '';
       const estado=estados.get(registro.id),dato=precargados.get(claveCache(sesion().token,registro.id));
       const habilitado=estado?.token===sesion().token?estado.data.habilitado:dato?.habilitado;
-      return '<section class="criterios-panel" data-criterios-inicial aria-label="Evaluación por criterios"><div class="criterios-interruptores"><label><input type="checkbox" role="switch" data-control="habilitado" '+(habilitado?'checked':'')+'> Evaluar con criterios</label></div><div data-estado-carga role="status" aria-live="polite"></div></section>';
+      return '<section class="criterios-panel" data-criterios-inicial aria-label="Criterios"><input type="checkbox" role="switch" data-control="habilitado" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" '+(habilitado?'checked':'')+'><div data-estado-carga role="status" aria-live="polite"></div></section>';
     },
     async awaitReady(id){const carga=cargas.get(id);if(!carga||carga.token!==sesion().token)return;const resultado=await carga.lista;if(resultado.error)throw resultado.error;},
     epoch:()=>epocaCache,
+    resumenEstudiante(registroId, detalleId){
+      const s=estados.get(registroId);
+      if(!s||!s.data?.habilitado)return null;
+      const dims=Object.keys(limites(s.registro.tipo)).map(dim=>{
+        const cs=grupo(s,dim).map(c=>({titulo:c.titulo,valor:s.notas.get(key(detalleId,c.id))??'',max:s.data.sobre100?100:limites(s.registro.tipo)[dim]}));
+        const dObj=s.detalles.find(x=>String(x.id)===String(detalleId));
+        const prom=cs.length?media(s,detalleId,dim).valor:(dObj?.[dim]??'');
+        return {dimension:dim,titulo:titulo(dim),max:limites(s.registro.tipo)[dim],promedio:prom,criterios:cs};
+      });
+      return {sobre100:Boolean(s.data.sobre100),dimensiones:dims};
+    },
     preload(datos,token,epoca=epocaCache){
       if(epoca!==epocaCache||token!==sesion().token||sesion().role!=='docente'||!Array.isArray(datos))return;
       for(const dato of datos)if(dato?.registroId)precargados.set(claveCache(token,dato.registroId),structuredClone(dato));
@@ -624,8 +775,18 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       const anteriorCarga=cargas.get(registro.id);
       const carga={host,token,intencion:typeof opciones.habilitadoPendiente==='boolean'?opciones.habilitadoPendiente:anteriorCarga?.token===token?anteriorCarga.intencion:null};
       carga.lista=new Promise(resolve=>{carga.resolver=resolve;});cargas.set(registro.id,carga);
-      host.innerHTML='<div class="criterios-interruptores"><label><input type="checkbox" role="switch" data-control="habilitado" '+((carga.intencion??existente?.data.habilitado)?'checked':'')+'> Evaluar con criterios</label><span class="criterios-consulta-indicador" role="status" aria-label="Consultando opciones guardadas"></span></div><div data-estado-carga role="status" aria-live="polite"></div>';
-      const elegir=e=>{if(e.target.dataset.control==='habilitado')carga.intencion=e.target.checked;};
+      host.innerHTML='<input type="checkbox" role="switch" data-control="habilitado" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" '+((carga.intencion??existente?.data.habilitado)?'checked':'')+'><div data-estado-carga role="status" aria-live="polite"></div>';
+      const estadoCarga=host.querySelector('[data-estado-carga]');
+      if(carga.intencion)estadoCarga.textContent='Cargando criterios…';
+      const elegir=e=>{
+        if(e.target.dataset.control!=='habilitado')return;
+        carga.intencion=e.target.checked;
+        if(carga.error && carga.intencion){
+          void api.mount(container,registro,detalles,modo,{...opciones,habilitadoPendiente:true});
+          return;
+        }
+        if(!carga.error)estadoCarga.textContent=carga.intencion?'Cargando criterios…':'';
+      };
       host.addEventListener('change',elegir);
       try{
         const clave=claveCache(token,registro.id);
@@ -642,13 +803,14 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
           data.habilitado=carga.intencion;
           if(data.habilitado&&!data.criterios.some(c=>c.activo&&c.dimension==='autoevaluacion')){
             data.criterios.push(
-              {id:crypto.randomUUID(),dimension:'autoevaluacion',titulo:'Ser',orden:data.criterios.length,activo:true},
-              {id:crypto.randomUUID(),dimension:'autoevaluacion',titulo:'Decidir',orden:data.criterios.length+1,activo:true}
+              {id:window.ceaPersistencia.generarUUID(),dimension:'autoevaluacion',titulo:'Ser',orden:data.criterios.length,activo:true},
+              {id:window.ceaPersistencia.generarUUID(),dimension:'autoevaluacion',titulo:'Decidir',orden:data.criterios.length+1,activo:true}
             );
           }
         }
         estados.set(registro.id,s);vincular(s);dibujar(s);
-      }catch(error){carga.error=error;if(host.isConnected){host.querySelector('.criterios-consulta-indicador')?.remove();const estado=host.querySelector('[data-estado-carga]');if(estado){estado.textContent='No se pudieron recuperar los criterios. '+error.message;const b=document.createElement('button');b.type='button';b.textContent='Reintentar';b.onclick=()=>api.mount(container,registro,detalles,modo,{...opciones,habilitadoPendiente:carga.intencion});estado.append(b);}}}
+        if(cambio)marcar(s);
+      }catch(error){carga.error=error;if(host.isConnected){const interruptor=host.querySelector('[data-control="habilitado"]');if(interruptor)interruptor.checked=false;host.querySelector('.criterios-consulta-indicador')?.remove();const estado=host.querySelector('[data-estado-carga]');if(estado){estado.textContent='No se pudieron recuperar los criterios. '+error.message;const b=document.createElement('button');b.type='button';b.textContent='Reintentar';b.onclick=()=>api.mount(container,registro,detalles,modo,{...opciones,habilitadoPendiente:carga.intencion});estado.append(b);}}}
       finally{carga.resolver({error:carga.error});if(!carga.error&&cargas.get(registro.id)===carga)cargas.delete(registro.id);}
 
     },

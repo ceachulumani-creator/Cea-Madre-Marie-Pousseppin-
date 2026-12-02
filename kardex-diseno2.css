@@ -8,16 +8,6 @@
 
 @media print {
 
-  @page kardex_page1 {
-    size: letter portrait !important;
-    margin: 15mm 20mm 4mm 20mm !important;
-  }
-
-  @page kardex_page2 {
-    size: letter portrait !important;
-    margin: 20mm 20mm 4mm 20mm !important;
-  }
-
   body.printing-kardex.diseno-2 {
     background: #ffffff !important;
     margin: 0 !important;
@@ -46,24 +36,22 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
   }
 
-  .kardex-d2-p1 {
-    page: kardex_page1 !important;
+  body.printing-kardex.diseno-2 #kardex-print-area .kardex-d2-p1 {
     page-break-before: avoid !important;
     page-break-after: always !important;
     break-after: page !important;
     overflow: visible !important;
     box-sizing: border-box !important;
     margin-top: 0 !important;
-    padding-top: 0 !important;
+    padding-top: 10mm !important;
   }
 
-  .kardex-d2-p2 {
-    page: kardex_page2 !important;
+  body.printing-kardex.diseno-2 #kardex-print-area .kardex-d2-p2 {
     page-break-before: always !important;
     break-before: page !important;
     page-break-after: avoid !important;
     break-after: avoid !important;
-    padding-top: 0 !important;
+    padding-top: 20mm !important;
     overflow: visible !important;
     box-sizing: border-box !important;
   }
@@ -71,7 +59,7 @@
   /* Header del Diseño 2 */
   .kardex-d2-header {
     display: flex !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
     width: 100% !important;
     margin-bottom: 4px !important;

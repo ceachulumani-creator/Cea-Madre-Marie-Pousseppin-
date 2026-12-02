@@ -5,7 +5,8 @@
   #docente-planilla-container.calif-con-criterios .calif-mobile-grades{display:none!important}
   .criterios-panel .criterios-movil,.criterios-panel .criterios-desplazamiento{display:none!important}
   .criterios-panel .criterios-tabla-wrap{display:block!important}
-  .movil-planilla-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:#93c5fd;font-size:11px}
+  .movil-planilla-tools{display:none!important}
+  .movil-planilla tbody tr[hidden],[data-movil-fila][hidden],[data-fila-criterios][hidden]{display:none!important}
   .movil-planilla-segmentos{display:inline-flex;gap:3px;padding:3px;border-radius:24px;background:#0f1d3d;border:1px solid rgba(96,165,250,.28)}
   :is(#admin-panel,#docente-panel) .movil-planilla-segmentos button{min-height:34px!important;border:0;border-radius:20px;padding:6px 12px;font-size:11px!important;font-weight:750;text-transform:uppercase;background:transparent;color:#cbd5e1}
   :is(#admin-panel,#docente-panel) .movil-planilla-segmentos button[aria-pressed=true]{background:#2563eb;color:white;box-shadow:0 2px 8px rgba(37,99,235,.4)}

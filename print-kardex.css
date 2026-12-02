@@ -88,7 +88,7 @@
     break-after: page !important;
     overflow: visible !important;
     box-sizing: border-box !important;
-    padding-top: 1cm !important;
+    padding-top: 0 !important;
   }
 
   .kardex-page-2 {

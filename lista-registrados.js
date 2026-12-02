@@ -333,20 +333,23 @@
           </div>
         </div>
 
-        <!-- FIRMAS OFICIALES: FACILITADOR/A Y DIRECTOR -->
-        <div style="display:flex;justify-content:space-around;align-items:start;break-inside:avoid;margin-top:4pt">
-          <div style="width:42%;text-align:center">
-            <div style="height:18mm;display:flex;align-items:flex-end;justify-content:center">${firmaDocHtml}</div>
-            <div style="width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:2pt 4pt 0;font-size:7.6pt;font-weight:800;line-height:1.02;color:#111">${esc(formatNombrePropio(meta.docenteNom))}</div>
-            <div style="font-size:6.8pt;font-weight:700;line-height:1.02;color:#475569">FACILITADOR/A</div>
-            <div style="font-size:6.8pt;line-height:1.02;color:#475569;text-transform:uppercase">${esc(areaNombre)}</div>
-          </div>
-          <div style="width:42%;text-align:center">
-            <div style="height:18mm;display:flex;align-items:flex-end;justify-content:center">${window.ceaFirmaDocente?.imagen?.(null, 'director') || ''}</div>
-            <div style="width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:2pt 4pt 0;font-size:7.6pt;font-weight:800;line-height:1.02;color:#111">${esc(formatNombrePropio(meta.directorNom))}</div>
-            <div style="font-size:6.8pt;font-weight:700;line-height:1.02;color:#475569">DIRECTOR</div>
-            <div style="font-size:6.8pt;line-height:1.02;color:#475569;text-transform:uppercase">${esc(meta.centroNom)}</div>
-          </div>
+        <!-- FIRMAS OFICIALES: DOCENTE Y DIRECTOR -->
+        <div class="calif-print-signatures" style="display:flex;justify-content:space-around;align-items:start;break-inside:avoid;margin-top:4pt">
+          ${typeof window.bloqueFirmaOficialCEA === 'function'
+            ? window.bloqueFirmaOficialCEA(meta.docenteNom, 'DOCENTE', areaNombre, window.ceaFirmaDocente?.imagen?.(_state.areaKey, 'docente', {ampliada:true}) || firmaDocHtml) +
+              window.bloqueFirmaOficialCEA(meta.directorNom, 'DIRECTOR', meta.centroNom, window.ceaFirmaDocente?.imagen?.(null, 'director', {ampliada:true}) || '')
+            : `<div class="calif-print-signature-box" style="width:42%;text-align:center">
+                <div class="calif-print-sello" style="height:20mm;display:flex;align-items:flex-end;justify-content:center">${firmaDocHtml}</div>
+                <div class="calif-print-nombre" style="width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:2pt 0 0;font-size:8pt;font-weight:700;line-height:1.02;color:#111">${esc(formatNombrePropio(meta.docenteNom))}</div>
+                <div class="calif-print-cargo" style="font-size:7.2pt;font-weight:700;line-height:1.02;color:#475569">DOCENTE</div>
+                <div class="calif-print-detalle" style="font-size:7.2pt;line-height:1.02;color:#475569;text-transform:uppercase">${esc(areaNombre)}</div>
+              </div>
+              <div class="calif-print-signature-box" style="width:42%;text-align:center">
+                <div class="calif-print-sello" style="height:20mm;display:flex;align-items:flex-end;justify-content:center">${window.ceaFirmaDocente?.imagen?.(null, 'director', {ampliada:true}) || ''}</div>
+                <div class="calif-print-nombre" style="width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:2pt 0 0;font-size:8pt;font-weight:700;line-height:1.02;color:#111">${esc(formatNombrePropio(meta.directorNom))}</div>
+                <div class="calif-print-cargo" style="font-size:7.2pt;font-weight:700;line-height:1.02;color:#475569">DIRECTOR</div>
+                <div class="calif-print-detalle" style="font-size:7.2pt;line-height:1.02;color:#475569;text-transform:uppercase">${esc(meta.centroNom)}</div>
+              </div>`}
         </div>
       </div>
     `;
@@ -674,6 +677,7 @@
       console.error('Error PDF Lista:', e);
       imprimirLista(datos, areaNombre);
     } finally {
+      window.limpiarCeaPrintFx?.();
       if (btnPdf) { btnPdf.disabled = false; btnPdf.textContent = txtOrig; }
     }
   }
@@ -710,78 +714,64 @@
             <select class="calif-filter-select calif-topbar-select" aria-label="Nivel" onchange="const s=document.getElementById('lreg-sel-nivel');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
               ${niveles.map(n => `<option value="${esc(n)}" ${n === _state.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
             </select>
-            ${paralelos.length > 1 ? `
-              <select class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="const s=document.getElementById('lreg-sel-paralelo');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
-                ${paralelos.map(p => `<option value="${esc(p)}" ${p === _state.paralelo ? 'selected' : ''}>Paralelo ${esc(p)}</option>`).join('')}
-              </select>
-            ` : ''}
-            <select class="calif-filter-select calif-topbar-select" aria-label="Gestión" onchange="const s=document.getElementById('lreg-sel-gestion');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
-              ${gestiones.map(g => `<option value="${esc(g)}" ${String(g) === String(_state.gestion) ? 'selected' : ''}>Gestión ${esc(g)}</option>`).join('')}
+            <select class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="const s=document.getElementById('lreg-sel-paralelo');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+              ${paralelos.map(p => `<option value="${esc(p)}" ${p === _state.paralelo ? 'selected' : ''}>Paralelo ${esc(p)}</option>`).join('')}
             </select>
-            <select class="calif-filter-select calif-topbar-select" aria-label="Semestre" onchange="const s=document.getElementById('lreg-sel-semestre');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
-              ${['Primer Semestre', 'Segundo Semestre'].map(s => `<option value="${esc(s)}" ${s === _state.semestre ? 'selected' : ''}>${esc(s)}</option>`).join('')}
-            </select>
-          </div>
-          <div class="calif-estado-planilla"></div>
-          <button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" onclick="window.mostrarToastCalif?.('Lista de estudiantes guardada.', 'success')">Guardar</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('lreg-btn-print')?.click()">Imprimir</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('lreg-btn-pdf')?.click()">PDF</button>
-        </template>
-        <div class="lreg-toolbar-card">
-          <div class="lreg-toolbar-top">
-            <div>
-              <h2 class="lreg-toolbar-title">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
-                Lista de Estudiantes Registrados — Presentación de Documentos
-              </h2>
-              <p class="lreg-toolbar-sub">
-                Se completa automáticamente según las calificaciones oficiales, con opción editable en cada estudiante.
-              </p>
-            </div>
-            <div class="lreg-actions">
-              <button type="button" class="lreg-btn lreg-btn-reset" id="lreg-btn-reset">Restablecer Automático</button>
-              <button type="button" class="lreg-btn lreg-btn-print" id="lreg-btn-print">Imprimir</button>
-              <button type="button" class="lreg-btn lreg-btn-pdf" id="lreg-btn-pdf">PDF</button>
-            </div>
-          </div>
-
-          <div class="lreg-filters">
-            ${areas.length > 1 ? `
-            <div class="lreg-field">
-              <label>Carrera / Especialidad</label>
-              <select id="lreg-sel-area">${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select>
-            </div>` : ''}
-            <div class="lreg-field">
-              <label>Nivel / Curso</label>
-              <select id="lreg-sel-nivel">${niveles.map(n => `<option value="${esc(n)}" ${n === _state.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-            </div>
-            <div class="lreg-field">
-              <label>Paralelo</label>
-              <select id="lreg-sel-paralelo">${paralelos.map(p => `<option value="${esc(p)}" ${p === _state.paralelo ? 'selected' : ''}>Paralelo ${esc(p)}</option>`).join('')}</select>
-            </div>
-            <div class="lreg-field">
-              <label>Gestión</label>
-              <select id="lreg-sel-gestion">${gestiones.map(g => `<option value="${esc(g)}" ${String(g) === String(_state.gestion) ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
-            </div>
-            <div class="lreg-field">
-              <label>Semestre</label>
-              <select id="lreg-sel-semestre">${['Primer Semestre', 'Segundo Semestre'].map(s => `<option value="${esc(s)}" ${s === _state.semestre ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
-            </div>
-          </div>
-
-          <div class="lreg-toggle-bar">
-            <label class="lreg-switch-label" for="lreg-chk-genero">
+            <label class="lreg-switch-label lreg-topbar-switch" style="display:inline-flex;align-items:center;gap:8px;margin-left:6px;white-space:nowrap;font-size:0.80rem;font-weight:700;cursor:pointer">
               <span class="lreg-switch">
-                <input type="checkbox" role="switch" id="lreg-chk-genero" ${_state.incluirGenero ? 'checked' : ''}>
+                <input type="checkbox" role="switch" ${_state.incluirGenero ? 'checked' : ''} onchange="const c=document.getElementById('lreg-chk-genero');if(c){c.checked=this.checked;c.dispatchEvent(new Event('change'));}">
                 <span class="lreg-slider"></span>
               </span>
-              <span>Incluir Género (M / F) al imprimir y en PDF</span>
+              <span>Incluir Género</span>
             </label>
+            <button type="button" class="btn-calif btn-calif-secondary" onclick="document.getElementById('lreg-btn-reset')?.click()" style="min-height:36px;height:36px;padding:0 14px;border-radius:9999px;font-size:0.78rem;font-weight:700;white-space:nowrap;margin-left:4px">Restablecer Automático</button>
+          </div>
+          <div class="calif-estado-planilla"></div>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('lreg-btn-pdf')?.click()">PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('lreg-btn-print')?.click()">Imprimir</button>
+        </template>
+        <div class="lreg-toolbar-card" style="padding:10px 14px" ${areas.length <= 1 ? 'hidden' : ''}>
+          <div class="lreg-toolbar-top" style="margin-bottom:0">
+            ${areas.length > 1 ? `
+            <div class="lreg-field" style="min-width:220px">
+              <label>Carrera / Especialidad</label>
+              <select id="lreg-sel-area">${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select>
+            </div>` : '<div></div>'}
+            <div class="lreg-actions" hidden>
+              <button type="button" class="lreg-btn lreg-btn-reset" id="lreg-btn-reset">Restablecer Automático</button>
+              <button type="button" class="lreg-btn lreg-btn-print" id="lreg-btn-print" hidden>Imprimir</button>
+              <button type="button" class="lreg-btn lreg-btn-pdf" id="lreg-btn-pdf" hidden>PDF</button>
+            </div>
+          </div>
+          <div hidden>
+            <select id="lreg-sel-nivel">${niveles.map(n => `<option value="${esc(n)}" ${n === _state.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+            <select id="lreg-sel-paralelo">${paralelos.map(p => `<option value="${esc(p)}" ${p === _state.paralelo ? 'selected' : ''}>Paralelo ${esc(p)}</option>`).join('')}</select>
+            <select id="lreg-sel-gestion">${gestiones.map(g => `<option value="${esc(g)}" ${String(g) === String(_state.gestion) ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
+            <select id="lreg-sel-semestre">${['Primer Semestre', 'Segundo Semestre'].map(s => `<option value="${esc(s)}" ${s === _state.semestre ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+            <input type="checkbox" role="switch" id="lreg-chk-genero" ${_state.incluirGenero ? 'checked' : ''}>
           </div>
         </div>
 
         <div class="lreg-sheet">
+          <div class="calif-thin-stats-bar lreg-summary-grid" role="group" aria-label="Resumen de participantes">
+            <button type="button" class="calif-stat-pill lreg-stat-pill ${_state.filtroStat === 'todos' ? 'is-active' : ''}" data-lreg-filter="todos" style="background:transparent !important;border:1.5px solid transparent !important"><span style="color:#e2e8f0 !important;font-weight:600">N° Inscritos</span><strong style="color:#ffffff !important;font-weight:900;font-size:1rem">${stats.inscritos}</strong></button>
+            <button type="button" class="calif-stat-pill lreg-stat-pill ${_state.filtroStat === 'promovido' ? 'is-active' : ''}" data-lreg-filter="promovido" style="background:transparent !important;border:1.5px solid transparent !important"><span style="color:#e2e8f0 !important;font-weight:600">Promovidos</span><strong style="color:#22c55e !important;font-weight:900;font-size:1rem">${stats.promovidos}</strong></button>
+            <button type="button" class="calif-stat-pill lreg-stat-pill ${_state.filtroStat === 'postergado' ? 'is-active' : ''}" data-lreg-filter="postergado" style="background:transparent !important;border:1.5px solid transparent !important"><span style="color:#e2e8f0 !important;font-weight:600">Postergados</span><strong style="color:#ef4444 !important;font-weight:900;font-size:1rem">${stats.postergados}</strong></button>
+            <button type="button" class="calif-stat-pill lreg-stat-pill ${_state.filtroStat === 'observacion' ? 'is-active' : ''}" data-lreg-filter="observacion" style="background:transparent !important;border:1.5px solid transparent !important"><span style="color:#e2e8f0 !important;font-weight:600">Retirados</span><strong style="color:#facc15 !important;font-weight:900;font-size:1rem">${stats.retiradosObs}</strong></button>
+            <button type="button" class="calif-stat-pill lreg-stat-pill ${_state.filtroStat === 'hombres' ? 'is-active' : ''}" data-lreg-filter="hombres" style="background:transparent !important;border:1.5px solid transparent !important"><span style="color:#e2e8f0 !important;font-weight:600">Hombres</span><strong style="color:#38bdf8 !important;font-weight:900;font-size:1.06rem;text-shadow:0 2px 4px rgba(0,0,0,0.65)">${stats.hombres}</strong></button>
+            <button type="button" class="calif-stat-pill lreg-stat-pill ${_state.filtroStat === 'mujeres' ? 'is-active' : ''}" data-lreg-filter="mujeres" style="background:transparent !important;border:1.5px solid transparent !important"><span style="color:#e2e8f0 !important;font-weight:600">Mujeres</span><strong style="color:#f472b6 !important;font-weight:900;font-size:1.06rem;text-shadow:0 2px 4px rgba(0,0,0,0.65)">${stats.mujeres}</strong></button>
+            <button type="button" class="calif-stat-pill lreg-stat-pill ${_state.filtroStat === 'total' ? 'is-active' : ''}" data-lreg-filter="total" style="background:transparent !important;border:1.5px solid transparent !important"><span style="color:#e2e8f0 !important;font-weight:600">Total</span><strong style="color:#22d3ee !important;font-weight:900;font-size:1rem">${stats.total}</strong></button>
+          </div>
           ${(() => {
+            const filtroAct = _state.filtroStat || 'todos';
+            const filasVisibles = filas.filter(f => {
+              if (filtroAct === 'promovido') return f.clasif.col === 'promovido';
+              if (filtroAct === 'postergado') return f.clasif.col === 'postergado';
+              if (filtroAct === 'observacion') return f.clasif.col === 'observacion';
+              if (filtroAct === 'hombres') return ['M', 'V', 'H', 'MASCULINO'].includes(String(f.genero || '').toUpperCase());
+              if (filtroAct === 'mujeres') return ['F', 'FEMENINO', 'MUJER'].includes(String(f.genero || '').toUpperCase());
+              return true;
+            });
             const genInfo = (f) => {
               const esM = f.genero === 'M' || f.genero === 'V' || f.genero === 'H' || f.genero === 'MASCULINO';
               const letra = esM ? 'M' : (f.genero ? 'F' : '');
@@ -844,7 +834,7 @@
                 </tr>
               </thead>
               <tbody>
-                ${filas.length ? filas.map((f, i) => `
+                ${filasVisibles.length ? filasVisibles.map((f, i) => `
                   <tr data-lreg-row="${esc(f.key)}">
                     <td class="lreg-td-num">${i + 1}</td>
                     <td class="lreg-td-name">${esc(f.paterno)}</td>
@@ -873,7 +863,7 @@
                 </tr>
               </thead>
               <tbody>
-                ${filas.length ? filas.map((f, i) => `
+                ${filasVisibles.length ? filasVisibles.map((f, i) => `
                   <tr data-lreg-row="${esc(f.key)}">
                     <td class="lreg-mob-num">${i + 1}</td>
                     <td class="lreg-mob-est">${esc([f.paterno, f.materno, f.nombres].filter(Boolean).join(' '))}</td>
@@ -887,14 +877,12 @@
           </div>`;
           })()}
 
-          <div class="lreg-summary-grid">
-            <div class="lreg-stat-pill"><span>N° Inscritos</span><strong>${stats.inscritos}</strong></div>
-            <div class="lreg-stat-pill" style="border-color:#86efac"><span style="color:#166534">Promovidos</span><strong style="color:#166534">${stats.promovidos}</strong></div>
-            <div class="lreg-stat-pill" style="border-color:#fca5a5"><span style="color:#991b1b">Postergados</span><strong style="color:#991b1b">${stats.postergados}</strong></div>
-            <div class="lreg-stat-pill"><span>Retirados / Obs.</span><strong style="color:#475569">${stats.retiradosObs}</strong></div>
-            <div class="lreg-stat-pill"><span>Hombres</span><input type="number" min="0" class="lreg-gender-input" id="lreg-inp-hombres" value="${stats.hombres}"></div>
-            <div class="lreg-stat-pill"><span>Mujeres</span><input type="number" min="0" class="lreg-gender-input" id="lreg-inp-mujeres" value="${stats.mujeres}"></div>
-            <div class="lreg-stat-pill" style="background:#f0fdf4;border-color:#063b17"><span style="color:#063b17">Total</span><strong style="color:#063b17">${stats.total}</strong></div>
+        </div>
+        <div id="lreg-dock-guardado" class="calif-dock-guardado" ${window._lregCambiosPendientes ? '' : 'hidden'}>
+          <strong role="status">Cambios sin guardar</strong>
+          <div>
+            <button type="button" class="btn-calif" data-descartar-notas onclick="window._lregCambiosPendientes=false;document.getElementById('lreg-dock-guardado').hidden=true;">Descartar</button>
+            <button type="button" class="btn-calif btn-calif-primary" onclick="window._lregCambiosPendientes=false;document.getElementById('lreg-dock-guardado').hidden=true;window.mostrarToastCalif?.('Lista de estudiantes guardada.', 'success');">Guardar</button>
           </div>
         </div>
       </div>
@@ -921,6 +909,14 @@
       renderUI();
     };
 
+    _host.querySelectorAll('[data-lreg-filter]').forEach(btn => {
+      btn.onclick = () => {
+        const f = btn.dataset.lregFilter || '';
+        _state.filtroStat = (_state.filtroStat === f) ? '' : f;
+        renderUI();
+      };
+    });
+
     _host.querySelectorAll('[data-lreg-row]').forEach(tr => {
       tr.onclick = () => {
         const k = tr.dataset.lregRow;
@@ -940,6 +936,7 @@
         if (val === '__AUTO__') delete all[cursoKey()][k];
         else all[cursoKey()][k] = val;
         lsWrite(STORAGE_OVERRIDES, all);
+        window._lregCambiosPendientes = true;
         renderUI();
       };
     });
@@ -953,6 +950,7 @@
         mujeres: Math.max(0, parseInt(inpM?.value || '0', 10) || 0)
       };
       lsWrite(STORAGE_GENERO, all);
+      window._lregCambiosPendientes = true;
       renderUI();
     };
     if (inpH) inpH.onchange = saveGender;

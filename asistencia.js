@@ -154,7 +154,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   }
 
   let fluidActual = 0, fluidObjetivo = 0, fluidFase = 5.75, fluidImpulso = 0;
-  let fluidRaf = 0;
+  let fluidRaf = 0, fluidLastTs = 0;
 
   function lanzarBurbujasPill(cantidad) {
     if (fluidObjetivo <= 0.02) return;
@@ -187,11 +187,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const nuevo = Math.max(0, Math.min(1, (pct || 0) / 100));
     if (Math.abs(nuevo - fluidObjetivo) > 0.002) {
       const subio = nuevo > fluidObjetivo;
-      fluidImpulso = 0.85;
       fluidObjetivo = nuevo;
       if (subio && nuevo > 0) {
-        lanzarBurbujasPill(12);
-        setTimeout(() => { if (fluidObjetivo > 0.02) lanzarBurbujasPill(6); }, 420);
+        lanzarBurbujasPill(10);
+        setTimeout(() => { if (fluidObjetivo > 0.02) lanzarBurbujasPill(5); }, 420);
       }
     }
   }
@@ -200,21 +199,24 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const p = fluidActual;
     const isBack = layerType === 'Back';
     const isMid = layerType === 'Mid';
-    const layerLead = (isBack ? 0.088 : isMid ? 0.044 : 0) * (1 + fluidImpulso * 0.25) * env * kAncho;
+    const layerLead = (isBack ? 0.075 : isMid ? 0.038 : 0) * env * kAncho;
     const f = fluidFase + (isBack ? 2.1 : isMid ? 1.05 : 0);
-    const uprightSlope = (y - 0.5) * 0.10 * env * kAncho;
-    const balancedGravity = (Math.pow(y, 1.45) - 0.42) * 0.10 * env * kAncho;
-    const topTrickle = (0.020 + fluidImpulso * 0.030) * Math.pow(1 - y, 1.65) * kAncho;
-    const deepWave = (Math.sin(y * Math.PI * 2.2 * kAlto + f * 0.90) * 0.025 + Math.cos(y * Math.PI * 3.8 * kAlto - f * 0.58) * 0.010) * env * kAncho;
+    const uprightSlope = (y - 0.5) * 0.09 * env * kAncho;
+    const balancedGravity = (Math.pow(y, 1.45) - 0.42) * 0.09 * env * kAncho;
+    const topTrickle = 0.018 * Math.pow(1 - y, 1.65) * kAncho;
+    const deepWave = (Math.sin(y * Math.PI * 2.2 * kAlto + f * 0.90) * 0.022 + Math.cos(y * Math.PI * 3.8 * kAlto - f * 0.58) * 0.009) * env * kAncho;
     return p + layerLead + uprightSlope + balancedGravity + (isBack ? 0 : topTrickle) + deepWave;
   }
 
-  function animarFluido() {
+  function animarFluido(ts = performance.now()) {
     if (!root?.isConnected && fluidRaf) {
       cancelAnimationFrame(fluidRaf);
       fluidRaf = 0;
+      fluidLastTs = 0;
       return;
     }
+    const dt = fluidLastTs ? Math.min(0.05, Math.max(0.001, (ts - fluidLastTs) / 1000)) : 0.016;
+    fluidLastTs = ts;
     const visiblePill = [
       document.querySelector('#docente-stage-topbar .asis-top-fecha.pastilla-asistencia'),
       root?.querySelector('.fecha-larga.pastilla-asistencia')
@@ -224,9 +226,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const kAncho = Math.max(0.30, Math.min(1.25, 320 / wReal));
     const kAlto = Math.max(0.65, Math.min(1.45, hReal / 68));
 
-    fluidActual += (fluidObjetivo - fluidActual) * 0.028;
-    fluidImpulso *= 0.955;
-    fluidFase += 0.019 + fluidImpulso * 0.026;
+    fluidActual += (fluidObjetivo - fluidActual) * (1 - Math.exp(-3.6 * dt));
+    fluidFase += dt * 1.15;
 
     const rutaFront = document.getElementById('rutaFront_5');
     const rutaMid = document.getElementById('rutaMid_5');
@@ -296,7 +297,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
             </span>
           </span>
         </button>
-        <button type="button" class="asis-top-add-dia btn-liquido" onclick="document.querySelector('#docente-panel .asis .fecha-larga')?.click()" title="Añadir o elegir día de clase" aria-label="Añadir día de clase">+</button>
+        <button type="button" class="asis-top-add-dia btn-liquido" onclick="document.querySelector('#docente-panel .asis .as-btn-periodo-trigger')?.click()" title="Configurar inicio, fin, días y módulos" aria-label="Configurar fechas y módulos">+</button>
       </div>
       <div class="asis-top-conteos" aria-label="Resumen rápido"></div>
       <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('#docente-panel .asis .as-btn-print-trigger')?.click()">Imprimir</button>
@@ -312,6 +313,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         <p class="as-subtitle">Gestión ${gestion} · ${semestre}</p>
       </div>
       <button type="button" class="as-btn-print-trigger" hidden aria-hidden="true"></button>
+      <button type="button" class="as-btn-periodo-trigger" hidden aria-hidden="true"></button>
     </header>
 
     <div class="as-sticky-head">
@@ -434,9 +436,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       </form>
     </dialog>
 
-    <dialog class="opciones">
-      <h3></h3>
-      <div></div>
+    <dialog class="opciones calif-dialogo-exportar">
+      <header>
+        <h3></h3>
+        <button type="button" class="as-opciones-x" data-cerrar-opciones aria-label="Cerrar">×</button>
+      </header>
+      <p class="as-opciones-sub">Elige qué documento quieres generar.</p>
+      <div class="calif-exportar-opciones"></div>
     </dialog>
 
     <dialog class="calendario">
@@ -455,11 +461,144 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       <div class="dias"></div>
       <div class="as-cal-legend">
         <span><i class="as-dot-data"></i> Con asistencia</span>
-        <span><i class="as-dot-hoy"></i> Hoy</span>
       </div>
       <div class="as-cal-footer">
         <button type="button" class="as-cal-hoy">Ir a hoy</button>
         <button type="button" class="aceptar">Confirmar fecha</button>
+      </div>
+    </dialog>
+
+    <dialog class="as-periodo-dialog" aria-label="Configuración de fechas y módulos">
+      <div class="as-periodo-head">
+        <div>
+          <h3>Configurar fechas y módulos</h3>
+          <p>Distribuye los días de clase de tu horario por módulo.</p>
+        </div>
+        <button type="button" class="as-periodo-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="as-periodo-body">
+        <div class="as-periodo-fechas">
+          <div class="as-periodo-fecha-field">
+            <span>Inicio de clases <strong data-cfg-ini-dmy>—</strong></span>
+            <button type="button" class="as-periodo-fecha-btn" data-cfg-pick="inicio">
+              ${svg('calendario')}
+              <span data-cfg-ini-largo>Elegir fecha de inicio</span>
+            </button>
+          </div>
+          <div class="as-periodo-fecha-field">
+            <span>Fin de clases <strong data-cfg-fin-dmy>—</strong></span>
+            <button type="button" class="as-periodo-fecha-btn" data-cfg-pick="fin">
+              ${svg('calendario')}
+              <span data-cfg-fin-largo>Elegir fecha de fin</span>
+            </button>
+          </div>
+        </div>
+        <div class="as-periodo-dias-box">
+          <div class="as-periodo-dias-head">
+            <span>Días de clase <small data-cfg-origen-dias></small></span>
+            <button type="button" class="as-periodo-restaurar" data-cfg-restaurar hidden>Restaurar horario</button>
+          </div>
+          <div class="as-cal-dias-chips" role="group" aria-label="Días de clase"></div>
+        </div>
+        <div class="as-periodo-sobrante-row">
+          <label>
+            <span>Excedentes:</span>
+            <select class="as-cal-sobrante-sel" data-cfg-sobrante>
+              <option value="ultimo">Último módulo</option>
+              <option value="primero">Primer módulo</option>
+            </select>
+          </label>
+        </div>
+        <div class="as-periodo-opciones">
+          <label class="as-periodo-check">
+            <span>Fechas generadas visibles</span>
+            <input type="checkbox" role="switch" data-cfg-mostrar-fechas>
+          </label>
+          <label class="as-periodo-check">
+            <span>Cambio de módulo automático <small data-cfg-auto-req style="color:#93c5fd;font-weight:600"></small></span>
+            <input type="checkbox" role="switch" data-cfg-auto-modulo>
+          </label>
+        </div>
+        <div class="as-periodo-preview" data-cfg-preview></div>
+        <div class="as-periodo-del-box">
+          <div class="as-periodo-del-actions">
+            <button type="button" class="as-periodo-btn-warn" data-cfg-limpiar-sin-reg>Eliminar sin registro</button>
+            <button type="button" class="as-periodo-btn-del-cal" data-cfg-toggle-cal-del>Eliminar días</button>
+            <button type="button" class="as-periodo-btn-danger" data-cfg-vaciar-todo>Eliminar los registrados</button>
+            <button type="button" class="as-periodo-btn-danger" data-cfg-eliminar-todas>Eliminar todos</button>
+          </div>
+        </div>
+        <div class="as-periodo-pesos-box">
+          <div class="as-periodo-pesos-head">
+            <span>Porcentaje de asistencia (puntaje por estado)</span>
+          </div>
+          <div class="as-periodo-pesos-grid">
+            <label class="as-peso-card is-p"><span><i></i>Presente (P)</span><input type="number" min="0" max="100" data-cfg-peso="P"></label>
+            <label class="as-peso-card is-a"><span><i></i>Atraso (A)</span><input type="number" min="0" max="100" data-cfg-peso="A"></label>
+            <label class="as-peso-card is-f"><span><i></i>Falta (F)</span><input type="number" min="0" max="100" data-cfg-peso="F"></label>
+            <label class="as-peso-card is-l"><span><i></i>Licencia (L)</span><input type="number" min="0" max="100" data-cfg-peso="L"></label>
+          </div>
+          <div class="as-periodo-criterio-row">
+            <label>
+              <span>Enviar % a criterio de:</span>
+              <select data-cfg-criterio-dim></select>
+            </label>
+            <label>
+              <span>Nombre del criterio:</span>
+              <input type="text" maxlength="40" placeholder="Asistencia" data-cfg-criterio-titulo>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="as-periodo-footer">
+        <button type="button" class="as-periodo-btn-sec" data-cfg-guardar>Guardar</button>
+        <button type="button" class="as-periodo-btn-pri" data-cfg-generar>Generar</button>
+      </div>
+    </dialog>
+
+    <dialog class="as-periodo-cal-dialog" aria-label="Seleccionar fecha">
+      <header class="as-pcal-head">
+        <strong data-pcal-titulo>Seleccionar fecha</strong>
+        <button type="button" class="as-pcal-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </header>
+      <nav class="as-pcal-nav">
+        <button type="button" class="as-pcal-arrow" data-pcal-prev aria-label="Mes anterior">${svg('chevL')}</button>
+        <strong data-pcal-mes></strong>
+        <button type="button" class="as-pcal-arrow" data-pcal-next aria-label="Mes siguiente">${svg('chevR')}</button>
+      </nav>
+      <div class="as-pcal-dias" data-pcal-dias></div>
+      <div class="as-pcal-foot" data-pcal-foot>
+        <span class="as-periodo-del-hint" data-pcal-hint><i class="as-dot-data"></i> Días habilitados / con registro</span>
+        <button type="button" class="as-pcal-pick-btn" data-pcal-confirmar>Seleccionar día</button>
+        <button type="button" class="as-pcal-del-btn" data-pcal-del-sel disabled hidden>Eliminar seleccionadas (0)</button>
+      </div>
+    </dialog>
+
+    <dialog class="as-confirm-dialog" aria-label="Confirmar acción">
+      <div class="as-confirm-head">
+        <h3 data-confirm-titulo>Confirmar</h3>
+        <button type="button" class="as-confirm-close" data-confirm-x aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <p data-confirm-msg></p>
+      <div class="as-confirm-actions">
+        <button type="button" class="as-confirm-cancel" data-confirm-no>Cancelar</button>
+        <button type="button" class="as-confirm-ok" data-confirm-si>Sí, continuar</button>
+      </div>
+    </dialog>
+
+    <dialog class="as-pct-edit-dialog" aria-label="Editar porcentaje de asistencia">
+      <div class="as-confirm-head">
+        <h3 data-pct-nombre>Editar % de asistencia</h3>
+        <button type="button" class="as-confirm-close" data-pct-x aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <p data-pct-desc>Ingresa el porcentaje final deseado (0 a 100%). Se ajustarán las marcas de forma aleatoria para alcanzar ese porcentaje.</p>
+      <div class="as-pct-input-row">
+        <input type="number" min="0" max="100" data-pct-valor>
+        <span>%</span>
+      </div>
+      <div class="as-confirm-actions">
+        <button type="button" class="as-confirm-cancel" data-pct-cancel>Cancelar</button>
+        <button type="button" class="as-pcal-pick-btn" data-pct-aplicar>Aplicar porcentaje</button>
       </div>
     </dialog>
 
@@ -473,7 +612,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
             <p class="as-sheet-sub"></p>
           </div>
         </div>
-        <button type="button" class="as-sheet-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <div class="as-sheet-head-actions">
+          <button type="button" class="as-sheet-icon-btn is-pdf" data-sheet-pdf aria-label="Descargar PDF individual" title="Descargar PDF">${svg('pdf')}</button>
+          <button type="button" class="as-sheet-icon-btn is-print" data-sheet-print aria-label="Imprimir reporte individual" title="Imprimir">${svg('imprimir')}</button>
+          <button type="button" class="as-sheet-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
       </header>
       <div class="as-sheet-body"></div>
     </dialog>
@@ -505,6 +648,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       if (a.nivel === nivel.value) modulo.add(new Option(a.moduloNombre, i));
     });
     if (recordado && inicial) modulo.value = String(cursos.indexOf(inicial));
+    if (typeof aplicarModuloAutomaticoAsis === 'function') aplicarModuloAutomaticoAsis(fecha.value || fechaHoy);
     opciones();
   }
 
@@ -638,7 +782,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         const diasTrab = Number(celdas[inicio].textContent) + Number(celdas[inicio + 1].textContent);
         celdas[inicio + 4].textContent = diasTrab;
         const totalDias = Math.max(1, Object.keys({ ...historial, [fecha.value]: marcas }).length);
-        celdas[inicio + 5].textContent = Math.round((diasTrab / totalDias) * 100) + '%';
+        const totNums = [0, 1, 2, 3].map(k => Number(celdas[inicio + k].textContent) || 0);
+        celdas[inicio + 5].textContent = calcularPorcentajeAsis(totNums, totalDias) + '%';
       }
     }
     if (botonOrigen) animarBoton(botonOrigen, ev, lote[0]?.estado || '');
@@ -788,6 +933,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     root.classList.toggle('as-single-paralelo', paralelo.options.length <= 1);
     [nivel, modulo, paralelo, fecha].forEach(c => { c.disabled = pendiente && ocupado; });
 
+    const tplTop = root.querySelector('template.calif-acciones-superiores');
+    if (tplTop?.content) {
+      tplTop.content.querySelectorAll('.asis-top-fecha-txt').forEach(n => { n.textContent = fMobTxt; });
+      tplTop.content.querySelectorAll('.asis-top-hoy').forEach(n => { n.hidden = !esHoy; });
+    }
     const topbar = document.getElementById('docente-stage-topbar');
     if (topbar) {
       const topFechaBtn = topbar.querySelector('.asis-top-fecha');
@@ -796,8 +946,17 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         topFechaBtn.classList.toggle('is-full', alumnos.length > 0 && pctMarcado >= 100);
         topFechaBtn.classList.toggle('is-empty', alumnos.length === 0 || pctMarcado <= 0);
       }
-      topbar.querySelectorAll('.asis-top-fecha-txt').forEach(n => { n.textContent = fMobTxt; });
+      const txtNodos = topbar.querySelectorAll('.asis-top-fecha-txt');
+      txtNodos.forEach(n => { n.textContent = fMobTxt; });
       topbar.querySelectorAll('.asis-top-hoy').forEach(n => { n.hidden = !esHoy; });
+      if (!txtNodos.length) {
+        requestAnimationFrame(() => {
+          const tb = document.getElementById('docente-stage-topbar');
+          if (!tb) return;
+          tb.querySelectorAll('.asis-top-fecha-txt').forEach(n => { n.textContent = fechaTop(); });
+          tb.querySelectorAll('.asis-top-hoy').forEach(n => { n.hidden = fecha.value !== fechaHoy; });
+        });
+      }
       if (topConteos) {
         if (!topConteos.childElementCount) {
           for (const [clave, nombre] of [['SIN', 'Total'], ...estados.map(([letra, , plural]) => [letra, plural])]) {
@@ -814,7 +973,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
           const clave = chip.dataset.filtro;
           const esTotal = clave === 'SIN';
           const cantidad = esTotal ? sinMarcar : cuentas[clave];
-          chip.disabled = !cantidad;
+          chip.disabled = esTotal ? !alumnos.length : !cantidad;
           chip.setAttribute('aria-pressed', String(clave === filtroEstado));
           chip.dataset.color = esTotal ? 'total' : cantidad ? clave : '';
           chip.lastElementChild.textContent = esTotal ? `${total}/${alumnos.length}` : String(cantidad);
@@ -890,7 +1049,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
       const totales = estados.map(([letra]) => fechasAll.filter(d => diasSheet[d][a.id] === letra).length);
       const diasTrab = totales[0] + totales[1];
-      const pctMod = fechasAll.length ? Math.round((diasTrab / fechasAll.length) * 100) : 0;
+      const pctMod = calcularPorcentajeAsis(totales, fechasAll.length);
 
       const fechasMes = fechasAll.filter(d => d.startsWith(mesSel));
       const totMes = fechasMes.length ? fechasMes.filter(d => diasSheet[d][a.id] === 'P' || diasSheet[d][a.id] === 'A').length : 0;
@@ -986,6 +1145,16 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       });
       const clearBtn = bodyEl.querySelector('.as-sheet-clear');
       if (clearBtn) clearBtn.onclick = () => { sheetEstado = 'TODOS'; renderSheetBody(); };
+      const btnPdfEst = studentSheet.querySelector('[data-sheet-pdf]');
+      const btnPrintEst = studentSheet.querySelector('[data-sheet-print]');
+      if (btnPdfEst) btnPdfEst.onclick = () => {
+        window.activarCeaPrintFx?.('pdf', false, btnPdfEst);
+        void imprimirEstudianteIndividual(a, cursoSheet, diasSheet, true);
+      };
+      if (btnPrintEst) btnPrintEst.onclick = () => {
+        window.activarCeaPrintFx?.('imprimir', false, btnPrintEst);
+        void imprimirEstudianteIndividual(a, cursoSheet, diasSheet, false);
+      };
     }
 
     renderSheetBody();
@@ -1127,7 +1296,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       fila.tabIndex = 0;
 
       const totalesAl = estados.map(([letra]) => fechasAll.filter(d => dias[d][a.id] === letra).length);
-      const pctAl = fechasAll.length ? Math.round(((totalesAl[0] + totalesAl[1]) / fechasAll.length) * 100) : 0;
+      const pctAl = calcularPorcentajeAsis(totalesAl, fechasAll.length);
       const mesActual = (fecha.value || fechaHoy).slice(0, 7);
       const fechasMes = fechasAll.filter(d => d.startsWith(mesActual));
       const totMes = fechasMes.length
@@ -1139,7 +1308,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       info.className = 'as-card-info';
       info.innerHTML = `
         <button type="button" class="as-card-num" data-color="${marcas[a.id] || ''}" aria-expanded="false" title="Ver porcentaje de asistencia">${i + 1}</button>
-        <span class="as-card-avatar" aria-hidden="true">${iniciales(a.nombre)}</span>
         <div class="as-card-text">
           <strong></strong>
           <span class="as-card-meta">P:${totalesAl[0]} · A:${totalesAl[1]} · F:${totalesAl[2]} · L:${totalesAl[3]} · ${pctAl}%</span>
@@ -1206,6 +1374,57 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     }
   }
 
+  function vincularHold(elTarget, ms, accion) {
+    let t = 0;
+    const limpiar = () => { clearTimeout(t); t = 0; };
+    elTarget.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0 || ocupado) return;
+      limpiar();
+      t = setTimeout(() => { t = 0; void accion(); }, ms);
+    });
+    elTarget.addEventListener('pointerup', limpiar);
+    elTarget.addEventListener('pointerleave', limpiar);
+    elTarget.addEventListener('pointercancel', limpiar);
+  }
+
+  async function eliminarMesPorHold(ym, nombreMes) {
+    const delMes = Object.keys(historial || {}).filter(f => f.startsWith(ym) && Object.values(historial[f] || {}).some(Boolean));
+    const genMes = fechasModuloActualAsis().filter(f => f.startsWith(ym));
+    if (!delMes.length && !genMes.length) return;
+    const ok = await pedirConfirmacionAsis(
+      'Eliminar registros del mes',
+      `¿Seguro que deseas eliminar todos los registros de asistencia del mes de ${nombreMes} (${delMes.length} día(s) con registro)?`,
+      'Sí, eliminar mes'
+    );
+    if (!ok) return;
+    if (delMes.length) await borrarRegistrosFechasAsis(delMes);
+    if (genMes.length) {
+      const excl = new Set([...(leerPeriodoAsis().excluidas || []), ...genMes]);
+      guardarPeriodoAsis({ excluidas: [...excl] });
+    }
+    pintarCalendario();
+    pintarMatriz();
+    actualizarControles();
+  }
+
+  async function eliminarFechaPorHold(iso) {
+    const tieneReg = Object.values(historial[iso] || {}).some(Boolean);
+    const ok = await pedirConfirmacionAsis(
+      'Eliminar fecha',
+      tieneReg
+        ? `¿Seguro que deseas eliminar la fecha ${formatoDMY(iso)} y sus registros de asistencia?`
+        : `¿Seguro que deseas quitar la fecha ${formatoDMY(iso)} de la planilla?`,
+      'Sí, eliminar'
+    );
+    if (!ok) return;
+    const excl = new Set([...(leerPeriodoAsis().excluidas || []), iso]);
+    guardarPeriodoAsis({ excluidas: [...excl] });
+    if (tieneReg) await borrarRegistrosFechasAsis([iso]);
+    pintarCalendario();
+    pintarMatriz();
+    actualizarControles();
+  }
+
   function pintarMeses(fechasAll) {
     const mesesBar = el('.as-meses');
     const mesesUnicos = [...new Set(fechasAll.map(d => d.slice(0, 7)))];
@@ -1228,6 +1447,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         pintarMatriz();
         aplicarFiltrosDOM();
       };
+      if (val !== 'TODOS') vincularHold(b, 5000, () => eliminarMesPorHold(val, label));
       return b;
     };
     mesesBar.append(mkBtn('TODOS', 'Todos'));
@@ -1238,9 +1458,187 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     }
   }
 
+  function clavePeriodoAsis() {
+    const a = cursos[modulo.value];
+    return [a?.areaKey || 'gen', nivel.value || 'gen', gestion, semestre, paralelo.value || 'A'].join('|');
+  }
+
+  function obtenerDiasDesdeHorarioAsis(areaKey, niv) {
+    const mapDias = { LUNES: 1, MARTES: 2, MIERCOLES: 3, JUEVES: 4, VIERNES: 5, SABADO: 6 };
+    const encontrados = new Set();
+    try {
+      const hm = window.lsGet?.('cea_horarios_matriz', null) || JSON.parse(localStorage.getItem('cea_horarios_matriz') || 'null');
+      const hr = window.lsGet?.('cea_horarios', null) || JSON.parse(localStorage.getItem('cea_horarios') || 'null');
+      const fuentes = [hm, hr].filter(Boolean);
+      const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+      const aNorm = norm(areaKey), nNorm = norm(niv);
+      const recorrer = obj => {
+        if (!obj || typeof obj !== 'object') return;
+        if (Array.isArray(obj)) { obj.forEach(recorrer); return; }
+        const txt = norm([obj.areaKey, obj.carrera, obj.nivel, obj.curso].filter(Boolean).join(' '));
+        const coincide = !txt || ((aNorm && txt.includes(aNorm)) || (nNorm && txt.includes(nNorm)));
+        if (coincide && obj.dia) {
+          const dKey = norm(obj.dia);
+          if (mapDias[dKey]) encontrados.add(mapDias[dKey]);
+        }
+        Object.entries(obj).forEach(([k, v]) => {
+          const kNorm = norm(k);
+          if (mapDias[kNorm] && v && (typeof v !== 'object' || Object.keys(v).length)) encontrados.add(mapDias[kNorm]);
+          if (typeof v === 'object') recorrer(v);
+        });
+      };
+      fuentes.forEach(recorrer);
+    } catch (_) {}
+    return encontrados.size ? [...encontrados].sort((a, b) => a - b) : [1, 2, 3, 4, 5];
+  }
+
+  const formatoDMY = iso => /^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))
+    ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4)
+    : (iso || 'Sin definir');
+
+  function leerPeriodoAsis() {
+    const a = cursos[modulo.value];
+    const all = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_periodo_config', {}) : null) || {};
+    const saved = all[clavePeriodoAsis()] || {};
+    const diasHorario = obtenerDiasDesdeHorarioAsis(a?.areaKey, nivel.value);
+    const tieneRango = Boolean(saved.inicio && saved.fin);
+    const pDef = { P: 100, A: 70, F: 0, L: 80 };
+    const pesos = {
+      P: Number.isFinite(Number(saved.pesos?.P)) ? Math.min(100, Math.max(0, Number(saved.pesos.P))) : pDef.P,
+      A: Number.isFinite(Number(saved.pesos?.A)) ? Math.min(100, Math.max(0, Number(saved.pesos.A))) : pDef.A,
+      F: Number.isFinite(Number(saved.pesos?.F)) ? Math.min(100, Math.max(0, Number(saved.pesos.F))) : pDef.F,
+      L: Number.isFinite(Number(saved.pesos?.L)) ? Math.min(100, Math.max(0, Number(saved.pesos.L))) : pDef.L
+    };
+    return {
+      inicio: saved.inicio || '',
+      fin: saved.fin || '',
+      dias: (saved.manualDias && Array.isArray(saved.dias) && saved.dias.length) ? saved.dias : diasHorario,
+      manualDias: Boolean(saved.manualDias),
+      sobrante: saved.sobrante === 'primero' ? 'primero' : 'ultimo',
+      mostrarFechasGeneradas: Boolean(saved.mostrarFechasGeneradas),
+      autoModulo: tieneRango && Boolean(saved.autoModulo),
+      excluidas: Array.isArray(saved.excluidas) ? saved.excluidas : [],
+      pesos,
+      criterioDim: saved.criterioDim || '',
+      criterioTitulo: String(saved.criterioTitulo || 'Asistencia').trim() || 'Asistencia',
+      diasHorario
+    };
+  }
+
+  function calcularPorcentajeAsis(totales, totalDias) {
+    if (!totalDias) return 0;
+    const { pesos } = leerPeriodoAsis();
+    const suma = (totales[0] || 0) * (pesos.P / 100)
+      + (totales[1] || 0) * (pesos.A / 100)
+      + (totales[2] || 0) * (pesos.F / 100)
+      + (totales[3] || 0) * (pesos.L / 100);
+    return Math.min(100, Math.max(0, Math.round((suma / totalDias) * 100)));
+  }
+
+  function consumirAsistenciaDesdeNotas(fechasLista) {
+    const cur = cursos[modulo.value];
+    if (!cur || !alumnos.length) return;
+    const clave = [cur.areaKey, cur.nivel, cur.moduloCodigo, gestion, semestre, paralelo.value || 'A'].join('|');
+    const pend = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_desde_notas', {}) : null) || {};
+    const mapa = pend[clave];
+    if (!mapa || typeof mapa !== 'object') return;
+    delete pend[clave];
+    if (typeof window.lsSet === 'function') window.lsSet('cea_asistencia_desde_notas', pend);
+    else localStorage.setItem('cea_asistencia_desde_notas', JSON.stringify(pend));
+    const lista = fechasLista.length ? fechasLista : [fecha.value || fechaHoy];
+    const dias = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+    for (const est of alumnos) {
+      const obj = mapa[est.matriculaId] ?? mapa[est.id];
+      if (obj == null || !Number.isFinite(Number(obj))) continue;
+      const tot = estados.map(([l]) => lista.filter(d => (dias[d] && dias[d][est.id]) === l).length);
+      if (calcularPorcentajeAsis(tot, lista.length) !== Math.round(Number(obj))) {
+        void aplicarPorcentajeEstudianteAsis(est, lista, Math.round(Number(obj)));
+      }
+    }
+  }
+
+  function publicarPorcentajesParaCriterios(fechasAll, dias) {
+    const cfg = leerPeriodoAsis();
+    const cur = cursos[modulo.value];
+    if (!cur) return;
+    const clave = [cur.areaKey, cur.nivel, cur.moduloCodigo, gestion, semestre, paralelo.value || 'A'].join('|');
+    const allSync = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_criterio_sync', {}) : null) || {};
+    if (!cfg.criterioDim) {
+      delete allSync[clave];
+    } else {
+      const notas = {};
+      for (const a of alumnos) {
+        const tot = estados.map(([letra]) => fechasAll.filter(d => (dias[d] && dias[d][a.id]) === letra).length);
+        notas[a.id] = calcularPorcentajeAsis(tot, fechasAll.length);
+      }
+      allSync[clave] = { dimension: cfg.criterioDim, titulo: cfg.criterioTitulo, notas, fechaSync: Date.now() };
+    }
+    if (typeof window.lsSet === 'function') window.lsSet('cea_asistencia_criterio_sync', allSync);
+    else localStorage.setItem('cea_asistencia_criterio_sync', JSON.stringify(allSync));
+  }
+
+  function guardarPeriodoAsis(parcial) {
+    const all = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_periodo_config', {}) : null) || {};
+    const actual = leerPeriodoAsis();
+    const next = { ...actual, ...parcial };
+    delete next.diasHorario;
+    all[clavePeriodoAsis()] = next;
+    if (typeof window.lsSet === 'function') window.lsSet('cea_asistencia_periodo_config', all);
+    else localStorage.setItem('cea_asistencia_periodo_config', JSON.stringify(all));
+    return leerPeriodoAsis();
+  }
+
+  function calcularDistribucionModulosAsis() {
+    const cfg = leerPeriodoAsis();
+    const modsNivel = cursos.map((c, idx) => ({ c, idx })).filter(x => x.c.nivel === nivel.value);
+    if (!cfg.inicio || !cfg.fin || !modsNivel.length) return [];
+    const d1 = new Date(cfg.inicio + 'T12:00:00');
+    const d2 = new Date(cfg.fin + 'T12:00:00');
+    if (isNaN(d1.getTime()) || isNaN(d2.getTime()) || d1 > d2) return [];
+    const diasSet = new Set(cfg.dias || [1, 2, 3, 4, 5]);
+    const validas = [];
+    for (let cur = new Date(d1); cur <= d2; cur.setDate(cur.getDate() + 1)) {
+      if (diasSet.has(cur.getDay())) {
+        validas.push([cur.getFullYear(), String(cur.getMonth() + 1).padStart(2, '0'), String(cur.getDate()).padStart(2, '0')].join('-'));
+      }
+    }
+    const nMod = modsNivel.length;
+    const base = Math.floor(validas.length / nMod);
+    const rem = validas.length % nMod;
+    let pos = 0;
+    return modsNivel.map((m, i) => {
+      const extra = ((cfg.sobrante === 'primero' && i === 0) || (cfg.sobrante !== 'primero' && i === nMod - 1)) ? rem : 0;
+      const slice = validas.slice(pos, pos + base + extra);
+      pos += base + extra;
+      return { idx: m.idx, codigo: m.c.moduloCodigo, fechas: slice, base, extra };
+    });
+  }
+
+  function fechasModuloActualAsis() {
+    const cfg = leerPeriodoAsis();
+    if (!cfg.mostrarFechasGeneradas) return [];
+    const dist = calcularDistribucionModulosAsis();
+    const item = dist.find(x => String(x.idx) === String(modulo.value));
+    const excl = new Set(cfg.excluidas || []);
+    return item ? item.fechas.filter(f => !excl.has(f)) : [];
+  }
+
+  function aplicarModuloAutomaticoAsis(valorFecha) {
+    if (!leerPeriodoAsis().autoModulo || !valorFecha) return false;
+    const dist = calcularDistribucionModulosAsis();
+    const modDestino = dist.find(item => item.fechas.length && valorFecha >= item.fechas[0] && valorFecha <= item.fechas[item.fechas.length - 1]);
+    if (modDestino && String(modDestino.idx) !== String(modulo.value)) {
+      modulo.value = String(modDestino.idx);
+      sincronizarSelectsTopbarAsis();
+      return true;
+    }
+    return false;
+  }
+
   function pintarMatriz() {
     const dias = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
-    const fechasAll = Object.keys(dias).sort();
+    const fechasConRegistro = Object.keys(dias).filter(f => f === fecha.value || Object.values(dias[f] || {}).some(Boolean));
+    const fechasAll = [...new Set([...fechasConRegistro, ...fechasModuloActualAsis()])].sort();
     pintarMeses(fechasAll);
     const fechasFiltradas = filtroMes === 'TODOS'
       ? fechasAll
@@ -1271,7 +1669,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
     let sumaTrab = 0;
     for (const a of alumnos) {
-      sumaTrab += fechasAll.filter(d => dias[d][a.id] === 'P' || dias[d][a.id] === 'A').length;
+      sumaTrab += fechasAll.filter(d => dias[d]?.[a.id] === 'P' || dias[d]?.[a.id] === 'A').length;
     }
     const pctGlobal = (alumnos.length && fechasAll.length)
       ? Math.round((sumaTrab / (alumnos.length * fechasAll.length)) * 100)
@@ -1286,6 +1684,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         grupo.dataset.corto = nombreMes;
         grupo.dataset.largo = nombreMesLargo;
         grupo.className = 'mes';
+        const ymGrupo = d.slice(0, 7), nomGrupo = nombreMesLargo;
+        vincularHold(grupo, 5000, () => eliminarMesPorHold(ymGrupo, nomGrupo));
         mesAnterior = mes;
       } else {
         grupo.colSpan++;
@@ -1296,6 +1696,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const th = titulo(diasSemana, nombreDia);
       th.dataset.dia = String(diaNum);
       th.className = 'dia-semana' + (esPrimera ? ' inicio-semana' : '') + (diaNum === 3 ? ' dia-miercoles' : '') + (diaNum >= 4 && diaNum <= 6 ? ' dia-jue-sab' : '');
+      vincularHold(numeroCelda, 1700, () => eliminarFechaPorHold(d));
+      vincularHold(th, 1700, () => eliminarFechaPorHold(d));
       if (d === fecha.value) {
         th.classList.add('fecha-activa');
         return;
@@ -1315,6 +1717,49 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const thAsistGlobal = titulo(segunda, '', 1, 3);
     thAsistGlobal.className = 'as-resumen-th as-resumen-global-th';
     thAsistGlobal.innerHTML = `<div class="as-th-g-wrap"><span class="as-th-g-lbl">% Asistencia</span><span class="as-th-g-pills"><b class="as-th-g-dias">${fechasAll.length}d</b><b class="as-th-g-pct">${pctGlobal}%</b></span></div>`;
+    let edicionColumnaPct = false;
+    let toquesPctHeader = 0;
+    let timerToquesPct = 0;
+    thAsistGlobal.onclick = () => {
+      if (ocupado || !alumnos.length) return;
+      clearTimeout(timerToquesPct);
+      toquesPctHeader++;
+      timerToquesPct = setTimeout(() => { toquesPctHeader = 0; }, 2200);
+      if (toquesPctHeader < 5) return;
+      toquesPctHeader = 0;
+      clearTimeout(timerToquesPct);
+      edicionColumnaPct = !edicionColumnaPct;
+      thAsistGlobal.classList.toggle('is-edit-pct', edicionColumnaPct);
+      const lista = fechasAll.length ? fechasAll : [fecha.value || fechaHoy];
+      body.querySelectorAll('.as-td-pct').forEach((td, idx) => {
+        const est = alumnos[idx];
+        if (!est) return;
+        if (!edicionColumnaPct) {
+          const diasAct = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+          const tot = estados.map(([l]) => lista.filter(d => (diasAct[d] && diasAct[d][est.id]) === l).length);
+          td.textContent = calcularPorcentajeAsis(tot, lista.length) + '%';
+          return;
+        }
+        const valActual = parseInt(td.textContent, 10) || 0;
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = '0';
+        inp.max = '100';
+        inp.value = String(valActual);
+        inp.className = 'as-pct-inline-inp';
+        inp.onclick = ev => ev.stopPropagation();
+        const aplicar = async () => {
+          const obj = Math.min(100, Math.max(0, Math.round(Number(inp.value) || 0)));
+          if (obj === valActual) return;
+          inp.disabled = true;
+          await aplicarPorcentajeEstudianteAsis(est, lista, obj);
+          inp.disabled = false;
+        };
+        inp.onchange = aplicar;
+        inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); } };
+        td.replaceChildren(inp);
+      });
+    };
 
     const body = tabla.createTBody();
     alumnos.forEach((a, i) => {
@@ -1338,11 +1783,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       btnNumDesk.onclick = ev => { ev.stopPropagation(); abrirDetalleEstudiante(a); };
       cNum.append(btnNumDesk);
       const cNom = fila.insertCell();
-      cNom.innerHTML = `<div class="as-td-nombre"><span class="as-row-avatar" aria-hidden="true">${iniciales(a.nombre)}</span><span></span></div>`;
+      cNom.innerHTML = `<div class="as-td-nombre"><span></span></div>`;
       cNom.querySelector('span:last-child').textContent = a.nombre;
 
       metaFechas.forEach(({ d, diaNum, primera: esPrimera }) => {
-        const celda = fila.insertCell(), valor = dias[d][a.id] || '';
+        const celda = fila.insertCell(), valor = (dias[d] && dias[d][a.id]) || '';
         celda.dataset.estado = valor;
         celda.dataset.dia = String(diaNum);
         if (esPrimera) celda.classList.add('inicio-semana');
@@ -1376,15 +1821,21 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         celda.append(opcs);
       });
 
-      const totales = estados.map(([letra]) => fechasAll.filter(d => dias[d][a.id] === letra).length);
+      const totales = estados.map(([letra]) => fechasAll.filter(d => (dias[d] && dias[d][a.id]) === letra).length);
       const diasTrab = totales[0] + totales[1];
-      const pct = fechasAll.length ? Math.round((diasTrab / fechasAll.length) * 100) + '%' : '0%';
+      const pct = calcularPorcentajeAsis(totales, fechasAll.length) + '%';
       [...totales, diasTrab, pct].forEach((val, idx) => {
         const td = fila.insertCell();
         td.textContent = val;
-        if (idx === 5) td.className = 'as-td-pct';
+        if (idx === 5) {
+          td.className = 'as-td-pct';
+          td.title = 'Mantén presionado 5 s para editar porcentaje';
+          vincularHold(td, 5000, () => abrirEditorPorcentaje(a, fechasAll));
+        }
       });
     });
+    publicarPorcentajesParaCriterios(fechasAll, dias);
+    consumirAsistenciaDesdeNotas(fechasAll);
 
     el('.matriz').replaceChildren(tabla);
     tabla.querySelectorAll('thead th.mes').forEach(th => {
@@ -1598,18 +2049,36 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   el('.alternar').onclick = () => mostrarLote(!root.classList.contains('abierto'));
   el('.reintentar').onclick = cargar;
 
-  function opcionesDialogo(titulo, listaOpciones, originBtn = null) {
+  function opcionesDialogo(titulo, listaOpciones, originBtn = null, conCancelar = true) {
     const modal = el('.opciones');
     modal.querySelector('h3').textContent = titulo;
-    const botones = modal.querySelector('div');
+    const sub = modal.querySelector('.as-opciones-sub');
+    if (sub) sub.hidden = conCancelar;
+    const btnX = modal.querySelector('[data-cerrar-opciones]');
+    if (btnX) btnX.onclick = () => modal.close();
+    const botones = modal.querySelector('.calif-exportar-opciones') || modal.querySelector('div');
     botones.replaceChildren();
-    [...listaOpciones, ['Cancelar', () => {}]].forEach(([texto, accion, color]) => {
+    const filas = conCancelar ? [...listaOpciones, ['Cancelar', () => {}]] : listaOpciones;
+    filas.forEach(([texto, accion, color, icono, lote]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn-liquido';
-      b.textContent = texto;
+      if (lote) {
+        b.dataset.ceaLote = '';
+        if (icono === 'pdf') b.dataset.pdfTodos = '';
+      }
+      if (icono) {
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">${svg(icono).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><span></span>`;
+        b.querySelector('span').textContent = texto;
+      } else {
+        b.textContent = texto;
+      }
       if (color) b.dataset.color = color;
       b.onclick = () => {
+        const esPdf = icono === 'pdf';
+        const esPrint = icono === 'imprimir';
+        if (esPdf) window.activarCeaPrintFx?.('pdf', Boolean(lote), b);
+        else if (esPrint) window.activarCeaPrintFx?.('imprimir', Boolean(lote), b);
         setTimeout(() => { modal.close(); accion(); }, 130);
       };
       botones.append(b);
@@ -1644,12 +2113,612 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   const protegido = accion => { if (!interceptar(accion)) accion(); };
 
   function cambiarFecha(valor) {
-    if (valor && valor !== fecha.value) protegido(() => { fecha.value = valor; cargar(); });
+    if (!valor || valor === fecha.value) return;
+    protegido(() => {
+      aplicarModuloAutomaticoAsis(valor);
+      fecha.value = valor;
+      cargar();
+    });
   }
 
   const calendario = el('.calendario');
   let seleccionFecha, mes;
+  let menuLongPressCal = null;
+  function cerrarMenuLongPressCal() {
+    if (menuLongPressCal) { menuLongPressCal.remove(); menuLongPressCal = null; }
+  }
+  function abrirMenuLongPressCal(btnDia, valorIso) {
+    cerrarMenuLongPressCal();
+    const r = btnDia.getBoundingClientRect();
+    const menu = document.createElement('div');
+    menu.className = 'as-cal-longpress-menu';
+    const dmy = formatoDMY(valorIso);
+    menu.innerHTML = `
+      <button type="button" data-lp="inicio">Inicio de clases (${dmy})</button>
+      <button type="button" data-lp="fin">Fin de clases (${dmy})</button>
+    `;
+    menu.style.left = Math.min(window.innerWidth - 225, Math.max(10, r.left)) + 'px';
+    menu.style.top = Math.min(window.innerHeight - 110, r.bottom + 6) + 'px';
+    menu.querySelector('[data-lp="inicio"]').onclick = () => {
+      guardarPeriodoAsis({ inicio: valorIso });
+      cerrarMenuLongPressCal();
+      pintarCalendario();
+      pintarMatriz();
+    };
+    menu.querySelector('[data-lp="fin"]').onclick = () => {
+      guardarPeriodoAsis({ fin: valorIso });
+      cerrarMenuLongPressCal();
+      pintarCalendario();
+      pintarMatriz();
+    };
+    calendario.appendChild(menu);
+    menuLongPressCal = menu;
+  }
+  calendario.addEventListener('pointerdown', ev => {
+    if (menuLongPressCal && !ev.target.closest('.as-cal-longpress-menu')) cerrarMenuLongPressCal();
+  });
+
+  const periodoDialog = el('.as-periodo-dialog');
+  const formatoFechaLargaP = new Intl.DateTimeFormat('es-BO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const formatoLargoPeriodo = iso => /^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))
+    ? cap(formatoFechaLargaP.format(new Date(iso + 'T12:00:00')))
+    : 'Sin definir';
+
+  function pintarPeriodoDialog() {
+    if (!periodoDialog) return;
+    const cfg = leerPeriodoAsis();
+    const lblIni = periodoDialog.querySelector('[data-cfg-ini-dmy]');
+    const lblFin = periodoDialog.querySelector('[data-cfg-fin-dmy]');
+    const txtIniLargo = periodoDialog.querySelector('[data-cfg-ini-largo]');
+    const txtFinLargo = periodoDialog.querySelector('[data-cfg-fin-largo]');
+    const orgLbl = periodoDialog.querySelector('[data-cfg-origen-dias]');
+    const btnRest = periodoDialog.querySelector('[data-cfg-restaurar]');
+    const chipsBox = periodoDialog.querySelector('.as-cal-dias-chips');
+    const sobSel = periodoDialog.querySelector('[data-cfg-sobrante]');
+    const chkMostrar = periodoDialog.querySelector('[data-cfg-mostrar-fechas]');
+    const chkAuto = periodoDialog.querySelector('[data-cfg-auto-modulo]');
+    const autoReq = periodoDialog.querySelector('[data-cfg-auto-req]');
+    const inpCriterioDim = periodoDialog.querySelector('[data-cfg-criterio-dim]');
+    const inpCriterioTit = periodoDialog.querySelector('[data-cfg-criterio-titulo]');
+    const prevBox = periodoDialog.querySelector('[data-cfg-preview]');
+
+    const tieneRango = Boolean(cfg.inicio && cfg.fin);
+    if (lblIni) lblIni.textContent = formatoDMY(cfg.inicio);
+    if (lblFin) lblFin.textContent = formatoDMY(cfg.fin);
+    if (txtIniLargo) txtIniLargo.textContent = cfg.inicio ? formatoLargoPeriodo(cfg.inicio) : 'Elegir fecha de inicio';
+    if (txtFinLargo) txtFinLargo.textContent = cfg.fin ? formatoLargoPeriodo(cfg.fin) : 'Elegir fecha de fin';
+    if (orgLbl) orgLbl.textContent = cfg.manualDias ? '(manual)' : '(según tu horario)';
+    if (btnRest) btnRest.hidden = !cfg.manualDias;
+    if (sobSel) sobSel.value = cfg.sobrante;
+    if (chkMostrar) chkMostrar.checked = Boolean(cfg.mostrarFechasGeneradas);
+    if (chkAuto) {
+      chkAuto.disabled = !tieneRango;
+      chkAuto.checked = tieneRango && Boolean(cfg.autoModulo);
+    }
+    if (autoReq) autoReq.textContent = tieneRango ? '' : '(requiere inicio y fin)';
+    periodoDialog.querySelectorAll('[data-cfg-peso]').forEach(inp => {
+      inp.value = String(cfg.pesos?.[inp.dataset.cfgPeso] ?? 0);
+    });
+    if (inpCriterioDim) {
+      const cur = cursos[modulo.value];
+      const esHum = cur?.tipo === 'humanistica' || String(cur?.areaKey || '').startsWith('hum');
+      const opciones = esHum
+        ? [['', 'No enviar'], ['ser', 'Ser'], ['saber', 'Saber'], ['hacer', 'Hacer'], ['decidir', 'Decidir']]
+        : [['', 'No enviar'], ['ser', 'Ser'], ['saber', 'Saber'], ['proceso', 'Hacer · Proceso'], ['producto', 'Hacer · Producto'], ['decidir', 'Decidir']];
+      inpCriterioDim.replaceChildren(...opciones.map(([v, t]) => new Option(t, v)));
+      inpCriterioDim.value = opciones.some(([v]) => v === cfg.criterioDim) ? cfg.criterioDim : '';
+    }
+    if (inpCriterioTit) inpCriterioTit.value = cfg.criterioTitulo || 'Asistencia';
+
+    if (chipsBox) {
+      const diasNombres = [[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']];
+      const setD = new Set(cfg.dias);
+      chipsBox.replaceChildren(...diasNombres.map(([num, lbl]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'as-cal-dia-chip';
+        b.textContent = lbl;
+        b.setAttribute('aria-pressed', String(setD.has(num)));
+        b.onclick = () => {
+          const next = new Set(leerPeriodoAsis().dias);
+          if (next.has(num)) { if (next.size > 1) next.delete(num); }
+          else next.add(num);
+          guardarPeriodoAsis({ dias: [...next].sort((a, b) => a - b), manualDias: true });
+          pintarPeriodoDialog();
+        };
+        return b;
+      }));
+    }
+
+    if (prevBox) {
+      const dist = calcularDistribucionModulosAsis();
+      if (!dist.length) {
+        prevBox.innerHTML = '<p class="as-periodo-prev-empty">Define el inicio y fin de clases para ver cuántos días de clase tiene cada módulo.</p>';
+      } else {
+        const total = dist.reduce((s, m) => s + m.fechas.length, 0);
+        prevBox.innerHTML = `<div class="as-periodo-prev-title">Distribución provisional (${total} días en total):</div>` +
+          dist.map((m, idx) => {
+            const rango = m.fechas.length ? `${formatoLargoPeriodo(m.fechas[0])} al ${formatoLargoPeriodo(m.fechas[m.fechas.length - 1])}` : 'Sin fechas';
+            const detalleExtra = m.extra > 0
+              ? `${m.base} días de clase + ${m.extra} ${m.extra === 1 ? 'día extra' : 'días extras'} (${m.fechas.length} en total)`
+              : `${m.base} días de clase`;
+            return `<div class="as-periodo-prev-item"><strong>M${idx + 1}:</strong> ${detalleExtra} · <span>${rango}</span></div>`;
+          }).join('');
+      }
+    }
+  }
+
+  const confirmDialog = el('.as-confirm-dialog');
+  function pedirConfirmacionAsis(titulo, mensaje, textoOk = 'Sí, continuar', soloAviso = false) {
+    if (!confirmDialog) return Promise.resolve(soloAviso ? true : window.confirm(mensaje));
+    return new Promise(resolve => {
+      const h3 = confirmDialog.querySelector('[data-confirm-titulo]');
+      const p = confirmDialog.querySelector('[data-confirm-msg]');
+      const btnX = confirmDialog.querySelector('[data-confirm-x]');
+      const btnNo = confirmDialog.querySelector('[data-confirm-no]');
+      const btnSi = confirmDialog.querySelector('[data-confirm-si]');
+      if (h3) h3.textContent = titulo;
+      if (p) p.textContent = mensaje;
+      if (btnNo) btnNo.hidden = soloAviso;
+      if (btnSi) btnSi.textContent = soloAviso ? 'Entendido' : textoOk;
+      let resuelto = false;
+      const cerrar = ok => {
+        if (resuelto) return;
+        resuelto = true;
+        if (confirmDialog.open) confirmDialog.close();
+        resolve(ok);
+      };
+      if (btnX) btnX.onclick = () => cerrar(false);
+      if (btnNo) btnNo.onclick = () => cerrar(false);
+      if (btnSi) btnSi.onclick = () => cerrar(true);
+      confirmDialog.oncancel = ev => { ev.preventDefault(); cerrar(false); };
+      if (!confirmDialog.open) confirmDialog.showModal();
+    });
+  }
+
+  const periodoCalDialog = el('.as-periodo-cal-dialog');
+  let pcalModo = 'inicio'; // 'inicio' | 'fin' | 'eliminar'
+  let mesPCal = new Date();
+  let seleccionPCal = '';
+  const seleccionDelCal = new Set();
+
+  function pintarPeriodoCal() {
+    if (!periodoCalDialog) return;
+    const tituloEl = periodoCalDialog.querySelector('[data-pcal-titulo]');
+    const mesLbl = periodoCalDialog.querySelector('[data-pcal-mes]');
+    const diasBox = periodoCalDialog.querySelector('[data-pcal-dias]');
+    const hintEl = periodoCalDialog.querySelector('[data-pcal-hint]');
+    const btnPick = periodoCalDialog.querySelector('[data-pcal-confirmar]');
+    const btnDelSel = periodoCalDialog.querySelector('[data-pcal-del-sel]');
+
+    if (tituloEl) {
+      tituloEl.textContent = pcalModo === 'inicio'
+        ? 'Inicio de clases'
+        : pcalModo === 'fin'
+          ? 'Fin de clases'
+          : 'Eliminar días';
+    }
+    if (hintEl) hintEl.hidden = pcalModo !== 'eliminar';
+    if (btnPick) {
+      btnPick.hidden = pcalModo === 'eliminar';
+      btnPick.disabled = !seleccionPCal;
+      btnPick.classList.toggle('is-fin', pcalModo === 'fin');
+    }
+    if (btnDelSel) btnDelSel.hidden = pcalModo !== 'eliminar';
+    if (mesLbl) mesLbl.textContent = mesPCal.toLocaleDateString('es-BO', { month: 'long', year: 'numeric' });
+
+    const generadas = new Set(fechasModuloActualAsis());
+    const conReg = new Set(Object.keys(historial || {}).filter(f => Object.values(historial[f] || {}).some(Boolean)));
+    const habilitadas = new Set([...generadas, ...conReg]);
+    const y = mesPCal.getFullYear(), m = mesPCal.getMonth();
+    const nodos = [];
+    for (const nom of ['L', 'M', 'Mi', 'J', 'V', 'S', 'D']) {
+      const st = document.createElement('strong'); st.textContent = nom; nodos.push(st);
+    }
+    const primero = (new Date(y, m, 1).getDay() + 6) % 7;
+    for (let i = 0; i < primero; i++) nodos.push(document.createElement('span'));
+    const ultimoDia = new Date(y, m + 1, 0).getDate();
+    for (let d = 1; d <= ultimoDia; d++) {
+      const iso = [y, String(m + 1).padStart(2, '0'), String(d).padStart(2, '0')].join('-');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'as-del-dia-btn is-pickable';
+      if (iso === fechaHoy) {
+        b.classList.add('is-hoy-cal');
+        b.innerHTML = `<span class="as-pcal-num">${d}</span><small class="as-pcal-hoy-tag">HOY</small>`;
+      } else {
+        b.textContent = String(d);
+      }
+      if (habilitadas.has(iso)) b.classList.add('is-hab');
+      if (conReg.has(iso)) b.classList.add('is-reg');
+
+      if (pcalModo === 'eliminar') {
+        if (seleccionDelCal.has(iso)) b.classList.add('is-sel');
+        b.onclick = () => {
+          if (seleccionDelCal.has(iso)) seleccionDelCal.delete(iso);
+          else seleccionDelCal.add(iso);
+          pintarPeriodoCal();
+        };
+      } else {
+        if (seleccionPCal === iso) {
+          b.classList.add(pcalModo === 'fin' ? 'is-activo-fin' : 'is-activo');
+          if (pcalModo === 'fin' && iso !== fechaHoy) {
+            b.innerHTML = `<span class="as-pcal-num">${d}</span><small class="as-pcal-hoy-tag">FIN</small>`;
+          }
+        }
+        b.onclick = () => {
+          seleccionPCal = iso;
+          pintarPeriodoCal();
+        };
+      }
+      nodos.push(b);
+    }
+    const totalCeldas = primero + ultimoDia;
+    for (let k = totalCeldas; k < 42; k++) nodos.push(document.createElement('span'));
+    if (diasBox) diasBox.replaceChildren(...nodos);
+    if (btnDelSel) {
+      btnDelSel.disabled = seleccionDelCal.size === 0;
+      btnDelSel.textContent = `Eliminar seleccionadas (${seleccionDelCal.size})`;
+    }
+  }
+
+  function abrirPeriodoCal(modo) {
+    if (!periodoCalDialog) return;
+    pcalModo = modo;
+    seleccionDelCal.clear();
+    const cfg = leerPeriodoAsis();
+    const refIso = (modo === 'inicio' ? cfg.inicio : modo === 'fin' ? cfg.fin : '') || fechaHoy || fecha.value;
+    seleccionPCal = modo === 'eliminar' ? '' : refIso;
+    mesPCal = new Date(refIso.slice(0, 7) + '-01T12:00:00');
+    pintarPeriodoCal();
+    if (!periodoCalDialog.open) periodoCalDialog.showModal();
+  }
+
+  async function borrarRegistrosFechasAsis(listaFechas) {
+    const conDatos = listaFechas.filter(f => Object.values(historial[f] || {}).some(Boolean));
+    for (const f of conDatos) {
+      const ids = Object.keys(historial[f] || {}).filter(id => historial[f][id]);
+      if (!ids.length) continue;
+      const cambiosVacios = ids.map(id => ({ id, estado: '' }));
+      await enviarGoogleSheet({ action: 'guardar-asistencia', ...contexto, fecha: f, cambios: cambiosVacios }).catch(() => {});
+      delete historial[f];
+    }
+    if (conDatos.includes(fecha.value)) {
+      marcas = {};
+      originales = {};
+    }
+    if (cuenta === cuentaCache && contexto) cursosEnMemoria.set(claveCurso(contexto), historial);
+  }
+
+  function abrirConfigPeriodo() {
+    if (!periodoDialog) return;
+    seleccionDelCal.clear();
+    pintarPeriodoDialog();
+    if (!periodoDialog.open) periodoDialog.showModal();
+  }
+
+  if (periodoDialog) {
+    periodoDialog.querySelector('.as-periodo-close').onclick = () => periodoDialog.close();
+    periodoDialog.querySelectorAll('[data-cfg-pick]').forEach(btn => {
+      btn.onclick = () => abrirPeriodoCal(btn.dataset.cfgPick);
+    });
+    periodoDialog.querySelector('[data-cfg-restaurar]').onclick = async () => {
+      const ok = await pedirConfirmacionAsis(
+        'Restaurar horario',
+        '¿Seguro que deseas restaurar el horario? Se restablecerán los días de clase desde tu horario y se eliminará la distribución provisional actual (inicio, fin y fechas generadas).',
+        'Sí, restaurar'
+      );
+      if (!ok) return;
+      const actual = leerPeriodoAsis();
+      guardarPeriodoAsis({
+        inicio: '',
+        fin: '',
+        dias: actual.diasHorario,
+        manualDias: false,
+        mostrarFechasGeneradas: false,
+        excluidas: []
+      });
+      pintarPeriodoDialog();
+      pintarCalendario();
+      pintarMatriz();
+    };
+    periodoDialog.querySelector('[data-cfg-sobrante]').onchange = ev => {
+      guardarPeriodoAsis({ sobrante: ev.target.value });
+      pintarPeriodoDialog();
+    };
+    const leerPesosYCriterio = () => {
+      const pesos = {};
+      periodoDialog.querySelectorAll('[data-cfg-peso]').forEach(inp => {
+        pesos[inp.dataset.cfgPeso] = Math.min(100, Math.max(0, Math.round(Number(inp.value) || 0)));
+      });
+      return {
+        pesos,
+        criterioDim: periodoDialog.querySelector('[data-cfg-criterio-dim]')?.value || '',
+        criterioTitulo: (periodoDialog.querySelector('[data-cfg-criterio-titulo]')?.value || 'Asistencia').trim() || 'Asistencia'
+      };
+    };
+    periodoDialog.querySelector('[data-cfg-guardar]').onclick = () => {
+      const cfgAct = leerPeriodoAsis();
+      const tieneRango = Boolean(cfgAct.inicio && cfgAct.fin);
+      guardarPeriodoAsis({
+        mostrarFechasGeneradas: Boolean(periodoDialog.querySelector('[data-cfg-mostrar-fechas]')?.checked),
+        autoModulo: tieneRango && Boolean(periodoDialog.querySelector('[data-cfg-auto-modulo]')?.checked),
+        ...leerPesosYCriterio()
+      });
+      periodoDialog.close();
+      if (aplicarModuloAutomaticoAsis(fecha.value)) cargar();
+      else { pintarCalendario(); pintarMatriz(); }
+    };
+    const btnGenerar = periodoDialog.querySelector('[data-cfg-generar]');
+    btnGenerar.onclick = async () => {
+      const chk = periodoDialog.querySelector('[data-cfg-mostrar-fechas]');
+      if (chk) chk.checked = true;
+      const cfgAct = leerPeriodoAsis();
+      const tieneRango = Boolean(cfgAct.inicio && cfgAct.fin);
+      const htmlOrig = btnGenerar.innerHTML;
+      btnGenerar.disabled = true;
+      btnGenerar.classList.add('is-loading');
+      btnGenerar.innerHTML = '<span class="as-btn-spin" aria-hidden="true"></span><span>Generando…</span>';
+      try {
+        await new Promise(r => setTimeout(r, 180));
+        guardarPeriodoAsis({
+          mostrarFechasGeneradas: true,
+          autoModulo: tieneRango && Boolean(periodoDialog.querySelector('[data-cfg-auto-modulo]')?.checked),
+          excluidas: [],
+          ...leerPesosYCriterio()
+        });
+        if (aplicarModuloAutomaticoAsis(fecha.value)) await cargar();
+        else { pintarCalendario(); pintarMatriz(); }
+        await new Promise(r => requestAnimationFrame(r));
+        periodoDialog.close();
+      } finally {
+        btnGenerar.disabled = false;
+        btnGenerar.classList.remove('is-loading');
+        btnGenerar.innerHTML = htmlOrig;
+      }
+    };
+    const btnLimpiarSinReg = periodoDialog.querySelector('[data-cfg-limpiar-sin-reg]');
+    btnLimpiarSinReg.onclick = async () => {
+      const generadas = fechasModuloActualAsis();
+      const sinReg = generadas.filter(f => !Object.values(historial[f] || {}).some(Boolean));
+      if (!sinReg.length) {
+        await pedirConfirmacionAsis('Sin fechas pendientes', 'No hay fechas generadas sin registro para quitar en este módulo.', 'Entendido', true);
+        return;
+      }
+      const ok = await pedirConfirmacionAsis(
+        'Quitar fechas sin registro',
+        `Se ocultarán de la planilla ${sinReg.length} fecha(s) generadas que no tienen asistencias registradas. Los días donde ya llamaste lista se conservarán intactos.`,
+        'Sí, quitar fechas'
+      );
+      if (!ok) return;
+      const txtOrig = btnLimpiarSinReg.textContent;
+      btnLimpiarSinReg.disabled = true;
+      btnLimpiarSinReg.textContent = 'Cargando…';
+      try {
+        const excl = new Set([...(leerPeriodoAsis().excluidas || []), ...sinReg]);
+        guardarPeriodoAsis({ excluidas: [...excl] });
+        pintarPeriodoDialog();
+        pintarCalendario();
+        pintarMatriz();
+        actualizarControles();
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await pedirConfirmacionAsis('¡Listo!', `Se quitaron ${sinReg.length} fecha(s) sin registro de la planilla.`, 'Entendido', true);
+      } finally {
+        btnLimpiarSinReg.disabled = false;
+        btnLimpiarSinReg.textContent = txtOrig;
+      }
+    };
+    periodoDialog.querySelector('[data-cfg-vaciar-todo]').onclick = async () => {
+      const todas = Object.keys(historial || {}).filter(f => Object.values(historial[f] || {}).some(Boolean));
+      if (!todas.length) {
+        await pedirConfirmacionAsis('Sin registros', 'No hay registros de asistencia guardados en este módulo.', 'Entendido', true);
+        return;
+      }
+      const ok = await pedirConfirmacionAsis(
+        'Eliminar los registrados',
+        `¿Seguro que deseas eliminar todas las asistencias guardadas en este módulo? Se eliminarán las ${todas.length} fecha(s) que tienen registros en la planilla.`,
+        'Sí, eliminar'
+      );
+      if (!ok) return;
+      await borrarRegistrosFechasAsis(todas);
+      pintarCalendario();
+      pintarMatriz();
+      actualizarControles();
+    };
+    periodoDialog.querySelector('[data-cfg-eliminar-todas]').onclick = async () => {
+      const todasReg = Object.keys(historial || {}).filter(f => Object.values(historial[f] || {}).some(Boolean));
+      const gen = fechasModuloActualAsis();
+      if (!todasReg.length && !gen.length && !leerPeriodoAsis().inicio && !leerPeriodoAsis().fin) {
+        await pedirConfirmacionAsis('Nada que eliminar', 'No hay fechas generadas ni registros guardados en este módulo.', 'Entendido', true);
+        return;
+      }
+      const ok = await pedirConfirmacionAsis(
+        'Eliminar todos',
+        '¿Seguro que deseas eliminar TODOS los registros y fechas (tanto las generadas como las que tienen registros guardados) y limpiar la programación de este módulo?',
+        'Sí, eliminar todos'
+      );
+      if (!ok) return;
+      if (todasReg.length) await borrarRegistrosFechasAsis(todasReg);
+      guardarPeriodoAsis({ inicio: '', fin: '', mostrarFechasGeneradas: false, autoModulo: false, excluidas: [] });
+      pintarPeriodoDialog();
+      pintarCalendario();
+      pintarMatriz();
+      actualizarControles();
+    };
+    periodoDialog.querySelector('[data-cfg-toggle-cal-del]').onclick = () => abrirPeriodoCal('eliminar');
+  }
+  if (periodoCalDialog) {
+    periodoCalDialog.querySelector('.as-pcal-close').onclick = () => periodoCalDialog.close();
+    periodoCalDialog.querySelector('[data-pcal-prev]').onclick = () => { mesPCal.setMonth(mesPCal.getMonth() - 1); pintarPeriodoCal(); };
+    periodoCalDialog.querySelector('[data-pcal-next]').onclick = () => { mesPCal.setMonth(mesPCal.getMonth() + 1); pintarPeriodoCal(); };
+    periodoCalDialog.querySelector('[data-pcal-confirmar]').onclick = () => {
+      if (!seleccionPCal) return;
+      if (pcalModo === 'inicio') guardarPeriodoAsis({ inicio: seleccionPCal });
+      else if (pcalModo === 'fin') guardarPeriodoAsis({ fin: seleccionPCal });
+      periodoCalDialog.close();
+      pintarPeriodoDialog();
+    };
+    const btnDelSel = periodoCalDialog.querySelector('[data-pcal-del-sel]');
+    btnDelSel.onclick = async () => {
+      const lista = [...seleccionDelCal];
+      if (!lista.length) return;
+      const conReg = lista.filter(f => Object.values(historial[f] || {}).some(Boolean));
+      const ok = await pedirConfirmacionAsis(
+        'Eliminar fechas seleccionadas',
+        conReg.length
+          ? `¿Estás seguro que deseas eliminar las ${lista.length} fecha(s) seleccionadas? (${conReg.length} tienen registros de asistencia que también se eliminarán).`
+          : `¿Estás seguro que deseas eliminar las ${lista.length} fecha(s) seleccionadas de la planilla?`,
+        'Sí, eliminar'
+      );
+      if (!ok) return;
+      btnDelSel.disabled = true;
+      btnDelSel.textContent = 'Cargando…';
+      try {
+        const excl = new Set([...(leerPeriodoAsis().excluidas || []), ...lista]);
+        guardarPeriodoAsis({ excluidas: [...excl] });
+        if (conReg.length) await borrarRegistrosFechasAsis(conReg);
+        seleccionDelCal.clear();
+        periodoCalDialog.close();
+        pintarPeriodoDialog();
+        pintarCalendario();
+        pintarMatriz();
+        actualizarControles();
+      } finally {
+        btnDelSel.disabled = false;
+      }
+    };
+  }
+  async function aplicarPorcentajeEstudianteAsis(est, fechasLista, objetivo) {
+    const lista = fechasLista.length ? fechasLista : [fecha.value || fechaHoy];
+    const n = lista.length;
+    const { pesos } = leerPeriodoAsis();
+    const dias = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+    const marcasActuales = lista.map(d => (dias[d] && dias[d][est.id]) || '');
+    const totActual = estados.map(([l]) => marcasActuales.filter(x => x === l).length);
+    const pctActual = calcularPorcentajeAsis(totActual, n);
+    let marcasNueva = [...marcasActuales];
+
+    if (objetivo > pctActual) {
+      // Al aumentar, conservar P y L existentes; mejorar primero F / vacío / A aleatoriamente
+      const modificables = [];
+      for (let i = 0; i < n; i++) {
+        if (marcasNueva[i] !== 'P') modificables.push(i);
+      }
+      for (let i = modificables.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [modificables[i], modificables[j]] = [modificables[j], modificables[i]];
+      }
+      // Priorizar F y vacíos antes que A/L
+      modificables.sort((ia, ib) => {
+        const ord = v => (v === 'F' || v === '') ? 0 : v === 'A' ? 1 : 2;
+        return ord(marcasNueva[ia]) - ord(marcasNueva[ib]);
+      });
+      for (const idx of modificables) {
+        const totNow = estados.map(([l]) => marcasNueva.filter(x => x === l).length);
+        if (calcularPorcentajeAsis(totNow, n) >= objetivo) break;
+        marcasNueva[idx] = 'P';
+      }
+    } else if (objetivo >= 100) {
+      marcasNueva = Array(n).fill('P');
+    } else if (objetivo <= 0) {
+      marcasNueva = Array(n).fill('F');
+    } else {
+      let mejorDiff = Infinity;
+      let mejorCombo = Array(n).fill('P');
+      const sumObjetivo = (objetivo / 100) * n;
+      for (let nP = 0; nP <= n; nP++) {
+        for (let nA = 0; nA <= n - nP; nA++) {
+          for (let nL = 0; nL <= n - nP - nA; nL++) {
+            const nF = n - nP - nA - nL;
+            const val = nP * (pesos.P / 100) + nA * (pesos.A / 100) + nL * (pesos.L / 100) + nF * (pesos.F / 100);
+            const pctCand = Math.round((val / n) * 100);
+            const diff = Math.abs(pctCand - objetivo) + Math.abs(val - sumObjetivo) * 0.01;
+            if (diff < mejorDiff) {
+              mejorDiff = diff;
+              mejorCombo = [
+                ...Array(nP).fill('P'),
+                ...Array(nA).fill('A'),
+                ...Array(nL).fill('L'),
+                ...Array(nF).fill('F')
+              ];
+            }
+          }
+        }
+      }
+      for (let i = mejorCombo.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [mejorCombo[i], mejorCombo[j]] = [mejorCombo[j], mejorCombo[i]];
+      }
+      marcasNueva = mejorCombo;
+    }
+
+    const envios = [];
+    for (let i = 0; i < n; i++) {
+      const f = lista[i];
+      const estNuevo = marcasNueva[i];
+      if (estNuevo === marcasActuales[i]) continue;
+      if (f === fecha.value) {
+        marcas[est.id] = estNuevo;
+        originales[est.id] = estNuevo;
+      }
+      historial[f] = { ...(historial[f] || {}), [est.id]: estNuevo };
+      envios.push(enviarGoogleSheet({
+        action: 'guardar-asistencia',
+        ...contexto,
+        fecha: f,
+        cambios: [{ id: est.id, estado: estNuevo }]
+      }).catch(() => {}));
+    }
+    if (cuenta === cuentaCache && contexto) cursosEnMemoria.set(claveCurso(contexto), historial);
+    pintarCalendario();
+    pintarMatriz();
+    actualizarControles();
+    if (envios.length) void Promise.all(envios);
+  }
+
+  const pctEditDialog = el('.as-pct-edit-dialog');
+  async function abrirEditorPorcentaje(est, fechasLista) {
+    if (!pctEditDialog || !est) return;
+    const lista = fechasLista.length ? fechasLista : [fecha.value || fechaHoy];
+    const nomEl = pctEditDialog.querySelector('[data-pct-nombre]');
+    const inp = pctEditDialog.querySelector('[data-pct-valor]');
+    const btnX = pctEditDialog.querySelector('[data-pct-x]');
+    const btnCancel = pctEditDialog.querySelector('[data-pct-cancel]');
+    const btnOk = pctEditDialog.querySelector('[data-pct-aplicar]');
+    const dias = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+    const totActual = estados.map(([letra]) => lista.filter(d => (dias[d] && dias[d][est.id]) === letra).length);
+    const pctActual = calcularPorcentajeAsis(totActual, lista.length);
+    if (nomEl) nomEl.textContent = est.nombre;
+    if (inp) inp.value = String(pctActual);
+    const cerrar = () => { if (pctEditDialog.open) pctEditDialog.close(); };
+    if (btnX) btnX.onclick = cerrar;
+    if (btnCancel) btnCancel.onclick = cerrar;
+    if (btnOk) {
+      btnOk.onclick = async () => {
+        const objetivo = Math.min(100, Math.max(0, Math.round(Number(inp?.value) || 0)));
+        btnOk.disabled = true;
+        btnOk.textContent = 'Cargando…';
+        try {
+          await aplicarPorcentajeEstudianteAsis(est, lista, objetivo);
+          cerrar();
+        } finally {
+          btnOk.disabled = false;
+          btnOk.textContent = 'Aplicar porcentaje';
+        }
+      };
+    }
+    if (!pctEditDialog.open) pctEditDialog.showModal();
+  }
+
+  const btnPeriodoTrig = el('.as-btn-periodo-trigger');
+  if (btnPeriodoTrig) btnPeriodoTrig.onclick = abrirConfigPeriodo;
+
+  function pintarCalendarioConfig() {}
+
   function pintarCalendario() {
+    cerrarMenuLongPressCal();
+    const cfg = leerPeriodoAsis();
+    pintarCalendarioConfig();
     const y = mes.getFullYear(), m = mes.getMonth();
     calendario.querySelector('strong').textContent = mes.toLocaleDateString('es-BO', { month: 'long', year: 'numeric' });
     const dias = calendario.querySelector('.dias');
@@ -1667,15 +2736,37 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       b.textContent = n;
       b.setAttribute('aria-pressed', String(valor === seleccionFecha));
       if (historial[valor]) b.classList.add('has-data');
+      if (cfg.inicio && valor === cfg.inicio) b.classList.add('is-rango-ini');
+      if (cfg.fin && valor === cfg.fin) b.classList.add('is-rango-fin');
       if (valor === fechaHoy) {
         b.classList.add('is-hoy');
         const hoyEl = document.createElement('small');
         hoyEl.textContent = 'HOY';
         b.append(hoyEl);
       }
-      b.onclick = () => { seleccionFecha = valor; pintarCalendario(); };
+      let holdTimer = null, longPressed = false;
+      b.addEventListener('pointerdown', () => {
+        longPressed = false;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          longPressed = true;
+          abrirMenuLongPressCal(b, valor);
+        }, 480);
+      });
+      b.addEventListener('pointerup', () => clearTimeout(holdTimer));
+      b.addEventListener('pointerleave', () => clearTimeout(holdTimer));
+      b.addEventListener('contextmenu', ev => { ev.preventDefault(); abrirMenuLongPressCal(b, valor); });
+      b.onclick = () => {
+        if (longPressed) { longPressed = false; return; }
+        cerrarMenuLongPressCal();
+        seleccionFecha = valor;
+        pintarCalendario();
+      };
       dias.append(b);
     }
+    const primeroCal = (new Date(y, m, 1).getDay() + 6) % 7;
+    const totalCal = primeroCal + new Date(y, m + 1, 0).getDate();
+    for (let k = totalCal; k < 42; k++) dias.append(document.createElement('span'));
   }
 
   function abrirCalendario() {
@@ -1830,6 +2921,77 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     };
   }
 
+  async function imprimirEstudianteIndividual(est, cursoObj, diasObj, descargar = false) {
+    if (exportando || !est) return;
+    exportando = true;
+    const frame = document.createElement('iframe');
+    frame.title = 'Reporte individual de asistencia';
+    frame.style.cssText = 'position:fixed;left:-15000px;top:0;width:191.9mm;height:259.4mm;border:0;pointer-events:none';
+    document.body.append(frame);
+    const w = frame.contentWindow;
+    const fechas = Object.keys(diasObj || {}).sort();
+    const totales = estados.map(([letra]) => fechas.filter(d => diasObj[d]?.[est.id] === letra).length);
+    const diasTrab = totales[0] + totales[1];
+    const pct = fechas.length ? Math.round((diasTrab / fechas.length) * 100) : 0;
+    const modInfo = cursoObj || cursos[modulo.value] || {};
+    const nombresEst = { P: 'Presente', A: 'Atraso', F: 'Falta', L: 'Licencia' };
+    const dosCols = fechas.length > 22;
+    const estilosInd = `@page{size:letter portrait;margin:10mm 12mm}*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font:9pt Arial;color:#0f172a;margin:0}section{width:191.9mm;background:#fff}h2.est-titulo{margin:6px 0 4px;font-size:10pt;color:#063b17}.est-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0 8px}.est-box{border:0.8pt solid #94a3b8;border-radius:6pt;padding:4px 6px;text-align:center}.est-box strong{display:block;font-size:10.5pt}.est-box span{font-size:7pt;color:#475569;text-transform:uppercase}.est-cols{display:grid;grid-template-columns:${dosCols ? '1fr 1fr' : '1fr'};gap:6px;align-items:start}table{width:100%;border-collapse:separate;border-spacing:1.5pt;font-size:${dosCols ? '7.2pt' : '8.2pt'}}th,td{border:0.7pt solid #94a3b8;border-radius:4pt;padding:${dosCols ? '2.2pt 3.5pt' : '3.2pt 5pt'};text-align:center}td.est-dia,td.est-mes{text-align:left;text-transform:capitalize}th{background:#063b17;color:#fff;font-weight:700}tbody tr:nth-child(odd) td{background:#ffffff;font-weight:400}tbody tr:nth-child(even) td{background:#eef6f0;font-weight:700}.est-firma-docente{display:flex;justify-content:center;margin-top:12mm;text-align:center}.est-firma-docente .calif-print-signature-box{width:46%}.calif-print-sello{height:15mm!important;max-height:18mm!important}.calif-print-nombre{border-top:1pt solid #0f172a;padding-top:2pt;font-weight:700;font-size:8pt}.calif-print-cargo,.calif-print-detalle{font-size:7pt;color:#475569;margin:0}`;
+    const construirFilas = (lista, offset) => lista.map((d, idx) => {
+      const dt = new Date(d + 'T12:00:00');
+      const diaNom = cap(dt.toLocaleDateString('es-BO', { weekday: 'long' }));
+      const diaNum = String(dt.getDate()).padStart(2, '0');
+      const mesNom = cap(dt.toLocaleDateString('es-BO', { month: 'long' }));
+      const anio = dt.getFullYear();
+      const cod = diasObj[d]?.[est.id] || '';
+      return `<tr><td>${offset + idx + 1}</td><td class="est-dia">${diaNom}</td><td>${diaNum}</td><td class="est-mes">${mesNom}</td><td>${anio}</td><td>${nombresEst[cod] || 'Sin registro'}</td></tr>`;
+    }).join('');
+    const renderTabla = (lista, offset) => `<table><thead><tr><th>N°</th><th>Día</th><th>N° Día</th><th>Mes</th><th>Año</th><th>Estado</th></tr></thead><tbody>${construirFilas(lista, offset)}</tbody></table>`;
+    const mitad = Math.ceil(fechas.length / 2);
+    const tablasHtml = !fechas.length
+      ? `<table><thead><tr><th>N°</th><th>Día</th><th>N° Día</th><th>Mes</th><th>Año</th><th>Estado</th></tr></thead><tbody><tr><td colspan="6" style="color:#64748b">Sin fechas registradas en este módulo.</td></tr></tbody></table>`
+      : dosCols
+        ? `<div class="est-cols">${renderTabla(fechas.slice(0, mitad), 0)}${renderTabla(fechas.slice(mitad), mitad)}</div>`
+        : `<div class="est-cols">${renderTabla(fechas, 0)}</div>`;
+    const cab = cabeceraRegistro({ ...modInfo, modulo: modInfo.moduloNombre || '', gestion, semestre, paralelo: paralelo.value || contexto.paralelo }, 'REPORTE INDIVIDUAL DE ASISTENCIA', 'PARTICIPANTE —');
+    const tmpFirma = document.createElement('div');
+    tmpFirma.innerHTML = firmasRegistro(modInfo);
+    const docenteBox = tmpFirma.querySelector('.calif-print-signature-box')?.outerHTML || '';
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>Asistencia - ${est.nombre}</title><style>${estilosInd}</style><body><section>${cab}<h2 class="est-titulo">Participante: ${est.nombre} · Asistencia: ${pct}% (${diasTrab}/${fechas.length} días)</h2><div class="est-meta"><div class="est-box"><strong>${totales[0]}</strong><span>Presentes</span></div><div class="est-box"><strong>${totales[1]}</strong><span>Atrasos</span></div><div class="est-box"><strong>${totales[2]}</strong><span>Faltas</span></div><div class="est-box"><strong>${totales[3]}</strong><span>Licencias</span></div></div>${tablasHtml}<div class="est-firma-docente">${docenteBox}</div></section></body>`);
+    w.document.close();
+    try {
+      if (descargar) {
+        window.actualizarProgresoCeaPrint?.(1, 1);
+        const hojas = await prepararHojasAsistencia(w.document, 'portrait');
+        const pdf = await crearPdfAsistencia(hojas, 'portrait');
+        const blob = pdf.output('blob');
+        const nombreArchivo = ['Asistencia', est.nombre, modInfo.moduloNombre || '', gestion].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
+        frame.remove();
+        window.limpiarCeaPrintFx?.();
+        if (typeof window.presentarPdfListoCEA === 'function') {
+          window.presentarPdfListoCEA(blob, nombreArchivo);
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = nombreArchivo;
+          document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }
+      } else {
+        await window.paginarHojasAsistencia(w.document);
+        w.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), { once: true });
+        setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
+        w.focus();
+        w.print();
+      }
+    } catch (error) {
+      frame.remove();
+      el('.as-status-row small').textContent = 'No se pudo generar el reporte del estudiante. ' + (error.message || '');
+    } finally {
+      exportando = false;
+      window.limpiarCeaPrintFx?.();
+    }
+  }
+
   let exportando = false;
   async function imprimir(todos, descargar = false) {
     if (exportando) return;
@@ -1842,7 +3004,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const w = frame.contentWindow;
     const actual = cursos[modulo.value], curso = { ...contexto };
     const lista = todos ? cursos.filter(a => a.areaKey === actual.areaKey && a.nivel === actual.nivel) : [actual];
-    const roster = alumnos.slice(), diasActuales = { ...historial };
+    const roster = filtroEstado !== 'TODOS' ? alumnos.filter(coincideFiltros) : alumnos.slice(), diasActuales = { ...historial };
     if (Object.keys(marcas).length || historial[curso.fecha]) diasActuales[curso.fecha] = { ...marcas };
     const medidor = document.createElement('canvas').getContext('2d');
     medidor.font = 'bold 8pt Arial';
@@ -1861,7 +3023,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     try {
       const informes = w.document.createDocumentFragment();
       const resumenTitulos = [...estados.map(e => e[2]), 'Días trabajados'];
-      for (const a of lista) {
+      for (let mIdx = 0; mIdx < lista.length; mIdx++) {
+        const a = lista[mIdx];
         const dias = a === actual ? diasActuales : historialLocal({ ...curso, modulo: a.moduloCodigo }) || (await enviarGoogleSheet({ action: 'obtener-asistencia', ...curso, modulo: a.moduloCodigo, historial: true })).historial;
         const fechas = Object.keys(dias).sort();
         for (let inicio = 0; inicio < Math.max(1, fechas.length); inicio += capacidad) {
@@ -1933,16 +3096,25 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       }
       w.document.body.replaceChildren(informes);
       if (descargar) {
-        const hojas = await prepararHojasAsistencia(w.document);
+        const hojas = await prepararHojasAsistencia(w.document, 'landscape', (act, tot) => {
+          window.actualizarProgresoCeaPrint?.(act, tot);
+        });
         const pdf = await crearPdfAsistencia(hojas);
-        const url = URL.createObjectURL(pdf.output('blob'));
-        const enlace = document.createElement('a');
-        enlace.href = url;
-        enlace.download = ['Asistencia', curso.nivel, todos ? 'Todos los módulos' : actual.moduloNombre, curso.paralelo, gestion].join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
-        document.body.append(enlace); enlace.click(); enlace.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        const blob = pdf.output('blob');
+        const nombreArchivo = ['Asistencia', curso.nivel, todos ? 'Todos los módulos' : actual.moduloNombre, curso.paralelo, gestion].join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
         frame.remove();
-        el('.as-status-row small').textContent = 'Descarga de PDF iniciada.';
+        window.limpiarCeaPrintFx?.();
+        if (typeof window.presentarPdfListoCEA === 'function') {
+          window.presentarPdfListoCEA(blob, nombreArchivo);
+        } else {
+          const url = URL.createObjectURL(blob);
+          const enlace = document.createElement('a');
+          enlace.href = url;
+          enlace.download = nombreArchivo;
+          document.body.append(enlace); enlace.click(); enlace.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }
+        el('.as-status-row small').textContent = 'PDF listo.';
       } else {
         await window.paginarHojasAsistencia(w.document);
         w.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), { once: true });
@@ -1956,6 +3128,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       el('.as-status-row small').textContent = 'No se pudo preparar el registro. ' + (error.message || 'Vuelve a intentar.');
     } finally {
       exportando = false;
+      window.limpiarCeaPrintFx?.();
     }
   }
 
@@ -2034,19 +3207,19 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   });
 
   const abrirPdf = ev => opcionesDialogo('Guardar PDF', [
-    ['PDF de este módulo', () => imprimir(false, true)],
-    ['PDF de todos los módulos', () => imprimir(true, true)]
-  ], ev?.currentTarget);
+    ['PDF · Este módulo', () => imprimir(false, true), 'pdf-red', 'pdf', false],
+    ['PDF · Todos los módulos', () => imprimir(true, true), 'pdf-red', 'pdf', true]
+  ], ev?.currentTarget, false);
   const abrirImprimir = ev => opcionesDialogo('Imprimir Asistencia', [
-    ['Imprimir este módulo', () => imprimir(false)],
-    ['Imprimir todos los módulos', () => imprimir(true)]
-  ], ev?.currentTarget);
-  const abrirImprimirMovil = ev => opcionesDialogo('Imprimir o Exportar PDF', [
-    ['Imprimir este módulo', () => imprimir(false)],
-    ['Imprimir todos los módulos', () => imprimir(true)],
-    ['PDF de este módulo', () => imprimir(false, true)],
-    ['PDF de todos los módulos', () => imprimir(true, true)]
-  ], ev?.currentTarget);
+    ['Imprimir este módulo', () => imprimir(false), 'print-blue', 'imprimir', false],
+    ['Imprimir todos los módulos', () => imprimir(true), 'print-blue', 'imprimir', true]
+  ], ev?.currentTarget, false);
+  const abrirImprimirMovil = ev => opcionesDialogo('Imprimir o Guardar PDF', [
+    ['Imprimir este módulo', () => imprimir(false), 'print-blue', 'imprimir', false],
+    ['Imprimir todos los módulos', () => imprimir(true), 'print-blue', 'imprimir', true],
+    ['PDF · Este módulo', () => imprimir(false, true), 'pdf-red', 'pdf', false],
+    ['PDF · Todos los módulos', () => imprimir(true, true), 'pdf-red', 'pdf', true]
+  ], ev?.currentTarget, false);
 
   const mobStatsBtn = el('.as-mob-stats');
   const mobSearchBtn = el('.as-mob-search');

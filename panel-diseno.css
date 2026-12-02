@@ -51,9 +51,20 @@
       cursor:pointer; min-height:44px; padding:11px 15px; box-sizing:border-box; border:1px solid #48688e;
       border-radius:10px; background:#193858; color:#edf4ff; font:600 .94rem/1.45 system-ui;
     }
+    .academico-comunicado > summary {
+      display:flex !important; align-items:center !important; justify-content:space-between !important;
+      list-style:none !important; width:100% !important; box-sizing:border-box !important;
+      padding:14px 20px !important; margin:0 !important;
+    }
+    .academico-comunicado > summary::-webkit-details-marker {display:none}
+    .academico-comunicado > summary::after {
+      content:''; width:9px; height:9px; border-right:2px solid #93c5fd; border-bottom:2px solid #93c5fd;
+      transform:rotate(45deg); transition:transform .18s ease; flex:none; margin-left:10px;
+    }
+    .academico-comunicado[open] > summary::after {transform:rotate(-135deg); margin-top:4px}
     .academico-impresiones[open] > div,.academico-horario[open] > div {display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}
-    .academico-comunicado {border:1px solid;border-radius:12px;margin-bottom:20px}
-    .academico-comunicado form {padding:16px}
+    .academico-comunicado {border:1px solid #2b4785;border-radius:14px;margin-bottom:20px;box-sizing:border-box;width:100%;overflow:hidden}
+    .academico-comunicado form {padding:20px 22px;box-sizing:border-box;width:100%;max-width:100%}
     .academico-horario {margin:12px 0}
     :is(.admin-panel-active,.docente-panel-active) :is(#docente-horario-matriz-container,#editor-horarios-matriz-container,#tabla-horario-matriz-container) {
       max-width:100%;overflow:auto !important;background:var(--ac-panel) !important;border:1px solid var(--ac-linea) !important;
@@ -69,7 +80,7 @@
     .ph-cal-dialog .cal-anio select {min-height:44px;padding:4px 10px}
     :is(.admin-panel-active,.docente-panel-active) .ph-cal-dialog :is(header,nav,.ph-cal-dias strong) {background:transparent !important;color:var(--ac-texto) !important}
     :is(.admin-panel-active,.docente-panel-active) .ph-cal-dialog button {background:#1b3859 !important;color:var(--ac-texto) !important;border-color:#496d94 !important}
-    :is(.admin-panel-active,.docente-panel-active) .ph-cal-dialog :is(button[aria-pressed=true],.ph-cal-aceptar) {background:var(--ac-accion) !important}
+    :is(.admin-panel-active,.docente-panel-active) .ph-cal-dialog :is(button[aria-pressed=true],.ph-cal-aceptar) {background:linear-gradient(135deg,#16a34a 0%,#15803d 100%) !important;border:1.5px solid #86efac !important;color:#ffffff !important;text-shadow:0 2px 4px rgba(0,0,0,0.65) !important;box-shadow:0 4px 12px rgba(22,163,74,0.45) !important}
     .ph-cal-dialog button:disabled {opacity:.42}
     :is(.admin-panel-active,.docente-panel-active) input[type=date]::-webkit-calendar-picker-indicator {pointer-events:none}
     #panel-local-bar[data-modo=instalar] [data-instalador-windows]:not([hidden]) {
@@ -80,7 +91,7 @@
     .firma-docente-config .academico-firma:has(img:not([hidden])),.firma-docente-dialogo .firma-docente-lienzo {
       background:#183b69 !important;border:1px solid #608bb5 !important;border-radius:12px;max-width:fit-content;
     }
-    .firma-docente-dialogo .firma-docente-lienzo {max-width:none}
+    .firma-docente-dialogo .firma-docente-lienzo {max-width:none;border:none !important;background:#152744 !important}
     .firma-docente-config [data-vista-firma]:not([hidden]),.firma-docente-dialogo canvas {
       background:transparent !important;filter:brightness(0) invert(1) !important;border:0 !important;
     }
@@ -243,12 +254,11 @@
     .horario-imprimir svg {width:26px !important;height:26px !important;flex:none}
     #docente-horario-matriz-container .btn-calif svg,
     #docente-stage-content button[onclick*="imprimirHorarioActual"] svg {width:24px;height:24px;flex:none}
-    .gestor-schedule-wrap th.gestor-th-day.dia-viernes,
-    .gestor-schedule-wrap th.gestor-th-day.dia-viernes .dia-viernes-box {
-      background:#bdeed5 !important;
-      color:#123b2a !important;
+    :is(#docente-horario-matriz-container,#editor-horarios-matriz-container,#tabla-horario-matriz-container) :is(th.gestor-th-day,th.ttp-th-day,.gestor-th-day-box) {
+      background:#20436a !important;
+      color:var(--ac-texto) !important;
     }
-    .gestor-schedule-wrap th.gestor-th-day.dia-viernes :is(.ttp-day-name,.dia-viernes-box > span:first-child) {color:#123b2a !important}
+    :is(#docente-horario-matriz-container,#editor-horarios-matriz-container,#tabla-horario-matriz-container) th.gestor-th-day :is(.ttp-day-name,span) {color:var(--ac-texto) !important}
     .gestor-schedule-wrap td .gestor-periodo-badge:not(.recreo) {
       background:#c8f3db !important;
       color:#103f2f !important;
@@ -256,13 +266,18 @@
     }
     .gestor-schedule-wrap td.col-horario .gestor-time-stack {
       font-variant-numeric:tabular-nums;
-      padding:4px 3px;
+      padding:3px 2px;
       border-radius:6px;
-      background:#e3f5ed !important;
+      background:transparent !important;
     }
-    .gestor-schedule-wrap td.col-horario .gestor-time-stack :is(.gestor-time-start,.gestor-time-end,.gestor-time-edit-btn) {
-      color:#164436 !important;
-      font-size:.7rem !important;
+    .gestor-schedule-wrap td.col-horario .gestor-time-stack :is(.gestor-time-start,.gestor-time-end) {
+      color:#e2e8f0 !important;
+      font-size:.72rem !important;
+      font-weight:700 !important;
+    }
+    .gestor-schedule-wrap td.col-horario .gestor-time-stack .gestor-time-edit-btn {
+      color:#93c5fd !important;
+      font-size:.62rem !important;
     }
 
     .academico-publicacion {
@@ -1027,7 +1042,7 @@
     background: transparent !important;
     border: none !important;
   }
-  .gestor-schedule-wrap th.gestor-th-day .gestor-th-day-box,
+  .gestor-schedule-wrap th.gestor-th-day :is(.gestor-th-day-box, .ttp-day-header-box),
   .ttp-table th.gestor-th-day .ttp-day-header-box {
     background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
     color: #ffffff !important;
@@ -1180,4 +1195,53 @@
     color: #dcfce7 !important;
     border: 1px solid #4ade80 !important;
   }
+}
+
+@media screen {
+  #modal-subir-nomina-excel.subir-nomina-afiliacion :is(.nomina-contexto, .nomina-oficial, #panel-deteccion-nomina) {
+    color: #e2edff !important;
+    background: #13254b !important;
+    border: 1px solid #355891 !important;
+  }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion .nomina-oficial { gap: 10px; flex-wrap: wrap; }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion .calif-upload-dropzone {
+    background: #101f40 !important;
+    border-color: #5c87cc !important;
+  }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion .calif-upload-dropzone:hover { background: #172e59 !important; }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion :is(.nomina-contexto div, .nomina-oficial div, .calif-upload-dropzone div,
+      #estado-importacion-nomina, #detect-curso-titulo, #detect-curso-detalles) { color: #dce9ff !important; }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion #estado-importacion-nomina[data-error] { color: #fecdd3 !important; }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion .calif-upload-dropzone > svg { stroke: #93c5fd; }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion thead { position: sticky; top: 0; }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion tbody tr { color: #e2edff !important; background: #101f40 !important; }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion tbody tr:nth-child(even) { background: #162a50 !important; }
+  #modal-subir-nomina-excel.subir-nomina-afiliacion :is(.btn-calif-importar-web, .btn-calif-subir-excel, .calif-sheet-badge) {
+    color: #eff6ff !important;
+    background: #204177 !important;
+    border: 1px solid #5c87cc !important;
+  }
+
+  .academico-comunicado.academico-editor-aviso > summary {
+    background: #172b50 !important;
+    color: #f1f5ff !important;
+  }
+  .academico-editor-aviso :is(form, .academico-compositor) { padding: clamp(12px, 2.5vw, 24px) !important; }
+  .academico-editor-aviso .academico-aviso-datos {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .academico-editor-aviso .academico-aviso-titulo { grid-column: 1 / -1; }
+  .academico-editor-aviso :is(input, select, textarea):focus-visible {
+    outline: 2px solid #82b5ff !important;
+    outline-offset: 2px;
+  }
+  .academico-editor-aviso textarea { min-height: 126px; resize: vertical; }
+  .academico-editor-aviso label { color: #dce9ff !important; }
+  #panel-actividades-admin .academico-editor-aviso .academico-prev-publicacion {
+    border: 1px solid #355891 !important;
+    background: #13254b !important;
+  }
+  #panel-actividades-admin .academico-editor-aviso .academico-prev-publicacion h4 { color: #dce9ff !important; }
 }

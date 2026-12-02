@@ -90,40 +90,53 @@
     return paginas;
   };
 
-  window.prepararHojasAsistencia = async function(doc) {
+  window.prepararHojasAsistencia = async function(doc, orientacion = 'landscape', onProgreso = null) {
     await cargar(doc, 'vendor/html2canvas-1.4.1.min.js');
     const paginas = await window.paginarHojasAsistencia(doc);
     const hojas = [];
-    const escala = 3.5;
-    for (const pagina of paginas) {
+    const escala = 2.4;
+    const anchoMm = orientacion === 'portrait' ? 191.9 : 261.4;
+    const altoMm = orientacion === 'portrait' ? 259.4 : 199.9;
+    if (paginas.length > 1) {
+      if (onProgreso) onProgreso(0, paginas.length);
+      else window.actualizarProgresoCeaPrint?.(0, paginas.length);
+    }
+    for (let i = 0; i < paginas.length; i++) {
+      const pagina = paginas[i];
       const canvas = await doc.defaultView.html2canvas(pagina, {
         scale: escala,
         backgroundColor: '#ffffff',
         logging: false,
         scrollX: 0,
         scrollY: 0,
-        windowWidth: Math.ceil(261.4 * 96 / 25.4),
-        windowHeight: Math.ceil(199.9 * 96 / 25.4)
+        windowWidth: Math.ceil(anchoMm * 96 / 25.4),
+        windowHeight: Math.ceil(altoMm * 96 / 25.4)
       });
       hojas.push({
-        imagen: canvas.toDataURL('image/png'),
-        alto: Math.min(199.9, 261.4 * canvas.height / canvas.width)
+        imagen: canvas.toDataURL('image/jpeg', 0.92),
+        alto: Math.min(altoMm, anchoMm * canvas.height / canvas.width)
       });
       canvas.width = 0; canvas.height = 0;
+      if (onProgreso) onProgreso(i + 1, paginas.length);
+      else if (paginas.length > 1) window.actualizarProgresoCeaPrint?.(i + 1, paginas.length);
     }
     return hojas;
   };
 
   let motor;
-  window.crearPdfAsistencia = async function(hojas) {
+  window.crearPdfAsistencia = async function(hojas, orientacion = 'landscape') {
     if (!window.jspdf?.jsPDF) {
       motor ||= cargar(document, 'vendor/jspdf-3.0.4.umd.min.js').catch(e => { motor = null; throw e; });
       await motor;
     }
-    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter', compress: true });
+    const pdf = new window.jspdf.jsPDF({ orientation: orientacion, unit: 'mm', format: 'letter', compress: true });
+    const anchoMm = orientacion === 'portrait' ? 191.9 : 261.4;
+    const xMm = orientacion === 'portrait' ? 12 : 9;
+    const yMm = orientacion === 'portrait' ? 10 : 8;
     hojas.forEach(({ imagen, alto }, i) => {
-      if (i) pdf.addPage('letter', 'landscape');
-      pdf.addImage(imagen, 'PNG', 9, 8, 261.4, alto, undefined, 'NONE');
+      if (i) pdf.addPage('letter', orientacion);
+      const fmt = String(imagen || '').startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
+      pdf.addImage(imagen, fmt, xMm, yMm, anchoMm, alto, undefined, 'FAST');
     });
     return pdf;
   };

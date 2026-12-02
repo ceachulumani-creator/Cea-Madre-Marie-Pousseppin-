@@ -748,15 +748,9 @@
 
         <!-- 5. CASILLA EXCLUSIVA PARA FIRMA Y SELLO DEL DIRECTOR (UBICADA AL FONDO/BORDE DE LA HOJA) -->
         <div style="margin-top:auto;margin-bottom:0;padding-bottom:1mm;display:flex;justify-content:center;page-break-inside:avoid">
-          <div style="width:340px;text-align:center">
-            <!-- Espacio amplio reservado para sello de goma y rúbrica manual -->
-            <div style="height:72px">${window.ceaFirmaDocente?.imagen(null, 'director') || ''}</div>
-            <div style="border-top:1.8px solid #0f4a1e;padding-top:4px">
-              <strong style="display:block;font-size:9pt;color:#0f4a1e;font-weight:800;margin:0;line-height:1.2">${escapeHTML(directorNom)}</strong>
-              <span style="display:block;font-size:7.4pt;color:#334155;font-weight:700;margin:2px 0 0 0;line-height:1.15">Director(a) Institucional</span>
-              <span style="display:block;font-size:6.8pt;color:#64748b;margin:1px 0 0 0;line-height:1.15">CEA "Madre Marie Poussepin" — Chulumani</span>
-            </div>
-          </div>
+          ${typeof window.bloqueFirmaOficialCEA === 'function'
+            ? window.bloqueFirmaOficialCEA(directorNom, 'DIRECTOR', 'CEA Madre Marie Poussepin — Chulumani', window.ceaFirmaDocente?.imagen(null, 'director', {ampliada:true}) || '')
+            : `<div class="calif-print-signature-box" style="width:42%;text-align:center"><div class="calif-print-sello" style="height:20mm;display:flex;align-items:flex-end;justify-content:center">${window.ceaFirmaDocente?.imagen(null, 'director', {ampliada:true}) || ''}</div><div class="calif-print-nombre" style="width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:2pt 0 0;font-size:8pt;font-weight:700;line-height:1.02;color:#111">${escapeHTML(directorNom)}</div><div class="calif-print-cargo" style="font-size:7.2pt;font-weight:700;line-height:1.02;color:#475569">DIRECTOR</div><div class="calif-print-detalle" style="font-size:7.2pt;line-height:1.02;color:#475569">CEA MADRE MARIE POUSSEPIN — CHULUMANI</div></div>`}
         </div>
 
       </div>

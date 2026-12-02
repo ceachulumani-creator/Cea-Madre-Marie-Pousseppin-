@@ -576,43 +576,73 @@
     align-items: center !important;
   }
   body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill {
-    background: #081229 !important;
-    border: 1.5px solid #3558a3 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     color: #cbd5e1 !important;
-    padding: 7px 13px !important;
-    border-radius: 11px !important;
+    padding: 0 4px !important;
+    border-radius: 0 !important;
     font-size: 0.82rem !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
   }
   body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill strong {
     color: #ffffff !important;
-    font-size: 0.92rem !important;
+    font-size: 0.88rem !important;
+    font-weight: 800 !important;
     margin-left: 3px;
   }
   body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-aprobados {
-    background: rgba(22, 163, 74, 0.18) !important;
-    border-color: #22c55e !important;
-    color: #bbf7d0 !important;
+    background: transparent !important;
+    border: none !important;
+    color: #cbd5e1 !important;
   }
-  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-aprobados strong { color: #4ade80 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-aprobados strong,
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-aprobados small { color: #22c55e !important; }
   body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-reprobados {
-    background: rgba(220, 38, 38, 0.18) !important;
-    border-color: #ef4444 !important;
-    color: #fecaca !important;
+    background: transparent !important;
+    border: none !important;
+    color: #cbd5e1 !important;
   }
-  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-reprobados strong { color: #f87171 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-reprobados strong,
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-reprobados small { color: #ef4444 !important; }
   body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-pendientes {
-    background: rgba(234, 179, 8, 0.18) !important;
-    border-color: #facc15 !important;
-    color: #fef08a !important;
+    background: transparent !important;
+    border: none !important;
+    color: #cbd5e1 !important;
   }
-  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-pendientes strong { color: #fde047 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-pendientes strong { color: #facc15 !important; }
   body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-promedio {
-    background: rgba(37, 99, 235, 0.25) !important;
-    border-color: #60a5fa !important;
-    color: #dbeafe !important;
+    background: transparent !important;
+    border: none !important;
+    color: #cbd5e1 !important;
   }
-  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-promedio strong { color: #facc15 !important; }
+  body.docente-panel-active.docente-logged-in #docente-panel .calif-stat-pill.pill-promedio strong { color: #38bdf8 !important; }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #admin-panel) .calif-resumen-fijo .calif-stat-pill[data-filtro-calif],
+  #admin-panel .calif-resumen-fijo .calif-stat-pill[data-filtro-calif] {
+    border-radius: 9999px !important;
+    padding: 4px 12px !important;
+    cursor: pointer !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #admin-panel) .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"][data-filtro-calif="todos"],
+  #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"][data-filtro-calif="todos"] {
+    box-shadow: 0 0 0 2px #e2e8f0, 0 0 12px rgba(226, 232, 240, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #admin-panel) .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"][data-filtro-calif="evaluados"],
+  #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"][data-filtro-calif="evaluados"] {
+    box-shadow: 0 0 0 2px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.5) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #admin-panel) .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-aprobados,
+  #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-aprobados {
+    box-shadow: 0 0 0 2px #22c55e, 0 0 14px rgba(34, 197, 94, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #admin-panel) .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-reprobados,
+  #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-reprobados {
+    box-shadow: 0 0 0 2px #ef4444, 0 0 14px rgba(239, 68, 68, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #admin-panel) .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-pendientes,
+  #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-pendientes {
+    box-shadow: 0 0 0 2px #facc15, 0 0 14px rgba(250, 204, 21, 0.55) !important;
+  }
 
   /* PUBLICACIÓN DE ESTE MÓDULO / PUBLICACIÓN DE NOTAS (.boletin-publicacion) */
   body.docente-panel-active.docente-logged-in #docente-panel .boletin-publicacion {
@@ -1156,25 +1186,90 @@
     border-radius: 9px !important;
   }
   body.docente-panel-active.docente-logged-in #docente-panel .lreg-summary-grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
-    gap: 12px !important;
-    margin-top: 16px !important;
-  }
-  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill {
-    background: linear-gradient(135deg, #122247 0%, #172e60 100%) !important;
-    border: 1.5px solid #3558a3 !important;
-    border-top: 3px solid #22c55e !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 6px 10px !important;
+    margin: 0 0 10px !important;
+    background: #0d1834 !important;
+    border: 1.5px solid #2b4785 !important;
     border-radius: 14px !important;
-    padding: 12px 14px !important;
+    overflow-x: auto !important;
   }
-  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill span {
-    color: #cbd5e1 !important;
-    font-weight: 700 !important;
+  body.docente-panel-active.docente-logged-in :is(#docente-panel, #admin-panel) .lreg-stat-pill,
+  #admin-panel .lreg-stat-pill {
+    flex: 1 1 0 !important;
+    min-width: max-content !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 12px !important;
+    border-radius: 9999px !important;
+    background: transparent !important;
+    border: 1.5px solid transparent !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
   }
-  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill strong {
-    color: #ffffff !important;
-    font-size: 1.25rem !important;
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill input.lreg-gender-input {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill.is-active[data-lreg-filter="todos"] {
+    box-shadow: 0 0 0 2px #e2e8f0, 0 0 12px rgba(226, 232, 240, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill.is-active[data-lreg-filter="total"] {
+    box-shadow: 0 0 0 2px #22d3ee, 0 0 12px rgba(34, 211, 238, 0.45) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill.is-active[data-lreg-filter="promovido"] {
+    box-shadow: 0 0 0 2.5px #22c55e, 0 0 14px rgba(34, 197, 94, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill.is-active[data-lreg-filter="postergado"] {
+    box-shadow: 0 0 0 2.5px #ef4444, 0 0 14px rgba(239, 68, 68, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill.is-active[data-lreg-filter="observacion"] {
+    box-shadow: 0 0 0 2.5px #facc15, 0 0 14px rgba(250, 204, 21, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill.is-active[data-lreg-filter="hombres"] {
+    box-shadow: 0 0 0 2.5px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .lreg-stat-pill.is-active[data-lreg-filter="mujeres"] {
+    box-shadow: 0 0 0 2.5px #f472b6, 0 0 14px rgba(244, 114, 182, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-wrap .calif-thin-stats-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 6px 12px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-wrap .calif-thin-stats-bar .calif-stat-pill {
+    flex: 1 1 0 !important;
+    justify-content: center !important;
+    border-radius: 9999px !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-wrap .calif-stat-pill[aria-pressed="true"][data-rf="todos"] {
+    box-shadow: 0 0 0 2.5px #e2e8f0, 0 0 12px rgba(226, 232, 240, 0.4) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-wrap .calif-stat-pill[aria-pressed="true"][data-rf="riesgo"] {
+    box-shadow: 0 0 0 2.5px #ef4444, 0 0 14px rgba(239, 68, 68, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-wrap .calif-stat-pill[aria-pressed="true"][data-rf="sin_nota"] {
+    box-shadow: 0 0 0 2.5px #facc15, 0 0 14px rgba(250, 204, 21, 0.55) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel .ph-wrap .calif-stat-pill[aria-pressed="true"][data-rf="aprobado"] {
+    box-shadow: 0 0 0 2.5px #22c55e, 0 0 14px rgba(34, 197, 94, 0.55) !important;
   }
 
   /* ── 10. MOSAICO, MEMBRETADO Y HERRAMIENTAS: CONTROLES + PREVISUALIZACIÓN EN MODO OSCURO ── */

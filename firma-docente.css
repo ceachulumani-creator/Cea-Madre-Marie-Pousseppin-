@@ -1,29 +1,312 @@
-.firma-docente-config { max-width: 680px; margin-inline: auto; }
-.firma-docente-config label {
+.firma-docente-config {
+  max-width: 940px;
+  width: 100%;
+  margin: 0 auto !important;
+  padding: 22px 24px !important;
+  background: #0f172a !important;
+  border: 1.5px solid #2b4785 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 44px rgba(2, 6, 23, 0.55) !important;
+  color: #f8fafc !important;
+  font-family: 'Lexend', Arial, sans-serif !important;
+}
+.firma-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #1e3a8a;
+  margin-bottom: 16px;
+}
+.firma-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.firma-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1.5px solid #93c5fd;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.firma-card-title-wrap h3 {
+  margin: 0;
+  color: #ffffff !important;
+  font-size: 1.12rem;
+  font-weight: 900;
+}
+.firma-card-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #93c5fd;
+  font-weight: 600;
+}
+.firma-switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: #13254b;
+  border: 1px solid #2b4785;
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.firma-slots-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.firma-select-label {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 600;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #cbd5e1;
 }
 .firma-docente-config [data-seleccionar-firma] {
   min-height: 40px;
-  padding: 4px 8px;
-  border: 1px solid #b5c6bb;
-  border-radius: 7px;
-  color: inherit;
-  background: #fff;
+  padding: 6px 14px;
+  border: 1.5px solid #3558a3;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #13254b;
+  font-family: 'Lexend', Arial, sans-serif;
+  font-weight: 800;
+  cursor: pointer;
+}
+.firma-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 148px;
+  padding: 18px 20px 14px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px solid #93c5fd;
+  box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 .firma-docente-config [data-vista-firma]:not([hidden]) {
   display: block;
-  width: min(100%, 340px);
-  height: 96px;
-  margin: 8px 0;
-  padding: 8px 12px;
-  box-sizing: border-box;
+  width: min(100%, 245px);
+  height: 92px;
+  margin: 0 auto 2px;
   object-fit: contain;
-  border: 1px solid #cbd5e1;
+  object-position: center bottom;
+}
+.firma-preview-empty {
+  color: #64748b;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin: auto 0;
+}
+.firma-preview-line {
+  width: min(100%, 260px);
+  border-top: 1.5px solid #0f172a;
+  padding-top: 5px;
+  text-align: center;
+  font-size: 0.80rem;
+  font-weight: 800;
+  color: #0f172a;
+  text-transform: uppercase;
+}
+.firma-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 54mm), 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Card de firma: modo oscuro, replica la vista de impresión */
+.firma-slot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 150px;
+  padding: 10px 10px 10px;
+  border-radius: 14px;
+  background: #0d1834;
+  border: 2px solid #2b4785;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+.firma-slot-card.is-empty {
+  background: rgba(19, 37, 75, 0.55);
+  border: 1.5px dashed #3558a3;
+  justify-content: center;
+}
+.firma-slot-card[aria-pressed="true"] {
+  border: 2.5px solid #22c55e !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.32), 0 8px 20px rgba(2, 6, 23, 0.45) !important;
+}
+
+/* Papel del registro de evaluación, con las mismas unidades que el PDF. */
+.firma-muestra-papel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 6px;
+  background: #152744;
+  color: #edf4ff;
+  font: 9pt Arial, Helvetica, sans-serif;
+  text-align: center;
+  letter-spacing: normal;
+  text-transform: none;
   border-radius: 8px;
-  background: #fff;
+}
+.firma-muestra-papel .calif-print-signature-box { display: block; width: 100% !important; }
+.firma-muestra-papel .calif-print-sello { height: 20mm !important; }
+.firma-muestra-papel img[hidden] { visibility: hidden; }
+.firma-slot-card:has(.firma-muestra-papel) { background: #152744; justify-content: center; }
+.firma-slot-empty {
+  color: #93c5fd;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+@media (max-width: 600px) {
+  .firma-grid-3 {
+    gap: 6px;
+  }
+  .firma-slot-card {
+    min-height: 118px;
+    padding: 7px 5px 7px;
+  }
+
+}
+.firma-docente-ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 10px;
+}
+.firma-tinta-pills {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#editor-firma-digital .firma-tinta-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-height: 36px !important;
+  padding: 6px 18px !important;
+  border-radius: 9999px !important;
+  /* Sin seleccionar: gris opaco */
+  background: #2d3a52 !important;
+  border: 1.5px solid #3f4f6e !important;
+  color: #94a3b8 !important;
+  font-family: 'Lexend', Arial, sans-serif !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  transition: background 0.15s, border-color 0.15s, color 0.15s !important;
+}
+/* Azul seleccionado: relleno azul sólido, texto blanco */
+html body #editor-firma-digital button.firma-tinta-pill[data-tinta-pill="azul"][aria-pressed="true"] {
+  background: #1645a0 !important;
+  border: 1.5px solid #1645a0 !important;
+  color: #ffffff !important;
+}
+/* Negro seleccionado: relleno negro sólido, texto blanco, borde blanco delgado */
+html body #editor-firma-digital button.firma-tinta-pill[data-tinta-pill="negro"][aria-pressed="true"] {
+  background: #161616 !important;
+  border: 1.5px solid #ffffff !important;
+  color: #ffffff !important;
+}
+html body #editor-firma-digital button.firma-ajustar-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: #2d3a52 !important;
+  border: 1.5px solid #3f4f6e !important;
+  color: #cbd5e1 !important;
+  cursor: pointer !important;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s !important;
+}
+html body #editor-firma-digital button.firma-ajustar-btn:hover:enabled {
+  background: #384764 !important;
+  border-color: #6ea8ff !important;
+  color: #ffffff !important;
+}
+html body #editor-firma-digital button.firma-ajustar-btn[aria-pressed="true"] {
+  background: #1d4ed8 !important;
+  border-color: #93c5fd !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 1px #65b2ff, 0 0 12px #318cffaa !important;
+}
+html body #editor-firma-digital button[data-borrar] {
+  background: #dc2626 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4) !important;
+}
+.firma-docente-dialogo [data-confirmar] {
+  background: #16a34a !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4) !important;
+}
+.firma-close-x {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: #dc2626 !important;
+  border: none !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 36px !important;
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.5) !important;
+  cursor: pointer !important;
+}
+.firma-tinta-lbl {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.firma-actions-main {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.firma-btn-edit, .firma-btn-add {
+  border-radius: 9999px !important;
+  font-family: 'Lexend', Arial, sans-serif !important;
+  font-weight: 800 !important;
 }
 .firma-docente-config input[role="switch"] {
   appearance: none;
@@ -54,48 +337,162 @@
 }
 .firma-docente-config input[role="switch"]:checked::before { transform: translateX(18px); }
 .firma-docente-config input[role="switch"]:disabled { opacity: .55; }
-.firma-docente-dialogo {
+.firma-docente-dialogo[open] {
   box-sizing: border-box;
-  width: min(540px, calc(100% - 24px));
-  max-height: 90dvh;
-  padding: 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  color: #193d28;
-  background: #fff;
+  width: min(640px, 94vw);
+  max-width: 100vw;
+  max-height: 92dvh;
+  padding: 20px;
+  border: 1.5px solid #2b4785;
+  border-radius: 18px;
+  color: #f8fafc;
+  background: #0f1d3d;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.72);
 }
-.firma-docente-dialogo h3 { margin: 0; }
-.firma-docente-dialogo p { margin: 8px 0; }
-.firma-docente-dialogo select, .firma-docente-dialogo button {
+.firma-docente-dialogo::backdrop { background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); }
+.firma-docente-dialogo h3 { margin: 0; color: #ffffff; font-size: 1.15rem; font-weight: 800; }
+.firma-docente-dialogo p { margin: 8px 0; color: #cbd5e1; }
+.firma-docente-config select,
+.firma-docente-dialogo select,
+.firma-docente-dialogo button {
   min-height: 42px;
-  padding: 6px 10px;
-  border: 1px solid #b5c6bb;
-  border-radius: 7px;
-  color: #14532d;
-  background: #fff;
+  padding: 6px 14px;
+  border: 1.5px solid #3558a3;
+  border-radius: 9999px;
+  color: #f8fafc;
+  background: #13254b;
   font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
-.firma-docente-dialogo [data-confirmar] { color: #fff; background: #166534; }
-.firma-docente-dialogo button:disabled { opacity: .55; }
+.firma-docente-dialogo [data-confirmar] {
+  color: #fff;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border-color: #86efac;
+}
+.firma-docente-dialogo [data-cancelar] {
+  background: #334155;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+.firma-docente-dialogo button:disabled { opacity: .55; cursor: default; }
 .firma-docente-dialogo :is([data-deshacer],[data-rehacer]) {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 42px;
+  height: 42px;
+  padding: 0;
+}
+.firma-dlg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #1e3a8a;
+}
+html body #editor-firma-digital button.firma-close-x {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: #dc2626 !important;
+  border: none !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 36px !important;
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.5) !important;
+  cursor: pointer !important;
+}
+.firma-docente-dialogo :is([data-deshacer],[data-rehacer]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+.firma-docente-dialogo :is([data-deshacer],[data-rehacer]) svg {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  display: block;
+}
+.firma-dlg-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.firma-docente-botones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.firma-dlg-status {
+  margin: 6px 0 0;
+  min-height: 18px;
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: #93c5fd;
+  text-align: center;
 }
 .firma-docente-lienzo {
   position: relative;
-  margin: 10px 0;
-  border-radius: 6px;
-  background: #f8fafc;
+  margin: 12px 0;
+  border-radius: 14px;
+  background: transparent;
+  border: none !important;
+  overflow: visible;
 }
-.firma-docente-lienzo::after {
-  position: absolute;
-  z-index: 1;
-  inset: 13% 9% 23%;
-  border: 1px dashed rgba(100, 116, 139, .56);
-  border-bottom-style: solid;
-  pointer-events: none;
-  content: '';
+.firma-docente-lienzo canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+@media (max-width: 768px), (pointer: coarse) {
+  .firma-docente-dialogo[open] {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 14px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow-y: auto !important;
+  }
+  .firma-docente-dialogo .firma-docente-lienzo {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    min-height: 180px !important;
+  }
+  .firma-docente-dialogo .firma-docente-lienzo canvas:not(.firma-superficie canvas) {
+    height: 100% !important;
+    max-height: 55dvh !important;
+  }
 }
 .firma-docente-ajustes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .firma-docente-ajustes label { display: flex; align-items: center; gap: 6px; font-size: .84rem; }
@@ -126,3 +523,165 @@
   cursor: crosshair;
 }
 .firma-docente-botones { display: flex; flex-wrap: wrap; gap: 6px; }
+html body :is(.firma-docente-dialogo, .firma-docente-config) :is(.firma-muestra-papel, .firma-docente-lienzo) .calif-print-signature-box > div { font-family: Arial, Helvetica, sans-serif !important; }
+
+@layer panel-academico-pantalla {
+  @media screen {
+    #editor-firma-digital .firma-docente-lienzo {
+      display: block !important;
+      flex: none !important;
+      min-height: 0 !important;
+      padding: 28px 14px 20px;
+      border: none !important;
+      background: #1d3b6e !important;
+      overflow: hidden !important;
+    }
+    #editor-firma-digital .firma-docente-lienzo .calif-print-signature-box {
+      zoom: 2;
+      display: block;
+      width: 100% !important;
+    }
+    #editor-firma-digital .firma-docente-lienzo .calif-print-sello {
+      height: auto !important;
+      max-height: none !important;
+    }
+    .firma-superficie {
+      position: relative;
+      width: min(100%, 50mm);
+      height: 20mm;
+      margin: 0 auto;
+      background: transparent;
+      border-radius: 0;
+    }
+    #editor-firma-digital .firma-superficie::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      border-top: 1px dashed rgba(147, 197, 253, 0.55);
+      pointer-events: none;
+      z-index: 1;
+    }
+    #editor-firma-digital .firma-docente-lienzo .calif-print-nombre,
+    .firma-muestra-papel .calif-print-nombre {
+      position: relative;
+      z-index: 1;
+      max-width: none !important;
+      white-space: nowrap;
+    }
+    #editor-firma-digital .firma-superficie canvas {
+      position: absolute !important;
+      left: -50% !important;
+      top: -60% !important;
+      display: block !important;
+      width: 200% !important;
+      max-width: none !important;
+      background: transparent !important;
+      height: 240% !important;
+      max-height: none !important;
+      z-index: 4 !important;
+      border: 0 !important;
+      outline: none !important;
+    }
+    #editor-firma-digital .firma-superficie canvas.modo-mover {
+      cursor: move;
+    }
+    .firma-seleccion-caja {
+      position: absolute;
+      box-sizing: border-box;
+      border: 1px dashed #93c5fd;
+      background: rgba(147, 197, 253, 0.08);
+      cursor: move;
+      touch-action: none;
+      z-index: 6;
+    }
+    .firma-seleccion-caja[hidden] {
+      display: none;
+    }
+    .firma-handle-esquina {
+      position: absolute;
+      z-index: 3;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #2563eb;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+    .firma-handle-esquina.nw { left: -6px; top: -6px; cursor: nwse-resize; }
+    .firma-handle-esquina.ne { right: -6px; top: -6px; cursor: nesw-resize; }
+    .firma-handle-esquina.sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+    .firma-handle-esquina.se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+    .firma-handle-rotar-esquina {
+      position: absolute;
+      z-index: 2;
+      width: 20px !important;
+      height: 20px !important;
+      min-width: 20px !important;
+      min-height: 20px !important;
+      padding: 0 !important;
+      border: none !important;
+      border-radius: 50% !important;
+      background: transparent !important;
+      color: #93c5fd !important;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      opacity: 0.78;
+      touch-action: none;
+      transition: opacity 0.14s ease, color 0.14s ease, transform 0.14s ease;
+    }
+    .firma-handle-rotar-esquina:hover {
+      opacity: 1;
+      color: #ffffff !important;
+      transform: scale(1.15);
+    }
+    .firma-handle-rotar-esquina:active {
+      cursor: grabbing;
+    }
+    .firma-handle-rotar-esquina.nw { left: -21px; top: -21px; }
+    .firma-handle-rotar-esquina.ne { right: -21px; top: -21px; }
+    .firma-handle-rotar-esquina.sw { left: -21px; bottom: -21px; }
+    .firma-handle-rotar-esquina.se { right: -21px; bottom: -21px; }
+    .firma-handle-rotar-esquina.nw svg { transform: rotate(0deg); }
+    .firma-handle-rotar-esquina.ne svg { transform: rotate(90deg); }
+    .firma-handle-rotar-esquina.se svg { transform: rotate(180deg); }
+    .firma-handle-rotar-esquina.sw svg { transform: rotate(-90deg); }
+    :is(.firma-docente-lienzo, .firma-muestra-papel) .calif-print-nombre {
+      color: #f1f5ff !important;
+      border-color: #c0d1ea !important;
+    }
+    :is(.firma-docente-lienzo, .firma-muestra-papel) :is(.calif-print-cargo, .calif-print-detalle) {
+      color: #bfcee2 !important;
+    }
+    #editor-firma-digital[data-tinta="azul"] :is(canvas, .firma-muestra-papel img),
+    .firma-muestra-papel[data-tinta="azul"] img {
+      filter: brightness(2.4) saturate(.75) !important;
+    }
+    #editor-firma-digital[data-tinta="negro"] :is(canvas, .firma-muestra-papel img),
+    .firma-muestra-papel[data-tinta="negro"] img {
+      filter: invert(1) !important;
+    }
+    #editor-firma-digital [data-tinta-pill="azul"][aria-pressed="true"] {
+      box-shadow: 0 0 0 1px #65b2ff, 0 0 12px #318cffaa !important;
+    }
+  }
+  @media screen and (max-width: 450px) {
+    #editor-firma-digital .firma-docente-lienzo .calif-print-signature-box {
+      zoom: 1.4;
+    }
+  }
+}
+@layer cea-print {
+  @media screen {
+    #editor-firma-digital :is([data-confirmar], [data-borrar], .firma-close-x) {
+      box-shadow: inset 0 1px 0 #ffffff38, 0 3px 0 #060e22, 0 6px 12px #030a1c88 !important;
+    }
+    #editor-firma-digital :is([data-confirmar], [data-borrar], .firma-close-x):active:enabled {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #060e22 !important;
+    }
+  }
+}

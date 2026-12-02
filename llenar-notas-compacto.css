@@ -116,6 +116,9 @@
     border-radius: 16px !important;
     padding: 0 4px 4px !important;
     margin: 4px auto 10px !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
 
   /* Revisión de notas (Boletines Director): compacto y legible en modo oscuro */
@@ -251,8 +254,7 @@
   /* Ocultar bloques redundantes del topbar cuando está activa la barra de notas/boletín */
   #admin-stage-topbar:has([data-barra-notas]) :is(#admin-topbar-title, .stage-topbar-title-area),
   #docente-stage-topbar:has([data-barra-notas="registro"]) #docente-topbar-title,
-  #docente-stage-topbar:has([data-barra-notas="registro"]) > div:first-child > div,
-  #docente-stage-topbar:has([data-barra-notas="boletin"]) > div:nth-child(2):not(.panel-ventana-controles):not(.calif-acciones-barra-superior) {
+  #docente-stage-topbar:has([data-barra-notas="registro"]) > div:first-child:not(.calif-acciones-barra-superior) > div {
     display: none !important;
   }
 
@@ -263,32 +265,38 @@
     gap: 6px !important;
   }
 
-  html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) > .calif-acciones-barra-superior[data-barra-notas] {
+  html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) > .calif-acciones-barra-superior {
     order: 99;
     flex: 0 0 100% !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 5px 8px !important;
+    gap: 6px 10px !important;
     min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) > .calif-acciones-barra-superior::-webkit-scrollbar {
+    display: none;
   }
 
-  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas] .calif-info-acciones {
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-acciones-barra-superior .calif-info-acciones {
     order: 1;
-    flex: 0 1 auto !important;
+    flex: 0 0 auto !important;
     width: auto !important;
     margin: 0 !important;
+    margin-inline-end: auto !important;
     display: flex !important;
     align-items: center !important;
     gap: 6px !important;
     min-width: 0;
   }
 
-  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas] .calif-topbar-selects {
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-acciones-barra-superior .calif-topbar-selects {
     display: flex !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
@@ -296,67 +304,66 @@
     min-width: 0;
   }
 
-  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas] .calif-topbar-select {
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-acciones-barra-superior .calif-topbar-select {
     min-width: 68px !important;
     width: auto !important;
     max-width: clamp(110px, 15vw, 210px) !important;
-    min-height: 30px !important;
-    height: 30px !important;
-    padding: 2px 8px !important;
-    font-size: 0.76rem !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 4px 10px !important;
+    font-size: 0.80rem !important;
+    border-radius: 10px !important;
   }
 
-  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas] > .btn-topbar-imprimir {
-    order: 2;
-    margin-inline-start: auto !important;
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-acciones-barra-superior > [data-topbar-extra] { order: 2 !important; flex: 0 0 auto !important; }
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-acciones-barra-superior > .btn-topbar-pdf { order: 3 !important; margin-inline-start: 0 !important; flex: 0 0 auto !important; min-height: 38px !important; height: 38px !important; padding: 6px 14px !important; font-size: 0.80rem !important; border-radius: 9999px !important; }
+
+  :is(#docente-stage-topbar, #admin-stage-topbar) .calif-acciones-barra-superior > .btn-topbar-imprimir {
+    order: 4 !important; border-radius: 9999px !important;
+    margin-inline-start: 0 !important;
     flex: 0 0 auto !important;
-    min-height: 30px !important;
-    padding: 4px 11px !important;
-    font-size: 0.76rem !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 6px 14px !important;
+    font-size: 0.80rem !important;
+    border-radius: 10px !important;
   }
 
-  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas] > .btn-topbar-pdf {
-    order: 3;
-    flex: 0 0 auto !important;
-    min-height: 30px !important;
-    padding: 4px 11px !important;
-    font-size: 0.76rem !important;
-  }
-
-  /* En Boletín Centralizador: selectores + Editar + Publicar notas + Imprimir + PDF en 1 fila limpia */
+  /* En Boletín Centralizador: selectores + Editar + Publicar notas + Imprimir + PDF en 1 fila limpia con altura unificada */
   :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="boletin"] {
     flex-wrap: nowrap !important;
   }
   :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="boletin"] > .calif-controles-notas {
     order: 2;
     flex: 0 0 auto !important;
-    margin-inline-start: auto !important;
     display: inline-flex !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 6px !important;
   }
-  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="boletin"] > .btn-topbar-imprimir {
-    margin-inline-start: 0 !important;
+  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="boletin"] :is(.btn-topbar-guardar, .btn-calif, .boletin-publicacion button) {
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 6px 14px !important;
+    font-size: 0.80rem !important;
+    border-radius: 10px !important;
   }
 
-  /* En Llenar notas: UNA SOLA FILA con Inscritos · Evaluados · Promovidos · Postergados · Pendientes · Promedio · Evaluar con criterios · Publicar notas */
+  /* En Llenar notas: UNA SOLA FILA TOTAL con Selectores · Conteos · Criterios · Publicar · PDF · Imprimir */
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="registro"] > .calif-controles-notas {
-    order: 10;
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    order: 2;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
     box-sizing: border-box !important;
     min-width: 0;
     display: flex !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 4px !important;
+    gap: 8px !important;
     margin: 0 !important;
-    padding: 2px 0 0 !important;
-    overflow-x: auto;
-    scrollbar-width: none;
+    padding: 0 !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="registro"] > .calif-controles-notas::-webkit-scrollbar {
     display: none;
@@ -375,77 +382,96 @@
     flex: 0 0 auto !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 3px !important;
-    padding: 3px 7px !important;
-    min-height: 26px !important;
-    height: 26px !important;
-    border-radius: 9999px !important;
-    background: #081229 !important;
-    border: 1px solid #3558a3 !important;
+    gap: 4px !important;
+    padding: 0 5px !important;
+    min-height: auto !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     color: #cbd5e1 !important;
-    font-size: clamp(0.66rem, 0.70vw, 0.74rem) !important;
-    font-weight: 700 !important;
+    font-size: clamp(0.72rem, 0.76vw, 0.80rem) !important;
+    font-weight: 600 !important;
     white-space: nowrap !important;
     box-sizing: border-box !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill strong {
     color: #ffffff !important;
-    font-size: clamp(0.70rem, 0.74vw, 0.78rem) !important;
-    margin-left: 1px !important;
+    font-size: clamp(0.74rem, 0.78vw, 0.82rem) !important;
+    font-weight: 800 !important;
+    margin-left: 2px !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill small {
-    font-size: 0.63rem !important;
-    opacity: 0.9;
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    opacity: 0.95;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-aprobados {
-    background: rgba(22, 163, 74, 0.18) !important;
-    border-color: #22c55e !important;
-    color: #bbf7d0 !important;
+    background: transparent !important;
+    border: none !important;
+    color: #cbd5e1 !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-aprobados strong { color: #4ade80 !important; }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-aprobados strong,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-aprobados small { color: #22c55e !important; }
+
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-reprobados {
-    background: rgba(220, 38, 38, 0.18) !important;
-    border-color: #ef4444 !important;
-    color: #fecaca !important;
+    background: transparent !important;
+    border: none !important;
+    color: #cbd5e1 !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-reprobados strong { color: #f87171 !important; }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-reprobados strong,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-reprobados small { color: #ef4444 !important; }
+
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-pendientes {
-    background: rgba(234, 179, 8, 0.18) !important;
-    border-color: #facc15 !important;
-    color: #fef08a !important;
+    background: transparent !important;
+    border: none !important;
+    color: #cbd5e1 !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-pendientes strong { color: #fde047 !important; }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-pendientes strong { color: #facc15 !important; }
+
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-promedio {
-    background: rgba(37, 99, 235, 0.25) !important;
-    border-color: #60a5fa !important;
-    color: #dbeafe !important;
+    background: transparent !important;
+    border: none !important;
+    color: #cbd5e1 !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-promedio strong { color: #facc15 !important; }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill.pill-promedio strong { color: #38bdf8 !important; }
 
   /* Interruptor "Evaluar con criterios" compacto en la misma fila */
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas > label {
-    margin-inline-start: auto !important;
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) :is(.calif-controles-notas > label, .calif-criterios-topbar-toggle) {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 5px !important;
-    padding: 3px 9px !important;
-    min-height: 26px !important;
-    height: 26px !important;
-    border-radius: 9999px !important;
+    gap: 6px !important;
+    padding: 6px 14px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
     background: rgba(15, 31, 74, 0.9) !important;
     border: 1px solid #3558a3 !important;
     color: #f1f5f9 !important;
-    font-size: clamp(0.66rem, 0.70vw, 0.74rem) !important;
+    font-size: 0.80rem !important;
     font-weight: 800 !important;
     white-space: nowrap !important;
     cursor: pointer;
     flex: 0 0 auto !important;
     box-sizing: border-box !important;
   }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .boletin-publicacion button {
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 6px 14px !important;
+    font-size: 0.80rem !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas > label[hidden] {
     display: none !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas input[data-criterios-barra] {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) input[data-criterios-barra],
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) input[data-topbar-sobre100] {
     appearance: none !important;
     -webkit-appearance: none !important;
     width: 30px !important;
@@ -461,7 +487,8 @@
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas input[data-criterios-barra]::after {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) input[data-criterios-barra]::after,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) input[data-topbar-sobre100]::after {
     content: "";
     position: absolute;
     top: 1px;
@@ -472,30 +499,132 @@
     background: #ffffff;
     transition: transform 0.18s ease;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas input[data-criterios-barra]:checked {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) input[data-criterios-barra]:checked,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) input[data-topbar-sobre100]:checked {
     background: #22c55e !important;
     border-color: #86efac !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas input[data-criterios-barra]:checked::after {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) input[data-criterios-barra]:checked::after,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) input[data-topbar-sobre100]:checked::after {
     transform: translateX(12px);
+  }
+
+  /* Botón intercambiar notas de módulo + fila de controles de criterios junto a Criterios */
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-topbar-swap-modulo,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-criterios-topbar-icon-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    background: rgba(15, 31, 74, 0.9) !important;
+    border: 1px solid #3558a3 !important;
+    color: #93c5fd !important;
+    cursor: pointer;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-topbar-swap-modulo:hover,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-criterios-topbar-icon-btn:hover {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border-color: #60a5fa !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-criterios-topbar-extras {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-criterios-topbar-extras[hidden] {
+    display: none !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) :is(.calif-criterios-topbar-btn, .calif-criterios-topbar-sobre100) {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    background: rgba(15, 31, 74, 0.9) !important;
+    border: 1px solid #3558a3 !important;
+    color: #f1f5f9 !important;
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    cursor: pointer;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) :is(.calif-criterios-topbar-btn:hover, .calif-criterios-topbar-sobre100:hover) {
+    background: #173068 !important;
+    border-color: #60a5fa !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-criterios-topbar-mover {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 4px 10px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    background: rgba(15, 31, 74, 0.9) !important;
+    border: 1px solid #3558a3 !important;
+    color: #cbd5e1 !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-criterios-topbar-mover[hidden] {
+    display: none !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-criterios-topbar-mover button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 24px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    background: rgba(37, 99, 235, 0.3) !important;
+    border: 1px solid rgba(96, 165, 250, 0.4) !important;
+    color: #ffffff !important;
+    cursor: pointer;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-criterios-topbar-mover input[type="range"] {
+    width: 78px !important;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has(.calif-criterios-topbar-extras:not([hidden])) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-summary-inline-controls .criterios-panel > :is(.criterios-interruptores, button[data-accion="copiar"], .criterios-desplazamiento) {
+    display: none !important;
   }
 
   /* Cuando no hay interruptor (Director), Publicar notas se alinea a la derecha en la misma fila */
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas > label[hidden] + .boletin-publicacion,
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas:not(:has(> label:not([hidden]))) > .boletin-publicacion {
-    margin-inline-start: auto !important;
-  }
+    }
 
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .boletin-publicacion .btn-calif-publish,
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .cen-pub-edit-bar button {
-    min-height: 26px !important;
-    height: 26px !important;
-    padding: 3px 11px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 6px 14px !important;
     border-radius: 9999px !important;
-    font-size: clamp(0.68rem, 0.72vw, 0.75rem) !important;
+    font-size: 0.80rem !important;
     font-weight: 800 !important;
     white-space: nowrap !important;
     flex: 0 0 auto !important;
+    box-sizing: border-box !important;
   }
 
   /* Ocultar completamente la caja interna .calif-sheet-top-summary cuando criterios está apagado y hay estudiantes (supera docente-ui-redesign.css:559) */
@@ -524,20 +653,31 @@
 
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-summary-inline-controls {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-direction: column !important;
     align-items: center !important;
     gap: 8px 12px !important;
     width: 100%;
     min-width: 0;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-summary-inline-controls:not(:has(.criterios-tabla-wrap)) {
+    flex: 0 0 auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-summary-inline-controls .criterios-panel {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-direction: column !important;
     align-items: center !important;
-    gap: 8px 10px !important;
+    gap: 6px !important;
     width: 100% !important;
     max-width: 100% !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
     margin: 0 !important;
     padding: 0 !important;
     background: transparent !important;
@@ -569,18 +709,56 @@
     max-width: 100%;
   }
 
-  /* ── 3. Contenedor de la tabla de notas: ancho necesario, sin hueco superior ── */
+  /* ── 3. Contenedor de la tabla de notas: 100% estático (solo scrollea la tabla) ── */
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has([data-barra-notas="registro"]) :is(#docente-main-stage, #admin-main-stage) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has([data-barra-notas="registro"]) :is(#docente-stage-content, #admin-stage-body, #admin-stage-content) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has([data-barra-notas="registro"]) :is(#docente-planilla-container, #admin-planilla-container) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card:has(#tabla-eval-principal, .criterios-registro) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
   }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-registro-nomina {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-registro-nomina > [data-resumen-nomina="registro"] {
+    flex: 0 0 auto !important;
+    position: static !important;
+  }
 
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-table-responsive {
+    flex: 1 1 auto !important;
     width: fit-content !important;
     max-width: calc(100% - 12px) !important;
-    max-height: calc(100dvh - 138px) !important;
+    max-height: none !important;
     min-height: 160px;
     margin: 2px auto 10px !important;
     padding: 0 2px 2px 2px !important;
@@ -592,10 +770,17 @@
   }
 
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .criterios-tabla-wrap {
+    flex: 1 1 auto !important;
+    min-height: 160px !important;
+    max-height: none !important;
     width: fit-content !important;
-    max-width: 100% !important;
-    margin: 0 auto !important;
+    max-width: calc(100% - 12px) !important;
+    margin: 2px auto 10px !important;
     padding: 0 2px 2px 2px !important;
+    overflow: auto !important;
+    background: var(--cn-gap) !important;
+    border: 1px solid #28427f !important;
+    border-radius: 16px !important;
   }
 
   /* ── 4. Tabla de notas: celdas redondeadas, cabecera estática opaca, ancho por contenido ── */
@@ -659,9 +844,14 @@
   }
 
   /* Cabecera estática opaca sin filtración de filas al hacer scroll */
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) thead th {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) thead {
     position: sticky !important;
-    top: 0;
+    top: 0 !important;
+    z-index: 12 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-eval-table thead th {
+    position: relative !important;
+    top: auto !important;
     z-index: 8;
     color: #ffffff !important;
     font-weight: 800;
@@ -669,16 +859,23 @@
     vertical-align: middle;
     box-shadow: 0 -6px 0 var(--cn-gap), 0 2px 0 var(--cn-gap) !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) thead tr:nth-child(2) th {
-    top: var(--calif-h1, 36px);
-    z-index: 7;
-  }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) thead tr:nth-child(3) th {
-    top: var(--calif-h2, 72px);
-    z-index: 6;
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .criterios-registro thead th:not(.criterios-identidad) {
+    position: relative !important;
+    top: auto !important;
+    z-index: 8;
+    color: #ffffff !important;
+    font-weight: 800;
+    text-align: center;
+    vertical-align: middle;
+    box-shadow: 0 -6px 0 var(--cn-gap), 0 2px 0 var(--cn-gap) !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .criterios-registro thead th.criterios-identidad {
-    z-index: 10 !important;
+    position: sticky !important;
+    z-index: 14 !important;
+    color: #ffffff !important;
+    font-weight: 800;
+    text-align: center;
+    vertical-align: middle;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-eval-table .calif-th-max {
     color: #bfdbfe;
@@ -727,21 +924,21 @@
 
   /* ── 5. Boletín Centralizador en escritorio: celdas redondeadas, sticky opaco y ancho ajustado ── */
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer {
-    width: fit-content !important;
+    width: 100% !important;
     max-width: 100% !important;
     margin-inline: auto !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table-wrap {
-    width: fit-content !important;
+    width: 100% !important;
     max-width: 100% !important;
-    max-height: calc(100dvh - 135px) !important;
+    max-height: max(160px, calc(100dvh - 215px)) !important;
     margin: 2px auto 10px !important;
     padding: 0 4px 4px !important;
     overflow: auto !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table.cen-digital-table {
     width: max-content !important;
-    min-width: 0 !important;
+    min-width: 100% !important;
     border-spacing: 4px !important;
     border-collapse: separate !important;
     table-layout: auto !important;
@@ -754,7 +951,7 @@
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table thead th {
     position: sticky !important;
-    top: 0 !important;
+    top: auto !important;
     z-index: 6;
     box-shadow: 0 -6px 0 #0a132c !important;
   }
@@ -776,24 +973,28 @@
     box-shadow: 0 -6px 0 #0a132c, -4px 0 0 #0a132c, 4px 0 0 #0a132c !important;
   }
 
-  /* ── 6. Dock flotante de guardado en escritorio ── */
+  /* ── 6. Dock flotante de guardado (ancho total abarcando de número hasta observación) ── */
   .calif-dock-guardado:not([hidden]) {
     position: fixed;
     z-index: 450;
-    inset: auto auto max(12px, env(safe-area-inset-bottom)) 50%;
-    translate: -50% 0;
-    display: flex;
-    align-items: center;
+    inset: auto 16px max(14px, env(safe-area-inset-bottom)) 16px !important;
+    width: calc(100% - 32px) !important;
+    max-width: 1160px !important;
+    margin: 0 auto !important;
+    translate: none !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     gap: 14px;
-    width: max-content;
-    max-width: calc(100vw - 24px);
-    padding: 10px 16px;
-    border: 1.5px solid #4ade80;
-    border-radius: 9999px;
-    background: rgba(13, 24, 52, .96);
-    color: #fff;
-    box-shadow: 0 12px 32px #0206178c;
-    font-size: .86rem;
+    padding: 10px 22px !important;
+    border: 1.5px solid #4ade80 !important;
+    border-radius: 16px !important;
+    background: rgba(13, 24, 52, .96) !important;
+    color: #fff !important;
+    box-shadow: 0 12px 32px #0206178c !important;
+    font-size: .88rem !important;
+    box-sizing: border-box !important;
   }
   .calif-dock-guardado strong::before {
     content: '';
@@ -848,7 +1049,7 @@
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas .calif-stat-pill small {
     display: none !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) .calif-controles-notas > label {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) :is(.calif-controles-notas > label, .calif-criterios-topbar-toggle) {
     padding: 2px 7px !important;
     min-height: 24px !important;
     height: 24px !important;
@@ -895,4 +1096,1186 @@
     flex-basis: 100%;
     font-size: .75rem;
   }
+}
+
+  /* Fila delgada con estadísticas sobre las tablas de Llenar notas y Centralizador */
+  /* Altura y formato de pastilla unificada (38px) para botones Publicar y Editar */
+  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="afiliacion"] .btn-calif {
+    border-radius: 9999px !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="boletin"] :is(.btn-cen-edit, .btn-cen-finish-edit),
+  :is(#docente-stage-topbar, #admin-stage-topbar) .btn-cen-edit,
+  :is(#docente-stage-topbar, #admin-stage-topbar) .btn-cen-finish-edit {
+    border-radius: 9999px !important;
+    padding: 6px 18px !important;
+  }
+  #tabla-eval-principal thead th.th-main-cat {
+    padding-top: 15px !important;
+    padding-bottom: 15px !important;
+  }
+  .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td,
+  .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td:is(.col-sticky-num, .col-sticky-name) {
+    background: #423308 !important;
+    color: #fef08a !important;
+    box-shadow: inset 0 1.5px 0 #facc15, inset 0 -1.5px 0 #facc15 !important;
+  }
+  .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td::before {
+    box-shadow: none !important;
+  }
+  #tabla-eval-principal thead th {
+    background: #173068 !important;
+  }
+  #tabla-eval-principal thead th.th-main-cat {
+    background: #1d3a78 !important;
+  }
+  .calif-dock-guardado:not([hidden]) {
+    position: fixed !important;
+    bottom: 14px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(680px, calc(100vw - 32px)) !important;
+    z-index: 9999 !important;
+  }
+  :is(#docente-stage-topbar, #admin-stage-topbar) .boletin-publicacion button,
+  :is(#docente-stage-topbar, #admin-stage-topbar) .btn-cen-edit,
+  :is(#docente-stage-topbar, #admin-stage-topbar) .btn-cen-finish-edit,
+  .calif-card .boletin-publicacion button {
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 6px 14px !important;
+    font-size: 0.80rem !important;
+    font-weight: 700 !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+
+@media screen {
+  :is(.calif-registro-nomina, .cen-matrix-card, .lreg-sheet) .calif-thin-stats-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 4px 8px !important;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0 0 4px !important;
+    padding: 4px 8px !important;
+    background: #0d1834 !important;
+    border: 1px solid #2b4785 !important;
+    border-radius: 10px !important;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .calif-resumen-fijo {
+    position: sticky !important;
+    top: 0;
+    z-index: 28;
+  }
+  .calif-registro-nomina > [data-resumen-nomina="registro"] {
+    width: var(--calif-ancho-resumen, 100%) !important;
+    max-width: 100%;
+    margin-inline: auto !important;
+  }
+  .calif-thin-stats-bar .calif-stat-pill {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-height: 30px;
+    padding: 2px 7px !important;
+    white-space: nowrap;
+    border: none !important;
+    color: #dce8fc !important;
+    background: transparent !important;
+    border-radius: 6px;
+    font-size: .8rem;
+    font-weight: 650;
+  }
+  .calif-thin-stats-bar .calif-stat-pill strong { color: #f8fbff; font-weight: 800; }
+  .calif-thin-stats-bar .pill-aprobados :is(strong, small) { color: #6ee7b7; }
+  .calif-thin-stats-bar .pill-reprobados :is(strong, small) { color: #fda4af; }
+  .calif-thin-stats-bar .pill-pendientes strong { color: #fde68a; }
+  .calif-thin-stats-bar .pill-promedio strong { color: #7dd3fc; }
+  .calif-thin-stats-bar button.calif-stat-pill {
+    cursor: pointer;
+    font: inherit;
+    font-size: .8rem !important;
+  }
+  .calif-thin-stats-bar button.calif-stat-pill:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    background: #203e74 !important;
+  }
+  .calif-thin-stats-bar button.calif-stat-pill[aria-pressed="true"] {
+    box-shadow: inset 0 -2px #7dd3fc !important;
+  }
+  .calif-thin-stats-bar button:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 1px;
+  }
+  .calif-filtro-vacio {
+    color: #cbd5e1 !important;
+    margin: 6px 8px;
+    font-size: .85rem;
+  }
+  tr:is([data-fila-registro], [data-movil-fila], [data-fila-criterios], [data-fila-centralizador], [data-fila-boletin-movil])[hidden],
+  .calif-filtro-vacio[hidden] {
+    display: none !important;
+  }
+
+  :is(.calif-registro-nomina, .cen-matrix-card, .lreg-sheet) table > thead,
+  .calif-afiliacion-table-wrap table > thead,
+  .ph-table-solid-head > thead {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 22 !important;
+    background: #173068 !important;
+  }
+  :is(.calif-registro-nomina, .cen-matrix-card, .lreg-sheet) .movil-planilla > thead th {
+    top: auto !important;
+  }
+  .calif-afiliacion-table-wrap table > thead th,
+  .ph-table-solid-head > thead th {
+    background: #173068 !important;
+    color: #f1f5f9 !important;
+  }
+  :is(.calif-registro-nomina .calif-table-responsive, .cen-centralizador-table-wrap,
+      .calif-afiliacion-table-wrap, .lreg-table-scroll, .lreg-mobile-wrap, .ph-table-wrap) {
+    overscroll-behavior-y: contain;
+  }
+  .calif-afiliacion-table-wrap:has(table:not(.calif-docs-nivel-table)) {
+    max-height: max(175px, calc(100dvh - 245px)) !important;
+    overflow: auto !important;
+  }
+
+  :is(#docente-stage-topbar, #admin-stage-topbar, .cen-pub-edit-bar)
+      :is(.btn-cen-edit, .btn-cen-finish-edit, .boletin-publicacion button) {
+    border-radius: 9999px !important;
+    min-height: 38px !important;
+  }
+
+  .ph-kpis button.ph-kpi-red { --riesgo-fondo: #421e2c; --riesgo-borde: #fb7185; --riesgo-texto: #fecdd3; }
+  .ph-kpis button.ph-kpi-amber { --riesgo-fondo: #392a16; --riesgo-borde: #fbbf24; --riesgo-texto: #fde68a; }
+  .ph-kpis button.ph-kpi-green { --riesgo-fondo: #14362e; --riesgo-borde: #34d399; --riesgo-texto: #a7f3d0; }
+  :is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-kpis button:is(.ph-kpi-red, .ph-kpi-amber, .ph-kpi-green) {
+    --ac-panel: var(--riesgo-fondo);
+    --ac-texto: var(--riesgo-texto);
+    background: var(--riesgo-fondo) !important;
+    border-color: var(--riesgo-borde) !important;
+  }
+  :is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-kpis button:is(.ph-kpi-red, .ph-kpi-amber, .ph-kpi-green) :is(.ph-kpi-label, .ph-kpi-val, .ph-kpi-pct) {
+    color: var(--riesgo-texto) !important;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  html body.movil-grados-activos :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage)
+      .calif-registro-nomina > .calif-sheet-header-banner {
+    display: none !important;
+  }
+  :is(.calif-registro-nomina, .cen-matrix-card, .lreg-sheet) .calif-thin-stats-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px !important;
+  }
+  .calif-thin-stats-bar .calif-stat-pill {
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 3px !important;
+    row-gap: 0 !important;
+    white-space: normal !important;
+    text-align: center;
+    min-width: 0;
+  }
+  body.movil-grados-activos :is(.calif-registro-nomina, .cen-matrix-card) .movil-planilla-scroll {
+    max-height: max(150px, calc(var(--notas-movil-vista, 100dvh) - var(--notas-movil-header, 130px) - var(--notas-movil-pie, 70px) - 105px)) !important;
+  }
+  html body.movil-grados-activos :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage)
+      .cen-digital-viewer .cen-centralizador-table-wrap {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+dialog.calif-dialogo-exportar[open],
+#modal-calif-reporte-afiliacion[open] {
+  width: min(480px, calc(100% - 24px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid #355891 !important;
+  border-radius: 16px;
+  color: #e6efff;
+  background: #101d37;
+  box-shadow: 0 22px 65px #020617a0;
+}
+.calif-dialogo-exportar::backdrop,
+#modal-calif-reporte-afiliacion::backdrop { background: #050e23ae; }
+.calif-dialogo-exportar > header,
+#modal-calif-reporte-afiliacion > .afi-print-cabecera {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #2b4785;
+  background: #142746;
+}
+.calif-dialogo-exportar h3,
+#modal-calif-reporte-afiliacion h3 {
+  margin: 0;
+  color: #f1f5ff;
+  font-size: 1.05rem;
+}
+.calif-dialogo-exportar > p {
+  padding: 0 24px;
+  margin: 12px 0;
+  color: #bfd0ed;
+  text-align: center;
+  font-size: 0.88rem;
+}
+html body.docente-panel-active.docente-logged-in dialog.calif-dialogo-exportar > header button[data-cancelar],
+html body.admin-panel-active dialog.calif-dialogo-exportar > header button[data-cancelar],
+html body.docente-panel-active.docente-logged-in dialog.calif-dialogo-exportar > header button[data-cerrar],
+html body.admin-panel-active dialog.calif-dialogo-exportar > header button[data-cerrar],
+html body dialog.calif-dialogo-exportar > header [data-cancelar],
+html body dialog.calif-dialogo-exportar > header [data-cerrar],
+html body #modal-calif-reporte-afiliacion .afi-print-cabecera [data-cerrar] {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  background: #dc2626 !important;
+  border: 1.5px solid #f87171 !important;
+  border-radius: 10px !important;
+  cursor: pointer;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+.calif-exportar-opciones {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: fit-content;
+  min-width: 240px;
+  max-width: calc(100% - 40px);
+  margin: 0 auto;
+  gap: 10px;
+  padding: 4px 20px 22px;
+}
+.calif-exportar-opciones button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 24px;
+  color: #eff6ff;
+  background: #152748;
+  border: 1px solid #355891;
+  border-radius: 9999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.calif-exportar-opciones button:first-child { background: #203f73; border-color: #6998dc; }
+.calif-exportar-opciones button:hover { background: #284c83; border-color: #93c5fd; }
+.calif-exportar-opciones small { color: #d0dff4; font-size: .79rem; }
+.calif-dialogo-exportar button:focus-visible,
+#modal-calif-reporte-afiliacion :is(button, select, input):focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+#modal-calif-reporte-afiliacion {
+  --border-col: #355891;
+  --bg-card: #152748;
+  color-scheme: dark;
+}
+#modal-calif-reporte-afiliacion .afi-print-icon { background: #223e70; color: #c5ddff; }
+#modal-calif-reporte-afiliacion fieldset label:has(:checked) { background: #203f73; border-color: #82b5ff; }
+#modal-calif-reporte-afiliacion input { accent-color: #93c5fd; }
+#modal-calif-reporte-afiliacion [data-generar] { color: #fff; background: #2455a3; border-color: #6998dc; }
+#modal-calif-reporte-afiliacion .afi-print-acciones button { border-radius: 9999px; }
+
+@media screen {
+  body #afiliacion-reporte-print-area.afiliacion-pdf-captura {
+    display: block !important;
+    position: absolute !important;
+    left: -12000px;
+    top: 0;
+    width: 190.9mm;
+  }
+}
+
+.calif-dialogo-exportar button[data-cerrar] {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  color: #e6efff;
+  background: #1d365c;
+  border: 1px solid #4669a0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+.calif-dialogo-exportar [data-archivo] { overflow-wrap: anywhere; text-align: center; }
+.calif-exportar-archivo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 20px 22px;
+}
+.calif-exportar-archivo a.btn-abrir-pdf-listo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 190px;
+  height: 44px;
+  padding: 0 24px;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  border: 1.5px solid #f87171;
+  border-radius: 9999px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+}
+.calif-exportar-archivo a.btn-abrir-pdf-listo:hover { filter: brightness(1.08); }
+
+/* ── Rediseño oscuro limpio: Copiar criterios & Intercambiar notas de módulo ── */
+dialog.criterios-copiar-dialogo[open],
+dialog.modulos-notas-dialogo[open] {
+  width: min(540px, calc(100vw - 24px)) !important;
+  max-width: 540px !important;
+  padding: 22px !important;
+  border: 1px solid #3558a3 !important;
+  border-top: 3.5px solid #38bdf8 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #0f1d3d 0%, #081229 100%) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.72) !important;
+  color-scheme: dark;
+}
+dialog.criterios-copiar-dialogo::backdrop,
+dialog.modulos-notas-dialogo::backdrop {
+  background: rgba(2, 6, 23, 0.72) !important;
+  backdrop-filter: blur(4px);
+}
+:is(dialog.criterios-copiar-dialogo, dialog.modulos-notas-dialogo) h3 {
+  margin: 0 0 12px !important;
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+}
+:is(dialog.criterios-copiar-dialogo, dialog.modulos-notas-dialogo) label {
+  display: grid !important;
+  gap: 6px !important;
+  font-size: 0.80rem !important;
+  font-weight: 700 !important;
+  color: #93c5fd !important;
+}
+:is(dialog.criterios-copiar-dialogo, dialog.modulos-notas-dialogo) select {
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 8px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid #3558a3 !important;
+  background: #0b1633 !important;
+  color: #f8fafc !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  box-sizing: border-box !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-preview {
+  margin: 4px 0 !important;
+  padding: 10px 12px !important;
+  border: 1px solid #2b4785 !important;
+  border-radius: 12px !important;
+  background: #0b1633 !important;
+  color: #e2e8f0 !important;
+  max-height: 190px;
+  overflow-y: auto;
+  font-size: 0.82rem !important;
+  line-height: 1.45;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-nota,
+dialog.modulos-notas-dialogo .traslado-aclaracion {
+  margin: 4px 0 !important;
+  font-size: 0.78rem !important;
+  line-height: 1.45 !important;
+  color: #cbd5e1 !important;
+}
+dialog.modulos-notas-dialogo .traslado-origen {
+  margin: 0 0 12px !important;
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+  border: 1px solid #3b82f6 !important;
+  background: #172e5c !important;
+  color: #ffffff !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+dialog.modulos-notas-dialogo .traslado-campos {
+  display: grid !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+}
+:is(dialog.criterios-copiar-dialogo, dialog.modulos-notas-dialogo) [role="status"] {
+  margin: 4px 0 !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  color: #7dd3fc !important;
+}
+:is(dialog.criterios-copiar-dialogo .criterios-copiar-acciones, dialog.modulos-notas-dialogo .traslado-acciones) {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  margin-top: 10px !important;
+}
+:is(dialog.criterios-copiar-dialogo, dialog.modulos-notas-dialogo) button {
+  min-height: 40px !important;
+  padding: 8px 18px !important;
+  border-radius: 9999px !important;
+  border: 1px solid #3b5fa8 !important;
+  background: #172554 !important;
+  color: #f8fafc !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+:is(dialog.criterios-copiar-dialogo button[type="submit"], dialog.modulos-notas-dialogo [data-confirmar]) {
+  background: #2563eb !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) [data-barra-notas="registro"] .calif-estado-planilla {
+    display: none !important;
+  }
+
+  /* ── Celular (<= 900px): ocultar controles ventana, publicar y conteos fuera del menú ── */
+@media screen and (max-width: 900px) {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) > .panel-ventana-controles,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage, #docente-stage-topbar, #admin-stage-topbar) .boletin-publicacion,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) :is(.calif-thin-stats-bar, .calif-stats-pills),
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-summary-inline-controls:not(:has(.criterios-tabla-wrap)),
+  html body:is(.docente-panel-active, .admin-panel-active) .movil-planilla-tools {
+    display: none !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .calif-mobile-grades {
+    margin: 0 !important;
+  }
+  [data-movil-fila][hidden],
+  [data-fila-criterios][hidden],
+  [data-fila-registro][hidden] {
+    display: none !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.notas-movil-menu {
+    width: fit-content !important;
+    min-width: 220px !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.notas-movil-menu .notas-menu-titulo button[data-cerrar] {
+    display: grid !important;
+    place-items: center !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    background: #dc2626 !important;
+    border: 1.5px solid #f87171 !important;
+    border-radius: 10px !important;
+    color: #ffffff !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+  }
+}
+
+/* ── Rediseño visual Copiar y pegar criterios ── */
+html body.docente-panel-active.docente-logged-in dialog.criterios-copiar-dialogo[open],
+html body dialog.criterios-copiar-dialogo[open] {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(1240px, calc(100vw - 28px)) !important;
+  max-width: calc(100vw - 28px) !important;
+  max-height: 88dvh !important;
+  overflow: hidden !important;
+}
+dialog.criterios-copiar-dialogo > form {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+  gap: 8px !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-head {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin-bottom: 2px !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-head h3 { margin: 0 !important; }
+html body.docente-panel-active.docente-logged-in dialog.criterios-copiar-dialogo .criterios-copiar-x,
+html body dialog.criterios-copiar-dialogo .criterios-copiar-x {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #dc2626 !important;
+  border: 1.5px solid #f87171 !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-destino,
+dialog.criterios-copiar-dialogo .criterios-copiar-filtros,
+dialog.criterios-copiar-dialogo .criterios-copiar-toolbar,
+dialog.criterios-copiar-dialogo .criterios-copiar-acciones {
+  flex: 0 0 auto !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-preview {
+  flex: 1 1 auto !important;
+  min-height: 130px !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-destino {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 8px 12px !important;
+  margin-bottom: 10px !important;
+  border-radius: 10px !important;
+  background: #172e5c !important;
+  border: 1px solid #3b82f6 !important;
+  color: #f8fafc !important;
+  font-size: 0.80rem !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-destino strong { color: #7dd3fc !important; }
+dialog.criterios-copiar-dialogo .criterios-copiar-filtros {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+  font-size: 0.78rem !important;
+  color: #93c5fd !important;
+  font-weight: 700 !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-toolbar > div {
+  display: inline-flex !important;
+  gap: 6px !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-toolbar button {
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 2px 10px !important;
+  font-size: 0.74rem !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-preview {
+  max-height: 46dvh !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-columnas {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  align-items: start !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-columnas[data-cols="5"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+@media screen and (max-width: 900px) {
+  dialog.criterios-copiar-dialogo .criterios-copiar-columnas,
+  dialog.criterios-copiar-dialogo .criterios-copiar-columnas[data-cols="5"] {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+  }
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-grupo {
+  margin: 0 !important;
+  padding: 8px !important;
+  border-radius: 10px !important;
+  background: #0f1d3d !important;
+  border: 1px solid #263f75 !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-dim {
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  color: #38bdf8 !important;
+  padding-bottom: 5px !important;
+  margin-bottom: 6px !important;
+  border-bottom: 1px solid #263f75 !important;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-chips {
+  display: grid !important;
+  gap: 6px !important;
+}
+dialog.criterios-copiar-dialogo label.criterio-copiar-chip {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 7px 10px !important;
+  border-radius: 10px !important;
+  background: #152748 !important;
+  border: 1.5px solid #2b4785 !important;
+  color: #e2e8f0 !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  box-sizing: border-box !important;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+dialog.criterios-copiar-dialogo label.criterio-copiar-chip input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 2px solid #60a5fa !important;
+  background: #0b1633 !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+}
+dialog.criterios-copiar-dialogo label.criterio-copiar-chip input[type="checkbox"]:checked {
+  background: #22c55e !important;
+  border-color: #86efac !important;
+}
+dialog.criterios-copiar-dialogo label.criterio-copiar-chip input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+dialog.criterios-copiar-dialogo label.criterio-copiar-chip:has(input:checked) {
+  background: #1d4ed8 !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+dialog.criterios-copiar-dialogo label.criterio-copiar-chip.is-exists {
+  opacity: 0.72;
+}
+dialog.criterios-copiar-dialogo label.criterio-copiar-chip em {
+  font-style: normal;
+  color: #93c5fd;
+  font-size: 0.7rem;
+}
+dialog.criterios-copiar-dialogo .criterios-copiar-vacio {
+  color: #94a3b8;
+  font-size: 0.82rem;
+}
+
+/* ── Asistencia: sin iniciales en lista/tabla (mantener en ventana individual) y modales PDF / Imprimir ── */
+html body :is(.as-row-avatar, .as-card-avatar) {
+  display: none !important;
+}
+html body .asis dialog.opciones.calif-dialogo-exportar .as-opciones-sub {
+  padding: 0 20px !important;
+  margin: 0 0 12px !important;
+  color: #bfd0ed !important;
+  text-align: center !important;
+  font-size: 0.88rem !important;
+}
+.as-sheet-head-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+html body.docente-panel-active.docente-logged-in dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-head-actions button,
+html body.admin-panel-active dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-head-actions button,
+.as-sheet-icon-btn,
+dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-close {
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  color: #ffffff !important;
+  cursor: pointer;
+}
+html body.docente-panel-active.docente-logged-in dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-head-actions button.is-pdf,
+html body.admin-panel-active dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-head-actions button.is-pdf,
+.as-sheet-icon-btn.is-pdf {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+  border: 1.5px solid #f87171 !important;
+}
+html body.docente-panel-active.docente-logged-in dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-head-actions button.is-print,
+html body.admin-panel-active dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-head-actions button.is-print,
+.as-sheet-icon-btn.is-print {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border: 1.5px solid #60a5fa !important;
+}
+html body.docente-panel-active.docente-logged-in dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-head-actions button.as-sheet-close,
+html body.admin-panel-active dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-head-actions button.as-sheet-close,
+dialog:is(.calif-student-sheet, .as-student-sheet) .as-sheet-close {
+  background: #dc2626 !important;
+  border: 1.5px solid #f87171 !important;
+}
+td.td-num,
+td.col-sticky-num,
+td.movil-numero,
+.criterios-registro tbody tr td.criterios-identidad:first-child {
+  cursor: pointer;
+}
+dialog.calif-student-sheet[open] {
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-width: 560px !important;
+  padding: 18px !important;
+  border: 1px solid #3558a3 !important;
+  border-top: 3.5px solid #38bdf8 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(180deg, #0f1d3d 0%, #081229 100%) !important;
+  color: #f1f5f9 !important;
+}
+dialog.calif-student-sheet .as-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #263f75;
+  margin-bottom: 12px;
+}
+dialog.calif-student-sheet .as-sheet-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+dialog.calif-student-sheet .as-sheet-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+dialog.calif-student-sheet .as-sheet-name { margin: 0; font-size: 1rem; color: #fff; }
+dialog.calif-student-sheet .as-sheet-sub { margin: 2px 0 0; font-size: 0.78rem; color: #93c5fd; }
+.calif-sheet-final-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #152748;
+  border: 1px solid #3558a3;
+  margin-bottom: 12px;
+}
+.calif-sheet-final-bar span { display: block; font-size: 0.75rem; color: #93c5fd; }
+.calif-sheet-final-bar strong { font-size: 1.15rem; color: #fff; }
+.calif-sheet-obs-pill {
+  padding: 4px 12px !important;
+  border-radius: 9999px !important;
+  font-size: 0.76rem !important;
+  font-weight: 800 !important;
+  background: #334155 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+.calif-sheet-final-bar.is-ok .calif-sheet-obs-pill { background: #16a34a !important; color: #ffffff !important; border-color: #4ade80 !important; }
+.calif-sheet-final-bar.is-bad .calif-sheet-obs-pill { background: #dc2626 !important; color: #ffffff !important; border-color: #f87171 !important; }
+.calif-sheet-mod-val.is-ok { color: #4ade80 !important; }
+.calif-sheet-mod-val.is-bad { color: #f87171 !important; }
+.calif-sheet-dims-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.calif-sheet-dim-card {
+  padding: 10px;
+  border-radius: 12px;
+  background: #0f1d3d;
+  border: 1px solid #2b4785;
+  text-align: center;
+}
+.calif-sheet-dim-card span { display: block; font-size: 0.75rem; color: #93c5fd; margin-bottom: 4px; }
+.calif-sheet-dim-card strong { font-size: 1.1rem; color: #fff; }
+.calif-sheet-dim-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0f1d3d;
+  border: 1px solid #2b4785;
+  margin-bottom: 8px;
+}
+.calif-sheet-dim-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #7dd3fc;
+  margin-bottom: 6px;
+}
+.calif-sheet-crit-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 0.8rem;
+  color: #e2e8f0;
+}
+.calif-sheet-sin-crit { margin: 0; font-size: 0.76rem; color: #94a3b8; }
+
+/* ── Resumen de Riesgo: 1 sola fila compacta con pastillas de colores (estilo Boletín) ── */
+:is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-wrap .ph-kpis {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 5px 10px !important;
+  margin: 0 0 8px !important;
+  background: #0d1834 !important;
+  border: 1px solid #2b4785 !important;
+  border-radius: 12px !important;
+  overflow-x: auto;
+}
+:is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-wrap .ph-kpis button.ph-kpi {
+  flex: 1 1 0 !important;
+  min-width: max-content !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 9999px !important;
+  border: 1px solid #3558a3 !important;
+  background: rgba(30, 58, 138, 0.35) !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+}
+:is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-wrap .ph-kpis button.ph-kpi .ph-kpi-label {
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  color: #e2e8f0 !important;
+  letter-spacing: 0 !important;
+}
+:is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-wrap .ph-kpis button.ph-kpi .ph-kpi-val {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 0.84rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+}
+:is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-wrap .ph-kpis button.ph-kpi .ph-kpi-pct {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  margin-left: 2px !important;
+}
+:is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-wrap .ph-kpis button.ph-kpi-red {
+  background: rgba(153, 27, 27, 0.38) !important;
+  border-color: #f87171 !important;
+}
+:is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-wrap .ph-kpis button.ph-kpi-amber {
+  background: rgba(146, 64, 14, 0.38) !important;
+  border-color: #fbbf24 !important;
+}
+:is(#docente-panel, #admin-panel, #docente-stage-content, #admin-stage-body) .ph-wrap .ph-kpis button.ph-kpi-green {
+  background: rgba(20, 83, 45, 0.42) !important;
+  border-color: #4ade80 !important;
+}
+html body.docente-panel-active.docente-logged-in .asis dialog.opciones > header,
+html body .asis dialog.opciones > header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+}
+html body.docente-panel-active.docente-logged-in .asis dialog.opciones > header h3,
+html body .asis dialog.opciones > header h3 {
+  margin: 0 !important;
+  text-align: left !important;
+}
+html body.docente-panel-active.docente-logged-in .asis dialog.opciones > header button.as-opciones-x,
+html body .asis dialog.opciones > header button.as-opciones-x {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: #dc2626 !important;
+  border: 1.5px solid #f87171 !important;
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+}
+html body.docente-panel-active.docente-logged-in .asis dialog.opciones > div button[data-color="pdf-red"],
+html body .asis dialog.opciones > div button[data-color="pdf-red"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 24px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+  border: 1.5px solid #f87171 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+html body.docente-panel-active.docente-logged-in .asis dialog.opciones > div button[data-color="print-blue"],
+html body .asis dialog.opciones > div button[data-color="print-blue"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 24px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border: 1.5px solid #60a5fa !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+/* ─── OVERRIDES DEFINITIVOS: AFILIACIÓN Y MODALES (BLANCOS, LEXEND, CHECK VERDE BRILLANTE, FILA NARANJA) ─── */
+html body .cea-afi-modal-btn,
+html body .cea-afi-modal-btn span,
+html body .cea-afi-modal-btn *,
+html body #docente-panel .cea-afi-modal-btn,
+html body #docente-panel .cea-afi-modal-btn span,
+html body #admin-panel .cea-afi-modal-btn,
+html body #admin-panel .cea-afi-modal-btn span {
+  color: #ffffff !important;
+  font-family: 'Lexend', sans-serif !important;
+}
+html body .cea-afi-modal-btn svg,
+html body #docente-panel .cea-afi-modal-btn svg,
+html body #admin-panel .cea-afi-modal-btn svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+}
+
+html body .calif-modal-confirm-card .btn-calif-confirm-cancel {
+  background: #334155 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #94a3b8 !important;
+  font-family: 'Lexend', sans-serif !important;
+  font-weight: 800 !important;
+}
+html body .calif-modal-confirm-card .btn-calif-confirm-cancel:hover {
+  background: #475569 !important;
+  color: #ffffff !important;
+}
+html body .calif-modal-confirm-card .btn-calif-confirm-primary,
+html body .calif-modal-confirm-card .btn-calif-confirm-danger,
+html body .calif-modal-confirm-card .btn-calif-confirm-primary span,
+html body .calif-modal-confirm-card .btn-calif-confirm-danger span {
+  color: #ffffff !important;
+  font-family: 'Lexend', sans-serif !important;
+}
+html body .calif-modal-confirm-card .btn-calif-confirm-primary svg,
+html body .calif-modal-confirm-card .btn-calif-confirm-danger svg {
+  stroke: #ffffff !important;
+}
+
+/* Contadores Afiliados / Mujeres (rosado) / Varones (celeste visible) */
+html body .afi-top-pill.afi-top-mujeres strong {
+  color: #f472b6 !important;
+}
+html body .afi-top-pill.afi-top-varones {
+  background: #0c4a6e !important;
+  border: 1.5px solid #38bdf8 !important;
+}
+html body .afi-top-pill.afi-top-varones strong {
+  color: #7dd3fc !important;
+}
+
+/* Check circular azul -> verde brillante al seleccionar + fila resaltada en naranja */
+html body .calif-afiliacion-table input[type="checkbox"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 19px !important;
+  height: 19px !important;
+  min-width: 19px !important;
+  min-height: 19px !important;
+  border-radius: 50% !important;
+  border: 2px solid #3b82f6 !important;
+  background: rgba(59, 130, 246, 0.28) !important;
+  cursor: pointer !important;
+  display: inline-grid !important;
+  place-content: center !important;
+  transition: all 0.16s ease !important;
+}
+html body .calif-afiliacion-table input[type="checkbox"]:checked {
+  background: radial-gradient(circle, #86efac 0%, #22c55e 55%, #16a34a 100%) !important;
+  border-color: #bbf7d0 !important;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.9), inset 0 0 0 3px #ffffff !important;
+}
+html body .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada > td:first-child {
+  border-left: 4px solid #f97316 !important;
+}
+
+/* ─── OVERRIDES ID DE MAXIMA ESPECIFICIDAD: BOTONES BLANCOS, X ROJA CENTRADA, ANCHO PROPORCIONAL Y RESALTADO ─── */
+html body #modal-opciones-afiliar .cea-afi-modal-btn,
+html body #modal-opciones-afiliar .cea-afi-modal-btn span,
+html body #modal-opciones-borrado-afiliacion .cea-afi-modal-btn,
+html body #modal-opciones-borrado-afiliacion .cea-afi-modal-btn span,
+html body #modal-eliminar-curso-afi .cea-afi-modal-btn,
+html body #modal-eliminar-curso-afi .cea-afi-modal-btn span,
+html body #modal-paralelo-rapido-nivel .cea-afi-modal-btn,
+html body #modal-paralelo-rapido-nivel .cea-afi-modal-btn span,
+html body #modal-agregar-estudiante-afiliacion .cea-afi-modal-btn,
+html body #modal-agregar-estudiante-afiliacion .cea-afi-modal-btn span,
+html body #modal-calif-confirmacion-moderno .btn-calif-confirm-primary,
+html body #modal-calif-confirmacion-moderno .btn-calif-confirm-primary span,
+html body #modal-calif-confirmacion-moderno .btn-calif-confirm-danger,
+html body #modal-calif-confirmacion-moderno .btn-calif-confirm-danger span,
+html body #modal-calif-confirmacion-moderno .btn-calif-confirm-cancel,
+html body #modal-calif-confirmacion-moderno .btn-calif-confirm-cancel span,
+html body .calif-afiliacion-container .cea-afi-modal-btn,
+html body .calif-afiliacion-container .cea-afi-modal-btn span {
+  color: #ffffff !important;
+  font-family: 'Lexend', sans-serif !important;
+}
+html body #modal-opciones-afiliar .cea-afi-modal-btn svg,
+html body #modal-opciones-borrado-afiliacion .cea-afi-modal-btn svg,
+html body #modal-eliminar-curso-afi .cea-afi-modal-btn svg,
+html body #modal-paralelo-rapido-nivel .cea-afi-modal-btn svg,
+html body #modal-calif-confirmacion-moderno button svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* Botón X de cierre: círculo rojo perfectamente centrado */
+html body #modal-calif-confirmacion-moderno .calif-modal-confirm-close,
+html body .cea-afi-close-x {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  border-radius: 50% !important;
+  background: #dc2626 !important;
+  border: 1.5px solid #fca5a5 !important;
+  color: #ffffff !important;
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+}
+html body .cea-afi-close-x:hover,
+html body #modal-calif-confirmacion-moderno .calif-modal-confirm-close:hover {
+  background: #b91c1c !important;
+}
+
+/* Tabla de afiliación con ancho proporcional ajustado al nombre más largo */
+html body .calif-afiliacion-table {
+  width: auto !important;
+  margin: 0 auto !important;
+}
+html body .calif-afiliacion-table th:nth-child(3),
+html body .calif-afiliacion-table td:nth-child(3) {
+  width: 1% !important;
+  white-space: nowrap !important;
+  padding-right: 16px !important;
+}
+
+/* Resaltado amarillo/naranja uniforme sin doble borde en columna ACCIÓN */
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada,
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada > td,
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada:hover > td {
+  background: #fef08a !important;
+  background-color: #fef08a !important;
+  color: #713f12 !important;
+  outline: none !important;
+  box-shadow: inset 0 1.5px 0 #f97316, inset 0 -1.5px 0 #f97316 !important;
+}
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada > td:last-child {
+  box-shadow: inset -3px 0 0 #f97316, inset 0 1.5px 0 #f97316, inset 0 -1.5px 0 #f97316 !important;
+}
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-activa:not(.estudiante-fila-seleccionada),
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-activa:not(.estudiante-fila-seleccionada) > td {
+  outline: none !important;
+  box-shadow: inset 0 1.5px 0 #ea580c, inset 0 -1.5px 0 #ea580c !important;
+}
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-activa:not(.estudiante-fila-seleccionada) > td:first-child {
+  box-shadow: inset 3px 0 0 #ea580c, inset 0 1.5px 0 #ea580c, inset 0 -1.5px 0 #ea580c !important;
+}
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-activa:not(.estudiante-fila-seleccionada) > td:last-child {
+  box-shadow: inset -3px 0 0 #ea580c, inset 0 1.5px 0 #ea580c, inset 0 -1.5px 0 #ea580c !important;
+}
+html body .afi-badge-seleccionados {
+  background: linear-gradient(135deg, #facc15 0%, #f97316 100%) !important;
+  color: #0f172a !important;
+  border: 1.5px solid #fde047 !important;
+}
+html body .afi-badge-seleccionados strong {
+  color: #0f172a !important;
 }

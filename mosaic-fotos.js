@@ -836,6 +836,7 @@
       alert('No se pudo descargar el PDF directamente. Se abrirá el diálogo de impresión.');
       imprimirMosaico(lista, areaNombre);
     } finally {
+      window.limpiarCeaPrintFx?.();
       if (btnPdf) {
         btnPdf.disabled = false;
         btnPdf.innerHTML = textoOrig;
@@ -905,39 +906,21 @@
               <option value="__TODOS__" ${_state.nivel === '__TODOS__' ? 'selected' : ''}>Todos los Niveles</option>
               ${niveles.map(n => `<option value="${esc(n)}" ${n === _state.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
             </select>
-            ${paralelosOpts.length > 1 ? `
-              <select class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="const s=document.getElementById('mosaic-sel-paralelo');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
-                <option value="__TODOS__" ${_state.paralelo === '__TODOS__' ? 'selected' : ''}>Todos los Paralelos</option>
-                ${paralelosOpts.map(p => `<option value="${esc(p)}" ${p === _state.paralelo ? 'selected' : ''}>Paralelo ${esc(p)}</option>`).join('')}
+            <select class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="const s=document.getElementById('mosaic-sel-paralelo');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+              <option value="__TODOS__" ${_state.paralelo === '__TODOS__' ? 'selected' : ''}>Todos los Paralelos</option>
+              ${paralelosOpts.map(p => `<option value="${esc(p)}" ${p === _state.paralelo ? 'selected' : ''}>Paralelo ${esc(p)}</option>`).join('')}
+            </select>
+            ${_state.modoSeleccion === 'automatico' ? `
+              <select class="calif-filter-select calif-topbar-select" aria-label="Estudiantes a incluir" onchange="const s=document.getElementById('mosaic-sel-estado');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+                <option value="aprobados" ${_state.filtroEstado === 'aprobados' ? 'selected' : ''}>Solo Aprobados (Orden Alfabético)</option>
+                <option value="todos" ${_state.filtroEstado === 'todos' ? 'selected' : ''}>Todos los Estudiantes del Curso</option>
               </select>
             ` : ''}
-            <select class="calif-filter-select calif-topbar-select" aria-label="Gestión" onchange="const s=document.getElementById('mosaic-sel-gestion');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
-              ${gestiones.map(g => `<option value="${esc(g)}" ${String(g) === String(_state.gestion) ? 'selected' : ''}>Gestión ${esc(g)}</option>`).join('')}
-            </select>
-            <select class="calif-filter-select calif-topbar-select" aria-label="Semestre" onchange="const s=document.getElementById('mosaic-sel-semestre');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
-              ${['Primer Semestre', 'Segundo Semestre'].map(s => `<option value="${esc(s)}" ${s === _state.semestre ? 'selected' : ''}>${esc(s)}</option>`).join('')}
-            </select>
           </div>
           <div class="calif-estado-planilla"></div>
-          <button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" onclick="window.mostrarToastCalif?.('Configuración de mosaico guardada.', 'success')">Guardar</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('mosaic-btn-imprimir')?.click()">Imprimir</button>
           <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('mosaic-btn-pdf')?.click()">PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('mosaic-btn-imprimir')?.click()">Imprimir</button>
         </template>
-        <div class="mosaic-header-card">
-          <div>
-            <h2 class="mosaic-header-title">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-              Mosaico de Fotografías para Certificados
-            </h2>
-            <p class="mosaic-header-sub">
-              Generación de mosaicos de fotografías (<strong>4 × 4 cm</strong>) para trámites de certificación y registro académico.
-            </p>
-          </div>
-          <div class="mosaic-badge-4x4">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2v4M18 2v4M2 6h4M2 18h4M18 22v-4M6 22v-4M22 18h-4M22 6h-4"/><rect x="6" y="6" width="12" height="12" stroke-dasharray="2 2"/></svg>
-            Medida exacta 4 × 4 cm
-          </div>
-        </div>
 
         <div class="mosaic-controls-card">
           <div class="mosaic-mode-tabs">
@@ -951,7 +934,7 @@
             </button>
           </div>
 
-          <div class="mosaic-grid-filters">
+          <div class="mosaic-grid-filters" ${areas.length <= 1 ? 'hidden' : ''}>
             ${areas.length > 1 ? `
             <div class="mosaic-field">
               <label>Carrera / Especialidad</label>
@@ -959,45 +942,26 @@
                 ${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
               </select>
             </div>` : ''}
-
-            <div class="mosaic-field">
-              <label>Nivel / Curso</label>
+            <div hidden>
               <select id="mosaic-sel-nivel">
                 <option value="__TODOS__" ${_state.nivel === '__TODOS__' ? 'selected' : ''}>Todos los Niveles</option>
                 ${niveles.map(n => `<option value="${esc(n)}" ${n === _state.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
               </select>
-            </div>
-
-            <div class="mosaic-field">
-              <label>Paralelo</label>
               <select id="mosaic-sel-paralelo">
                 <option value="__TODOS__" ${_state.paralelo === '__TODOS__' ? 'selected' : ''}>Todos los Paralelos</option>
                 ${paralelosOpts.map(p => `<option value="${esc(p)}" ${p === _state.paralelo ? 'selected' : ''}>Paralelo ${esc(p)}</option>`).join('')}
               </select>
-            </div>
-
-            <div class="mosaic-field">
-              <label>Gestión</label>
               <select id="mosaic-sel-gestion">
                 ${gestiones.map(g => `<option value="${esc(g)}" ${String(g) === String(_state.gestion) ? 'selected' : ''}>${esc(g)}</option>`).join('')}
               </select>
-            </div>
-
-            <div class="mosaic-field">
-              <label>Semestre</label>
               <select id="mosaic-sel-semestre">
                 ${['Primer Semestre', 'Segundo Semestre'].map(s => `<option value="${esc(s)}" ${s === _state.semestre ? 'selected' : ''}>${esc(s)}</option>`).join('')}
               </select>
-            </div>
-
-            ${_state.modoSeleccion === 'automatico' ? `
-            <div class="mosaic-field">
-              <label>Estudiantes a Incluir</label>
               <select id="mosaic-sel-estado">
                 <option value="aprobados" ${_state.filtroEstado === 'aprobados' ? 'selected' : ''}>Solo Aprobados (Orden Alfabético)</option>
                 <option value="todos" ${_state.filtroEstado === 'todos' ? 'selected' : ''}>Todos los Estudiantes del Curso</option>
               </select>
-            </div>` : ''}
+            </div>
           </div>
 
           ${_state.modoSeleccion === 'manual' ? `
@@ -1091,6 +1055,13 @@
                   : 'Selecciona al menos un estudiante para previsualizar el mosaico.'}
               </div>`}
         </div>
+        <div id="mosaic-dock-guardado" class="calif-dock-guardado" ${window._mosaicCambiosPendientes ? '' : 'hidden'}>
+          <strong role="status">Cambios sin guardar</strong>
+          <div>
+            <button type="button" class="btn-calif" data-descartar-notas onclick="window._mosaicCambiosPendientes=false;document.getElementById('mosaic-dock-guardado').hidden=true;">Descartar</button>
+            <button type="button" class="btn-calif btn-calif-primary" onclick="window._mosaicCambiosPendientes=false;document.getElementById('mosaic-dock-guardado').hidden=true;window.mostrarToastCalif?.('Configuración de mosaico guardada.', 'success');">Guardar</button>
+          </div>
+        </div>
       </div>
     `;
 
@@ -1101,6 +1072,7 @@
         if (_state.modoSeleccion === 'manual' && _state.seleccionadosMap.size === 0) {
           todosEst.filter(e => e.aprobado).forEach(e => _state.seleccionadosMap.set(e.key, e));
         }
+        window._mosaicCambiosPendientes = true;
         renderUI();
       };
     });
@@ -1108,6 +1080,7 @@
     _hostContainer.querySelectorAll('[data-mosaic-paper]').forEach(btn => {
       btn.onclick = () => {
         _state.paper = btn.dataset.mosaicPaper;
+        window._mosaicCambiosPendientes = true;
         renderUI();
       };
     });

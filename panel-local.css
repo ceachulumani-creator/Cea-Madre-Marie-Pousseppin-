@@ -29,7 +29,15 @@
 #panel-local-bar button:disabled{opacity:.6;cursor:default}
 #panel-local-bar :is([hidden],[data-titulo-sync]),#panel-local-bar[data-modo="sincronizar"] :is([data-instalar],h3:not([data-titulo-sync])),#panel-local-bar:not([data-modo="sincronizar"]) [data-sync]{display:none}
 #panel-local-bar[data-modo="sincronizar"] [data-titulo-sync]{display:block}
-#panel-sync-estado:not(:empty){position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2000;padding:6px 14px;border-radius:20px;background:#14532d;color:white;font:650 13px system-ui;pointer-events:none}
+#panel-sync-estado[hidden]{display:none!important}
+#panel-sync-estado{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:2000;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #86efac;background:#14532d;color:#ffffff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(2,6,23,.32);transition:background .18s ease,border-color .18s ease,transform .15s ease}
+#panel-sync-estado[data-estado="cargando"]{background:#1d4ed8;border-color:#93c5fd;cursor:default}
+#panel-sync-estado[data-estado="cargando"] svg{animation:panel-sync-giro 1s linear infinite}
+#panel-sync-estado[data-estado="manual"]{background:#d97706;border-color:#fde68a;cursor:pointer}
+#panel-sync-estado[data-estado="manual"]:hover:enabled{background:#b45309;transform:scale(1.06)}
+#panel-sync-estado[data-estado="manual"]:disabled{opacity:.65;cursor:not-allowed}
+#panel-sync-estado[data-estado="listo"]{background:#16a34a;border-color:#86efac;cursor:default}
+@keyframes panel-sync-giro{to{transform:rotate(360deg)}}
 #panel-instalacion-completa{position:fixed;z-index:2001;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#14532d;color:white;box-shadow:0 8px 24px #10291b40;font:14px system-ui}
 #panel-instalacion-completa button{min-height:40px;padding:6px 12px;border:0;border-radius:8px;background:white;color:#14532d;font:inherit;cursor:pointer}
 .panel-instalado :is(header.header,footer.footer,.page-section:not(#admin),.panel-ventana-minimizar,.docente-sidebar-header .sidebar-close-btn,.admin-sidebar-header .sidebar-close-btn){display:none!important}
@@ -43,3 +51,5 @@
 button[data-panel-dispositivo][hidden]{display:none!important}
 
 #panel-local-bar[data-modo="sincronizar"] [data-instalador-windows]{display:none}
+#panel-local-bar[data-modo="instalar"] [data-instalador-windows]:not([hidden]){display:flex!important;align-items:center;justify-content:center;min-height:44px;background:linear-gradient(135deg,#16a34a,#15803d)!important;color:#fff!important;text-decoration:none!important;padding:4px 16px;border:1px solid #86efac!important;border-radius:9999px!important;cursor:pointer;font-weight:700}
+#panel-local-bar [data-cerrar]{background:#dc2626!important;color:#fff!important;border-color:#ef4444!important;border-radius:9999px!important}

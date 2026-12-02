@@ -5,7 +5,7 @@
   const opcionesPdfLote = '[data-pdf-todos], [data-pdf-con], [data-pdf-sin]';
 
   function accion(control, etiqueta) {
-    if (control.closest(navegacion)) return '';
+    if (control.closest(navegacion) || control.hasAttribute('data-archivo-listo')) return '';
     if (control.matches('[data-modo][data-todos], .btn-topbar-imprimir, .horario-imprimir') || /\bimprimir\b/i.test(etiqueta)) return 'imprimir';
     if (control.matches(opcionesPdfLote + ', .btn-topbar-pdf, [data-movil-pdf], [data-descargar]') ||
         (/^pdf\b/i.test(etiqueta) || (/\bpdfs?\b/i.test(etiqueta) && /guardar|descargar|exportar|generar/i.test(etiqueta))) ||
@@ -49,6 +49,8 @@
 
   let efecto;
   let audio;
+  let progresoActivo = false;
+  let timerLimpieza = null;
   function sonar() {
     try {
       audio ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -69,53 +71,142 @@
   }
 
   function limpiar() {
+    clearTimeout(timerLimpieza);
+    timerLimpieza = null;
+    progresoActivo = false;
     efecto?.remove();
     efecto = null;
+    document.getElementById('cea-print-backdrop-active')?.remove();
   }
+  window.limpiarCeaPrintFx = limpiar;
+
+  function actualizarProgreso(actual = 1, total = 1) {
+    if (!efecto) return;
+    progresoActivo = true;
+    clearTimeout(timerLimpieza);
+    timerLimpieza = setTimeout(() => { limpiar(); }, 15000);
+    if (total && total > 1) {
+      const anchoActual = parseFloat(efecto.style.width) || 0;
+      const anchoMin = Math.min(innerWidth - 12, 236);
+      if (anchoActual < anchoMin) {
+        const leftActual = parseFloat(efecto.style.left);
+        if (!Number.isNaN(leftActual) && efecto.style.left !== '50%') {
+          const centro = leftActual + anchoActual / 2;
+          efecto.style.left = Math.max(6, Math.min(innerWidth - anchoMin - 6, centro - anchoMin / 2)) + 'px';
+        }
+        efecto.style.width = anchoMin + 'px';
+      }
+    }
+    const texto = efecto.querySelector('.cea-print-face b');
+    if (texto) {
+      if (total && total > 1) {
+        texto.textContent = `Generando ${actual} de ${total}…`;
+      } else {
+        texto.textContent = efecto.dataset.tipo === 'pdf' ? 'Generando…' : 'Imprimiendo…';
+      }
+    }
+    let fill = efecto.querySelector('.cea-pdf-progress-fill');
+    if (!fill) {
+      const bar = document.createElement('div');
+      bar.className = 'cea-pdf-progress-bar';
+      fill = document.createElement('div');
+      fill.className = 'cea-pdf-progress-fill';
+      bar.append(fill);
+      efecto.append(bar);
+    }
+    if (fill && total) {
+      const pct = Math.min(100, Math.max(5, Math.round((actual / total) * 100)));
+      fill.style.width = pct + '%';
+    }
+  }
+  window.actualizarProgresoCeaPrint = actualizarProgreso;
+
+  function activarAnimacion(tipo = 'pdf', lote = false, rect = null, enDialogo = false) {
+    limpiar();
+    sonar();
+    let telon = document.getElementById('cea-print-backdrop-active');
+    if (!telon) {
+      telon = document.createElement('div');
+      telon.id = 'cea-print-backdrop-active';
+      telon.className = 'cea-print-backdrop';
+      document.body.append(telon);
+    }
+    const fx = document.createElement('div');
+    efecto = fx;
+    fx.className = 'cea-print-fx';
+    fx.dataset.tipo = tipo;
+    fx.toggleAttribute('data-lote', Boolean(lote));
+    fx.setAttribute('aria-hidden', 'true');
+    if (typeof fx.showPopover === 'function') fx.setAttribute('popover', 'manual');
+
+    const minAncho = lote ? 230 : (tipo === 'pdf' ? 180 : 170);
+    if (rect && rect.width && rect.height) {
+      const ancho = Math.min(innerWidth - 12, Math.max(minAncho, rect.width));
+      fx.style.width = ancho + 'px';
+      fx.style.height = rect.height + 'px';
+      fx.style.left = Math.max(6, Math.min(innerWidth - ancho - 6, rect.left + (rect.width - ancho) / 2)) + 'px';
+      fx.style.top = rect.top + 'px';
+    } else {
+      fx.style.left = '50%';
+      fx.style.top = '50%';
+      fx.style.transform = 'translate(-50%, -50%)';
+      fx.style.width = minAncho + 'px';
+      fx.style.height = '42px';
+    }
+
+    const papel = '<span class="cea-print-paper"><i></i><i></i><i></i><i></i><b>✓</b></span>';
+    const ficha = '<span class="cea-pdf-doc">PDF</span>';
+    fx.innerHTML = '<span class="cea-print-face"><i></i><b></b></span>';
+    const texto = fx.querySelector('.cea-print-face b');
+    texto.textContent = tipo === 'pdf' ? 'Generando…' : 'Imprimiendo…';
+    fx.insertAdjacentHTML('beforeend', tipo === 'pdf' ? ficha.repeat(lote ? 5 : 1) :
+      '<span class="cea-print-slot"></span>' + papel.repeat(lote ? 3 : 1));
+
+    requestAnimationFrame(() => {
+      if (efecto !== fx) return;
+      document.body.append(fx);
+      fx.showPopover?.();
+      if (tipo === 'imprimir') {
+        timerLimpieza = setTimeout(() => { if (efecto === fx) limpiar(); }, 1050);
+      } else if (!enDialogo) {
+        timerLimpieza = setTimeout(() => {
+          if (efecto === fx && !progresoActivo && document.querySelector('dialog[open]')) limpiar();
+        }, 950);
+        setTimeout(() => { if (efecto === fx && !progresoActivo) limpiar(); }, 18000);
+      } else {
+        timerLimpieza = setTimeout(() => { if (efecto === fx && !progresoActivo) limpiar(); }, 18000);
+      }
+    });
+  }
+  if (!HTMLAnchorElement.prototype._ceaPdfHooked) {
+    HTMLAnchorElement.prototype._ceaPdfHooked = true;
+    const origAnchorClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function(...args) {
+      const res = origAnchorClick.apply(this, args);
+      if (this.hasAttribute('download') && (/\.pdf$/i.test(this.getAttribute('download') || '') || String(this.href || '').startsWith('blob:'))) {
+        setTimeout(() => { if (efecto) limpiar(); }, 350);
+      }
+      return res;
+    };
+  }
+  window.activarCeaPrintFx = (tipo, lote, el) => {
+    const rect = el && typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+    activarAnimacion(tipo, lote, rect, true);
+  };
 
   document.addEventListener('click', evento => {
     const boton = evento.target.closest?.(controles);
     if (!boton || boton.matches(':disabled, [aria-disabled="true"]')) return;
     const tipo = marcar(boton);
     if (tipo !== 'imprimir' && tipo !== 'pdf') return;
-    const lote = boton.matches(opcionesPdfLote + ', [data-modo][data-todos], [data-cea-lote]') ||
+    const lote = boton.matches(opcionesPdfLote + ', [data-modo][data-todos], [data-cea-lote], [data-todos]') ||
       /\b(todos|todas|varios|varias|lote|pdfs)\b/i.test(boton.getAttribute('aria-label') || boton.textContent.trim() || boton.title);
     const rect = boton.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    // Algunas barras reenvían el clic a otro botón del mismo documento.
     if (!evento.isTrusted && efecto) return;
-    limpiar();
-    if (evento.isTrusted) sonar();
-    const fx = document.createElement('div');
-    efecto = fx;
-    fx.className = 'cea-print-fx';
-    fx.dataset.tipo = tipo;
-    fx.toggleAttribute('data-lote', lote);
-    fx.toggleAttribute('data-arriba', innerHeight - rect.bottom < 64 && rect.top > 70);
-    fx.setAttribute('aria-hidden', 'true');
-    fx.setAttribute('popover', 'manual');
-    const ancho = Math.min(innerWidth - 12, Math.max(135, rect.width));
-    fx.style.width = ancho + 'px';
-    fx.style.height = rect.height + 'px';
-    fx.style.left = Math.max(6, Math.min(innerWidth - ancho - 6, rect.left + (rect.width - ancho) / 2)) + 'px';
-    fx.style.top = rect.top + 'px';
-    const papel = '<span class="cea-print-paper"><i></i><i></i><i></i><i></i><b>✓</b></span>';
-    const ficha = '<span class="cea-pdf-doc">PDF</span>';
-    fx.innerHTML = '<span class="cea-print-face"><i></i><b></b></span>';
-    const texto = fx.querySelector('.cea-print-face b');
-    texto.textContent = tipo === 'pdf' ? 'Generando PDF…' : 'Preparando…';
-    fx.insertAdjacentHTML('beforeend', tipo === 'pdf' ? ficha.repeat(lote ? 5 : 1) :
-      '<span class="cea-print-slot"></span>' + papel.repeat(lote ? 3 : 1));
-    // Mostrar después de abrir el diálogo real mantiene visible la hoja en la capa superior.
-    requestAnimationFrame(() => {
-      if (efecto !== fx) return;
-      document.body.append(fx);
-      fx.showPopover?.();
-      if (tipo === 'imprimir') setTimeout(() => { texto.textContent = 'Imprimiendo…'; }, 320);
-
-      setTimeout(() => { if (efecto === fx) limpiar(); }, 1650);
-    });
+    activarAnimacion(tipo, lote, rect, Boolean(boton.closest('dialog[open]')));
   }, true);
+
   window.addEventListener('resize', limpiar);
   window.addEventListener('scroll', limpiar, { capture: true, passive: true });
 })();

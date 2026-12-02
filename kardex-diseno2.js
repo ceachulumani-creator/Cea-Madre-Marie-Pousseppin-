@@ -119,7 +119,7 @@
           <div class="kardex-d2-tit-main" style="margin-top:8px !important;">KARDEX DOCENTE - ADMINISTRATIVO</div>
           <div><span class="kardex-d2-tit-badge">GESTIÓN ${escapeHTML(gestionActual)}</span></div>
         </div>
-        <div class="kardex-d2-foto-wrap" style="padding-top:28px !important;">
+        <div class="kardex-d2-foto-wrap">
           <div class="kardex-d2-foto-frame">
             ${fotoHTML}
           </div>

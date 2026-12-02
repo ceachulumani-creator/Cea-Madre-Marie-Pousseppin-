@@ -527,6 +527,41 @@
     return htmlPages;
   }
 
+  async function downloadSheetPdf(title, sheetHtml, landscape, useCalifPrintCss, customPageMargin) {
+    const pdfBtn = document.querySelector('#docente-stage-topbar .btn-topbar-pdf, #admin-stage-topbar .btn-topbar-pdf');
+    window.activarCeaPrintFx?.('pdf', false, pdfBtn);
+    try {
+      if (typeof window.html2pdf !== 'function') {
+        printSheetHtml(title, sheetHtml, landscape, useCalifPrintCss, customPageMargin);
+        return;
+      }
+      const isPlanilla = customPageMargin === 'PLANILLA_BLANCO_MARGINS';
+      const orient = landscape ? 'landscape' : 'portrait';
+      const wMm = isPlanilla ? 269.4 : (landscape ? 259.4 : 192.9);
+      const cont = document.createElement('div');
+      cont.style.cssText = `position:fixed;left:-15000px;top:0;width:${wMm}mm;background:#fff;color:#0f172a;font-family:'Lexend',Arial,sans-serif;`;
+      cont.innerHTML = `<style>.ph-sheet{box-shadow:none!important;margin:0!important;width:100%!important;padding:0!important}.criterios-print-pagina{break-after:page!important;page-break-after:always!important}.criterios-print-pagina:last-child{break-after:auto!important;page-break-after:auto!important}</style>${sheetHtml}`;
+      document.body.appendChild(cont);
+      try {
+        const safeName = String(title || 'Documento').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
+        await window.html2pdf().set({
+          margin: isPlanilla ? [7, 5, 10, 5] : (landscape ? [7, 10, 10, 10] : [8, 10, 10, 14]),
+          filename: safeName,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'letter', orientation: orient },
+          pagebreak: { mode: ['css', 'legacy'] }
+        }).from(cont).save();
+      } finally {
+        cont.remove();
+      }
+    } catch (err) {
+      window.mostrarToastCalif?.('No se pudo generar el PDF.', 'error');
+    } finally {
+      window.limpiarCeaPrintFx?.();
+    }
+  }
+
   function printSheetHtml(title, sheetHtml, landscape, useCalifPrintCss, customPageMargin) {
     document.querySelectorAll('iframe.ph-print-frame').forEach(f => f.remove());
     const frame = document.createElement('iframe');
@@ -668,11 +703,35 @@
   /* =========================================================
      PANEL DOCENTE (5 HERRAMIENTAS)
      ========================================================= */
-  function renderDocFilterBar() {
+  function renderDocFilterBar(printBtnId) {
     const areas = getAreasCatalog();
     const niveles = getNivelesForArea(_docState.areaKey);
+    const estsCurso = getEstudiantes(_docState.areaKey, _docState.nivel, 'TODOS', _docState.gestion, _docState.semestre) || [];
+    const paralelosDisp = Array.from(new Set(estsCurso.map(e => String(e.paralelo || 'A').toUpperCase()))).sort();
+    if (!paralelosDisp.length) paralelosDisp.push('A');
+    const clickPrint = printBtnId ? `document.getElementById('${printBtnId}')?.click()` : '';
     return `
-      <div class="ph-filters">
+      <template class="calif-acciones-superiores">
+        <div class="calif-topbar-selects">
+          ${_docState.isDirector ? `
+          <select class="calif-filter-select calif-topbar-select" aria-label="Carrera o Área" onchange="const s=document.getElementById('ph-doc-area');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+            ${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _docState.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+          </select>` : ''}
+          <select class="calif-filter-select calif-topbar-select" aria-label="Nivel" onchange="const s=document.getElementById('ph-doc-nivel');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+            ${niveles.map(n => `<option value="${esc(n)}" ${n === _docState.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+          </select>
+          <select class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="const s=document.getElementById('ph-doc-paralelo');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+            <option value="TODOS" ${_docState.paralelo === 'TODOS' ? 'selected' : ''}>Todos los Paralelos</option>
+            ${paralelosDisp.map(p => `<option value="${p}" ${p === _docState.paralelo ? 'selected' : ''}>Paralelo ${p}</option>`).join('')}
+          </select>
+        </div>
+        <div class="calif-estado-planilla"></div>
+        ${printBtnId ? `
+        <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="window.__phDescargarPdfActual ? window.__phDescargarPdfActual() : document.getElementById('${printBtnId}')?.click()">PDF</button>
+        <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('${printBtnId}')?.click()">Imprimir</button>
+        ` : ''}
+      </template>
+      <div class="ph-filters" style="display:none !important" hidden>
         ${_docState.isDirector ? `
         <div class="ph-field">
           <label>Carrera / Área</label>
@@ -690,7 +749,7 @@
           <label>Paralelo</label>
           <select id="ph-doc-paralelo">
             <option value="TODOS" ${_docState.paralelo === 'TODOS' ? 'selected' : ''}>Todos</option>
-            ${['A', 'B', 'C', 'D'].map(p => `<option value="${p}" ${p === _docState.paralelo ? 'selected' : ''}>${p}</option>`).join('')}
+            ${paralelosDisp.map(p => `<option value="${p}" ${p === _docState.paralelo ? 'selected' : ''}>${p}</option>`).join('')}
           </select>
         </div>
         <div class="ph-field" style="max-width:110px">
@@ -792,43 +851,28 @@
     const pctOf = n => rows.length ? Math.round((n / rows.length) * 100) + '%' : '0%';
     container.innerHTML = `
       <div class="ph-wrap">
-        <div class="ph-header">
-          <div>
-            <h2 class="ph-header-title">Resumen de Riesgo Académico</h2>
-            <p class="ph-header-sub">Notas leídas desde Boletín Centralizador y nómina de Afiliación • Docente: ${esc(doc.name)}</p>
-          </div>
-          <div class="ph-actions">
-            <button type="button" class="ph-btn ph-btn-ghost-white" id="ph-riesgo-print">Imprimir Reporte</button>
-          </div>
+        <button type="button" id="ph-riesgo-print" hidden>Imprimir Reporte</button>
+        ${renderDocFilterBar('ph-riesgo-print')}
+        <div class="calif-thin-stats-bar calif-resumen-fijo" role="group" aria-label="Resumen de riesgo" style="position:sticky;top:0;z-index:15;margin-bottom:8px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;width:100%">
+          <button type="button" class="calif-stat-pill" data-rf="todos" aria-pressed="${_docState.riesgoFiltro === 'todos'}" style="flex:1 1 0;justify-content:center">Total Curso <strong>${rows.length}</strong> <small>(${rows.length ? '100%' : '0%'})</small></button>
+          <button type="button" class="calif-stat-pill pill-reprobados" data-rf="riesgo" aria-pressed="${_docState.riesgoFiltro === 'riesgo'}" style="flex:1 1 0;justify-content:center">Total en Riesgo <strong>${enRiesgo.length}</strong> <small>(${pctOf(enRiesgo.length)})</small></button>
+          <button type="button" class="calif-stat-pill pill-pendientes" data-rf="sin_nota" aria-pressed="${_docState.riesgoFiltro === 'sin_nota'}" style="flex:1 1 0;justify-content:center">Sin Calificaciones <strong>${sinNotas.length}</strong> <small>(${pctOf(sinNotas.length)})</small></button>
+          <button type="button" class="calif-stat-pill pill-aprobados" data-rf="aprobado" aria-pressed="${_docState.riesgoFiltro === 'aprobado'}" style="flex:1 1 0;justify-content:center">Promovidas <strong>${aprobados.length}</strong> <small>(${pctOf(aprobados.length)})</small></button>
         </div>
-        ${renderDocFilterBar()}
-        <div class="ph-kpis">
-          <button type="button" class="ph-kpi" data-rf="todos"><span class="ph-kpi-label">Total Curso</span><span class="ph-kpi-val">${rows.length}<span class="ph-kpi-pct">${rows.length ? '100%' : '0%'}</span></span></button>
-          <button type="button" class="ph-kpi ph-kpi-red" data-rf="riesgo"><span class="ph-kpi-label">En Riesgo (&lt; 51)</span><span class="ph-kpi-val">${enRiesgo.length}<span class="ph-kpi-pct">${pctOf(enRiesgo.length)}</span></span></button>
-          <button type="button" class="ph-kpi ph-kpi-amber" data-rf="sin_nota"><span class="ph-kpi-label">Sin Calificaciones</span><span class="ph-kpi-val">${sinNotas.length}<span class="ph-kpi-pct">${pctOf(sinNotas.length)}</span></span></button>
-          <button type="button" class="ph-kpi ph-kpi-green" data-rf="aprobado"><span class="ph-kpi-label">Aprobados (&ge; 51)</span><span class="ph-kpi-val">${aprobados.length}<span class="ph-kpi-pct">${pctOf(aprobados.length)}</span></span></button>
-        </div>
-        <div class="ph-card">
-          <div class="ph-card-title">
-            <span>Listado de Participantes (${visibles.length})</span>
-            <div style="display:flex;gap:8px;align-items:center">
-              <select id="ph-riesgo-filtro" style="padding:5px 10px;border-radius:7px;border:1px solid #cbd5e1;font-size:0.8rem">
-                <option value="todos" ${_docState.riesgoFiltro === 'todos' ? 'selected' : ''}>Todos (${rows.length})</option>
-                <option value="riesgo" ${_docState.riesgoFiltro === 'riesgo' ? 'selected' : ''}>En Riesgo &lt; 51 (${enRiesgo.length})</option>
-                <option value="sin_nota" ${_docState.riesgoFiltro === 'sin_nota' ? 'selected' : ''}>Sin Notas (${sinNotas.length})</option>
-                <option value="aprobado" ${_docState.riesgoFiltro === 'aprobado' ? 'selected' : ''}>Aprobados &ge; 51 (${aprobados.length})</option>
-              </select>
-              <span class="ph-badge ph-badge-slate">${esc(getAreaLabel(_docState.areaKey))} • ${esc(_docState.nivel)}</span>
-            </div>
-          </div>
+        <div class="ph-card" style="padding:0;overflow:hidden">
           ${rows.length === 0 ? '<div class="ph-empty">No hay participantes registrados en este curso/nivel en Afiliación.</div>' : `
-          <div class="ph-table-wrap">
+          <div class="ph-table-wrap" style="max-height:calc(100vh - 235px);overflow-y:auto;overflow-x:auto">
             <table class="ph-table ph-table-solid-head">
               <thead>
                 <tr>
-                  <th>N°</th><th>Participante</th><th>C.I.</th>
-                  ${mods.map((m, idx) => `<th title="${esc(m?.nombre || m)}">M${idx + 1}</th>`).join('')}
-                  <th>Promedio</th><th>Estado</th><th>Detalle</th><th>Acción</th>
+                  <th style="position:sticky;top:0;z-index:20">N°</th>
+                  <th style="position:sticky;top:0;z-index:20">Participante</th>
+                  <th style="position:sticky;top:0;z-index:20">C.I.</th>
+                  ${mods.map((m, idx) => `<th style="position:sticky;top:0;z-index:20" title="${esc(m?.nombre || m)}">M${idx + 1}</th>`).join('')}
+                  <th style="position:sticky;top:0;z-index:20">Promedio</th>
+                  <th style="position:sticky;top:0;z-index:20">Estado</th>
+                  <th style="position:sticky;top:0;z-index:20">Detalle</th>
+                  <th style="position:sticky;top:0;z-index:20">Acción</th>
                 </tr>
               </thead>
               <tbody>
@@ -885,9 +929,13 @@
     });
     const selRF = container.querySelector('#ph-riesgo-filtro');
     if (selRF) selRF.onchange = () => { _docState.riesgoFiltro = selRF.value; renderRiesgoAcademico(container, ctx); };
-    container.querySelectorAll('.ph-kpi[data-rf]').forEach(k => {
-      k.setAttribute('aria-pressed', String(k.dataset.rf === (_docState.riesgoFiltro || 'todos')));
-      k.onclick = () => { _docState.riesgoFiltro = k.getAttribute('data-rf'); renderRiesgoAcademico(container, ctx); };
+    container.querySelectorAll('[data-rf]').forEach(k => {
+      k.setAttribute('aria-pressed', String(k.dataset.rf === (_docState.riesgoFiltro || '')));
+      k.onclick = () => {
+        const rf = k.getAttribute('data-rf') || '';
+        _docState.riesgoFiltro = (_docState.riesgoFiltro === rf) ? '' : rf;
+        renderRiesgoAcademico(container, ctx);
+      };
     });
     container.querySelectorAll('.ph-btn-citar').forEach(btn => {
       btn.onclick = () => {
@@ -896,11 +944,9 @@
         window.renderVistaHerramientaDocente(container, 'citacion_participante', ctx);
       };
     });
-    const printBtn = container.querySelector('#ph-riesgo-print');
-    if (printBtn) {
-      printBtn.onclick = () => {
-        const reg = buildRegistroObj(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre, doc.name, 'RESUMEN DE RIESGO ACADÉMICO');
-        const html = `<div class="ph-sheet">
+    const buildRiesgoHtml = () => {
+      const reg = buildRegistroObj(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre, doc.name, 'RESUMEN DE RIESGO ACADÉMICO');
+      return `<div class="ph-sheet">
           ${getCabeceraOficialHTML(reg, 'RESUMEN DE RIESGO ACADÉMICO', 'SEGUIMIENTO ACADÉMICO —', 'ASUNTO')}
           <table class="ph-sheet-table ph-sheet-table-green" style="margin-top:6px;font-size:8pt">
             <thead><tr><th style="padding:2.5pt 3pt">N°</th><th style="padding:2.5pt 4pt">Apellidos y Nombres</th><th style="padding:2.5pt 3pt">C.I.</th>${mods.map((_, idx) => `<th style="padding:2.5pt 3pt">M${idx + 1}</th>`).join('')}<th style="padding:2.5pt 3pt">Prom.</th><th style="padding:2.5pt 4pt">Estado</th><th style="padding:2.5pt 4pt">Observaciones</th></tr></thead>
@@ -914,8 +960,11 @@
           </table>
           <div style="margin-top:12px">${getFirmasOficialesHTML(reg, 'DOCENTE')}</div>
         </div>`;
-        printSheetHtml('Resumen de Riesgo Académico', html, false, true, '10mm 10mm 10mm 15mm');
-      };
+    };
+    window.__phDescargarPdfActual = () => downloadSheetPdf('Resumen_de_Riesgo_Academico', buildRiesgoHtml(), false, true, '10mm 10mm 10mm 15mm');
+    const printBtn = container.querySelector('#ph-riesgo-print');
+    if (printBtn) {
+      printBtn.onclick = () => printSheetHtml('Resumen de Riesgo Académico', buildRiesgoHtml(), false, true, '10mm 10mm 10mm 15mm');
     }
   }
 
@@ -959,16 +1008,8 @@
 
     container.innerHTML = `
       <div class="ph-wrap">
-        <div class="ph-header">
-          <div>
-            <h2 class="ph-header-title">Generador de Citación a Participante</h2>
-            <p class="ph-header-sub">Emisión formal con selección directa de estudiante de Afiliación, padre/tutor y sello/firma oficial</p>
-          </div>
-          <div class="ph-actions">
-            <button type="button" class="ph-btn ph-btn-ghost-white" id="ph-cit-print">Imprimir / PDF</button>
-          </div>
-        </div>
-        ${renderDocFilterBar()}
+        <button type="button" id="ph-cit-print" hidden>Imprimir / PDF</button>
+        ${renderDocFilterBar('ph-cit-print')}
         <div class="ph-split">
           <div class="ph-card">
             <h3 class="ph-card-title">Datos de la Citación (${ests.length} estudiantes)</h3>
@@ -1063,6 +1104,7 @@
     if (inMot) inMot.oninput = () => { c.motivo = inMot.value; upd(); };
 
     const pBtn = container.querySelector('#ph-cit-print');
+    window.__phDescargarPdfActual = () => downloadSheetPdf('Citacion_Academica', buildSheet(), false, true, '10mm 15mm 15mm 20mm');
     if (pBtn) pBtn.onclick = () => printSheetHtml('Citación Académica', buildSheet(), false, true, '10mm 15mm 15mm 20mm');
   }
 
@@ -1228,16 +1270,8 @@
 
     container.innerHTML = `
       <div class="ph-wrap">
-        <div class="ph-header">
-          <div>
-            <h2 class="ph-header-title">Valoración del Módulo — Formato Criterios</h2>
-            <p class="ph-header-sub">Diseño oficial de Llenar Notas con Criterios (${esTec ? 'Área Técnica: Proceso y Producto' : 'Área Humanística: Hacer'})</p>
-          </div>
-          <div class="ph-actions">
-            <button type="button" class="ph-btn ph-btn-ghost-white" id="ph-pb-print">Imprimir / PDF</button>
-          </div>
-        </div>
-        ${renderDocFilterBar()}
+        <button type="button" id="ph-pb-print" hidden>Imprimir / PDF</button>
+        ${renderDocFilterBar('ph-pb-print')}
         <div class="ph-card" style="padding:12px 16px">
           <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
             <div class="ph-field" style="max-width:190px">
@@ -1262,14 +1296,17 @@
             `}
             <div class="ph-field" style="max-width:80px"><label>Decidir</label><input type="number" id="ph-pb-dec" min="0" max="10" value="${pl.cDecidir}"></div>
             <div class="ph-field" style="max-width:85px"><label>Autoeval.</label><input type="number" id="ph-pb-auto" min="0" max="6" value="${pl.cAuto}"></div>
-            <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:700;padding-bottom:8px;cursor:pointer">
-              <input type="checkbox" id="ph-pb-prom" ${pl.mostrarPromedio ? 'checked' : ''}> Promedio
+            <label class="lreg-switch-label" style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;padding-bottom:6px;cursor:pointer">
+              <span class="lreg-switch"><input type="checkbox" role="switch" id="ph-pb-prom" ${pl.mostrarPromedio ? 'checked' : ''}><span class="lreg-slider"></span></span>
+              <span>Promedio</span>
             </label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:700;padding-bottom:8px;cursor:pointer">
-              <input type="checkbox" id="ph-pb-obs" ${pl.mostrarObservacion !== false ? 'checked' : ''}> Observación
+            <label class="lreg-switch-label" style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;padding-bottom:6px;cursor:pointer">
+              <span class="lreg-switch"><input type="checkbox" role="switch" id="ph-pb-obs" ${pl.mostrarObservacion !== false ? 'checked' : ''}><span class="lreg-slider"></span></span>
+              <span>Observación</span>
             </label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:700;padding-bottom:8px;cursor:pointer">
-              <input type="checkbox" id="ph-pb-asist" ${pl.mostrarAsistencia ? 'checked' : ''}> Asistencia
+            <label class="lreg-switch-label" style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;padding-bottom:6px;cursor:pointer">
+              <span class="lreg-switch"><input type="checkbox" role="switch" id="ph-pb-asist" ${pl.mostrarAsistencia ? 'checked' : ''}><span class="lreg-slider"></span></span>
+              <span>Asistencia</span>
             </label>
           </div>
         </div>
@@ -1302,6 +1339,7 @@
     const cAsist = container.querySelector('#ph-pb-asist');
     if (cAsist) cAsist.onchange = () => { pl.mostrarAsistencia = cAsist.checked; rerenderPreview(); };
 
+    window.__phDescargarPdfActual = () => downloadSheetPdf('Planilla_en_Blanco', buildCriteriosBlankHtml(true), true, true, 'PLANILLA_BLANCO_MARGINS');
     const pBtn = container.querySelector('#ph-pb-print');
     if (pBtn) pBtn.onclick = () => {
       printSheetHtml('Valoración del Módulo', buildCriteriosBlankHtml(true), true, true, 'PLANILLA_BLANCO_MARGINS');
@@ -1505,24 +1543,8 @@
     const rolLabel = ctx?.isDirector ? 'Dirección · Todas las áreas' : 'Docente · Registro oficial';
     container.innerHTML = `
       <div class="ph-wrap as-blanco-studio">
-        <header class="asb-header">
-          <div class="asb-header-info">
-            <div class="asb-title-row">
-              <h2>Asistencia en Blanco</h2>
-              <span class="asb-role-pill">${esc(rolLabel)}</span>
-            </div>
-            <p class="asb-subtitle">Configura días hábiles, reparto por módulos y descuento de Segunda Instancia</p>
-          </div>
-          <div class="asb-header-actions">
-            <button type="button" class="asb-btn-toggle-preview" id="ph-as-toggle-preview" aria-expanded="true">Vista previa</button>
-            <button type="button" class="asb-btn-print" id="ph-as-print">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              <span>Imprimir / PDF</span>
-            </button>
-          </div>
-        </header>
-
-        <div class="asb-filter-slot">${renderDocFilterBar()}</div>
+        <button type="button" id="ph-as-print" hidden>Imprimir / PDF</button>
+        <div class="asb-filter-slot">${renderDocFilterBar('ph-as-print')}</div>
 
         <div class="asb-workspace">
           <aside class="asb-config-panel" aria-label="Configuración de planilla">
@@ -1680,6 +1702,7 @@
     if (sSob) sSob.onchange = () => { as.sobranteA = sSob.value; renderAsistenciaBlanco(container, ctx); };
     if (sMod) sMod.onchange = () => { as.moduloSel = sMod.value; renderAsistenciaBlanco(container, ctx); };
 
+    window.__phDescargarPdfActual = () => downloadSheetPdf('Asistencia_en_Blanco', buildAsistenciaSectionsHtml(true), true, false, '8mm 9mm');
     const pBtn = container.querySelector('#ph-as-print');
     if (pBtn) pBtn.onclick = () => {
       printSheetHtml('Registro de Asistencia en Blanco', buildAsistenciaSectionsHtml(true), true, false, '8mm 9mm');
@@ -1774,21 +1797,14 @@
 
     container.innerHTML = `
       <div class="ph-wrap">
-        <div class="ph-header">
-          <div>
-            <h2 class="ph-header-title">Acta de Notas / Cierre</h2>
-            <p class="ph-header-sub">Docente Responsable: <strong>${esc(doc.name)}</strong> • Diseño Boletín Centralizador con bordes redondeados</p>
-          </div>
-          <div class="ph-actions">
-            <button type="button" class="ph-btn ph-btn-ghost-white" id="ph-acta-print">Imprimir / PDF</button>
-          </div>
-        </div>
-        ${renderDocFilterBar()}
+        <button type="button" id="ph-acta-print" hidden>Imprimir / PDF</button>
+        ${renderDocFilterBar('ph-acta-print')}
         <div class="ph-sheet-stage" id="ph-acta-preview">${buildSheet()}</div>
       </div>`;
 
     bindDocFilterBar(container, () => renderActaNotas(container, ctx));
     const pBtn = container.querySelector('#ph-acta-print');
+    window.__phDescargarPdfActual = () => downloadSheetPdf('Acta_de_Notas', buildSheet(), false, true, '10mm 15mm 10mm 20mm');
     if (pBtn) pBtn.onclick = () => printSheetHtml('Acta de Notas', buildSheet(), false, true, '10mm 15mm 10mm 20mm');
   }
 

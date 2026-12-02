@@ -84,14 +84,21 @@
   window.prepararSelectoresNotasMovil=function(){
     if(!matchMedia('(max-width:900px)').matches)return;
     document.querySelectorAll('.notas-movil-ribbon select,.notas-movil-menu select').forEach(select=>{
-      let boton=select._botonModulos;if(!boton){boton=document.createElement('button');boton.type='button';boton.className='selector-notas-boton';boton.setAttribute('aria-haspopup','dialog');boton.innerHTML='<span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';select.classList.add('selector-notas-original');select.tabIndex=-1;select.setAttribute('aria-hidden','true');select.after(boton);select._botonModulos=boton;boton.onclick=()=>seleccionar(select);if(select.dataset.movilSelector==='modulo'){boton.title='Mantén pulsado para cambiar notas de módulo';mantener(boton,()=>window.abrirTrasladoNotasModulo(Number(select.value)+1));}}
+      let boton=select._botonModulos;if(!boton){boton=document.createElement('button');boton.type='button';boton.className='selector-notas-boton';boton.setAttribute('aria-haspopup','dialog');boton.innerHTML='<span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';select.classList.add('selector-notas-original');select.tabIndex=-1;select.setAttribute('aria-hidden','true');select.after(boton);select._botonModulos=boton;boton.onclick=()=>seleccionar(select);if(select.dataset.movilSelector==='modulo'){boton.title='Doble clic o mantén pulsado para cambiar notas de módulo';mantener(boton,()=>window.abrirTrasladoNotasModulo(Number(select.value)+1));boton.addEventListener('dblclick',e=>{e.preventDefault();e.stopImmediatePropagation();window.abrirTrasladoNotasModulo(Number(select.value)+1);});}}
       const texto=select.selectedOptions[0]?.textContent||'Seleccionar';if(boton.querySelector('span').textContent!==texto)boton.querySelector('span').textContent=texto;boton.disabled=select.disabled;boton.setAttribute('aria-label',(select.parentElement.firstChild?.textContent.trim()||'Selección')+': '+texto);
     });
   };
   let clicPendiente,mantenerTimer,mantenerOrigen,mantenerHecho=false;
   const cancelarMantener=()=>{clearTimeout(mantenerTimer);mantenerTimer=null;mantenerOrigen=null;};
   const numeroBotonModulo=boton=>[...boton.parentElement.querySelectorAll('.calif-modulo-tab-btn')].indexOf(boton)+1;
+  const selectModuloTopbar=t=>t?.closest?.('#docente-stage-topbar select[aria-label="Módulo"],#admin-stage-topbar select[aria-label="Módulo"]');
   document.addEventListener('pointerdown',e=>{
+    const sel=selectModuloTopbar(e.target);
+    if(sel&&e.button<=0&&!matchMedia('(max-width:900px)').matches){
+      cancelarMantener();mantenerHecho=false;mantenerOrigen={boton:sel,x:e.clientX,y:e.clientY};
+      mantenerTimer=setTimeout(()=>{mantenerHecho=true;sel.blur();window.abrirTrasladoNotasModulo(sel.selectedIndex>=0?sel.selectedIndex+1:undefined);},500);
+      return;
+    }
     const boton=e.target.closest?.('.calif-modulo-tab-btn');
     if(!boton||!boton.closest('#admin-planilla-container,#docente-planilla-container')||e.button>0||matchMedia('(max-width:900px)').matches)return;
     cancelarMantener();mantenerHecho=false;mantenerOrigen={boton,x:e.clientX,y:e.clientY};
@@ -101,6 +108,8 @@
   document.addEventListener('pointerup',cancelarMantener,true);
   document.addEventListener('pointercancel',cancelarMantener,true);
   document.addEventListener('click',e=>{
+    const sel=selectModuloTopbar(e.target);
+    if(sel&&mantenerHecho){mantenerHecho=false;e.preventDefault();e.stopImmediatePropagation();sel.blur();return;}
     const boton=e.target.closest?.('.calif-modulo-tab-btn');
     if(!boton||!boton.closest('#admin-planilla-container,#docente-planilla-container')||e.detail===0||matchMedia('(max-width:900px)').matches)return;
     if(mantenerHecho){mantenerHecho=false;e.preventDefault();e.stopImmediatePropagation();return;}
@@ -108,10 +117,23 @@
     if(e.detail===1)clicPendiente=setTimeout(()=>{if(boton.isConnected&&!boton.disabled)boton.onclick?.call(boton,e);},240);
   },true);
   document.addEventListener('dblclick',e=>{
+    const sel=selectModuloTopbar(e.target);
+    if(sel&&!sel.disabled){
+      cancelarMantener();mantenerHecho=false;e.preventDefault();e.stopImmediatePropagation();sel.blur();
+      window.abrirTrasladoNotasModulo(sel.selectedIndex>=0?sel.selectedIndex+1:undefined);
+      return;
+    }
     const boton=e.target.closest?.('.calif-modulo-tab-btn');
     if(!boton||!boton.closest('#admin-planilla-container,#docente-planilla-container')||boton.disabled)return;
     cancelarMantener();clearTimeout(clicPendiente);mantenerHecho=false;
     e.preventDefault();e.stopImmediatePropagation();
     window.abrirTrasladoNotasModulo(numeroBotonModulo(boton));
+  },true);
+  document.addEventListener('contextmenu',e=>{
+    const sel=selectModuloTopbar(e.target);
+    if(sel&&!sel.disabled){
+      e.preventDefault();e.stopImmediatePropagation();sel.blur();
+      window.abrirTrasladoNotasModulo(sel.selectedIndex>=0?sel.selectedIndex+1:undefined);
+    }
   },true);
 })();

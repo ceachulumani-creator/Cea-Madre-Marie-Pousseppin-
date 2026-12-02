@@ -318,8 +318,8 @@
 
   const CRITERIOS_HUMANISTICA_DEFAULT = [
     { id: 'ser', nombre: 'SER (Valores y actitudes)', max: 10, categoria: 'Desarrollo Integral' },
-    { id: 'saber', nombre: 'SABER (Teoría y conceptos)', max: 40, categoria: 'Desarrollo Integral' },
-    { id: 'hacer', nombre: 'HACER (Prácticas y tareas)', max: 30, categoria: 'Desarrollo Integral' },
+    { id: 'saber', nombre: 'SABER (Teoría y conceptos)', max: 30, categoria: 'Desarrollo Integral' },
+    { id: 'hacer', nombre: 'HACER (Prácticas y tareas)', max: 40, categoria: 'Desarrollo Integral' },
     { id: 'decidir', nombre: 'DECIDIR (Impacto y comunidad)', max: 10, categoria: 'Desarrollo Integral' },
     { id: 'autoevaluacion', nombre: 'AUTOEVALUACIÓN', max: 10, categoria: 'Autoevaluación' }
   ];
@@ -449,38 +449,22 @@
     }
 
     modal.innerHTML = `
-      <div class="modal-edit-live-content modal-crear-paralelo-card" style="max-width:460px;padding:24px;border-radius:18px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1.5px solid #254078;padding-bottom:12px">
-          <h3 style="margin:0;color:#ffffff;font-size:1.12rem;font-weight:900;display:flex;align-items:center;gap:9px">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#93c5fd" stroke-width="2.3"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-            Afiliar / Añadir Estudiantes
-          </h3>
-          <button type="button" onclick="document.getElementById('${modalId}').style.display='none'" aria-label="Cerrar" style="width:34px;height:34px;border-radius:10px;background:#1e3a8a;border:1.5px solid #60a5fa;color:#ffffff;font-size:1.3rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1">&times;</button>
-        </div>
-        <p style="font-size:0.85rem;color:#cbd5e1;margin-bottom:18px;line-height:1.45">
-          Seleccione el método de afiliación para registrar estudiantes en el padrón oficial de <strong style="color:#fde047">${escapeHTML(carreraNombre || 'la Especialidad')}</strong>:
-        </p>
-
-        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px">
-          <button type="button" class="btn-calif" onclick="document.getElementById('${modalId}').style.display='none'; window.abrirModalSubirNominaExcel('afiliacion', '${escapeHTML(areaKey || 'todos')}');" style="padding:14px 16px;justify-content:flex-start;gap:14px;font-size:0.90rem;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#1d4ed8 0%,#1e40af 100%);border:1.5px solid #93c5fd;color:#ffffff;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 6px 16px rgba(2,6,23,0.35)">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fde047" stroke-width="2.2" style="flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <div style="text-align:left">
-              <span style="display:block;color:#ffffff">Afiliar desde Excel / CSV (subir archivo)</span>
-              <span style="display:block;font-size:0.76rem;font-weight:500;color:#dbeafe;margin-top:2px">Suba el archivo y seleccione solo la hoja de su curso</span>
-            </div>
-          </button>
-
-          <button type="button" class="btn-calif" onclick="document.getElementById('${modalId}').style.display='none'; window.abrirModalAgregarEstudianteAfiliacion('${escapeHTML(areaKey || '')}', '${escapeHTML(carreraNombre || '')}');" style="padding:14px 16px;justify-content:flex-start;gap:14px;font-size:0.90rem;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);border:1.5px solid #86efac;color:#ffffff;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 6px 16px rgba(2,6,23,0.35)">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="2.2" style="flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="18" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="6" y2="12"/><line x1="10" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="14" y2="12"/><line x1="18" y1="12" x2="18" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
-            <div style="text-align:left">
-              <span style="display:block;color:#ffffff">Añadir estudiante manualmente</span>
-              <span style="display:block;font-size:0.76rem;font-weight:500;color:#dcfce7;margin-top:2px">Escribir C.I., RUA, apellidos, nombres y nivel uno a uno</span>
-            </div>
-          </button>
+      <div class="modal-edit-live-content modal-crear-paralelo-card" style="max-width:380px;width:92%;padding:22px;border-radius:20px;background:#0f172a;border:1.5px solid #2b4785;box-shadow:0 24px 50px rgba(2,6,23,0.65)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #1e3a8a">
+          <h3 style="margin:0;color:#ffffff;font-size:1.08rem;font-weight:900;letter-spacing:-0.01em">Añadir estudiantes</h3>
+          <button type="button" class="cea-afi-close-x" onclick="document.getElementById('${modalId}').style.display='none'" aria-label="Cerrar" style="width:32px;height:32px;border-radius:50%;background:#dc2626 !important;border:1.5px solid #fca5a5 !important;color:#ffffff !important;font-size:1.2rem;font-weight:800;display:inline-grid;place-items:center;cursor:pointer;line-height:1;padding:0">&times;</button>
         </div>
 
-        <div style="text-align:right">
-          <button type="button" class="btn-calif btn-calif-secondary" onclick="document.getElementById('${modalId}').style.display='none'" style="background:#13254b;border:1.5px solid #475569;color:#e2e8f0;padding:8px 18px;border-radius:10px;font-weight:700">Cerrar</button>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button type="button" class="cea-afi-modal-btn" onclick="document.getElementById('${modalId}').style.display='none'; window.abrirModalSubirNominaExcel('afiliacion', '${escapeHTML(areaKey || 'todos')}');" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px 18px;font-family:'Lexend',sans-serif;font-size:0.98rem;font-weight:800;border-radius:14px;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%) !important;border:1.5px solid #86efac !important;color:#ffffff !important;box-shadow:0 6px 16px rgba(22,163,74,0.35);cursor:pointer">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.3" style="flex-shrink:0;stroke:#ffffff !important;color:#ffffff !important"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span style="color:#ffffff !important">Subir Excel</span>
+          </button>
+
+          <button type="button" class="cea-afi-modal-btn" onclick="document.getElementById('${modalId}').style.display='none'; window.abrirModalAgregarEstudianteAfiliacion('${escapeHTML(areaKey || '')}', '${escapeHTML(carreraNombre || '')}');" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px 18px;font-family:'Lexend',sans-serif;font-size:0.98rem;font-weight:800;border-radius:14px;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%) !important;border:1.5px solid #93c5fd !important;color:#ffffff !important;box-shadow:0 6px 16px rgba(37,99,235,0.38);cursor:pointer">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.3" style="flex-shrink:0;stroke:#ffffff !important;color:#ffffff !important"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span style="color:#ffffff !important">Añadir estudiante</span>
+          </button>
         </div>
       </div>
     `;
@@ -503,81 +487,84 @@
     const aKey = areaKeyDefault || (window._afiliacionCarreraSeleccionada || 'tec-sec');
     const nomCar = carNombreDefault || 'Secretariado Ejecutivo';
     const nivSel = nivelDefault || _afiliacionNivelSeleccionado || 'Técnico Básico';
+    const paralelosOpc = (typeof getParalelosDisponibles === 'function')
+      ? getParalelosDisponibles(aKey, nivSel, _gestionActiva)
+      : ['A', 'B', 'C'];
+    const inputStyle = 'width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #2b4785;background:#13254b;color:#ffffff;font-size:0.86rem;font-weight:600;box-sizing:border-box';
+    const labelStyle = 'display:block;font-size:0.76rem;font-weight:700;color:#93c5fd;margin-bottom:5px';
 
     modal.innerHTML = `
-      <div class="modal-edit-live-content" style="max-width:540px;padding:24px;border-radius:14px;background:#ffffff;box-shadow:0 8px 30px rgba(0,0,0,0.25)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:2px solid #e2e8f0;padding-bottom:10px">
-          <h3 style="margin:0;color:#063b17;font-size:1.15rem;font-weight:900;display:flex;align-items:center;gap:8px">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-            Registrar Estudiante en Afiliación
+      <div class="modal-edit-live-content modal-crear-paralelo-card" style="max-width:520px;width:94%;padding:22px;border-radius:20px;background:#0f172a;border:1.5px solid #2b4785;box-shadow:0 24px 50px rgba(2,6,23,0.65);color:#f8fafc">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #1e3a8a">
+          <h3 style="margin:0;color:#ffffff;font-size:1.08rem;font-weight:900;display:flex;align-items:center;gap:9px;font-family:'Lexend',sans-serif">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#60a5fa" stroke-width="2.3"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            Añadir estudiante
           </h3>
-          <button type="button" onclick="document.getElementById('${modalId}').style.display='none'" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#64748b">&times;</button>
+          <button type="button" onclick="document.getElementById('${modalId}').style.display='none'" aria-label="Cerrar" style="width:32px;height:32px;border-radius:50%;background:#dc2626 !important;border:1.5px solid #fca5a5 !important;color:#ffffff !important;font-size:1.2rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;padding:0">&times;</button>
         </div>
 
         <form onsubmit="window.ejecutarAgregarEstudianteAfiliacion(event, '${escapeHTML(aKey)}', '${escapeHTML(nomCar)}')">
-          <div style="background:#f8fafc;padding:8px 12px;border-radius:8px;margin-bottom:14px;font-size:0.80rem;color:#475569;font-weight:700">
-            Especialidad: <span style="color:#063b17">${escapeHTML(nomCar)}</span>
+          <div style="background:#13254b;border:1px solid #2b4785;padding:8px 12px;border-radius:10px;margin-bottom:14px;font-size:0.80rem;color:#cbd5e1;font-weight:700">
+            Especialidad: <span style="color:#60a5fa">${escapeHTML(nomCar)}</span>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Cédula de Identidad (C.I.) *</label>
-              <input type="text" id="add-afi-ci" class="calif-filter-input" required placeholder="Ej: 8427847" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div>
+              <label style="${labelStyle}">C.I. *</label>
+              <input type="text" id="add-afi-ci" required placeholder="Ej: 8427847" style="${inputStyle}" />
             </div>
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Código RUDE / RUA</label>
-              <input type="text" id="add-afi-rude" class="calif-filter-input" placeholder="Ej: 806300282007217A" />
-            </div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Apellido Paterno</label>
-              <input type="text" id="add-afi-pat" class="calif-filter-input" placeholder="Ej: MAMANI" />
-            </div>
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Apellido Materno</label>
-              <input type="text" id="add-afi-mat" class="calif-filter-input" placeholder="Ej: QUISPE" />
+            <div>
+              <label style="${labelStyle}">Código RUDE</label>
+              <input type="text" id="add-afi-rude" placeholder="Ej: 806300282007217A" style="${inputStyle}" />
             </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:12px">
-            <label style="font-size:0.80rem;font-weight:700">Nombres *</label>
-            <input type="text" id="add-afi-nom" class="calif-filter-input" required placeholder="Ej: JUAN CARLOS" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div>
+              <label style="${labelStyle}">Apellido Paterno</label>
+              <input type="text" id="add-afi-pat" placeholder="MAMANI" style="${inputStyle}" />
+            </div>
+            <div>
+              <label style="${labelStyle}">Apellido Materno</label>
+              <input type="text" id="add-afi-mat" placeholder="QUISPE" style="${inputStyle}" />
+            </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Fecha de Nacimiento</label>
-              <input type="text" id="add-afi-fnac" class="calif-filter-input" placeholder="DD/MM/AA ó DD/MM/AAAA" />
+          <div style="margin-bottom:10px">
+            <label style="${labelStyle}">Nombres *</label>
+            <input type="text" id="add-afi-nom" required placeholder="JUAN CARLOS" style="${inputStyle}" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div>
+              <label style="${labelStyle}">Fecha de Nacimiento</label>
+              <input type="text" id="add-afi-fnac" placeholder="DD/MM/AAAA" style="${inputStyle}" />
             </div>
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Género *</label>
-              <select id="add-afi-gen" class="calif-filter-select" style="width:100%" required>
+            <div>
+              <label style="${labelStyle}">Género *</label>
+              <select id="add-afi-gen" required style="${inputStyle}">
                 <option value="F">Femenino (F)</option>
                 <option value="M">Masculino (M)</option>
               </select>
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:18px">
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Nivel Formativo *</label>
-              <select id="add-afi-nivel" class="calif-filter-select" style="width:100%" required>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:18px">
+            <div>
+              <label style="${labelStyle}">Nivel *</label>
+              <select id="add-afi-nivel" required style="${inputStyle}">
                 ${nivelesOptions.map(n => `<option value="${escapeHTML(n)}" ${n === nivSel ? 'selected' : ''}>${escapeHTML(n)}</option>`).join('')}
               </select>
             </div>
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Paralelo</label>
-              <select id="add-afi-par" class="calif-filter-select" style="width:100%">
-                <option value="A">Par. A</option>
-                <option value="B">Par. B</option>
-                <option value="C">Par. C</option>
+            <div>
+              <label style="${labelStyle}">Paralelo</label>
+              <select id="add-afi-par" style="${inputStyle}">
+                ${paralelosOpc.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('')}
               </select>
             </div>
-            <div class="form-group">
-              <label style="font-size:0.80rem;font-weight:700">Turno</label>
-              <select id="add-afi-turno" class="calif-filter-select" style="width:100%">
+            <div>
+              <label style="${labelStyle}">Turno</label>
+              <select id="add-afi-turno" style="${inputStyle}">
                 <option value="TARDE">Tarde</option>
                 <option value="NOCHE">Noche</option>
                 <option value="MAÑANA">Mañana</option>
@@ -585,9 +572,10 @@
             </div>
           </div>
 
-          <div style="display:flex;justify-content:flex-end;gap:10px">
-            <button type="button" class="btn-calif btn-calif-secondary" onclick="document.getElementById('${modalId}').style.display='none'">Cancelar</button>
-            <button type="submit" class="btn-calif btn-calif-primary" style="background:#063b17;color:#fff;border:none">+ Afiliar Estudiante</button>
+          <div style="display:flex;justify-content:flex-end">
+            <button type="submit" class="cea-afi-modal-btn" style="background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%) !important;color:#ffffff !important;border:1.5px solid #93c5fd !important;border-radius:9999px;padding:10px 24px;font-family:'Lexend',sans-serif;font-weight:800;box-shadow:0 6px 16px rgba(37,99,235,0.35);cursor:pointer">
+              <span style="color:#ffffff !important">Añadir estudiante</span>
+            </button>
           </div>
         </form>
       </div>
@@ -804,15 +792,31 @@
   }
   window.getParalelosHabilitadosCurso = getParalelosHabilitadosCurso;
 
+  function normalizarClaveParaleloCarrera(carreraKey) {
+    const raw = String(carreraKey || 'gen').trim();
+    if (typeof buscarCarreraOficial === 'function') {
+      const car = buscarCarreraOficial(raw);
+      if (car && car.key) return car.key;
+    }
+    return raw || 'gen';
+  }
+
   function getParalelosDisponibles(carreraKey, nivel, gestion, semestre = _semestreActivo) {
-    const key = `par_${carreraKey || 'gen'}_${nivel || 'gen'}_${gestion || _gestionActiva}`;
+    const g = gestion || _gestionActiva;
+    const n = nivel || 'gen';
+    const canon = normalizarClaveParaleloCarrera(carreraKey);
+    const key = `par_${canon}_${n}_${g}`;
+    const rawKey = `par_${carreraKey || 'gen'}_${n}_${g}`;
     const config = (typeof lsGet === 'function')
       ? lsGet(CALIF_STORAGE_KEYS.PARALELOS, {})
       : JSON.parse(localStorage.getItem(CALIF_STORAGE_KEYS.PARALELOS) || '{}');
-    const paras = Array.isArray(config[key]) ? [...config[key]] : [];
+    const paras = Array.from(new Set([
+      ...(Array.isArray(config[key]) ? config[key] : []),
+      ...(rawKey !== key && Array.isArray(config[rawKey]) ? config[rawKey] : [])
+    ]));
     const ocupados = new Set();
 
-    for (const estudiante of obtenerEstudiantesParaCurso(carreraKey, nivel, null, gestion || _gestionActiva, semestre)) {
+    for (const estudiante of obtenerEstudiantesParaCurso(canon, nivel, null, g, semestre)) {
       const paralelo = String(estudiante.paralelo || 'A').trim().toUpperCase();
       if (/^[A-Z0-9]$/.test(paralelo)) ocupados.add(paralelo);
     }
@@ -825,7 +829,9 @@
   async function agregarNuevoParalelo(carreraKey, nivel, gestion, nombreParalelo) {
     const p = String(nombreParalelo || '').trim().toUpperCase();
     if (!p) return false;
-    const key = `par_${carreraKey || 'gen'}_${nivel || 'gen'}_${gestion || _gestionActiva}`;
+    const canon = normalizarClaveParaleloCarrera(carreraKey);
+    const g = gestion || _gestionActiva;
+    const key = `par_${canon}_${nivel || 'gen'}_${g}`;
     const config = (typeof lsGet === 'function')
       ? lsGet(CALIF_STORAGE_KEYS.PARALELOS, {})
       : JSON.parse(localStorage.getItem(CALIF_STORAGE_KEYS.PARALELOS) || '{}');
@@ -833,10 +839,16 @@
     if (!config[key].includes(p)) {
       config[key].push(p);
       config[key].sort();
-      await sincronizarCalifGoogleSheet('guardar-paralelos', {paralelos: config});
       if (typeof lsSet === 'function') lsSet(CALIF_STORAGE_KEYS.PARALELOS, config);
       else localStorage.setItem(CALIF_STORAGE_KEYS.PARALELOS, JSON.stringify(config));
-      await registrarAuditoria(key, 'CREAR_PARALELO', `Creación de nuevo paralelo: "${p}" para ${carreraKey} - ${nivel} (Gestión ${gestion})`);
+      try {
+        await sincronizarCalifGoogleSheet('guardar-paralelos', {paralelos: config});
+      } catch (err) {
+        console.warn('No se pudo sincronizar paralelo con el servidor:', err);
+      }
+      try {
+        await registrarAuditoria(key, 'CREAR_PARALELO', `Creación de nuevo paralelo: "${p}" para ${canon} - ${nivel} (Gestión ${g})`);
+      } catch {}
     }
     return true;
   }
@@ -860,6 +872,7 @@
     }
 
     let modificado = false;
+    const regsMigrarHum = new Set();
     regs.forEach(r => {
       // Regla institucional obligatoria: Registros de la gestión 2026 sin semestre se asignan por defecto a Segundo Semestre
       if (String(r.gestion) === '2026') {
@@ -871,7 +884,41 @@
         r.semestre = 'Primer Semestre';
         modificado = true;
       }
+      if (r.tipo === 'humanistica' && r.escalaHumanistica !== '30-40') {
+        const yaEs3040 = Array.isArray(r.criterios) && r.criterios.some(c => c.id === 'saber' && Number(c.max) === 30) && r.criterios.some(c => c.id === 'hacer' && Number(c.max) === 40);
+        if (!yaEs3040 && r.id) regsMigrarHum.add(String(r.id));
+        r.criterios = CRITERIOS_HUMANISTICA_DEFAULT;
+        r.escalaHumanistica = '30-40';
+        modificado = true;
+      }
     });
+
+    if (regsMigrarHum.size > 0) {
+      const detsMigrar = (typeof lsGet === 'function')
+        ? (lsGet(CALIF_STORAGE_KEYS.DETALLES, null) || lsGet('cea_calif_detalles', null) || [])
+        : JSON.parse(localStorage.getItem(CALIF_STORAGE_KEYS.DETALLES) || localStorage.getItem('cea_calif_detalles') || '[]');
+      if (Array.isArray(detsMigrar) && detsMigrar.length > 0) {
+        let detsMod = false;
+        detsMigrar.forEach(d => {
+          if (!d || !regsMigrarHum.has(String(d.idRegistro))) return;
+          if (d.saber !== '' && d.saber != null && Number.isFinite(Number(d.saber))) {
+            d.saber = Math.min(30, Math.max(0, Math.round(Number(d.saber) * 30 / 40)));
+            detsMod = true;
+          }
+          if (d.hacer !== '' && d.hacer != null && Number.isFinite(Number(d.hacer))) {
+            d.hacer = Math.min(40, Math.max(0, Math.round(Number(d.hacer) * 40 / 30)));
+            detsMod = true;
+          }
+          if (detsMod) {
+            const tieneDim = ['ser', 'saber', 'hacer', 'decidir', 'autoevaluacion'].some(c => d[c] !== '' && d[c] != null);
+            if (tieneDim) {
+              d.notaFinal = ['ser', 'saber', 'hacer', 'decidir', 'autoevaluacion'].reduce((s, c) => s + (Number(d[c]) || 0), 0);
+            }
+          }
+        });
+        if (detsMod) setDetalles(detsMigrar);
+      }
+    }
 
     if (modificado) {
       setRegistros(regs);
@@ -1784,7 +1831,38 @@
     return fila;
   }
 
-  function calcularEstadisticasPlanilla(detalles, esTecnica) {
+  function estadoFiltroRegistro(detalle, esTecnica) {
+    const observacion = observacionCalif(detalle, esTecnica);
+    if (!tieneNotaIngresadaCalif(detalle, esTecnica) || estadoParticipanteCalif(detalle) !== 'EFECTIVO' ||
+        ['RETIRADO', 'NO INCORPORADO'].includes(observacion)) return 'pendientes';
+    if (observacion.startsWith('PROMOVIDO')) return 'aprobados';
+    if (observacion === 'POSTERGADO') return 'reprobados';
+    return Number(detalle.notaFinal) >= 51 ? 'aprobados' : 'reprobados';
+  }
+
+  function estadoFiltroBoletin(estudiante) {
+    if (!Number.isFinite(estudiante.promedio)) return 'pendientes';
+    const estado = estadoCentralizador(estudiante);
+    if (estado.startsWith('PROMOVIDO') || estado === 'APROBADO') return 'aprobados';
+    if (['POSTERGADO', 'REPROBADO'].includes(estado)) return 'reprobados';
+    return 'pendientes';
+  }
+
+  const filtrosNominaCalif = { registro: {}, boletin: {} };
+  const indicadoresNominaCalif = [
+    ['todos', 'Inscritos', 'totalInscritos', ''],
+    ['evaluados', 'Evaluados', 'evaluados', ''],
+    ['aprobados', 'Promovidos', 'aprobados', ' pill-aprobados', 'pctAprobacion'],
+    ['reprobados', 'Postergados', 'reprobados', ' pill-reprobados', 'pctReprobacion'],
+    ['pendientes', 'Pendientes', 'pendientes', ' pill-pendientes'],
+    ['', 'Promedio', 'promedio', ' pill-promedio']
+  ];
+
+  function coincideFiltroNomina(estado, filtro) {
+    return !filtro || filtro === 'todos' || (filtro === 'evaluados' ? estado !== 'pendientes' : estado === filtro);
+  }
+
+  function estadisticasNomina(detalles, estadoDe, notaDe) {
     const totalInscritos = detalles.length;
     let evaluados = 0;
     let aprobados = 0;
@@ -1793,14 +1871,11 @@
     let sumaNotas = 0;
 
     detalles.forEach(d => {
-      const tieneNota = [d.ser, d.saber, d.decidir, d.proceso, d.producto, d.hacer, d.autoevaluacion]
-        .some(v => v !== '' && v !== null && v !== undefined && !isNaN(parseFloat(v)));
-
-      if (tieneNota && Number(d.notaFinal) > 0 && estadoParticipanteCalif(d) === 'EFECTIVO' && observacionCalif(d, esTecnica) !== 'RETIRADO') {
+      const estado = estadoDe(d);
+      if (estado !== 'pendientes') {
         evaluados++;
-        const nota = d.notaFinal || 0;
-        sumaNotas += nota;
-        if (nota >= 51) aprobados++;
+        sumaNotas += Number(notaDe(d)) || 0;
+        if (estado === 'aprobados') aprobados++;
         else reprobados++;
       } else {
         pendientes++;
@@ -1821,6 +1896,117 @@
       pctReprobacion,
       promedio
     };
+  }
+
+  function calcularEstadisticasPlanilla(detalles, esTecnica) {
+    return estadisticasNomina(detalles, d => estadoFiltroRegistro(d, esTecnica), d => d.notaFinal);
+  }
+
+  function resumenNominaCalif(tipo, stats) {
+    const filtro = filtrosNominaCalif[tipo].valor || '';
+    return `<div class="calif-thin-stats-bar calif-resumen-fijo" data-resumen-nomina="${tipo}" role="group" aria-label="Resumen de participantes">${indicadoresNominaCalif.map(([valor, etiqueta, campo, clase, porcentaje]) => {
+      const contenido = `${etiqueta} <strong data-cifra="${campo}">${campo === 'promedio' ? mostrarNotaCalif(stats[campo]) : stats[campo]}</strong>${porcentaje ? ` <small data-cifra="${porcentaje}">(${stats[porcentaje]})</small>` : ''}`;
+      return valor ? `<button type="button" class="calif-stat-pill${clase}" data-filtro-calif="${valor}" aria-pressed="${filtro === valor}">${contenido}</button>`
+        : `<span class="calif-stat-pill${clase}">${contenido}</span>`;
+    }).join('')}</div><p class="calif-filtro-vacio" data-filtro-vacio="${tipo}" role="status" style="text-align:center;width:100%;padding:18px 12px;font-weight:700;color:#cbd5e1;margin:8px auto" hidden>No hay participantes con este estado.</p>`;
+  }
+
+  function actualizarFiltroNomina(tipo, raiz = filtrosNominaCalif[tipo].raiz) {
+    if (!raiz?.isConnected) return;
+    const registro = tipo === 'registro';
+    const filas = registro ? _detallesActivos : _centralizadorActivoDatos?.estudiantes;
+    if (!filas) return;
+    const filtroRaw = filtrosNominaCalif[tipo].valor || '';
+    const filtro = filtroRaw || 'todos';
+    const esTecnica = _registroActivo?.tipo === 'tecnica';
+    const estadoDe = registro ? d => estadoFiltroRegistro(d, esTecnica) : estadoFiltroBoletin;
+    const estados = filas.map(estadoDe);
+    const porId = registro ? new Map(filas.map((d, i) => [String(d.id), estados[i]])) : null;
+    const selector = registro ? '[data-fila-registro], [data-movil-fila], [data-fila-criterios]' : '[data-fila-centralizador], [data-fila-boletin-movil]';
+    for (const fila of raiz.querySelectorAll(selector)) {
+      const { filaRegistro, movilFila, filaCriterios, filaCentralizador, filaBoletinMovil } = fila.dataset;
+      const estado = filaCriterios != null ? porId.get(filaCriterios) : estados[filaRegistro ?? movilFila ?? filaCentralizador ?? filaBoletinMovil];
+      const ocultar = !coincideFiltroNomina(estado, filtro);
+      if (fila.hidden !== ocultar) fila.hidden = ocultar;
+    }
+    const barra = raiz.querySelector(`[data-resumen-nomina="${tipo}"]`);
+    const stats = registro ? calcularEstadisticasPlanilla(filas, esTecnica) : estadisticasNomina(filas, estadoFiltroBoletin, e => e.promedio);
+    barra?.querySelectorAll('[data-cifra]').forEach(nodo => {
+      const campo = nodo.dataset.cifra;
+      const texto = campo.startsWith('pct') ? '(' + stats[campo] + ')' : campo === 'promedio' ? mostrarNotaCalif(stats[campo]) : String(stats[campo]);
+      if (nodo.textContent !== texto) nodo.textContent = texto;
+    });
+    barra?.querySelectorAll('[data-filtro-calif]').forEach(boton => boton.setAttribute('aria-pressed', String(boton.dataset.filtroCalif === filtroRaw)));
+    const vacio = raiz.querySelector(`[data-filtro-vacio="${tipo}"]`);
+    if (vacio) {
+      const ocultar = filtro === 'todos' || estados.some(estado => coincideFiltroNomina(estado, filtro));
+      if (vacio.hidden !== ocultar) vacio.hidden = ocultar;
+    }
+  }
+
+  function vincularFiltroNomina(tipo, raiz, clave) {
+    const filtro = filtrosNominaCalif[tipo];
+    if (filtro.clave !== clave) filtro.valor = '';
+    Object.assign(filtro, {raiz, clave});
+    const barra = raiz.querySelector(`[data-resumen-nomina="${tipo}"]`);
+    if (barra) barra.onclick = e => {
+      const boton = e.target.closest('[data-filtro-calif]');
+      if (!boton) return;
+      const valor = boton.dataset.filtroCalif;
+      filtro.valor = filtro.valor === valor ? '' : valor;
+      actualizarFiltroNomina(tipo);
+    };
+    actualizarFiltroNomina(tipo);
+  }
+
+  function ajustarAnchoResumenRegistro() {
+    const vista = filtrosNominaCalif.registro;
+    vista.observadorAncho?.disconnect();
+    const resumen = vista.raiz?.querySelector('[data-resumen-nomina="registro"]');
+    if (!resumen) return;
+    const planillas = [...vista.raiz.querySelectorAll(
+      '.calif-table-responsive:has(> #tabla-eval-principal), .criterios-tabla-wrap, .calif-mobile-grades .movil-planilla-scroll'
+    )];
+    const ajustar = () => {
+      const ancho = planillas.find(planilla => planilla.offsetWidth)?.getBoundingClientRect().width;
+      if (ancho) resumen.style.setProperty('--calif-ancho-resumen', ancho + 'px');
+      else resumen.style.removeProperty('--calif-ancho-resumen');
+    };
+    ajustar();
+    if (window.ResizeObserver) {
+      vista.observadorAncho = new ResizeObserver(ajustar);
+      planillas.forEach(planilla => vista.observadorAncho.observe(planilla));
+    }
+  }
+
+  window.actualizarFiltroRegistroCalif = () => {
+    actualizarFiltroNomina('registro');
+    ajustarAnchoResumenRegistro();
+  };
+  window.aplicarFiltroMovilCalif = function(valor) {
+    if (!filtrosNominaCalif.registro.raiz?.isConnected) {
+      filtrosNominaCalif.registro.raiz = document.querySelector('#docente-planilla-container, #admin-planilla-container');
+    }
+    const actual = filtrosNominaCalif.registro.valor || 'todos';
+    filtrosNominaCalif.registro.valor = (valor === actual || !valor) ? 'todos' : valor;
+    actualizarFiltroNomina('registro');
+  };
+  window.obtenerResumenMovilCalif = function() {
+    if (!_registroActivo || !_detallesActivos) return null;
+    const stats = calcularEstadisticasPlanilla(_detallesActivos, _registroActivo.tipo === 'tecnica');
+    return { ...stats, filtro: filtrosNominaCalif.registro.valor || 'todos' };
+  };
+
+  window.hayFiltroNominaCalif = tipo => (filtrosNominaCalif[tipo]?.valor || 'todos') !== 'todos';
+
+  function detallesParaExportarRegistro() {
+    return _detallesActivos.filter(d => coincideFiltroNomina(
+      estadoFiltroRegistro(d, _registroActivo.tipo === 'tecnica'), filtrosNominaCalif.registro.valor));
+  }
+
+  function datosParaExportarBoletin(datos = _centralizadorActivoDatos, filtro = filtrosNominaCalif.boletin.valor) {
+    const estudiantes = datos.estudiantes.filter(e => coincideFiltroNomina(estadoFiltroBoletin(e), filtro));
+    return {...datos, estudiantes, estadisticas: estadisticasNomina(estudiantes, estadoFiltroBoletin, e => e.promedio)};
   }
 
   // ─── 6. INTERFAZ SIMPLIFICADA DEL MODO DOCENTE (CURSOS DIRECTOS) ───
@@ -2325,7 +2511,7 @@
             </button>
             <button type="button" class="btn-calif btn-calif-print impresion-masiva-cta" onclick="window.ejecutarImpresionMasiva('${ambito}', '${escapeHTML(docInfo.areaKey)}')">
               ${getSvgIcon('PRINT')}
-              <span>Imprimir Todos los Boletines (Carta Vertical)</span>
+              <span>Imprimir</span>
             </button>
           </div>
         </div>
@@ -2374,43 +2560,37 @@
 
       stage.innerHTML = `
         <div class="kardex-inline-fullstage" style="width:100% !important;max-width:100% !important;margin:0 !important;padding:0 !important;box-sizing:border-box !important">
-          <!-- BARRA SUPERIOR DE ACCIONES INSTITUCIONALES -->
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;background:#ffffff;padding:12px 18px;border-radius:10px;border:1.5px solid #cbd5e1;box-shadow:0 2px 8px rgba(0,0,0,0.05);width:100% !important;box-sizing:border-box !important">
-            <div style="display:flex;align-items:center;gap:10px">
-              <div style="width:36px;height:36px;border-radius:8px;background:var(--verde);color:#ffffff;display:flex;align-items:center;justify-content:center">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 12h6M9 16h6"/></svg>
-              </div>
-              <div>
-                <h3 style="margin:0;color:var(--verde-dark);font-size:1.15rem;font-weight:900">
-                  Mi Kárdex docente
-                </h3>
-                <span style="font-size:0.78rem;color:var(--text-sec);font-weight:700">Llenado oficial y actualización continua de expediente</span>
-              </div>
-            </div>
-
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-              <button type="button" class="btn-submit" onclick="guardarKardexActual()" style="background:#063b17;padding:8px 18px;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:0.84rem;border:none;box-shadow:0 2px 6px rgba(6,59,23,0.25)">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Guardar Mi Kárdex</span>
-              </button>
-              <details class="academico-impresiones"><summary>Imprimir o descargar</summary><div><button type="button" class="btn-submit" onclick="if(typeof abrirModalElegirDisenoImpresionDocente==='function'){ abrirModalElegirDisenoImpresionDocente('${escapeHTML(targetId)}'); } else if(typeof abrirModalElegirDisenoImpresionKardex==='function'){ abrirModalElegirDisenoImpresionKardex(); }" style="background:#b45309;padding:8px 14px;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:0.84rem;border:none">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span>Imprimir Kárdex</span>
-              </button>
-              <button type="button" class="btn-submit" onclick="if(typeof abrirModalElegirDisenoPDFDocente==='function'){ abrirModalElegirDisenoPDFDocente('${escapeHTML(targetId)}'); } else if(typeof abrirModalElegirDisenoPDFKardex==='function'){ abrirModalElegirDisenoPDFKardex(); }" style="background:#0284c7;padding:8px 14px;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:0.84rem;border:none">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-                <span>PDF</span>
-              </button></div></details>
-            </div>
-          </div>
+          <template class="calif-acciones-superiores">
+            <div class="calif-topbar-selects"></div>
+            <div class="calif-estado-planilla"></div>
+            <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="if(typeof abrirModalElegirDisenoPDFDocente==='function'){ abrirModalElegirDisenoPDFDocente('${escapeHTML(targetId)}'); } else if(typeof abrirModalElegirDisenoPDFKardex==='function'){ abrirModalElegirDisenoPDFKardex(); }">PDF</button>
+            <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="if(typeof abrirModalElegirDisenoImpresionDocente==='function'){ abrirModalElegirDisenoImpresionDocente('${escapeHTML(targetId)}'); } else if(typeof abrirModalElegirDisenoImpresionKardex==='function'){ abrirModalElegirDisenoImpresionKardex(); }">Imprimir</button>
+          </template>
 
           <div id="kardex-stage-form-mount" style="background:#ffffff;border-radius:10px;border:1.5px solid #cbd5e1;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,0.04);width:100% !important;max-width:100% !important;box-sizing:border-box !important;margin:0 !important"></div>
+
+          <div id="kardex-dock-guardado" class="calif-dock-guardado" hidden>
+            <strong role="status">Cambios sin guardar en Kárdex</strong>
+            <div>
+              <button type="button" class="btn-calif" data-descartar-notas onclick="document.getElementById('kardex-dock-guardado').hidden=true; if(typeof window.conmutarVistaDocenteSidebar==='function') window.conmutarVistaDocenteSidebar('kardex');">Descartar</button>
+              <button type="button" class="btn-calif btn-calif-primary" onclick="if(typeof guardarKardexActual==='function') guardarKardexActual(); document.getElementById('kardex-dock-guardado').hidden=true;">Guardar</button>
+            </div>
+          </div>
         </div>
       `;
 
       const mount = document.getElementById('kardex-stage-form-mount');
       const form = document.getElementById('form-kardex-docente');
       if (mount && form) {
+        if (!form._kardexDockWired) {
+          form._kardexDockWired = true;
+          const marcarPendienteKardex = () => {
+            const dock = document.getElementById('kardex-dock-guardado');
+            if (dock) dock.hidden = false;
+          };
+          form.addEventListener('input', marcarPendienteKardex);
+          form.addEventListener('change', marcarPendienteKardex);
+        }
         form.querySelectorAll('.kardex-modal-footer, .kardex-modal-footer-btns').forEach(el => el.remove());
         document.querySelectorAll('.kardex-modal-footer').forEach(el => el.remove());
 
@@ -2651,7 +2831,7 @@
           <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
             <button type="button" class="btn-calif btn-calif-primary" onclick="window.abrirFormularioNuevoDocumento()" style="padding:8px 16px;font-size:0.84rem;font-weight:800;background:#063b17;color:#ffffff;border:none">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-              <span>+ Registrar Nuevo Documento</span>
+              <span>Registrar Nuevo Documento</span>
             </button>
           </div>
 
@@ -2941,17 +3121,17 @@
             </span>
           </div>
 
-          <details class="academico-comunicado">
+          <details class="academico-comunicado academico-editor-aviso" open>
             <summary>Redactar comunicado</summary>
-            <form onsubmit="window.publicarAvisoDocente(event, { areaKey: '${escapeHTML(docInfo.areaKey)}', nombre: '${escapeHTML(nombreEspecialidad)}' })">
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px">
-                <div>
-                  <label style="display:block;font-size:0.80rem;font-weight:700;color:#334155;margin-bottom:4px">Título del Comunicado *</label>
-                  <input type="text" id="aviso-doc-titulo" class="calif-filter-input" placeholder="Ej: Presentación de Proyectos Finales" required style="width:100%" />
+            <form onsubmit="window.publicarAvisoDocente(event, { areaKey: '${escapeHTML(docInfo.areaKey)}', nombre: '${escapeHTML(nombreEspecialidad)}' })" style="padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+              <div class="academico-aviso-datos">
+                <div class="academico-aviso-titulo">
+                  <label for="aviso-doc-titulo" style="display:block;font-size:0.80rem;font-weight:700;color:#cbd5e1;margin-bottom:6px">Título del Comunicado *</label>
+                  <input type="text" id="aviso-doc-titulo" class="calif-filter-input" placeholder="Ej: Presentación de Proyectos Finales" required style="width:100%;box-sizing:border-box;min-height:42px;padding:8px 12px;border-radius:10px" />
                 </div>
-                <div>
-                  <label style="display:block;font-size:0.80rem;font-weight:700;color:#334155;margin-bottom:4px">Nivel / Destinatarios *</label>
-                  <select id="aviso-doc-categoria" class="calif-filter-select" style="width:100%">
+                <div style="min-width:0">
+                  <label for="aviso-doc-categoria" style="display:block;font-size:0.80rem;font-weight:700;color:#cbd5e1;margin-bottom:6px">Nivel / Destinatarios *</label>
+                  <select id="aviso-doc-categoria" class="calif-filter-select" style="width:100%;box-sizing:border-box;min-height:42px;padding:8px 12px;border-radius:10px">
                     <option value="Avisos">Todos los Niveles de la Especialidad</option>
                     <option value="Técnico Básico">Técnico Básico</option>
                     <option value="Técnico Auxiliar">Técnico Auxiliar</option>
@@ -2959,19 +3139,19 @@
                     <option value="Técnico Medio II">Técnico Medio II</option>
                   </select>
                 </div>
-                <div>
-                  <label style="display:block;font-size:0.80rem;font-weight:700;color:#334155;margin-bottom:4px">Fecha de Publicación</label>
-                  <input type="date" id="aviso-doc-fecha" class="calif-filter-input" value="${new Date().toISOString().split('T')[0]}" style="width:100%" />
+                <div style="min-width:0">
+                  <label for="aviso-doc-fecha" style="display:block;font-size:0.80rem;font-weight:700;color:#cbd5e1;margin-bottom:6px">Fecha de Publicación</label>
+                  <input type="date" id="aviso-doc-fecha" class="calif-filter-input" value="${new Date().toISOString().split('T')[0]}" style="width:100%;box-sizing:border-box;min-height:42px;padding:8px 12px;border-radius:10px" />
                 </div>
               </div>
 
-              <div style="margin-bottom:14px">
-                <label style="display:block;font-size:0.80rem;font-weight:700;color:#334155;margin-bottom:4px">Contenido Detallado del Aviso *</label>
-                <textarea id="aviso-doc-desc" class="calif-filter-input" rows="3" placeholder="Escriba las instrucciones, fechas límites o requisitos..." required style="width:100%;font-family:inherit"></textarea>
+              <div>
+                <label for="aviso-doc-desc" style="display:block;font-size:0.80rem;font-weight:700;color:#cbd5e1;margin-bottom:6px">Contenido Detallado del Aviso *</label>
+                <textarea id="aviso-doc-desc" class="calif-filter-input" rows="4" placeholder="Escriba las instrucciones, fechas límites o requisitos..." required style="width:100%;box-sizing:border-box;font-family:inherit;padding:10px 12px;border-radius:10px;line-height:1.5"></textarea>
               </div>
 
-              <div style="display:flex;justify-content:flex-end">
-                <button type="submit" class="btn-calif btn-calif-publish" style="font-weight:800;padding:9px 20px;font-size:0.84rem;display:inline-flex;align-items:center;gap:6px">
+              <div style="display:flex;justify-content:flex-end;padding-top:4px">
+                <button type="submit" class="btn-calif btn-calif-publish" style="font-weight:800;padding:10px 24px;font-size:0.86rem;border-radius:9999px;display:inline-flex;align-items:center;gap:8px">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
                   <span>Publicar Aviso Oficial</span>
                 </button>
@@ -3986,62 +4166,63 @@
         <form id="form-crear-nuevo-paralelo" onsubmit="window.ejecutarCreacionParalelo(event, '${escapeHTML(modo)}', '${escapeHTML(modCod)}', '${escapeHTML(modNom)}')">
           ${!esHum ? `
             <div style="margin-bottom:12px">
-              <label style="display:block;font-size:0.80rem;font-weight:700;color:#334155;margin-bottom:4px">Especialidad / Carrera Técnica:</label>
-              <select id="crear-par-carrera" class="calif-filter-select" style="width:100%" onchange="window.actualizarModalParalelos()">
+              <label style="display:block;font-size:0.80rem;font-weight:700;color:#cbd5e1;margin-bottom:5px">Especialidad / Carrera Técnica</label>
+              <select id="crear-par-carrera" class="calif-filter-select" style="width:100%;background:#13254b;color:#f8fafc;border:1.5px solid #2b4785;border-radius:10px;padding:9px 12px" onchange="window.actualizarModalParalelos()">
                 ${areasTec.map(c => `<option value="${c.key}" ${c.key === carKeyDef ? 'selected' : ''}>${escapeHTML(c.nombre)}</option>`).join('')}
               </select>
             </div>
 
             <div style="margin-bottom:12px">
-              <label style="display:block;font-size:0.80rem;font-weight:700;color:#334155;margin-bottom:4px">Nivel Curricular Técnico:</label>
-              <select id="crear-par-nivel" class="calif-filter-select" style="width:100%" onchange="window.actualizarModalParalelos()">
+              <label style="display:block;font-size:0.80rem;font-weight:700;color:#cbd5e1;margin-bottom:5px">Nivel Curricular Técnico</label>
+              <select id="crear-par-nivel" class="calif-filter-select" style="width:100%;background:#13254b;color:#f8fafc;border:1.5px solid #2b4785;border-radius:10px;padding:9px 12px" onchange="window.actualizarModalParalelos()">
                 ${NIVELES_TECNICOS_OFICIALES.map(n => `<option value="${n}" ${n === nivDef ? 'selected' : ''}>${escapeHTML(n)}</option>`).join('')}
               </select>
             </div>
           ` : `
             <div style="margin-bottom:12px">
-              <label style="display:block;font-size:0.80rem;font-weight:700;color:#334155;margin-bottom:4px">Materia / Asignatura Humanística (Sitio Web Oficial):</label>
-              <select id="crear-par-carrera" class="calif-filter-select" style="width:100%" onchange="window.actualizarModalParalelos()">
+              <label style="display:block;font-size:0.80rem;font-weight:700;color:#cbd5e1;margin-bottom:5px">Materia / Asignatura Humanística</label>
+              <select id="crear-par-carrera" class="calif-filter-select" style="width:100%;background:#13254b;color:#f8fafc;border:1.5px solid #2b4785;border-radius:10px;padding:9px 12px" onchange="window.actualizarModalParalelos()">
                 ${matsHum.map(m => `<option value="${m.clase}" ${m.clase === carKeyDef ? 'selected' : ''}>${escapeHTML(m.area)}</option>`).join('')}
               </select>
             </div>
 
             <div style="margin-bottom:12px">
-              <label style="display:block;font-size:0.80rem;font-weight:700;color:#334155;margin-bottom:4px">Etapa / Nivel EPJA Humanística:</label>
-              <select id="crear-par-nivel" class="calif-filter-select" style="width:100%" onchange="window.actualizarModalParalelos()">
+              <label style="display:block;font-size:0.80rem;font-weight:700;color:#cbd5e1;margin-bottom:5px">Etapa / Nivel EPJA Humanística</label>
+              <select id="crear-par-nivel" class="calif-filter-select" style="width:100%;background:#13254b;color:#f8fafc;border:1.5px solid #2b4785;border-radius:10px;padding:9px 12px" onchange="window.actualizarModalParalelos()">
                 ${NIVELES_HUMANISTICA_OFICIALES.map(n => `<option value="${n.nivel}" ${n.nivel === nivDef ? 'selected' : ''}>${escapeHTML(n.nivel)} (${escapeHTML(n.curso)})</option>`).join('')}
               </select>
             </div>
           `}
 
-          <div style="margin-bottom:14px;background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0">
-            <span style="display:block;font-size:0.75rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:6px">Paralelos ya habilitados en este curso:</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <div style="margin-bottom:14px;background:#13254b;padding:12px 14px;border-radius:12px;border:1.5px solid #2b4785">
+            <span style="display:block;font-size:0.74rem;font-weight:800;color:#93c5fd;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px">Paralelos habilitados en este curso</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
               ${paralelosActuales.length > 0 ? paralelosActuales.map(p => `
-                <span style="background:#e2e8f0;color:#334155;font-weight:800;font-size:0.78rem;padding:3px 8px;border-radius:4px">
-                  Paralelo "${p}"
+                <span style="background:rgba(37,99,235,0.22);color:#e0f2fe;border:1.5px solid #3b82f6;font-weight:800;font-size:0.80rem;padding:5px 12px;border-radius:9999px;display:inline-flex;align-items:center;gap:5px">
+                  <span style="width:7px;height:7px;border-radius:50%;background:#60a5fa;display:inline-block"></span>
+                  Paralelo "${escapeHTML(p)}"
                 </span>
               `).join('') : '<span style="font-size:0.78rem;color:#94a3b8">Ninguno registrado aún</span>'}
             </div>
           </div>
 
           <div style="margin-bottom:16px">
-            <label style="display:block;font-size:0.82rem;font-weight:800;color:#063b17;margin-bottom:4px">
+            <label style="display:block;font-size:0.82rem;font-weight:800;color:#e2e8f0;margin-bottom:6px">
               Letra del Nuevo Paralelo *
             </label>
-            <input type="text" id="crear-par-letra" required maxlength="3" value="${siguienteLetra}" style="width:100%;padding:9px 12px;border:1.5px solid #063b17;border-radius:8px;font-size:1.1rem;font-weight:800;text-transform:uppercase;text-align:center;box-sizing:border-box" placeholder="Ej: B, C, D..." />
-            <small style="color:#64748b;font-size:0.75rem;display:block;margin-top:4px">
-              Ingresa una letra única (por ejemplo B, C, D). Se registrará para la Gestión ${_gestionActiva}.
+            <input type="text" id="crear-par-letra" required maxlength="3" value="${siguienteLetra}" style="width:100%;padding:10px 14px;border:1.5px solid #3b82f6;background:#0f172a;color:#ffffff;border-radius:12px;font-size:1.15rem;font-weight:900;text-transform:uppercase;text-align:center;box-sizing:border-box;letter-spacing:0.06em" placeholder="Ej: B, C, D..." />
+            <small style="color:#94a3b8;font-size:0.76rem;display:block;margin-top:6px">
+              Ingresa una letra única (por ejemplo B, C, D) para la Gestión ${_gestionActiva}.
             </small>
           </div>
 
-          <div id="crear-par-msg-error" style="display:none;color:#b91c1c;background:#fef2f2;padding:8px 12px;border-radius:6px;font-size:0.80rem;margin-bottom:12px"></div>
+          <div id="crear-par-msg-error" style="display:none;color:#fecaca;background:rgba(185,28,28,0.25);border:1px solid #ef4444;padding:9px 12px;border-radius:10px;font-size:0.80rem;margin-bottom:12px"></div>
 
-          <div style="display:flex;justify-content:flex-end;gap:10px">
-            <button type="button" class="btn-calif btn-calif-secondary" onclick="document.getElementById('${modalId}').style.display='none'">
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px">
+            <button type="button" class="btn-calif btn-calif-secondary" onclick="document.getElementById('${modalId}').style.display='none'" style="background:#13254b;color:#e2e8f0;border:1.5px solid #3558a3;border-radius:9999px;padding:9px 20px;font-weight:700">
               Cancelar
             </button>
-            <button type="submit" class="btn-calif btn-calif-primary" style="background:#063b17;color:#fff;border:none;font-weight:800;padding:8px 16px">
+            <button type="submit" class="btn-calif btn-calif-primary" style="background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);color:#ffffff;border:1.5px solid #93c5fd;border-radius:9999px;font-weight:800;padding:9px 22px;box-shadow:0 4px 14px rgba(37,99,235,0.35)">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
               <span>Crear Paralelo</span>
             </button>
@@ -4260,8 +4441,11 @@
   }
 
   function renderVistaGestionParalelosDocente(container, docInfo) {
-    const tabActiva = window._docTabActiva || (docInfo.areaKey.startsWith('hum') ? 'humanistica' : 'tecnica');
+    const tabActiva = window._docTabActiva || (String(docInfo.areaKey || '').startsWith('hum') ? 'humanistica' : 'tecnica');
     const asignaciones = window._docAsignaciones || (typeof obtenerAsignacionesDocente === 'function' ? obtenerAsignacionesDocente(docInfo) : { tecnica: [], humanistica: [] });
+    const areaKeyVista = tabActiva === 'humanistica'
+      ? (asignaciones.humanistica[0]?.areaKey || (String(docInfo.areaKey || '').startsWith('hum-') ? docInfo.areaKey : 'hum-cn'))
+      : (asignaciones.tecnica[0]?.areaKey || docInfo.areaKey);
     const nombreEsp = tabActiva === 'humanistica'
       ? (asignaciones.humanistica[0]?.carrera || 'Educación Humanística')
       : (asignaciones.tecnica[0]?.carrera || 'Carrera Técnica');
@@ -4271,44 +4455,39 @@
       : NIVELES_TECNICOS_OFICIALES;
 
     container.innerHTML = `
-      <div class="calif-card" style="padding:16px 20px;border-top:3.5px solid var(--verde);margin-bottom:20px;background:#ffffff;border-radius:10px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1.5px solid #e2e8f0">
+      <div class="calif-card" style="padding:20px 22px;margin-bottom:20px;background:#0f172a;border:1.5px solid #2b4785;border-radius:16px;box-shadow:0 12px 28px rgba(2,6,23,0.35)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid #254078">
           <div>
-            <h3 style="margin:0;color:var(--verde-dark);font-size:1.15rem;display:flex;align-items:center;gap:8px;font-weight:900">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Creación y Habilitación de Paralelos — ${escapeHTML(nombreEsp)}
+            <h3 style="margin:0;color:#ffffff;font-size:1.14rem;display:flex;align-items:center;gap:9px;font-weight:900">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#60a5fa" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Paralelos — ${escapeHTML(nombreEsp)}
             </h3>
-            <p style="margin:2px 0 0 0;font-size:0.80rem;color:var(--text-sec)">
-              Paralelos habilitados para cada nivel de formación oficial en la Gestión ${escapeHTML(_gestionActiva)}.
+            <p style="margin:3px 0 0 0;font-size:0.80rem;color:#94a3b8">
+              Habilita paralelos por nivel en la Gestión ${escapeHTML(_gestionActiva)}.
             </p>
           </div>
-          <button type="button" class="btn-calif btn-calif-primary" style="padding:7px 14px;font-size:0.80rem;font-weight:800;background:#1d4ed8;color:#ffffff;border:none" onclick="window.agregarSiguienteParaleloDocente('${escapeHTML(docInfo.areaKey)}', '${escapeHTML(niveles[0] || '')}')">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-            <span>+ Añadir Siguiente Paralelo</span>
-          </button>
         </div>
 
-        <!-- TARJETAS PEQUEÑAS COMPACTAS -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
           ${niveles.map(niv => {
-            const paras = getParalelosDisponibles(docInfo.areaKey, niv, _gestionActiva);
+            const paras = getParalelosDisponibles(areaKeyVista, niv, _gestionActiva);
             return `
-              <div class="calif-card" style="padding:0;border:1.5px solid #cbd5e1;border-radius:9px;background:#ffffff;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,0.04)">
-                <div style="background:#0f1f4a;color:#ffffff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center">
-                  <strong style="color:#ffffff;font-size:0.86rem;font-weight:800">${escapeHTML(niv)}</strong>
-                  <button type="button" class="btn-calif btn-calif-secondary" style="padding:3px 10px;font-size:0.74rem;background:#ffffff;color:#0f1f4a;font-weight:800;border:none;border-radius:6px" onclick="window.agregarSiguienteParaleloDocente('${escapeHTML(docInfo.areaKey)}', '${escapeHTML(niv)}')" title="Añadir siguiente paralelo automáticamente en ${escapeHTML(niv)}">
+              <div style="padding:0;border:1.5px solid #2b4785;border-radius:14px;background:#13254b;overflow:hidden;box-shadow:0 6px 16px rgba(2,6,23,0.25)">
+                <div style="background:linear-gradient(135deg,#173068 0%,#13254b 100%);color:#ffffff;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #254078">
+                  <strong style="color:#ffffff;font-size:0.88rem;font-weight:800">${escapeHTML(niv)}</strong>
+                  <button type="button" class="btn-calif" style="padding:5px 13px;font-size:0.75rem;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);color:#ffffff;font-weight:800;border:1px solid #93c5fd;border-radius:9999px;cursor:pointer" onclick="window.abrirModalAgregarParaleloNivelDocente('${escapeHTML(areaKeyVista)}', '${escapeHTML(niv)}')" title="Añadir paralelo en ${escapeHTML(niv)}">
                     + Añadir
                   </button>
                 </div>
-                <!-- CUERPO DE TARJETA CON PARALELOS -->
-                <div style="padding:10px 12px;background:#f8fafc">
-                  <span style="display:block;font-size:0.72rem;color:#64748b;margin-bottom:6px;font-weight:700">Paralelos Disponibles:</span>
-                  <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <div style="padding:12px 14px;background:#0f172a">
+                  <span style="display:block;font-size:0.72rem;color:#93c5fd;margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">Paralelos Disponibles</span>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
                     ${paras.map(p => `
-                      <span class="calif-paralelo-pill active" style="font-size:0.76rem;padding:3px 8px;font-weight:800;display:inline-flex;align-items:center;gap:4px">
-                        <span>Paralelo "${p}"</span>
+                      <span style="font-size:0.78rem;padding:5px 12px;font-weight:800;display:inline-flex;align-items:center;gap:6px;border-radius:9999px;background:${p === 'A' ? 'rgba(16,185,129,0.18)' : 'rgba(59,130,246,0.22)'};color:${p === 'A' ? '#6ee7b7' : '#bfdbfe'};border:1.5px solid ${p === 'A' ? '#10b981' : '#3b82f6'}">
+                        <span style="width:7px;height:7px;border-radius:50%;background:${p === 'A' ? '#34d399' : '#60a5fa'};display:inline-block"></span>
+                        <span>Paralelo ${escapeHTML(p)}</span>
                         ${p !== 'A' ? `
-                          <button type="button" onclick="window.eliminarParaleloDocente('${escapeHTML(docInfo.areaKey)}', '${escapeHTML(niv)}', '${escapeHTML(p)}')" title="Eliminar Paralelo ${p}" style="background:transparent;border:none;color:#dc2626;cursor:pointer;padding:0 2px;margin-left:2px;font-weight:900;font-size:0.95rem;line-height:1" aria-label="Eliminar Paralelo ${p}">&times;</button>
+                          <button type="button" onclick="window.eliminarParaleloDocente('${escapeHTML(areaKeyVista)}', '${escapeHTML(niv)}', '${escapeHTML(p)}')" title="Eliminar Paralelo ${escapeHTML(p)}" style="background:rgba(239,68,68,0.22);border:1px solid rgba(248,113,113,0.55);color:#fca5a5;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin-left:2px;font-weight:900;font-size:0.85rem;line-height:1" aria-label="Eliminar Paralelo ${escapeHTML(p)}">&times;</button>
                         ` : ''}
                       </span>
                     `).join('')}
@@ -4322,45 +4501,143 @@
     `;
   }
 
-  window.agregarSiguienteParaleloDocente = async function(carreraKey, nivel) {
+  window.abrirModalAgregarParaleloNivelDocente = function(carreraKey, nivel) {
     const actuales = getParalelosDisponibles(carreraKey, nivel, _gestionActiva);
     const letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    const siguiente = letras.find(l => !actuales.includes(l));
-    if (!siguiente) {
-      mostrarToastCalif('Ya se alcanzó el máximo de paralelos disponibles.', 'warning');
-      return;
+    const sugeridas = letras.filter(l => !actuales.includes(l)).slice(0, 4);
+    const siguiente = sugeridas[0] || '';
+    const modalId = 'modal-paralelo-rapido-nivel';
+    let modal = document.getElementById(modalId);
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = modalId;
+      modal.className = 'modal-edit-live';
+      document.body.appendChild(modal);
     }
-    await agregarNuevoParalelo(carreraKey, nivel, _gestionActiva, siguiente);
-    _paraleloActivo = siguiente;
-    const stage = document.getElementById('docente-stage-content');
-    const docInfo = obtenerDocenteLogueado() || { areaKey: carreraKey };
-    if (stage) renderVistaGestionParalelosDocente(stage, docInfo);
-    mostrarToastCalif(`Paralelo "${siguiente}" habilitado en ${nivel}.`, 'success');
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px';
+    modal.innerHTML = `
+      <div class="modal-edit-live-content modal-crear-paralelo-card" style="max-width:410px;width:94%;padding:22px;border-radius:20px;background:#0f172a;border:1.5px solid #2b4785;box-shadow:0 24px 50px rgba(2,6,23,0.65);color:#f8fafc;font-family:'Lexend',sans-serif !important" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #1e3a8a">
+          <div>
+            <h3 style="margin:0;color:#ffffff;font-size:1.05rem;font-weight:900;font-family:'Lexend',sans-serif;text-shadow:0 2px 4px rgba(0,0,0,0.6)">Añadir paralelo</h3>
+            <div style="font-size:0.78rem;color:#e2e8f0;font-weight:700;margin-top:2px;font-family:'Lexend',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,0.5)">${escapeHTML(nivel)} · Gestión ${escapeHTML(_gestionActiva)}</div>
+          </div>
+          <button type="button" class="cea-afi-close-x" onclick="document.getElementById('${modalId}').style.display='none'" aria-label="Cerrar" style="width:32px;height:32px;min-width:32px;min-height:32px;flex:0 0 32px;border-radius:50%;background:#dc2626 !important;border:1.5px solid #fca5a5 !important;color:#ffffff !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;padding:0">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <span style="display:block;font-size:0.74rem;font-weight:800;color:#e2e8f0;text-transform:uppercase;margin-bottom:8px;font-family:'Lexend',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,0.55)">Sugerencias rápidas (1 clic)</span>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+            ${sugeridas.map((l, idx) => `
+              <button type="button" class="cea-afi-modal-btn" onclick="document.getElementById('${modalId}').style.display='none'; window.crearParaleloDirectoDocente('${escapeHTML(carreraKey)}', '${escapeHTML(nivel)}', '${escapeHTML(l)}')" style="padding:11px 12px;border-radius:12px;font-weight:800;font-size:0.86rem;cursor:pointer;justify-content:center;font-family:'Lexend',sans-serif !important;color:#f8fafc !important;text-shadow:0 2px 4px rgba(0,0,0,0.65) !important;${idx === 0 ? 'background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);border:1.5px solid #93c5fd;' : 'background:#13254b;border:1.5px solid #2b4785;'}">
+                <span style="color:#f8fafc !important;font-family:'Lexend',sans-serif !important;text-shadow:0 2px 4px rgba(0,0,0,0.65) !important">+ Paralelo "${escapeHTML(l)}"</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <form onsubmit="event.preventDefault(); const v=(document.getElementById('input-par-rapido-letra')?.value||'').trim().toUpperCase(); if(!v)return; document.getElementById('${modalId}').style.display='none'; window.crearParaleloDirectoDocente('${escapeHTML(carreraKey)}', '${escapeHTML(nivel)}', v);" style="border-top:1px solid #1e3a8a;padding-top:12px">
+          <label style="display:block;font-size:0.76rem;font-weight:700;color:#e2e8f0;margin-bottom:6px;font-family:'Lexend',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,0.55)">O escribe otra letra</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="input-par-rapido-letra" maxlength="3" value="${escapeHTML(siguiente)}" placeholder="B, C, D..." style="flex:1;padding:9px 12px;border-radius:9999px;border:1.5px solid #3b82f6;background:#13254b;color:#ffffff;font-weight:900;text-align:center;text-transform:uppercase;font-size:0.95rem;font-family:'Lexend',sans-serif" />
+            <button type="submit" class="cea-afi-modal-btn" style="padding:9px 20px;border-radius:9999px;background:linear-gradient(135deg,#16a34a,#15803d) !important;border:1.5px solid #86efac !important;color:#ffffff !important;font-weight:800;font-family:'Lexend',sans-serif !important;text-shadow:0 2px 4px rgba(0,0,0,0.65) !important;cursor:pointer"><span style="color:#ffffff !important;font-family:'Lexend',sans-serif !important;text-shadow:0 2px 4px rgba(0,0,0,0.65) !important">Crear</span></button>
+          </div>
+        </form>
+      </div>
+    `;
+    modal.onclick = e => { if (e.target === modal) modal.style.display = 'none'; };
+  };
+
+  function mostrarToastCalif(msg, tipo) {
+    if (typeof mostrarToastLive === 'function') {
+      try { mostrarToastLive(msg, tipo); } catch (e) {}
+    }
+  }
+
+  window.crearParaleloDirectoDocente = async function(carreraKey, nivel, letra) {
+    try {
+      const p = String(letra || '').trim().toUpperCase();
+      if (!p) return;
+      const actuales = getParalelosDisponibles(carreraKey, nivel, _gestionActiva);
+      if (actuales.includes(p)) {
+        mostrarToastCalif(`El Paralelo "${p}" ya existe en ${nivel}.`, 'warning');
+        return;
+      }
+      await agregarNuevoParalelo(carreraKey, nivel, _gestionActiva, p);
+      _paraleloActivo = p;
+      const stage = document.getElementById('docente-stage-content');
+      const docInfo = obtenerDocenteLogueado() || { areaKey: carreraKey };
+      if (stage) renderVistaGestionParalelosDocente(stage, docInfo);
+      mostrarToastCalif(`Paralelo "${p}" habilitado en ${nivel}.`, 'success');
+    } catch (err) {
+      console.error('Error al añadir paralelo:', err);
+      mostrarToastCalif('No se pudo habilitar el paralelo. Intenta nuevamente.', 'error');
+    }
+  };
+
+  window.agregarSiguienteParaleloDocente = async function(carreraKey, nivel) {
+    try {
+      const actuales = getParalelosDisponibles(carreraKey, nivel, _gestionActiva);
+      const letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const siguiente = letras.find(l => !actuales.includes(l));
+      if (!siguiente) {
+        mostrarToastCalif('Ya se alcanzó el máximo de paralelos disponibles.', 'warning');
+        return;
+      }
+      await agregarNuevoParalelo(carreraKey, nivel, _gestionActiva, siguiente);
+      _paraleloActivo = siguiente;
+      const stage = document.getElementById('docente-stage-content');
+      const docInfo = obtenerDocenteLogueado() || { areaKey: carreraKey };
+      if (stage) renderVistaGestionParalelosDocente(stage, docInfo);
+      mostrarToastCalif(`Paralelo "${siguiente}" habilitado en ${nivel}.`, 'success');
+    } catch (err) {
+      console.error('Error al añadir paralelo:', err);
+      mostrarToastCalif('No se pudo habilitar el paralelo. Intenta nuevamente.', 'error');
+    }
   };
 
   async function eliminarParaleloDocente(carreraKey, nivel, paralelo) {
     if (paralelo === 'A') {
-      alert('El Paralelo "A" es el paralelo oficial principal y no puede eliminarse.');
+      mostrarModalAlertaModerno({
+        titulo: 'Paralelo principal',
+        mensaje: 'El Paralelo "A" es el paralelo oficial principal y no puede eliminarse.'
+      });
       return;
     }
-    if (!confirm(`¿Está seguro de eliminar el Paralelo "${paralelo}" del nivel ${nivel}?`)) {
-      return;
-    }
-    const key = `par_${carreraKey || 'gen'}_${nivel || 'gen'}_${_gestionActiva}`;
-    const config = (typeof lsGet === 'function')
-      ? lsGet(CALIF_STORAGE_KEYS.PARALELOS, {})
-      : JSON.parse(localStorage.getItem(CALIF_STORAGE_KEYS.PARALELOS) || '{}');
-    if (config[key]) {
-      config[key] = config[key].filter(p => p !== paralelo);
-      if (config[key].length === 0) config[key] = ['A'];
-      if (typeof lsSet === 'function') lsSet(CALIF_STORAGE_KEYS.PARALELOS, config);
-      else localStorage.setItem(CALIF_STORAGE_KEYS.PARALELOS, JSON.stringify(config));
-    }
-    await sincronizarCalifGoogleSheet('guardar-paralelos', { paralelos: config });
-    mostrarToastCalif(`Paralelo "${paralelo}" eliminado con éxito.`);
-    const stage = document.getElementById('docente-stage-content');
-    const docInfo = obtenerDocenteLogueado() || { areaKey: carreraKey };
-    if (stage) renderVistaGestionParalelosDocente(stage, docInfo);
+    mostrarModalConfirmacionModerno({
+      titulo: 'Eliminar paralelo',
+      mensaje: `¿Está seguro que desea eliminar el Paralelo "${paralelo}" del nivel ${nivel}?`,
+      textoConfirmar: 'Eliminar',
+      textoCancelar: 'Cancelar',
+      esPeligroso: true,
+      onConfirmar: async function() {
+        const canon = normalizarClaveParaleloCarrera(carreraKey);
+        const key = `par_${canon}_${nivel || 'gen'}_${_gestionActiva}`;
+        const rawKey = `par_${carreraKey || 'gen'}_${nivel || 'gen'}_${_gestionActiva}`;
+        const config = (typeof lsGet === 'function')
+          ? lsGet(CALIF_STORAGE_KEYS.PARALELOS, {})
+          : JSON.parse(localStorage.getItem(CALIF_STORAGE_KEYS.PARALELOS) || '{}');
+        [key, rawKey].forEach(k => {
+          if (config[k]) {
+            config[k] = config[k].filter(p => p !== paralelo);
+            if (config[k].length === 0) config[k] = ['A'];
+          }
+        });
+        if (typeof lsSet === 'function') lsSet(CALIF_STORAGE_KEYS.PARALELOS, config);
+        else localStorage.setItem(CALIF_STORAGE_KEYS.PARALELOS, JSON.stringify(config));
+        try {
+          await sincronizarCalifGoogleSheet('guardar-paralelos', { paralelos: config });
+        } catch (err) {
+          console.warn('No se pudo sincronizar eliminación de paralelo:', err);
+        }
+        mostrarToastCalif(`Paralelo "${paralelo}" eliminado con éxito.`);
+        const stage = document.getElementById('docente-stage-content');
+        const docInfo = obtenerDocenteLogueado() || { areaKey: carreraKey };
+        if (stage) renderVistaGestionParalelosDocente(stage, docInfo);
+      }
+    });
   }
   window.eliminarParaleloDocente = eliminarParaleloDocente;
 
@@ -4951,7 +5228,7 @@
       : [];
 
     container.innerHTML = `
-      <div class="calif-card" style="padding:0;overflow:visible">
+      <div class="calif-card calif-registro-nomina" style="padding:0;overflow:visible">
         <!-- BANNER DE CABECERA INSTITUCIONAL CON BOLETÍN Y OPCIONES A LA DERECHA -->
         <div class="calif-sheet-header-banner calif-sheet-header-banner--compact">
           <div class="calif-banner-title-col">
@@ -4988,20 +5265,6 @@
                   <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div class="calif-dropdown-menu" id="drop-acciones-planilla">
-                  ${puedeEditar && !esBloqueado ? `
-                    <button type="button" class="calif-dropdown-item" onclick="window.closeAllDropdownsCalif(); window.abrirModalAgregarEstudiante()">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-                      <div><strong>+ Agregar Estudiante</strong><span>Registrar participante manualmente</span></div>
-                    </button>
-                    <button type="button" class="calif-dropdown-item" onclick="window.closeAllDropdownsCalif(); window.importarEstudiantesDesdeWeb('${escapeHTML(registro.areaKey)}', '${escapeHTML(registro.nivel)}', '${escapeHTML(registro.moduloCodigo)}', '${escapeHTML(registro.moduloNombre)}', '${escapeHTML(registro.paralelo || 'A')}')">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                      <div><strong>Importar Estudiantes Web</strong><span>Traer inscritos desde la plataforma</span></div>
-                    </button>
-                    <button type="button" class="calif-dropdown-item" onclick="window.closeAllDropdownsCalif(); window.abrirModalSubirNominaExcel('modulo', '${escapeHTML(registro.areaKey)}', '${escapeHTML(registro.nivel)}', '${escapeHTML(registro.paralelo || 'A')}')">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                      <div><strong>Subir Nómina Excel / CSV</strong><span>Cargar lista desde hoja de cálculo</span></div>
-                    </button>
-                  ` : ''}
                   <button type="button" class="calif-dropdown-item" onclick="window.closeAllDropdownsCalif(); window.abrirModalCrearParalelo('${escapeHTML(registro.carreraAreaKey || registro.areaKey)}', '${escapeHTML(registro.nivel)}', '${modo}', '${escapeHTML(registro.moduloCodigo || '')}', '${escapeHTML(registro.moduloNombre || '')}')">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                     <div><strong>Crear Nuevo Paralelo</strong><span>Habilitar paralelo B, C, etc.</span></div>
@@ -5040,6 +5303,11 @@
               <select class="calif-filter-select calif-topbar-select" aria-label="Nivel" onchange="window.cambiarCursoEnPlanilla(this, ${argumentosCalif(modo)})">
                 ${nivelesListaPlanilla.map(nivel => `<option value="${escapeHTML(nivel)}" ${nivel === registro.nivel ? 'selected' : ''}>${escapeHTML(nivel)}</option>`).join('')}
               </select>
+              ${paralelosDisponiblesPlanilla.length ? `
+                <select class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="window.cambiarParaleloEnPlanilla(${argumentosCalif(registro.carreraAreaKey || registro.areaKey, registro.nivel, registro.moduloCodigo || '', registro.moduloNombre || '')}, this.value, ${argumentosCalif(modo)})">
+                  ${paralelosDisponiblesPlanilla.map(p => `<option value="${escapeHTML(p)}" ${p === (registro.paralelo || 'A') ? 'selected' : ''}>Paralelo "${escapeHTML(p)}"</option>`).join('')}
+                </select>
+              ` : ''}
               ${esTecnica && mallaModulosPlanilla.length ? `
                 <select class="calif-filter-select calif-topbar-select" aria-label="Módulo" onchange="window.cambiarModuloSelectPlanilla(this, ${argumentosCalif(registro.carreraAreaKey || registro.areaKey, registro.nivel, registro.paralelo || 'A', modo)})">
                   ${mallaModulosPlanilla.map((modItem, idx) => {
@@ -5062,16 +5330,11 @@
                   ${puedeEditar && !esBloqueado ? editorNombreModuloHumanistica(modsHum[numAct - 1]) : ''}
                 ` : '<span class="calif-topbar-modulo">' + escapeHTML(moduloTitulo) + '</span>';
               })() : '<span class="calif-topbar-modulo">' + escapeHTML(moduloTitulo) + '</span>'}
-              ${paralelosDisponiblesPlanilla.length ? `
-                <select class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="window.cambiarParaleloEnPlanilla(${argumentosCalif(registro.carreraAreaKey || registro.areaKey, registro.nivel, registro.moduloCodigo || '', registro.moduloNombre || '')}, this.value, ${argumentosCalif(modo)})">
-                  ${paralelosDisponiblesPlanilla.map(p => `<option value="${escapeHTML(p)}" ${p === (registro.paralelo || 'A') ? 'selected' : ''}>Paralelo "${escapeHTML(p)}"</option>`).join('')}
-                </select>
-              ` : ''}
             </div>
             <div class="calif-estado-planilla"></div>
             <button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" onclick="window.guardarRegistroCalificaciones()" ${puedeEditar && !esBloqueado ? '' : 'disabled'}>Guardar</button>
+            <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="window.abrirOpcionesPDFRegistro ? window.abrirOpcionesPDFRegistro() : (window.guardarDocumentoNotasPDF ? window.guardarDocumentoNotasPDF() : window.imprimirRegistroOficial(true))" title="Guardar o descargar PDF">PDF</button>
             <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="window.imprimirOpcionesRegistro()" title="Imprimir este registro o todos los módulos">${SVG_ICONS.PRINT} Imprimir</button>
-            <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="window.guardarDocumentoNotasPDF ? window.guardarDocumentoNotasPDF() : window.imprimirRegistroOficial(true)" title="Guardar registro en PDF">PDF</button>
           </template>
 
         <!-- HOOKS OCULTOS EN ESCRITORIO PARA COMPATIBILIDAD CON SELECTORES MÓVILES -->
@@ -5118,35 +5381,11 @@
           </div>
         ` : ''}
 
-        <!-- RESUMEN DE CONTEOS + EVALUAR CON CRITERIOS + PUBLICAR EN LA MISMA FILA -->
-        <div class="calif-sheet-footer-summary calif-sheet-top-summary calif-summary-readonly">
-          <div data-origen-barra-notas><div class="calif-stats-pills" aria-label="Resumen de participantes">
-            <span class="calif-stat-pill">Inscritos <strong>${stats.totalInscritos}</strong></span>
-            <span class="calif-stat-pill">Evaluados <strong>${stats.evaluados}</strong></span>
-            <span class="calif-stat-pill pill-aprobados">Promovidos <strong>${stats.aprobados}</strong> <small>(${stats.pctAprobacion})</small></span>
-            <span class="calif-stat-pill pill-reprobados">Postergados <strong>${stats.reprobados}</strong> <small>(${stats.pctReprobacion})</small></span>
-            <span class="calif-stat-pill pill-pendientes">Pendientes <strong>${stats.pendientes}</strong></span>
-            <span class="calif-stat-pill pill-promedio">Promedio <strong>${mostrarNotaCalif(stats.promedio)}</strong></span>
-          </div>
-          </div>
-          <div class="calif-summary-inline-controls">
-            ${modo === 'docente' && getSessionSegura().role === 'docente' ? (window.ceaCriterios?.initialHTML?.(registro) || '<section class="criterios-panel" data-criterios-inicial><div class="criterios-interruptores"><label><input type="checkbox" role="switch" data-control="habilitado"> Evaluar con criterios</label></div></section>') : ''}
-            <div data-origen-barra-notas>${controlesPublicacionBoletin({...registro,carreraKey:registro.areaKey || registro.carreraAreaKey,nivelNombre:registro.nivel,modulos:[{codigo:registro.moduloCodigo}],mapaModulos:[{idRegistro:registro.id}]},'registro')}</div>
-          </div>
-
-          ${puedeEditar && !esBloqueado && detalles.length === 0 ? `
-            <div class="calif-summary-actions calif-empty-roster-actions">
-              <button type="button" class="btn-calif btn-calif-importar-web" onclick="window.importarEstudiantesDesdeWeb('${escapeHTML(registro.areaKey)}', '${escapeHTML(registro.nivel)}', '${escapeHTML(registro.moduloCodigo)}', '${escapeHTML(registro.moduloNombre)}', '${escapeHTML(registro.paralelo || 'A')}')">
-                <span>Importar Web</span>
-              </button>
-              <button type="button" class="btn-calif btn-calif-subir-excel" onclick="window.abrirModalSubirNominaExcel('modulo', '${escapeHTML(registro.areaKey)}', '${escapeHTML(registro.nivel)}', '${escapeHTML(registro.paralelo || 'A')}')">
-                <span>Subir Excel / CSV</span>
-              </button>
-              <button type="button" class="btn-calif btn-calif-secondary" onclick="window.abrirModalAgregarEstudiante()">
-                <span>+ Agregar Estudiante</span>
-              </button>
-            </div>
-          ` : ''}
+        ${resumenNominaCalif('registro', stats)}
+        <!-- PANEL DE CRITERIOS (lo controla el interruptor "Criterios" de la barra superior) + PUBLICAR -->
+        <div class="calif-summary-inline-controls">
+          ${modo === 'docente' && getSessionSegura().role === 'docente' ? (window.ceaCriterios?.initialHTML?.(registro) || '<section class="criterios-panel" data-criterios-inicial><input type="checkbox" role="switch" data-control="habilitado" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0"></section>') : ''}
+          <div data-origen-barra-notas>${controlesPublicacionBoletin({...registro,carreraKey:registro.areaKey || registro.carreraAreaKey,nivelNombre:registro.nivel,modulos:[{codigo:registro.moduloCodigo}],mapaModulos:[{idRegistro:registro.id}]},'registro')}</div>
         </div>
 
         <!-- TABLA PRINCIPAL DE NOTAS -->
@@ -5182,8 +5421,8 @@
                   <th colspan="2" class="th-sub-cat">HACER (40)</th>
                 ` : `
                   <th rowspan="2" class="th-dimension" style="width:60px">SER<span class="calif-th-max">(10)</span></th>
-                  <th rowspan="2" class="th-dimension" style="width:60px">SABER<span class="calif-th-max">(40)</span></th>
-                  <th rowspan="2" class="th-dimension" style="width:60px">HACER<span class="calif-th-max">(30)</span></th>
+                  <th rowspan="2" class="th-dimension" style="width:60px">SABER<span class="calif-th-max">(30)</span></th>
+                  <th rowspan="2" class="th-dimension" style="width:60px">HACER<span class="calif-th-max">(40)</span></th>
                   <th rowspan="2" class="th-dimension" style="width:60px">DECIDIR<span class="calif-th-max">(10)</span></th>
                 `}
                 <th rowspan="2" class="th-sub-cat" style="width:65px">NUMERAL<br>(100)</th>
@@ -5209,24 +5448,15 @@
             <tbody id="calif-eval-tbody">
               ${detalles.length === 0 ? `
                 <tr>
-                  <td colspan="${esTecnica ? 12 : 11}" style="text-align:center;padding:36px 20px;color:var(--text-sec);background:#f8fafc">
-                    <p style="margin:0 0 14px 0;font-size:0.95rem;font-weight:700;color:#334155">
-                      No hay estudiantes en la nómina para esta asignación.
-                    </p>
-                    <div style="display:flex;justify-content:center;gap:12px;align-items:center;flex-wrap:wrap">
-                      <button type="button" class="btn-calif btn-calif-importar-web" onclick="window.importarEstudiantesDesdeWeb('${escapeHTML(registro.areaKey)}', '${escapeHTML(registro.nivel)}', '${escapeHTML(registro.moduloCodigo)}', '${escapeHTML(registro.moduloNombre)}', '${escapeHTML(registro.paralelo || 'A')}')" title="Importar estudiantes registrados mediante la plataforma web">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Importar Estudiantes del Sitio Web</span>
-                      </button>
-                      <button type="button" class="btn-calif btn-calif-subir-excel" onclick="window.abrirModalSubirNominaExcel('modulo', '${escapeHTML(registro.areaKey)}', '${escapeHTML(registro.nivel)}', '${escapeHTML(registro.paralelo || 'A')}')" title="Subir lista de estudiantes desde un documento Excel o archivo CSV">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                        <span>Subir Nómina Excel / CSV</span>
-                      </button>
-                      ${puedeEditar && !esBloqueado ? `
-                        <button type="button" class="btn-calif btn-calif-secondary" onclick="window.abrirModalAgregarEstudiante()">
-                          + Agregar Manualmente
-                        </button>
-                      ` : ''}
+                  <td colspan="${esTecnica ? 12 : 11}" class="calif-empty-nomina-cell" style="text-align:center;padding:40px 20px;background:transparent">
+                    <div style="display:inline-flex;flex-direction:column;align-items:center;gap:8px;max-width:380px;margin:0 auto">
+                      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#60a5fa" stroke-width="1.8" style="opacity:0.85"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                      <p style="margin:0;font-size:0.94rem;font-weight:800;color:#e2e8f0">
+                        Sin estudiantes en este paralelo
+                      </p>
+                      <span style="font-size:0.80rem;color:#94a3b8;line-height:1.4">
+                        Los participantes se registran desde el apartado de <strong>Afiliación de Estudiantes</strong>.
+                      </span>
                     </div>
                   </td>
                 </tr>
@@ -5238,8 +5468,25 @@
     `;
 
     void window.ceaCriterios?.mount(container, registro, detalles, modo, {preservarEdicion:!!opts.preserveScroll});
-    window.ajustarCabeceraEstaticaCalif?.(container);
     inicializarNavegacionTeclado(container.querySelector('.calif-eval-table'), scrollHolder);
+    if (!container._fichaEstListener) {
+      container._fichaEstListener = true;
+      container.addEventListener('click', e => {
+        const celdaNum = e.target.closest?.('td.td-num, td.movil-numero, .criterios-registro tbody tr td.criterios-identidad:first-child');
+        if (!celdaNum) return;
+        const tr = celdaNum.closest('tr');
+        if (!tr) return;
+        let idx = -1;
+        if (tr.dataset.filaRegistro != null) idx = Number(tr.dataset.filaRegistro);
+        else if (tr.dataset.movilFila != null) idx = Number(tr.dataset.movilFila);
+        else if (tr.dataset.filaCriterios != null && Array.isArray(_detallesActivos)) {
+          idx = _detallesActivos.findIndex(x => String(x.id) === String(tr.dataset.filaCriterios));
+        }
+        if (idx >= 0) window.abrirFichaEstudianteCalif?.(idx);
+      });
+    }
+    vincularFiltroNomina('registro', container.querySelector('.calif-registro-nomina'), String(registro.id));
+    ajustarAnchoResumenRegistro();
     if (opts && opts.preserveScroll && scrollHolder) {
       scrollHolder.scrollTop = prevScrollTop;
     }
@@ -5338,6 +5585,7 @@
     document.querySelectorAll('[data-estado-boletin-fila="' + indice + '"]').forEach(celda => {
       celda.innerHTML = controlEstadoCentralizador(estudiante, indice, celda.dataset.estadoBoletinVista);
     });
+    actualizarFiltroNomina('boletin');
   }
 
   window.estadoCentralizadorMovil = (indice, editable) => {
@@ -5534,37 +5782,13 @@
     return hacer;
   }
 
-  // Mide las filas de la cabecera para dejarlas fijas (sticky) al desplazar la lista de estudiantes.
-  window.ajustarCabeceraEstaticaCalif = function(raiz) {
-    (raiz || document).querySelectorAll('.calif-eval-table, .criterios-registro').forEach(tabla => {
-      const cabecera = tabla.tHead;
-      if (!cabecera || cabecera.rows.length < 3) return;
-      const medir = () => {
-        if (!tabla.isConnected) return;
-        const r1Top = cabecera.rows[1].offsetTop || cabecera.rows[0].getBoundingClientRect().height;
-        const r2Top = cabecera.rows[2].offsetTop || (r1Top + cabecera.rows[1].getBoundingClientRect().height);
-        if (!r1Top) return;
-        tabla.style.setProperty('--calif-h1', Math.floor(r1Top) + 'px');
-        tabla.style.setProperty('--calif-h2', Math.floor(r2Top) + 'px');
-      };
-      medir();
-      requestAnimationFrame(medir);
-      setTimeout(medir, 80);
-      if (window.ResizeObserver) {
-        tabla._observadorCabeceraCalif?.disconnect();
-        tabla._observadorCabeceraCalif = new ResizeObserver(medir);
-        tabla._observadorCabeceraCalif.observe(cabecera);
-      }
-    });
-  };
-
   function renderFilaEstudiante(d, i, esTecnica, puedeEditar) {
     const obsNorm = observacionCalif(d, esTecnica);
     const isReprobado = obsNorm === 'POSTERGADO';
     const parImparClass = (i % 2 === 1) ? 'fila-eval-par' : 'fila-eval-impar';
 
     return `
-      <tr class="${parImparClass} ${isReprobado ? 'row-reprobado' : ''}" id="fila-est-${i}">
+      <tr class="${parImparClass} ${isReprobado ? 'row-reprobado' : ''}" id="fila-est-${i}" data-fila-registro="${i}">
         <td class="td-num">${i + 1}</td>
         <td class="td-text">${escapeHTML(d.paterno || '')}</td>
         <td class="td-text">${escapeHTML(d.materno || '')}</td>
@@ -5768,26 +5992,118 @@
         if (!grupos.has(slot) && slot.firstElementChild) {
           const nodo = slot.firstElementChild;
           grupos.set(slot, nodo);
-          medio.insertBefore(nodo, nodo.matches('.calif-stats-pills') ? medio.firstChild : null);
+          if (!nodo.matches('.calif-stats-pills')) medio.appendChild(nodo);
         }
       });
     } else {
       for (const [slot, nodo] of grupos) slot.append(nodo);
       grupos.clear();
     }
-    const replica = medio.querySelector('[data-criterios-barra]');
+    const replica = acciones.querySelector('[data-criterios-barra]');
     if (replica) {
-      const real = origen.querySelector('.criterios-panel [data-control="habilitado"]');
-      if (replica.parentElement.hidden === Boolean(real)) replica.parentElement.hidden = !real;
-      replica.disabled = !real || real.disabled;
-      replica.checked = Boolean(real?.checked);
-      replica.onchange = () => {
-        if (real && replica.checked !== real.checked) real.click();
+      const buscarHost = () => origen.querySelector('.criterios-panel') || origen.parentElement?.querySelector(':scope > .criterios-panel');
+      const host = buscarHost();
+      const real = host?.querySelector('[data-control="habilitado"]');
+      const deshabilitado = Boolean(real?.disabled);
+      if (replica.parentElement.hidden) replica.parentElement.hidden = false;
+      if (replica.disabled !== deshabilitado) replica.disabled = deshabilitado;
+      if (replica.checked !== Boolean(real?.checked)) replica.checked = Boolean(real?.checked);
+      replica.onclick = () => {
+        const h = buscarHost();
+        if (h) window.ceaCriterios?.cambiarInterruptor(h, 'habilitado');
       };
+
+      const extrasCrit = acciones.querySelector('.calif-criterios-topbar-extras');
+      if (extrasCrit) {
+        const activo = Boolean(real?.checked) && escritorioCalif.matches;
+        if (extrasCrit.hidden !== !activo) extrasCrit.hidden = !activo;
+        if (activo && host) {
+          if (!extrasCrit.firstElementChild) {
+            extrasCrit.innerHTML =
+              '<label class="calif-criterios-topbar-sobre100" title="Evalúa cada criterio sobre 100 y convierte el promedio a la escala de su dimensión">' +
+                '<input type="checkbox" role="switch" data-topbar-sobre100> Sobre 100' +
+              '</label>' +
+              '<button type="button" class="calif-criterios-topbar-icon-btn" data-topbar-copiar title="Copiar criterios de otro módulo" aria-label="Copiar criterios de otro módulo">' +
+                '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+              '</button>' +
+              '<div class="calif-criterios-topbar-mover" data-topbar-mover hidden>' +
+                '<span>Mover criterios</span>' +
+                '<button type="button" data-topbar-desplazar="-1" aria-label="Desplazar criterios a la izquierda"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m14 6-6 6 6 6"/></svg></button>' +
+                '<input type="range" min="0" step="1" value="0" aria-label="Desplazamiento horizontal de los criterios">' +
+                '<button type="button" data-topbar-desplazar="1" aria-label="Desplazar criterios a la derecha"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m10 6 6 6-6 6"/></svg></button>' +
+              '</div>';
+          }
+          const btnCopiar = extrasCrit.querySelector('[data-topbar-copiar]');
+          const realCopiar = host.querySelector('[data-accion="copiar"]');
+          if (btnCopiar) {
+            if (btnCopiar.hidden !== !realCopiar) btnCopiar.hidden = !realCopiar;
+            if (btnCopiar.disabled !== Boolean(realCopiar?.disabled)) btnCopiar.disabled = Boolean(realCopiar?.disabled);
+            btnCopiar.onclick = () => {
+              window.ceaSaveFx?.pulsar?.(btnCopiar, '#38bdf8');
+              buscarHost()?.querySelector('[data-accion="copiar"]')?.click();
+            };
+          }
+          const boxMover = extrasCrit.querySelector('[data-topbar-mover]');
+          const realMover = host.querySelector('.criterios-desplazamiento');
+          const realWrap = host.querySelector('.criterios-tabla-wrap');
+          if (boxMover) {
+            const visibleMover = Boolean(realMover && !realMover.hidden);
+            if (boxMover.hidden !== !visibleMover) boxMover.hidden = !visibleMover;
+            if (visibleMover && realMover) {
+              const rReal = realMover.querySelector('input[type="range"]');
+              const rMir = boxMover.querySelector('input[type="range"]');
+              if (rReal && rMir) {
+                const nMin = rReal.min || '0', nMax = rReal.max || '0', nVal = rReal.value || '0';
+                if (rMir.min !== nMin) rMir.min = nMin;
+                if (rMir.max !== nMax) rMir.max = nMax;
+                if (rMir.value !== nVal) rMir.value = nVal;
+                rMir.oninput = () => {
+                  if (realWrap) {
+                    realWrap.scrollLeft = Number(rMir.value);
+                  }
+                  rReal.value = rMir.value;
+                  rReal.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+              }
+              const pReal = realMover.querySelector('[data-desplazar="-1"]');
+              const nReal = realMover.querySelector('[data-desplazar="1"]');
+              const pMir = boxMover.querySelector('[data-topbar-desplazar="-1"]');
+              const nMir = boxMover.querySelector('[data-topbar-desplazar="1"]');
+              if (pMir) {
+                if (pMir.disabled !== Boolean(pReal?.disabled)) pMir.disabled = Boolean(pReal?.disabled);
+                pMir.onclick = () => buscarHost()?.querySelector('.criterios-desplazamiento [data-desplazar="-1"]')?.click();
+              }
+              if (nMir) {
+                if (nMir.disabled !== Boolean(nReal?.disabled)) nMir.disabled = Boolean(nReal?.disabled);
+                nMir.onclick = () => buscarHost()?.querySelector('.criterios-desplazamiento [data-desplazar="1"]')?.click();
+              }
+            }
+          }
+          const lblSobre = extrasCrit.querySelector('.calif-criterios-topbar-sobre100');
+          const inpSobre = extrasCrit.querySelector('[data-topbar-sobre100]');
+          const realSobre = host.querySelector('[data-control="sobre100"]');
+          if (lblSobre && inpSobre) {
+            if (lblSobre.hidden !== !realSobre) lblSobre.hidden = !realSobre;
+            if (inpSobre.disabled !== Boolean(realSobre?.disabled)) inpSobre.disabled = Boolean(realSobre?.disabled);
+            if (inpSobre.checked !== Boolean(realSobre?.checked)) inpSobre.checked = Boolean(realSobre?.checked);
+            inpSobre.onclick = () => {
+              const h = buscarHost();
+              if (h) window.ceaCriterios?.cambiarInterruptor(h, 'sobre100');
+            };
+          }
+        } else if (extrasCrit.firstChild) {
+          extrasCrit.replaceChildren();
+        }
+      }
     }
   }
 
+  let _actualizandoTopbarCalif = false;
+  let _obsAccionesTopbarCalif = null;
   function actualizarAccionesSuperioresCalif() {
+    if (_actualizandoTopbarCalif) return;
+    _actualizandoTopbarCalif = true;
+    try {
     for (const modo of ['admin', 'docente']) {
       const barra = document.getElementById(modo + '-stage-topbar');
       if (!barra) continue;
@@ -5817,21 +6133,55 @@
       if (variante) acciones.dataset.barraNotas = variante;
       const guardar = acciones.querySelector(':scope > .btn-topbar-guardar, :scope > button[onclick*="guardar"]');
       const pdfBtn = acciones.querySelector('.btn-topbar-pdf');
-      const impresiones = [...acciones.querySelectorAll('button[onclick*="imprimir"], .btn-topbar-imprimir')].filter(b => b !== pdfBtn);
+      const extras = [...acciones.querySelectorAll('[data-topbar-extra]')];
+      const impresiones = [...acciones.querySelectorAll('button[onclick*="imprimir"], .btn-topbar-imprimir')].filter(b => b !== pdfBtn && !extras.includes(b));
       const informacion = document.createElement('div');
       informacion.className = 'calif-info-acciones';
-      [...acciones.children].filter(item => item !== guardar && item !== pdfBtn && !impresiones.includes(item)).forEach(item => informacion.appendChild(item));
+      [...acciones.children].filter(item => item !== guardar && item !== pdfBtn && !extras.includes(item) && !impresiones.includes(item)).forEach(item => informacion.appendChild(item));
       acciones.replaceChildren(informacion);
       if (variante) {
         const medio = document.createElement('div');
         medio.className = 'calif-controles-notas';
         medio.gruposNotas = new Map();
-        if (variante === 'registro') medio.innerHTML = '<label><input type="checkbox" role="switch" data-criterios-barra> Evaluar con criterios</label>';
-        acciones.append(medio);
         const paralelo = informacion.querySelector('[aria-label="Paralelo"]');
         const modulo = informacion.querySelector('[aria-label="Módulo"], .calif-topbar-modulo');
         if (paralelo && modulo) modulo.before(paralelo);
-      } else if (pdfBtn) acciones.appendChild(pdfBtn);
+        if (variante === 'registro' && modulo) {
+          modulo.title = 'Doble clic o clic derecho para intercambiar notas de módulo';
+          const swapBtn = document.createElement('button');
+          swapBtn.type = 'button';
+          swapBtn.className = 'calif-topbar-swap-modulo';
+          swapBtn.title = 'Intercambiar notas de módulo (también doble clic en Módulo)';
+          swapBtn.setAttribute('aria-label', 'Intercambiar notas de módulo');
+          swapBtn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>';
+          swapBtn.onclick = () => {
+            const idx = modulo.tagName === 'SELECT' && modulo.selectedIndex >= 0 ? modulo.selectedIndex + 1 : undefined;
+            window.abrirTrasladoNotasModulo?.(idx);
+          };
+          modulo.after(swapBtn);
+        }
+        if (variante === 'registro' && getSessionSegura().role === 'docente') {
+          const critLbl = document.createElement('label');
+          critLbl.className = 'calif-criterios-topbar-toggle';
+          critLbl.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-left:6px;white-space:nowrap;font-weight:700;cursor:pointer';
+          critLbl.innerHTML = '<input type="checkbox" role="switch" data-criterios-barra> Criterios';
+          const critExtras = document.createElement('div');
+          critExtras.className = 'calif-criterios-topbar-extras';
+          critExtras.hidden = true;
+          const anchor = informacion.querySelector('.calif-topbar-swap-modulo') || modulo;
+          if (anchor) {
+            anchor.after(critLbl, critExtras);
+          } else {
+            informacion.append(critLbl, critExtras);
+          }
+        }
+        acciones.append(medio);
+        if (extras.length) acciones.append(...extras);
+        if (pdfBtn) acciones.append(pdfBtn);
+      } else {
+        if (extras.length) acciones.append(...extras);
+        if (pdfBtn) acciones.appendChild(pdfBtn);
+      }
       if (impresiones.length > 1) {
         const opciones = document.createElement('details');
         opciones.className = 'academico-impresiones';
@@ -5843,7 +6193,6 @@
         opciones.append(titulo, lista);
         acciones.append(opciones);
       } else acciones.append(...impresiones);
-      if (variante && pdfBtn) acciones.append(pdfBtn);
       if (guardar) {
         guardar.classList.add('calif-guardar-destacado');
         if (variante) {
@@ -5870,7 +6219,12 @@
       barra.append(acciones);
       sincronizarControlesNotas(barra, acciones);
     }
+    } finally {
+      _obsAccionesTopbarCalif?.takeRecords();
+      _actualizandoTopbarCalif = false;
+    }
   }
+  window.actualizarAccionesSuperioresCalif = actualizarAccionesSuperioresCalif;
   window.refrescarTopbarCalif = function() {
     document.querySelectorAll('#admin-stage-topbar,#docente-stage-topbar').forEach(b => { b.fuenteAccionesCalif = null; });
     actualizarAccionesSuperioresCalif();
@@ -5882,7 +6236,8 @@
     if (e.target.matches?.('.criterios-panel [data-control="habilitado"]')) actualizarAccionesSuperioresCalif();
   });
 
-  new MutationObserver(actualizarAccionesSuperioresCalif).observe(document.documentElement, {
+  _obsAccionesTopbarCalif = new MutationObserver(actualizarAccionesSuperioresCalif);
+  _obsAccionesTopbarCalif.observe(document.documentElement, {
     subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden']
   });
 
@@ -5930,6 +6285,7 @@
 
   function actualizarResumenNotas() {
     if (!_registroActivo || !_detallesActivos) return;
+    actualizarFiltroNomina('registro');
     const stats = calcularEstadisticasPlanilla(_detallesActivos, _registroActivo.tipo === 'tecnica');
     const valores = [stats.totalInscritos, stats.evaluados, stats.aprobados, stats.reprobados,
       stats.pendientes, mostrarNotaCalif(stats.promedio)];
@@ -5960,10 +6316,10 @@
     const panel=document.createElement('section');panel.className='calif-mobile-grades';panel.dataset.vista='completo';
     const labels={ser:'Ser',saber:'Saber',hacer:'Hacer',decidir:'Decidir',proceso:'Proceso',producto:'Producto',autoevaluacion:'Autoevaluación'};
     const campos=[...rows[0].querySelectorAll('.calif-input-nota')].map(i=>({key:i.dataset.col,max:i.max}));
-    panel.innerHTML='<div class="movil-planilla-tools"><span>Desliza las notas</span></div><div class="movil-planilla-scroll" tabindex="0" aria-label="Registro móvil; desliza las notas"><table class="movil-planilla" aria-label="Registro de evaluación móvil"><thead><tr><th class="movil-numero">N°</th><th class="movil-nombre">Estudiantes</th>'+campos.map(c=>'<th class="movil-dimension"><span>'+labels[c.key]+' ('+c.max+')</span></th>').join('')+'<th class="movil-observacion">Observación</th><th class="movil-final"><span>Nota final</span></th></tr></thead><tbody></tbody></table></div>';
+    panel.innerHTML='<div class="movil-planilla-scroll" tabindex="0" aria-label="Registro móvil"><table class="movil-planilla" aria-label="Registro de evaluación móvil"><thead><tr><th class="movil-numero">N°</th><th class="movil-nombre">Estudiantes</th>'+campos.map(c=>'<th class="movil-dimension"><span>'+labels[c.key]+' ('+c.max+')</span></th>').join('')+'<th class="movil-observacion">Observación</th><th class="movil-final"><span>Nota final</span></th></tr></thead><tbody></tbody></table></div>';
     const tbody=panel.querySelector('tbody'),pares=[];
     rows.forEach((row,idx)=>{
-      const nombre=[...row.querySelectorAll('.td-text')].map(c=>c.textContent.trim()).filter(Boolean).join(' '),tr=document.createElement('tr');tr.dataset.movilFila=idx;
+      const nombre=[...row.querySelectorAll('.td-text')].map(c=>c.textContent.trim()).filter(Boolean).join(' '),tr=document.createElement('tr');tr.dataset.movilFila=row.dataset.filaRegistro;
       tr.innerHTML='<td class="movil-numero">'+(idx+1)+'</td><td class="movil-nombre" title="'+escapeHTML(nombre)+'"><span>'+escapeHTML(nombre)+'</span></td>'+campos.map(c=>'<td class="movil-dimension"><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+labels[c.key])+ '" placeholder="–"></td>').join('')+'<td class="movil-observacion"></td><td class="movil-final"><span class="movil-nota-final"></span></td>';
       const notas=[...tr.querySelectorAll('.movil-nota')];
       notas.forEach(input=>{
@@ -5993,6 +6349,220 @@
     panel.querySelector('table').style.width=(348+campos.length*38)+'px';
     wrap.before(panel);const observador=new MutationObserver(sincronizar);observador.observe(tabla,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['readonly','disabled']});sincronizar();
   }
+
+  function firmaSoloDocenteCalif(registro) {
+    const tmp = document.createElement('div');
+    const regConArea = { ...registro, areaKey: registro.areaKey || registro.carreraAreaKey || window._docenteAreaKey };
+    tmp.innerHTML = firmasRegistro(regConArea, 'DOCENTE');
+    const docenteBox = tmp.querySelector('.calif-print-signature-box')?.outerHTML || '';
+    return `<div class="est-firma-docente" style="display:flex;justify-content:center;margin-top:16mm;text-align:center">${docenteBox}</div>`;
+  }
+
+  window.abrirFichaEstudianteCalif = function(idx) {
+    if (!_registroActivo || !_detallesActivos || !_detallesActivos[idx]) return;
+    const d = _detallesActivos[idx], reg = _registroActivo, esTec = reg.tipo === 'tecnica';
+    const nombre = d.nombreCompleto || [d.paterno, d.materno, d.nombres].filter(Boolean).join(' ') || 'Participante';
+    const partes = nombre.trim().split(/\s+/);
+    const inis = ((partes[0]?.[0] || '') + (partes[1]?.[0] || '')).toUpperCase() || '?';
+    const crit = window.ceaCriterios?.resumenEstudiante?.(reg.id, d.id);
+    const dimsBase = esTec
+      ? [['Ser', 10, d.ser], ['Saber', 30, d.saber], ['Hacer', 40, d.hacer], ['Decidir', 10, d.decidir], ['Autoevaluación', 10, d.autoevaluacion]]
+      : [['Proceso', 40, d.proceso], ['Producto', 50, d.producto], ['Autoevaluación', 10, d.autoevaluacion]];
+    const notaFin = mostrarNotaCalif(d.notaFinal, '–');
+    const obsTxt = observacionCalif(d, esTec) || 'PENDIENTE';
+    const estadoCls = /PROMOVIDO/i.test(obsTxt) ? 'is-ok' : /POSTERGADO/i.test(obsTxt) ? 'is-bad' : 'is-pend';
+
+    document.querySelector('dialog.calif-student-sheet')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'as-student-sheet calif-student-sheet';
+    dlg.setAttribute('aria-label', 'Detalle de calificaciones del estudiante');
+
+    const cuerpoHtml = crit
+      ? crit.dimensiones.map(dim => `
+          <div class="calif-sheet-dim-box">
+            <div class="calif-sheet-dim-head">
+              <strong>${escapeHTML(dim.titulo)} (${dim.max} pts)</strong>
+              <span>Promedio: <b>${dim.promedio !== '' && dim.promedio != null ? dim.promedio : '–'}</b></span>
+            </div>
+            ${dim.criterios.length ? `<div class="calif-sheet-crit-list">${dim.criterios.map(c => `<div class="calif-sheet-crit-row"><span>${escapeHTML(c.titulo)}</span><strong>${c.valor !== '' && c.valor != null ? c.valor : '–'} / ${c.max}</strong></div>`).join('')}</div>` : '<p class="calif-sheet-sin-crit">Sin criterios registrados en esta dimensión</p>'}
+          </div>`).join('')
+      : `<div class="calif-sheet-dims-grid">${dimsBase.map(([tit, max, val]) => `<div class="calif-sheet-dim-card"><span>${tit} (${max})</span><strong>${mostrarNotaCalif(val, '–')}</strong></div>`).join('')}</div>`;
+
+    dlg.innerHTML = `
+      <header class="as-sheet-head">
+        <div class="as-sheet-user">
+          <span class="as-sheet-avatar" aria-hidden="true">${escapeHTML(inis)}</span>
+          <div>
+            <h3 class="as-sheet-name">${escapeHTML(nombre)}</h3>
+            <p class="as-sheet-sub">${escapeHTML(reg.nivel || '')} · Paralelo ${escapeHTML(reg.paralelo || 'A')} · ${escapeHTML(reg.moduloNombre || reg.modulo || '')}</p>
+          </div>
+        </div>
+        <div class="as-sheet-head-actions">
+          <button type="button" class="as-sheet-icon-btn is-pdf" data-calif-est-pdf aria-label="Descargar PDF individual" title="Descargar PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6m-3 3 3 3 3-3"/></svg></button>
+          <button type="button" class="as-sheet-icon-btn is-print" data-calif-est-print aria-label="Imprimir reporte individual" title="Imprimir"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+          <button type="button" class="as-sheet-close" data-calif-est-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+      </header>
+      <div class="as-sheet-body">
+        <div class="calif-sheet-final-bar ${estadoCls}">
+          <div><span>Calificación Final</span><strong>${escapeHTML(String(notaFin))} / 100</strong></div>
+          <span class="calif-sheet-obs-pill">${escapeHTML(obsTxt)}</span>
+        </div>
+        ${cuerpoHtml}
+      </div>`;
+
+    document.body.append(dlg);
+    dlg.querySelector('[data-calif-est-close]').onclick = () => dlg.close();
+    dlg.onclose = () => dlg.remove();
+    dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+
+    const exportarEst = async (descargar) => {
+      const btn = dlg.querySelector(descargar ? '[data-calif-est-pdf]' : '[data-calif-est-print]');
+      window.activarCeaPrintFx?.(descargar ? 'pdf' : 'imprimir', false, btn);
+      if (descargar) window.actualizarProgresoCeaPrint?.(1, 1);
+      const frame = document.createElement('iframe');
+      frame.title = 'Reporte individual de calificaciones';
+      frame.style.cssText = 'position:fixed;left:-15000px;top:0;width:191.9mm;height:259.4mm;border:0;pointer-events:none';
+      document.body.append(frame);
+      const w = frame.contentWindow;
+      const filasRep = crit
+        ? crit.dimensiones.flatMap(dim => dim.criterios.length
+            ? dim.criterios.map(c => `<tr><td class="c-izq">${escapeHTML(dim.titulo)}</td><td class="c-izq">${escapeHTML(c.titulo)}</td><td>${c.max}</td><td>${c.valor !== '' && c.valor != null ? c.valor : '–'}</td><td>${dim.promedio !== '' && dim.promedio != null ? dim.promedio : '–'} / ${dim.max}</td></tr>`)
+            : [`<tr><td class="c-izq">${escapeHTML(dim.titulo)}</td><td class="c-izq">Evaluación directa</td><td>${dim.max}</td><td>${dim.promedio !== '' && dim.promedio != null ? dim.promedio : '–'}</td><td>${dim.promedio !== '' && dim.promedio != null ? dim.promedio : '–'} / ${dim.max}</td></tr>`])
+        : dimsBase.map(([tit, max, val]) => `<tr><td class="c-izq">${escapeHTML(tit)}</td><td class="c-izq">Dimensión</td><td>${max}</td><td>${mostrarNotaCalif(val, '–')}</td><td>${mostrarNotaCalif(val, '–')} / ${max}</td></tr>`);
+      const estilosInd = `@page{size:letter portrait;margin:10mm 12mm}*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font:9pt Arial;color:#0f172a;margin:0}section{width:191.9mm;background:#fff}h2.est-titulo{margin:6px 0 6px;font-size:10pt;color:#063b17}table{width:100%;border-collapse:separate;border-spacing:1.5pt;font-size:8.5pt}th,td{border:0.7pt solid #94a3b8;border-radius:4pt;padding:4pt 6pt;text-align:center}td.c-izq{text-align:left}th{background:#063b17;color:#fff;font-weight:700}tbody tr:nth-child(odd) td{background:#ffffff;font-weight:400}tbody tr:nth-child(even) td{background:#eef6f0;font-weight:700}.rep-total{margin-top:8px;padding:7px 10px;border:0.8pt solid #063b17;border-radius:6pt;display:flex;justify-content:space-between;font-weight:700;font-size:9.5pt;background:#eef6f0}.calif-print-signature-box,.calif-print-sello,.calif-print-sello img{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}.calif-print-sello{height:18mm!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}.calif-print-sello:empty{height:12mm!important}.calif-print-sello img{display:block!important;max-height:18mm!important;max-width:48mm!important;width:auto!important;height:auto!important;object-fit:contain!important;margin:0 auto!important}`;
+      const cab = cabeceraRegistro({ ...reg, modulo: reg.moduloNombre || reg.modulo || '' }, 'REPORTE INDIVIDUAL DE CALIFICACIONES', 'PARTICIPANTE —');
+      w.document.write(`<!doctype html><meta charset="utf-8"><title>Notas - ${escapeHTML(nombre)}</title><style>${estilosInd}</style><body><section>${cab}<h2 class="est-titulo">Participante: ${escapeHTML(nombre)}</h2><table><thead><tr><th>Dimensión</th><th>Criterio / Detalle</th><th>Máx.</th><th>Nota</th><th>Promedio Dim.</th></tr></thead><tbody>${filasRep.join('')}</tbody></table><div class="rep-total"><span>CALIFICACIÓN FINAL: ${escapeHTML(String(notaFin))} / 100</span><span>SITUACIÓN: ${escapeHTML(obsTxt)}</span></div>${firmaSoloDocenteCalif(reg)}</section></body>`);
+      w.document.close();
+      try {
+        if (descargar && typeof window.prepararHojasAsistencia === 'function' && typeof window.crearPdfAsistencia === 'function') {
+          const hojas = await window.prepararHojasAsistencia(w.document, 'portrait');
+          const pdf = await window.crearPdfAsistencia(hojas, 'portrait');
+          const blob = pdf.output('blob');
+          const nomArchivo = ['Notas', nombre, reg.moduloNombre || reg.modulo || '', reg.gestion || ''].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
+          frame.remove();
+          window.limpiarCeaPrintFx?.();
+          if (typeof window.presentarPdfListoCEA === 'function') window.presentarPdfListoCEA(blob, nomArchivo);
+        } else {
+          w.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), { once: true });
+          setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
+          w.focus(); w.print();
+        }
+      } finally {
+        window.limpiarCeaPrintFx?.();
+      }
+    };
+    dlg.querySelector('[data-calif-est-pdf]').onclick = () => void exportarEst(true);
+    dlg.querySelector('[data-calif-est-print]').onclick = () => void exportarEst(false);
+    window.mostrarDialogoAcademico ? window.mostrarDialogoAcademico(dlg) : dlg.showModal();
+  };
+
+  window.abrirFichaEstudianteBoletin = function(idx) {
+    const datos = _centralizadorActivoDatos;
+    const est = datos?.estudiantes?.[idx];
+    if (!datos || !est) return;
+    const nombre = est.nombreCompleto || 'Participante';
+    const partes = nombre.trim().split(/\s+/);
+    const inis = ((partes[0]?.[0] || '') + (partes[1]?.[0] || '')).toUpperCase() || '?';
+    const prom = est.promedio != null && est.promedio !== '' ? Math.round(Number(est.promedio)) : '–';
+    const sit = est.estado || est.observacion || (Number(prom) >= 51 ? 'PROMOVIDO' : Number.isFinite(Number(prom)) ? 'POSTERGADO' : 'PENDIENTE');
+    const estadoCls = /PROMOVIDO/i.test(sit) ? 'is-ok' : /POSTERGADO/i.test(sit) ? 'is-bad' : 'is-pend';
+
+    document.querySelector('dialog.calif-student-sheet')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'as-student-sheet calif-student-sheet';
+    dlg.setAttribute('aria-label', 'Detalle del boletín centralizador del estudiante');
+
+    const modRows = (datos.modulos || []).map((m, mIdx) => {
+      const n = est.notas?.[mIdx];
+      const val = n != null && n !== '' ? Math.round(Number(n)) : '–';
+      const cls = val === '–' ? '' : val >= 51 ? 'is-ok' : 'is-bad';
+      return `<div class="calif-sheet-crit-row"><span><strong>M${mIdx + 1}:</strong> ${escapeHTML(m.nombre || m.codigo || '')}</span><strong class="calif-sheet-mod-val ${cls}">${val} / 100</strong></div>`;
+    }).join('');
+
+    dlg.innerHTML = `
+      <header class="as-sheet-head">
+        <div class="as-sheet-user">
+          <span class="as-sheet-avatar" aria-hidden="true">${escapeHTML(inis)}</span>
+          <div>
+            <h3 class="as-sheet-name">${escapeHTML(nombre)}</h3>
+            <p class="as-sheet-sub">${escapeHTML(datos.nivelNombre || '')} · Paralelo ${escapeHTML(datos.paralelo || 'A')} · ${escapeHTML(datos.carreraNombre || '')}</p>
+          </div>
+        </div>
+        <div class="as-sheet-head-actions">
+          <button type="button" class="as-sheet-icon-btn is-pdf" data-bol-est-pdf aria-label="Descargar PDF individual" title="Descargar PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6m-3 3 3 3 3-3"/></svg></button>
+          <button type="button" class="as-sheet-icon-btn is-print" data-bol-est-print aria-label="Imprimir reporte individual" title="Imprimir"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+          <button type="button" class="as-sheet-close" data-bol-est-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+      </header>
+      <div class="as-sheet-body">
+        <div class="calif-sheet-final-bar ${estadoCls}">
+          <div><span>Promedio General</span><strong>${escapeHTML(String(prom))} / 100</strong></div>
+          <span class="calif-sheet-obs-pill">${escapeHTML(sit)}</span>
+        </div>
+        <div class="calif-sheet-dim-box">
+          <div class="calif-sheet-dim-head"><strong>Detalle por Módulo</strong><span>${(datos.modulos || []).length} módulos</span></div>
+          <div class="calif-sheet-crit-list">${modRows}</div>
+        </div>
+      </div>`;
+
+    document.body.append(dlg);
+    dlg.querySelector('[data-bol-est-close]').onclick = () => dlg.close();
+    dlg.onclose = () => dlg.remove();
+    dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+
+    const exportarBol = async (descargar) => {
+      const btn = dlg.querySelector(descargar ? '[data-bol-est-pdf]' : '[data-bol-est-print]');
+      window.activarCeaPrintFx?.(descargar ? 'pdf' : 'imprimir', false, btn);
+      if (descargar) window.actualizarProgresoCeaPrint?.(1, 1);
+      const frame = document.createElement('iframe');
+      frame.title = 'Boletín individual de calificaciones';
+      frame.style.cssText = 'position:fixed;left:-15000px;top:0;width:191.9mm;height:259.4mm;border:0;pointer-events:none';
+      document.body.append(frame);
+      const w = frame.contentWindow;
+      const regSim = {
+        tipo: datos.esHumanistica ? 'humanistica' : 'tecnica',
+        areaKey: datos.carreraKey,
+        carrera: datos.carreraNombre || datos.carreraKey,
+        nivel: datos.nivelNombre,
+        paralelo: datos.paralelo || 'A',
+        modulo: 'BOLETÍN CENTRALIZADOR',
+        gestion: datos.gestion,
+        semestre: datos.semestre,
+        docente: datos.docenteNombre || _registroActivo?.docente || ''
+      };
+      const filasRep = (datos.modulos || []).map((m, mIdx) => {
+        const n = est.notas?.[mIdx];
+        const val = n != null && n !== '' ? Math.round(Number(n)) : '–';
+        const st = val === '–' ? 'PENDIENTE' : val >= 51 ? 'PROMOVIDO' : 'POSTERGADO';
+        return `<tr><td>${mIdx + 1}</td><td class="c-izq">${escapeHTML(m.nombre || m.codigo || '')}</td><td>${val}</td><td>${st}</td></tr>`;
+      }).join('');
+      const estilosInd = `@page{size:letter portrait;margin:10mm 12mm}*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font:9pt Arial;color:#0f172a;margin:0}section{width:191.9mm;background:#fff}h2.est-titulo{margin:6px 0 6px;font-size:10pt;color:#063b17}table{width:100%;border-collapse:separate;border-spacing:1.5pt;font-size:8.5pt}th,td{border:0.7pt solid #94a3b8;border-radius:4pt;padding:4pt 6pt;text-align:center}td.c-izq{text-align:left}th{background:#063b17;color:#fff;font-weight:700}tbody tr:nth-child(odd) td{background:#ffffff;font-weight:400}tbody tr:nth-child(even) td{background:#eef6f0;font-weight:700}.rep-total{margin-top:8px;padding:7px 10px;border:0.8pt solid #063b17;border-radius:6pt;display:flex;justify-content:space-between;font-weight:700;font-size:9.5pt;background:#eef6f0}.calif-print-signature-box,.calif-print-sello,.calif-print-sello img{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}.calif-print-sello{height:18mm!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}.calif-print-sello:empty{height:12mm!important}.calif-print-sello img{display:block!important;max-height:18mm!important;max-width:48mm!important;width:auto!important;height:auto!important;object-fit:contain!important;margin:0 auto!important}`;
+      const cab = cabeceraRegistro(regSim, 'BOLETÍN INDIVIDUAL DE CALIFICACIONES', 'CENTRALIZADOR —');
+      w.document.write(`<!doctype html><meta charset="utf-8"><title>Boletín - ${escapeHTML(nombre)}</title><style>${estilosInd}</style><body><section>${cab}<h2 class="est-titulo">Participante: ${escapeHTML(nombre)}</h2><table><thead><tr><th style="width:36px">N°</th><th>Módulo</th><th style="width:72px">Nota</th><th style="width:110px">Situación</th></tr></thead><tbody>${filasRep}</tbody></table><div class="rep-total"><span>PROMEDIO GENERAL: ${escapeHTML(String(prom))} / 100</span><span>SITUACIÓN FINAL: ${escapeHTML(sit)}</span></div>${firmaSoloDocenteCalif(regSim)}</section></body>`);
+      w.document.close();
+      try {
+        if (descargar && typeof window.prepararHojasAsistencia === 'function' && typeof window.crearPdfAsistencia === 'function') {
+          const hojas = await window.prepararHojasAsistencia(w.document, 'portrait');
+          const pdf = await window.crearPdfAsistencia(hojas, 'portrait');
+          const blob = pdf.output('blob');
+          const nomArchivo = ['Boletin', nombre, datos.nivelNombre || '', datos.gestion || ''].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
+          frame.remove();
+          window.limpiarCeaPrintFx?.();
+          if (typeof window.presentarPdfListoCEA === 'function') window.presentarPdfListoCEA(blob, nomArchivo);
+        } else {
+          w.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), { once: true });
+          setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
+          w.focus(); w.print();
+        }
+      } finally {
+        window.limpiarCeaPrintFx?.();
+      }
+    };
+    dlg.querySelector('[data-bol-est-pdf]').onclick = () => void exportarBol(true);
+    dlg.querySelector('[data-bol-est-print]').onclick = () => void exportarBol(false);
+    window.mostrarDialogoAcademico ? window.mostrarDialogoAcademico(dlg) : dlg.showModal();
+  };
 
   function inicializarNavegacionTeclado(tabla, scroller) {
     prepararEditorNotasMovil(tabla);
@@ -6065,6 +6635,12 @@
 
       const idx = parseInt(input.getAttribute('data-idx'), 10);
       const col = input.getAttribute('data-col');
+      const filaAdyacente = direccion => {
+        const paso = direccion < 0 ? 'previousElementSibling' : 'nextElementSibling';
+        let fila = input.closest('tr')?.[paso];
+        while (fila?.hidden) fila = fila[paso];
+        return fila;
+      };
 
       // Si el valor actual es 0 o "0" y presiona un número del 0 al 9 sin teclas especiales:
       // Reemplaza directamente el 0 por el dígito ingresado (evita que se transforme en 60 al presionar 6)
@@ -6090,7 +6666,7 @@
             nextInput.select();
           } else {
             // Pasar al primer input de la siguiente fila
-            const nextRowInput = tabla.querySelector(`.calif-input-nota[data-idx="${idx + 1}"]:not([disabled]):not([readonly])`);
+            const nextRowInput = filaAdyacente(1)?.querySelector('.calif-input-nota:not([disabled]):not([readonly])');
             if (nextRowInput) {
               nextRowInput.focus();
               nextRowInput.select();
@@ -6111,7 +6687,7 @@
             prevInput.select();
           } else {
             // Pasar al último input de la fila anterior
-            const prevRowInputs = tabla.querySelectorAll(`.calif-input-nota[data-idx="${idx - 1}"]:not([disabled]):not([readonly])`);
+            const prevRowInputs = filaAdyacente(-1)?.querySelectorAll('.calif-input-nota:not([disabled]):not([readonly])');
             if (prevRowInputs && prevRowInputs.length > 0) {
               const lastInput = prevRowInputs[prevRowInputs.length - 1];
               lastInput.focus();
@@ -6123,7 +6699,7 @@
       // Navegación vertical: Enter o flecha abajo
       else if (e.key === 'Enter' || e.key === 'ArrowDown') {
         e.preventDefault();
-        const nextInput = tabla.querySelector(`.calif-input-nota[data-idx="${idx + 1}"][data-col="${col}"]`);
+        const nextInput = filaAdyacente(1)?.querySelector(`.calif-input-nota[data-col="${col}"]`);
         if (nextInput) {
           nextInput.focus();
           nextInput.select();
@@ -6133,7 +6709,7 @@
       // Navegación vertical: flecha arriba
       else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        const prevInput = tabla.querySelector(`.calif-input-nota[data-idx="${idx - 1}"][data-col="${col}"]`);
+        const prevInput = filaAdyacente(-1)?.querySelector(`.calif-input-nota[data-col="${col}"]`);
         if (prevInput) {
           prevInput.focus();
           prevInput.select();
@@ -6297,7 +6873,36 @@
     window.ceaCriterios?.refresh(registro.id, detalles);
   }
 
+  function _reconciliarDetallesConMatriculasActivas(registro, detalles) {
+    if (!registro || !Array.isArray(detalles)) return detalles;
+    if (typeof obtenerEstudiantesParaCurso !== 'function') return detalles;
+    const activos = obtenerEstudiantesParaCurso(
+      registro.areaKey, registro.nivel, registro.paralelo || 'A', registro.gestion, registro.semestre
+    );
+    if (!Array.isArray(activos) || !activos.length) return detalles;
+    const idsActivos = new Set(activos.map(e => String(e.matriculaId || '')).filter(Boolean));
+    const prefijo = 'DET-' + registro.id + '-';
+    const out = [];
+    for (const d of detalles) {
+      const idDet = String(d.id || '');
+      const matDeId = (idDet.startsWith(prefijo) && idDet.slice(prefijo.length).startsWith('MAT-')) ? idDet.slice(prefijo.length) : '';
+      const matId = String(d.matriculaId || matDeId || '');
+      if (!matId || idsActivos.has(matId)) {
+        out.push(d);
+        continue;
+      }
+      const match = activos.find(est => _coincideEstudianteDetalleCalif(d, est));
+      if (match && match.matriculaId) {
+        const next = { ...d, matriculaId: match.matriculaId };
+        if (matDeId) next.id = prefijo + match.matriculaId;
+        out.push(next);
+      }
+    }
+    return out;
+  }
+
   async function persistirPlanillaCalificaciones(registro, detalles, esPlanillaActiva, cambios) {
+    detalles = _reconciliarDetallesConMatriculasActivas(registro, detalles);
     registro.estado = normalizarCadena(registro.estado || 'BORRADOR').trim().toUpperCase();
 
     // Protección frontend
@@ -6313,11 +6918,11 @@
     // Doble verificación matemática de límites reglamentarios
     const esTecnica = registro.tipo === 'tecnica';
     const maxSer = 10;
-    const maxSaber = esTecnica ? 30 : 40;
+    const maxSaber = 30;
     const maxDecidir = 10;
     const maxProceso = 20;
     const maxProducto = 20;
-    const maxHacer = esTecnica ? 40 : 30;
+    const maxHacer = 40;
     const maxAuto = 10;
 
     for (let i = 0; i < detalles.length; i++) {
@@ -6589,37 +7194,57 @@
   }
   function mostrarFirmaAcademica(stage) {
       stage.innerHTML = `<section class="calif-card calif-cuenta-docente firma-docente-config">
-        <h3>Firma digital</h3>
-        <label>Firma para imprimir <select data-seleccionar-firma disabled></select></label>
-        <div class="academico-firma"><img data-vista-firma alt="Vista previa de la firma seleccionada" hidden></div>
-        <div class="firma-docente-botones">
-          <button type="button" class="btn-calif btn-calif-primary" data-editar-firma disabled>Dibujar firma</button>
-          <button type="button" class="btn-calif btn-calif-secondary" data-agregar-firma hidden>Añadir otra firma</button>
+        <div class="firma-card-head">
+          <div class="firma-card-title-wrap">
+            <div class="firma-card-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            </div>
+            <div>
+              <h3>Firma Digital</h3>
+              <p class="firma-card-sub">Toca una firma para seleccionarla (vista previa real de impresión)</p>
+            </div>
+          </div>
+          <label class="firma-switch-label"><input type="checkbox" role="switch" disabled><span>Incluir al imprimir</span></label>
         </div>
-        <label><input type="checkbox" role="switch" disabled> Incluir firma al imprimir</label>
+
+        <select data-seleccionar-firma hidden disabled></select>
+        <div class="firma-grid-3" data-firmas-grid></div>
+
+        <div class="firma-docente-botones firma-actions-main">
+          <button type="button" class="btn-calif btn-calif-primary firma-btn-edit" data-editar-firma disabled>Dibujar firma</button>
+          <button type="button" class="btn-calif btn-calif-secondary firma-btn-add" data-agregar-firma hidden>+ Añadir firma</button>
+        </div>
         <p class="calif-cuenta-estado" role="status" aria-live="polite"></p>
       </section>`;
       window.prepararFirmaDocente?.(stage.querySelector('.firma-docente-config'));
   }
 
+  function bloqueFirmaRegistro(nombre,rol,detalle,imagen='') {
+    const limpio=String(nombre).trim().replace(/\s+/g,' ');
+    const titulado=/^(?:lic(?:enciado|enciada)?|ing(?:eniero|eniera)?|prof(?:esor|esora)?|dra?|msc|mgtr)(?:\.|\s)/i.test(limpio) ? limpio : 'Lic. '+limpio;
+    const propio=titulado.toLocaleLowerCase('es').replace(/(^|[\s’'-])(\p{L})/gu,(_,separador,letra)=>separador+letra.toLocaleUpperCase('es'));
+    return `<div class="calif-print-signature-box" style="width:42%;text-align:center">
+      <div class="calif-print-sello" style="height:20mm;display:flex;align-items:flex-end;justify-content:center">${imagen}</div>
+      <div class="calif-print-nombre" style="width:fit-content;max-width:none;white-space:nowrap;margin:0 auto;border-top:1pt solid #111;padding:2pt 0 0;font-size:8pt;font-weight:700;line-height:1.02;color:#111;text-transform:none">${escapeHTML(propio)}</div>
+      <div class="calif-print-cargo" style="font-size:7.2pt;font-weight:700;line-height:1.02;color:#475569;margin-top:0">${rol}</div>
+      <div class="calif-print-detalle" style="font-size:7.2pt;line-height:1.02;color:#475569;margin-top:0">${escapeHTML(detalle.toLocaleUpperCase('es'))}</div></div>`;
+  }
+  window.bloqueFirmaOficialCEA = bloqueFirmaRegistro;
+  window.vistaFirmaRegistro = function(imagen) {
+    const ses = getSessionSegura();
+    const director = ses.role === 'director';
+    const nombre = director ? document.getElementById('display-director-nombre')?.textContent || ses.name : docenteImpresionCalif(ses.name);
+    const detalle = director ? document.getElementById('header-cea-nombre')?.textContent.trim() || 'CEA Madre Marie Poussepin' : obtenerAsignacionesDocente(obtenerDocenteLogueado())[ses.areaKey?.startsWith('hum') ? 'humanistica' : 'tecnica'][0]?.carrera || '';
+    return bloqueFirmaRegistro(nombre || ses.user, director ? 'DIRECTOR' : 'DOCENTE', detalle, imagen);
+  };
   function firmasRegistro(registro, cargo = 'DOCENTE') {
     const docente = docenteImpresionCalif(registro.docente);
     const director = registro.directorNombre || document.getElementById('display-director-nombre')?.textContent || 'José Luis Alanoca Mamani';
     const centro = document.getElementById('header-cea-nombre')?.textContent.trim() || document.getElementById('footer-cea-nombre')?.textContent.trim() || 'CEA Madre Marie Poussepin';
     const area = registro.carrera || registro.especialidad || (registro.tipo==='tecnica'?'Educación Técnica':'Humanística');
-    function bloque(nombre,rol,detalle,imagen='') {
-      const limpio=String(nombre).trim().replace(/\s+/g,' ');
-      const titulado=/^(?:lic(?:enciado|enciada)?|ing(?:eniero|eniera)?|prof(?:esor|esora)?|dra?|msc|mgtr)(?:\.|\s)/i.test(limpio) ? limpio : 'Lic. '+limpio;
-      const propio=titulado.toLocaleLowerCase('es').replace(/(^|[\s’'-])(\p{L})/gu,(_,separador,letra)=>separador+letra.toLocaleUpperCase('es'));
-      return `<div class="calif-print-signature-box" style="width:42%;text-align:center">
-        <div class="calif-print-sello" style="height:20mm;display:flex;align-items:flex-end;justify-content:center">${imagen}</div>
-        <div class="calif-print-nombre" style="width:fit-content;max-width:100%;margin:0 auto;border-top:1pt solid #111;padding:2pt 0 0;font-size:8pt;font-weight:700;line-height:1.02;color:#111;text-transform:none">${escapeHTML(propio)}</div>
-        <div class="calif-print-cargo" style="font-size:7.2pt;font-weight:700;line-height:1.02;color:#475569;margin-top:0">${rol}</div>
-        <div class="calif-print-detalle" style="font-size:7.2pt;line-height:1.02;color:#475569;margin-top:0">${escapeHTML(detalle.toLocaleUpperCase('es'))}</div></div>`;
-    }
     return `<div class="calif-print-signatures" style="display:flex;justify-content:space-around;align-items:start;break-inside:avoid">
-      ${bloque(docente,cargo,area,window.ceaFirmaDocente?.imagen(registro.areaKey || registro.carreraAreaKey) || '')}
-      ${bloque(director,'DIRECTOR',centro,window.ceaFirmaDocente?.imagen(null, 'director') || '')}</div>`;
+      ${bloqueFirmaRegistro(docente,cargo,area,window.ceaFirmaDocente?.imagen(registro.areaKey || registro.carreraAreaKey, 'docente', {ampliada:true}) || '')}
+      ${bloqueFirmaRegistro(director,'DIRECTOR',centro,window.ceaFirmaDocente?.imagen(null, 'director', {ampliada:true}) || '')}</div>`;
   }
   function generarHTMLImpresion(registro, detalles) {
     if (!registro || !detalles) return '';
@@ -6664,8 +7289,8 @@ ${cabeceraRegistro(registro,'VALORACIÓN DEL MÓDULO','REGISTRO DE EVALUACIÓN �
                 
               ` : `
                 <th rowspan="2" style="width:36px;border:0.8pt solid #063b17;border-radius:0 0 0 5px;padding:2pt;text-align:center;background:#f8fafc;color:#063b17;font-weight:800">SER<br>(10)</th>
-                <th rowspan="2" style="width:36px;border:0.8pt solid #063b17;padding:2pt;text-align:center;background:#f8fafc;color:#063b17;font-weight:800">SABER<br>(40)</th>
-                <th rowspan="2" style="width:36px;border:0.8pt solid #063b17;padding:2pt;text-align:center;background:#f8fafc;color:#063b17;font-weight:800">HACER<br>(30)</th>
+                <th rowspan="2" style="width:36px;border:0.8pt solid #063b17;padding:2pt;text-align:center;background:#f8fafc;color:#063b17;font-weight:800">SABER<br>(30)</th>
+                <th rowspan="2" style="width:36px;border:0.8pt solid #063b17;padding:2pt;text-align:center;background:#f8fafc;color:#063b17;font-weight:800">HACER<br>(40)</th>
                 <th rowspan="2" style="width:36px;border:0.8pt solid #063b17;border-radius:0 0 5px 0;padding:2pt;text-align:center;background:#f8fafc;color:#063b17;font-weight:800">DECIDIR<br>(10)</th>
               `}
               <!-- DESTACADO AMARILLO EN TOTAL MODULO (100) (TAL COMO EN LA IMAGEN 2) -->
@@ -6827,7 +7452,7 @@ ${firmasRegistro(registro)}
         bloqueCierre.style.marginTop='1.5mm';
         const statsBox=bloqueCierre.querySelector('.calif-print-stats-box');
         if(statsBox){statsBox.style.marginTop='2pt';statsBox.style.padding='2pt 4pt';}
-        bloqueCierre.querySelectorAll('.calif-print-sello').forEach(s=>s.style.setProperty('height','11.5mm','important'));
+        bloqueCierre.querySelectorAll('.calif-print-sello:not(:has([data-firma-docente]))').forEach(s=>s.style.setProperty('height','11.5mm','important'));
         const metaAnt=anterior.querySelector('.calif-print-meta-grid');
         if(metaAnt){metaAnt.style.marginBottom='3pt';metaAnt.style.padding='3pt 6pt';}
         if(anterior.getBoundingClientRect().height<=altoMaximo){
@@ -6877,24 +7502,28 @@ ${firmasRegistro(registro)}
     return raiz.children.length;
   }
   window.generarHTMLImpresionCalif = generarHTMLImpresion;
-  window.crearDocumentoCalif = function(html,horizontal){
-    const frame=document.createElement('iframe');frame.className='calif-documento-impresion';frame.title='Valoración del módulo';
-    const ancho=horizontal?259.4:192.9;
+  window.crearDocumentoCalif = function(html,horizontal,boletin=false){
+    const frame=document.createElement('iframe');frame.className='calif-documento-impresion';frame.title=boletin?'Boletín centralizador':'Valoración del módulo';
+    const ancho=boletin?190.9:horizontal?259.4:192.9;
     frame.style.cssText='position:fixed;left:-12000px;top:0;width:'+Math.ceil(ancho*96/25.4)+'px;height:1000px;border:0';
     const escapar=valor=>String(valor).replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
     frame.documentoListo=new Promise((resolve,reject)=>{frame.onload=async()=>{try{const doc=frame.contentDocument;await Promise.race([Promise.all([...doc.images].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve())),new Promise(r=>setTimeout(r,2000))]);if(doc.fonts?.ready)await Promise.race([doc.fonts.ready,new Promise(r=>setTimeout(r,2000))]);resolve(doc);}catch(error){reject(error);}};frame.onerror=()=>reject(Error('No se pudo preparar el documento de impresión.'));});
     const lote=html.includes('calif-print-lote-modulos');
-    frame.srcdoc='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Valoración del módulo</title><base href="'+escapar(document.baseURI)+'"><link rel="stylesheet" href="calificaciones-impresion.css?v=74.03"><style>'+(lote?'':'@page{size:letter '+(horizontal?'landscape':'portrait')+';margin:'+(horizontal?'7mm 10mm 10mm 10mm':'7mm 8mm 10mm 15mm')+'}')+'html,body{margin:0;padding:0;width:'+ancho+'mm;max-width:none}</style></head><body>'+html+'</body></html>';
+    frame.srcdoc='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+frame.title+'</title><base href="'+escapar(document.baseURI)+'"><link rel="stylesheet" href="calificaciones-impresion.css?v=74.05"><style>'+(lote?'':'@page{size:letter '+(horizontal?'landscape':'portrait')+';margin:'+(boletin?'10mm 10mm 10mm 15mm':horizontal?'7mm 10mm 10mm 10mm':'7mm 8mm 10mm 15mm')+'}')+'html,body{margin:0;padding:0;width:'+ancho+'mm;max-width:none}</style></head><body>'+html+'</body></html>';
     document.body.append(frame);return frame;
   };
-  window.imprimirDocumentoCalif = function(html,horizontal){
+  window.imprimirDocumentoCalif = function(html,horizontal,boletin=false){
     document.querySelectorAll('iframe.calif-documento-impresion').forEach(f=>f.remove());
-    const frame=window.crearDocumentoCalif(html,horizontal);
+    const frame=window.crearDocumentoCalif(html,horizontal,boletin);
     frame.documentoListo.then(async doc=>{
       await Promise.race([Promise.all([...doc.images].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r;}))),new Promise(r=>setTimeout(r,2000))]);
       if(doc.fonts?.ready)await doc.fonts.ready;
       if(!frame.isConnected||!frame.contentWindow)return;
-      window.paginarDocumentoCalif(doc,horizontal);
+      if (boletin) {
+        for (const pagina of doc.querySelectorAll('.cen-doc-page')) paginarCentralizadorSiNecesario(pagina);
+      } else {
+        window.paginarDocumentoCalif(doc,horizontal);
+      }
       frame.contentWindow.addEventListener('afterprint',()=>setTimeout(()=>frame.remove(),0),{once:true});
       frame.contentWindow.focus();frame.contentWindow.print();
     }).catch(error=>{frame.remove();alert(error.message);});
@@ -6907,17 +7536,10 @@ ${firmasRegistro(registro)}
       return;
     }
 
-    if(!confirmado && (hayNotasPendientes(_registroActivo) || window.ceaCriterios?.pending())) {
-      const dialog=document.createElement('dialog');dialog.className='criterios-dialog';
-      dialog.innerHTML='<h3>Hay cambios sin guardar</h3><p>Puedes guardar e imprimir o imprimir los datos que estás viendo.</p><p role="status"></p><div><button type="button" data-cancelar>Cancelar</button><button type="button" data-borrador>Imprimir ahora</button><button type="button" data-guardar>Guardar e imprimir</button></div>';
-      document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.querySelector('[data-cancelar]').onclick=()=>dialog.close();
-      dialog.querySelector('[data-borrador]').onclick=()=>{dialog.close();imprimirRegistroOficial(true,true,todos,modoImpresion);};
-      dialog.querySelector('[data-guardar]').onclick=async e=>{e.target.disabled=true;dialog.querySelector('[role="status"]').textContent='Guardando…';const ok=await guardarRegistroCalificaciones();if(ok){dialog.close();imprimirRegistroOficial(true,false,todos,modoImpresion);}else{e.target.disabled=false;dialog.querySelector('[role="status"]').textContent='No se pudo guardar. Revisa el registro antes de imprimir.';}};
-      window.mostrarDialogoAcademico(dialog);return;
-    }
     if(todos){void window.documentosTodosModulosCalif(modoImpresion).then(doc=>window.imprimirDocumentoCalif(doc.html,doc.horizontal)).catch(error=>alert(error.message));return;}
-    const criteriosImpresion=window.ceaCriterios?.print(_registroActivo,_detallesActivos);
-    window.imprimirDocumentoCalif(criteriosImpresion || generarHTMLImpresion(_registroActivo,_detallesActivos),!!criteriosImpresion);
+    const detalles = detallesParaExportarRegistro();
+    const criteriosImpresion=window.ceaCriterios?.print(_registroActivo,detalles);
+    window.imprimirDocumentoCalif(criteriosImpresion || generarHTMLImpresion(_registroActivo,detalles),!!criteriosImpresion);
   }
 
   function descargarPDFOficial() { imprimirRegistroOficial(); }
@@ -7227,18 +7849,18 @@ ${firmasRegistro(registro)}
           <thead>
             <!-- ENCABEZADO UNIFICADO: BORDES REDONDEADOS SIN LÍNEAS INTERMEDIAS NI RECUADRO EXTERIOR -->
             <tr style="background-color:transparent;color:#063b17">
-              <th class="cen-th-num-col" style="background:#f8fafc;color:#063b17;border:0.8pt solid #063b17;border-radius:6px;padding:3.5pt 2pt;text-align:center;font-weight:800;vertical-align:middle">N°</th>
-              <th class="cen-th-estudiante-col" style="background:#f8fafc;color:#063b17;border:0.8pt solid #063b17;border-radius:6px;padding:3.5pt 5pt;text-align:left;font-weight:800;vertical-align:middle">PARTICIPANTE / APELLIDOS Y NOMBRES</th>
+              <th class="cen-th-num-col" style="background:#f8fafc;color:#063b17;border:0.8pt solid #063b17;border-radius:6px;padding:6pt 3pt;text-align:center;font-weight:800;vertical-align:middle;min-height:54px">N°</th>
+              <th class="cen-th-estudiante-col" style="background:#f8fafc;color:#063b17;border:0.8pt solid #063b17;border-radius:6px;padding:6pt 6pt;text-align:left;font-weight:800;vertical-align:middle;min-height:54px">PARTICIPANTE / APELLIDOS Y NOMBRES</th>
               ${modulos.map((m, idx) => `
-                <th class="cen-th-mod-oficial" style="background:#f4fbf6;color:#0c5825;border:0.8pt solid #063b17;border-radius:6px;padding:3pt 3pt;font-size:6.8pt;font-weight:700;line-height:1.2;text-align:center;vertical-align:middle">
-                  <div style="font-weight:800;color:#063b17;margin-bottom:2pt;line-height:1.15;white-space:normal;overflow-wrap:anywhere;word-wrap:break-word">${escapeHTML(m.nombre)}</div>
-                  <div style="font-weight:900;color:#0c5825;text-transform:uppercase;letter-spacing:0.4px;font-size:7pt">MÓDULO ${idx + 1}</div>
+                <th class="cen-th-mod-oficial" style="background:#f4fbf6;color:#0c5825;border:0.8pt solid #063b17;border-radius:6px;padding:6pt 4pt;font-size:6.8pt;font-weight:700;line-height:1.25;text-align:center;vertical-align:middle;min-height:54px">
+                  <div style="font-weight:900;color:#063b17;text-transform:uppercase;letter-spacing:0.4px;font-size:7.2pt;margin-bottom:3pt">MÓDULO ${idx + 1}</div>
+                  <div style="font-weight:700;color:#0c5825;line-height:1.2;white-space:normal;overflow-wrap:anywhere;word-wrap:break-word;font-size:6.8pt">${escapeHTML(m.nombre)}</div>
                 </th>
               `).join('')}
-              <th class="cen-th-promedio-col" style="background:#fde047;color:#713f12;border:1pt solid #ca8a04;border-radius:6px;padding:2pt 1pt;text-align:center;font-weight:900;vertical-align:middle">
+              <th class="cen-th-promedio-col" style="background:#fde047;color:#713f12;border:1pt solid #ca8a04;border-radius:6px;padding:4pt 2pt;text-align:center;font-weight:900;vertical-align:middle;min-height:54px">
                 <span style="writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;white-space:nowrap;font-size:6.8pt;line-height:1;letter-spacing:0.3px">PROMEDIO</span>
               </th>
-              <th scope="col" style="background:#f8fafc;color:#063b17;border:0.8pt solid #063b17;border-radius:6px;text-align:center">ESTADO</th>
+              <th scope="col" style="background:#f8fafc;color:#063b17;border:0.8pt solid #063b17;border-radius:6px;padding:6pt 4pt;text-align:center;vertical-align:middle;min-height:54px">ESTADO</th>
             </tr>
           </thead>
           <tbody>
@@ -7349,7 +7971,7 @@ ${firmasRegistro(registro)}
   function paginarCentralizadorSiNecesario(root) {
     const docEl = root?.querySelector('.cen-doc-container');
     if (!docEl) return;
-    const medidor = document.createElement('div');
+    const medidor = root.ownerDocument.createElement('div');
     medidor.style.cssText = 'position:absolute;visibility:hidden;width:1mm;height:254mm';
     root.appendChild(medidor);
     const altoMax = medidor.getBoundingClientRect().height;
@@ -7359,7 +7981,7 @@ ${firmasRegistro(registro)}
     // 1) Intentar que todo quepa en 1 sola hoja compactando ligeramente si excede por poco
     if (docEl.getBoundingClientRect().height <= altoMax) return;
     docEl.querySelectorAll('.cen-main-table tbody td').forEach(td => td.style.setProperty('padding', '1.4pt 2pt', 'important'));
-    docEl.querySelectorAll('.calif-print-sello').forEach(s => s.style.setProperty('height', '13mm', 'important'));
+    docEl.querySelectorAll('.calif-print-sello:not(:has([data-firma-docente]))').forEach(s => s.style.setProperty('height', '13mm', 'important'));
     if (docEl.getBoundingClientRect().height <= altoMax) return;
 
     // Restaurar estilos antes de dividir en 2+ hojas equilibradas (mínimo 4 estudiantes con stats + firmas)
@@ -7433,102 +8055,41 @@ ${firmasRegistro(registro)}
     }
   }
 
-  async function imprimirCentralizadorOficial(datos = null) {
-    if (datos) _centralizadorActivoDatos = datos;
-    if (!_centralizadorActivoDatos) {
+  function documentoCentralizador(datos) {
+    return {
+      tipo:'boletin', horizontal:false,
+      html: '<section class="cen-doc-page">' + generarHTMLCentralizador(datos) + '</section>',
+      nombre: 'Boletin_' + [datos.carreraNombre, datos.nivelNombre, datos.gestion, datos.paralelo].join('_')
+    };
+  }
+
+  function imprimirCentralizadorOficial(datos = _centralizadorActivoDatos) {
+    if (!datos) {
       alert('No se han cargado datos del boletín centralizador.');
       return;
     }
-
-    let printArea = document.getElementById('centralizador-print-area');
-    if (!printArea) {
-      printArea = document.createElement('div');
-      printArea.id = 'centralizador-print-area';
-      document.body.appendChild(printArea);
-    }
-
-    printArea.innerHTML = generarHTMLCentralizador(_centralizadorActivoDatos);
-    paginarCentralizadorSiNecesario(printArea);
-
-    let styleTag = document.getElementById('centralizador-print-page-style');
-    if (!styleTag) {
-      styleTag = document.createElement('style');
-      styleTag.id = 'centralizador-print-page-style';
-      if (document.head) document.head.appendChild(styleTag);
-      else if (document.body) document.body.appendChild(styleTag);
-    }
-    styleTag.textContent = '@page { size: letter portrait !important; margin: 1cm 1cm 1cm 1.5cm !important; }';
-
-    document.body.classList.remove('print-calificaciones-mode');
-    document.body.classList.add('print-centralizador-mode');
-
-    await window.ceaFirmaDocente?.esperarImagenes(printArea);
-    window.print();
-
-    let cleaned = false;
-    const limpiar = () => {
-      if (cleaned) return;
-      cleaned = true;
-      document.body.classList.remove('print-centralizador-mode', 'print-calificaciones-mode', 'print-afiliacion-reporte-mode');
-      if (styleTag && styleTag.parentNode) styleTag.parentNode.removeChild(styleTag);
-      if (printArea) {
-        printArea.style.display = 'none';
-        printArea.innerHTML = '';
-      }
-    };
-
-    if (typeof window.addEventListener === 'function') window.addEventListener('afterprint', limpiar, { once: true });
-    setTimeout(limpiar, 2000);
+    const documento = documentoCentralizador(datosParaExportarBoletin(datos));
+    return window.imprimirDocumentoCalif(documento.html, false, true);
   }
 
-  function descargarPDFCentralizadorOficial(datos = null) {
-    if (datos) _centralizadorActivoDatos = datos;
-    if (!_centralizadorActivoDatos) {
-      _centralizadorActivoDatos = obtenerDatosCentralizadorNivel('sistemas', 'Técnico Básico', _gestionActiva, _semestreActivo, 'A');
-    }
-    if (!_centralizadorActivoDatos) {
-      alert('No hay datos disponibles para exportar el boletín centralizador.');
-      return;
-    }
-
-    if (typeof html2pdf === 'undefined') {
-      imprimirCentralizadorOficial(_centralizadorActivoDatos);
-      return;
-    }
-
-    const tempDiv = document.createElement('div');
-    tempDiv.style.width = '190.9mm';
-    tempDiv.style.maxWidth = '190.9mm';
-    tempDiv.style.margin = '0 auto';
-    tempDiv.style.padding = '0';
-    tempDiv.innerHTML = `
-      <style>
-        @page { size: letter portrait !important; margin: 1cm 1cm 1cm 1.5cm !important; }
-        .cen-doc-page { max-width: 190.9mm !important; width: 100% !important; margin: 0 auto !important; box-shadow: none !important; border: none !important; }
-      </style>
-      ${generarHTMLCentralizador(_centralizadorActivoDatos)}
-    `;
-    document.body.appendChild(tempDiv);
-    paginarCentralizadorSiNecesario(tempDiv);
-
-    const filename = `Boletin_Centralizador_${_centralizadorActivoDatos.carreraNombre}_${_centralizadorActivoDatos.nivelNombre}_${_centralizadorActivoDatos.gestion}_P${_centralizadorActivoDatos.paralelo}.pdf`.replace(/\s+/g, '_');
-
-    const opt = {
-      margin: [10, 15, 10, 10],
-      filename: filename,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, letterRendering: true },
-      jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
-    };
-
-    html2pdf().set(opt).from(tempDiv).save().then(() => {
-      document.body.removeChild(tempDiv);
-    }).catch(err => {
-      console.warn('Error al generar PDF de centralizador con html2pdf, recurriendo a impresión nativa:', err);
-      document.body.removeChild(tempDiv);
-      imprimirCentralizadorOficial(_centralizadorActivoDatos);
-    });
+  function descargarPDFCentralizadorOficial(datos = _centralizadorActivoDatos) {
+    if (!datos) return imprimirCentralizadorOficial();
+    if (!window.guardarDocumentoNotasPDF) return imprimirCentralizadorOficial(datos);
+    return window.guardarDocumentoNotasPDF(documentoCentralizador(datosParaExportarBoletin(datos)));
   }
+
+  function documentoLoteBoletines(items) {
+    return {
+      tipo:'boletin', horizontal:false, lote:true, nombre:'Boletines_centralizadores',
+      html: items.map(it => documentoCentralizador(
+        obtenerDatosCentralizadorNivel(it.carreraKey, it.nivelNombre, it.gestion, it.semestre, it.paralelo)
+      ).html).join('')
+    };
+  }
+
+  window.paginarDocumentoBoletinCalif = doc => {
+    for (const pagina of doc.querySelectorAll('.cen-doc-page')) paginarCentralizadorSiNecesario(pagina);
+  };
 
   // ─── 14. INTERFAZ GENERAL DEL DIRECTOR (OPCIÓN 8) ───
   function renderAdminCalificaciones() {
@@ -9249,13 +9810,13 @@ ${firmasRegistro(registro)}
       const fila = nota.closest('tr');
       let destino;
       if (key === 'ArrowRight' || key === 'ArrowLeft') {
-        const notas = [...tabla.querySelectorAll(selectorNota)];
+        const notas = [...tabla.querySelectorAll('tr:not([hidden]) ' + selectorNota)];
         destino = notas[notas.indexOf(nota) + (key === 'ArrowRight' ? 1 : -1)];
       } else if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter') {
         const columna = nota.closest('td').cellIndex;
         let otraFila = key === 'ArrowUp' ? fila.previousElementSibling : fila.nextElementSibling;
         while (otraFila && !destino) {
-          destino = otraFila.cells[columna]?.querySelector(selectorNota);
+          if (!otraFila.hidden) destino = otraFila.cells[columna]?.querySelector(selectorNota);
           otraFila = key === 'ArrowUp' ? otraFila.previousElementSibling : otraFila.nextElementSibling;
         }
       } else {
@@ -9455,9 +10016,10 @@ ${firmasRegistro(registro)}
     const modulo = origen === 'registro';
     const contexto = escapeHTML(JSON.stringify(seleccionPublicacion(datos,origen)));
     const estadoTxt = modulo
-      ? (publicados ? 'Notas publicadas' : '')
+      ? (publicados ? 'Publicadas' : '')
       : (publicados && publicados === ids.size ? 'Notas publicadas' : publicados ? publicados + ' de ' + ids.size + ' módulos publicados' : '');
-    return `<section class="boletin-publicacion boletin-publicacion--inline" data-publicacion-contexto="${contexto}"><button type="button" class="btn-calif btn-calif-publish" ${modulo ? 'data-publicar-registro' : 'data-publicar-boletin'} onclick="window.${modulo ? 'publicarNotasRegistro' : 'publicarNotasBoletin'}(this)">Publicar notas</button><p class="boletin-publicacion-estado" role="status" aria-live="polite">${estadoTxt}</p></section>`;
+    const textoBoton = 'Publicar';
+    return `<section class="boletin-publicacion boletin-publicacion--inline" data-publicacion-contexto="${contexto}"><button type="button" class="btn-calif btn-calif-publish" ${modulo ? 'data-publicar-registro' : 'data-publicar-boletin'} onclick="window.${modulo ? 'publicarNotasRegistro' : 'publicarNotasBoletin'}(this)">${textoBoton}</button><p class="boletin-publicacion-estado" role="status" aria-live="polite">${estadoTxt}</p></section>`;
   }
 
   function estadoPublicacion(boton) {
@@ -9536,11 +10098,12 @@ ${firmasRegistro(registro)}
   window.documentoNotasMovil = tipo => {
     if(tipo === 'boletin') {
       if(!_centralizadorActivoDatos)throw Error('Abre un boletín para guardar su PDF.');
-      return {html:generarHTMLCentralizador(_centralizadorActivoDatos),horizontal:false,nombre:'Boletin_'+_centralizadorActivoDatos.carreraNombre+'_'+_centralizadorActivoDatos.nivelNombre+'_'+_centralizadorActivoDatos.gestion+'_Paralelo_'+_centralizadorActivoDatos.paralelo};
+      return documentoCentralizador(datosParaExportarBoletin());
     }
     if(!_registroActivo || !_detallesActivos)throw Error('Abre un registro para guardar su PDF.');
-    const criterios=window.ceaCriterios?.print(_registroActivo,_detallesActivos);
-    return {html:criterios || generarHTMLImpresion(_registroActivo,_detallesActivos),horizontal:!!criterios,nombre:'Registro_'+_registroActivo.carrera+'_'+_registroActivo.nivel+'_'+_registroActivo.modulo+'_'+_registroActivo.gestion+'_Paralelo_'+_registroActivo.paralelo};
+    const detalles = detallesParaExportarRegistro();
+    const criterios=window.ceaCriterios?.print(_registroActivo,detalles);
+    return {tipo:'registro',html:criterios || generarHTMLImpresion(_registroActivo,detalles),horizontal:!!criterios,nombre:'Registro_'+_registroActivo.carrera+'_'+_registroActivo.nivel+'_'+_registroActivo.modulo+'_'+_registroActivo.gestion+'_Paralelo_'+_registroActivo.paralelo};
   };
   window.contextoModulosNotas=function(numero,registrosOficiales){
     if(!_registroActivo)throw Error('Abre primero un registro de evaluación.');
@@ -9570,10 +10133,37 @@ ${firmasRegistro(registro)}
     return {registro:base,origen,numeroOrigen:Number(numero)||numeroActivo,modulos,esModuloActivo,niveles:humanistica?NIVELES_HUMANISTICA_OFICIALES.map(n=>n.nivel):NIVELES_TECNICOS_OFICIALES,pendiente:hayNotasPendientes(_registroActivo)||Boolean(window.ceaCriterios?.pending())};
   };
   window.catalogoDestinoNotas=function(nivel){const base=_registroActivo,area=base.areaKey||base.carreraAreaKey;return {modulos:base.tipo==='humanistica'?obtenerMallaOficialHumanistica(area,nivel,base.gestion,base.semestre):obtenerMallaOficialTecnica(area,nivel),paralelos:getParalelosDisponibles(area,nivel,base.gestion)};};
+  window.catalogoCopiarCriterios=function(registro){
+    if(!registro)return null;
+    const area=registro.areaKey||registro.carreraAreaKey;
+    const hum=registro.tipo==='humanistica';
+    const regs=typeof getRegistros==='function'?getRegistros():[];
+    const gestSet=new Set([String(registro.gestion||''),'2026','2025'].filter(Boolean));
+    regs.forEach(r=>{if(r?.gestion)gestSet.add(String(r.gestion));});
+    const gestiones=[...gestSet].sort((a,b)=>b.localeCompare(a,'es',{numeric:true}));
+    const niveles=hum?NIVELES_HUMANISTICA_OFICIALES.map(n=>n.nivel):[...NIVELES_TECNICOS_OFICIALES];
+    const paralelosDe=(nivel,gestion)=>{
+      const base=getParalelosDisponibles(area,nivel,gestion,registro.semestre)||['A'];
+      const extra=regs.filter(r=>String(r.areaKey||r.carreraAreaKey)===String(area)&&normalizarNivelCanonica(r.nivel)===normalizarNivelCanonica(nivel)&&(!gestion||String(r.gestion||'')===String(gestion))).map(r=>String(r.paralelo||'A').trim().toUpperCase());
+      return [...new Set([...base,...extra])].sort();
+    };
+    const modulosDe=(nivel,gestion)=>hum?obtenerMallaOficialHumanistica(area,nivel,gestion||registro.gestion,registro.semestre):obtenerMallaOficialTecnica(area,nivel);
+    const registroDe=(gestion,nivel,paralelo,modCod,modNom)=>{
+      const par=String(paralelo||'A').trim().toUpperCase();
+      return regs.find(r=>
+        String(r.areaKey||r.carreraAreaKey)===String(area) &&
+        normalizarNivelCanonica(r.nivel)===normalizarNivelCanonica(nivel) &&
+        (!gestion||String(r.gestion||'')===String(gestion)) &&
+        String(r.paralelo||'A').trim().toUpperCase()===par &&
+        (String(r.moduloCodigo||'')===String(modCod||'')||normalizarCadena(r.moduloNombre||r.modulo)===normalizarCadena(modNom))
+      )||null;
+    };
+    return {gestiones,niveles,paralelosDe,modulosDe,registroDe};
+  };
   window.documentosTodosModulosCalif = async function(modoImpresion='automatico'){
     if(!_registroActivo)throw Error('Abre un registro de evaluación.');
     await window.ceaCriterios?.awaitReady(_registroActivo.id);
-    const base=structuredClone(_registroActivo),estudiantes=structuredClone(_detallesActivos),token=getSessionSegura().token;
+    const base=structuredClone(_registroActivo),estudiantes=structuredClone(detallesParaExportarRegistro()),token=getSessionSegura().token;
     const area=base.areaKey||base.carreraAreaKey,tecnica=base.tipo==='tecnica';
     const modulos=tecnica?obtenerMallaOficialTecnica(area,base.nivel):obtenerMallaOficialHumanistica(area,base.nivel,base.gestion,base.semestre);
     const registros=getRegistros(),guardadas=getDetalles(),documentos=[];
@@ -9590,14 +10180,43 @@ ${firmasRegistro(registro)}
     }
     return {tipo:'registro',todosModulos:true,horizontal:documentos.some(d=>d.includes('data-horizontal="true"')),html:'<div class="calif-print-lote-modulos">'+documentos.join('')+'</div>',nombre:'Todos_los_modulos_'+base.carrera+'_'+base.nivel+'_'+base.gestion+'_Paralelo_'+base.paralelo,cantidad:modulos.length};
   };
-  window.imprimirOpcionesRegistro=function(){
-    const dialog=document.createElement('dialog');dialog.className='criterios-dialog';
-    dialog.innerHTML='<h3>Opciones de impresión</h3><p>Elige si deseas imprimir solo este módulo o todos los módulos del nivel.</p><div><button type="button" data-este>Imprimir este registro</button><button type="button" data-modo="automatico" data-todos>Todos los módulos (automático)</button><button type="button" data-modo="con">Todos los módulos con criterios</button><button type="button" data-modo="sin">Todos los módulos sin criterios</button><button type="button" data-cancelar>Cancelar</button></div>';
-    dialog.onclose=()=>dialog.remove();dialog.querySelector('[data-cancelar]').onclick=()=>dialog.close();dialog.querySelector('[data-este]').onclick=()=>{dialog.close();imprimirRegistroOficial();};dialog.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{const modo=b.dataset.modo;dialog.close();imprimirRegistroOficial(false,false,true,modo);});document.body.append(dialog);window.mostrarDialogoAcademico(dialog);
-  };
+  function mostrarOpcionesDocumentoNotas(tipo, pdf, botones) {
+    const filtroRaw = filtrosNominaCalif[tipo].valor || '';
+    const filtro = filtroRaw || 'todos';
+    const filtrado = filtro !== 'todos';
+    const etiqueta = indicadoresNominaCalif.find(([valor]) => valor === filtro)?.[1];
+    const titulo = (pdf ? 'Descargar PDF' : 'Imprimir') + (tipo === 'registro' ? ' · Llenar notas' : ' · Boletín centralizador');
+    const dialog = document.createElement('dialog');
+    dialog.className = 'criterios-dialog modal-pdf-opciones calif-dialogo-exportar';
+    dialog.setAttribute('aria-label', titulo);
+    dialog.innerHTML = `<header><h3>${titulo}</h3><button type="button" data-cancelar aria-label="Cerrar">×</button></header>
+      <p>${filtrado ? 'Filtro activo · ' + etiqueta : 'Elige qué documento quieres generar.'}</p>
+      <div class="calif-exportar-opciones">${(filtrado ? botones.slice(0, 1) : botones).map(([texto], i) =>
+        `<button type="button" data-opcion="${i}" ${i === 1 ? 'data-cea-lote' : ''}><span>${texto}</span></button>`).join('')}</div>`;
+    dialog.onclose = () => dialog.remove();
+    dialog.querySelector('[data-cancelar]').onclick = () => dialog.close();
+    dialog.querySelectorAll('[data-opcion]').forEach(boton => boton.onclick = () => {
+      dialog.close();
+      botones[Number(boton.dataset.opcion)][2]();
+    });
+    document.body.append(dialog);
+    window.mostrarDialogoAcademico(dialog);
+  }
+
+  window.imprimirOpcionesRegistro = () => mostrarOpcionesDocumentoNotas('registro', false, [
+    ['Imprimir este módulo', 'Planilla del módulo que tienes abierto.', imprimirRegistroOficial],
+    ['Imprimir todos los módulos', 'Planillas del curso y paralelo actuales.', () => imprimirRegistroOficial(false,false,true)]
+  ]);
+  window.abrirOpcionesPDFRegistro = () => mostrarOpcionesDocumentoNotas('registro', true, [
+    ['PDF de este módulo', 'Planilla del módulo que tienes abierto.', () => window.guardarDocumentoNotasPDF ? window.guardarDocumentoNotasPDF() : imprimirRegistroOficial()],
+    ['PDF de todos los módulos', 'Planillas del curso y paralelo actuales.', () => window.guardarDocumentoNotasPDF ? window.guardarDocumentoNotasPDF({todosModulos:true}) : imprimirRegistroOficial(false,false,true)]
+  ]);
 
   window.limpiarEdicionBoletin = function() {
     window.ceaCriterios?.clear();
+    filtrosNominaCalif.registro.observadorAncho?.disconnect();
+    filtrosNominaCalif.registro = {};
+    filtrosNominaCalif.boletin = {};
     generacionSesionBoletin++;
     notasBoletinPendientes.clear();
     originalBoletinCalif = null;
@@ -9614,7 +10233,7 @@ ${firmasRegistro(registro)}
       const modo = button.dataset.guardarBoletin;
       const habilitado = modo === 'revision'
         ? window._revisarNotasModoEdicion || notasBoletinPendientes.size > 0
-        : modo === 'direccion' || window._docenteCentralizadorModoEdicion;
+        : modo === 'direccion' || window._docenteCentralizadorModoEdicion || notasBoletinPendientes.size > 0 || Boolean(document.querySelector('.boletin-promedios-editables'));
       button.disabled = guardandoNotasBoletin || !habilitado;
       button.textContent = guardandoNotasBoletin ? 'Guardando…' : 'Guardar';
     });
@@ -9709,7 +10328,7 @@ ${firmasRegistro(registro)}
   function interceptarSalidaEdicionCalif(event) {
     if (retomandoNavegacionCalif || !getSessionSegura().token || !hayEdicionSinGuardarCalif()) return;
     const control = event.target.closest('button, a, select, [onclick]');
-    if (!control || control.closest('#calif-salir-sin-guardar')) return;
+    if (!control || control.matches('a[download], a[data-archivo-listo]') || control.closest('#calif-salir-sin-guardar')) return;
     const accion = control.dataset.sourceAction || control.getAttribute(event.type === 'change' ? 'onchange' : 'onclick') || '';
     const navega = /(?:navegar|abrirCarrera|abrirModulo|abrirRegistro|abrirPlanilla|seleccionarCurso|seleccionarNivel|revisarNotasDirector|cambiarSubtab|cambiarModulo|cambiarCurso|cambiarNivel|cambiarParalelo|cambiarEspecialidad|cambiarGestion|cambiarSemestre|conmutarVista|conmutarArea|conmutarEdicion|switchAdminSubTab|cerrarVisor|volver|adminLogout|mostrarVisor|renderVistaRevisarNotas)/i.test(accion) ||
       (control.tagName === 'A' && Boolean(control.getAttribute('href')));
@@ -9743,6 +10362,9 @@ ${firmasRegistro(registro)}
   }
 
   async function enviarPlanillasBoletin(planillas, pendientesPorRegistro, sesionVigente) {
+    for (const planilla of planillas.values()) {
+      planilla.detalles = _reconciliarDetallesConMatriculasActivas(planilla.registro, planilla.detalles);
+    }
     const docente = getSessionSegura().role === 'docente';
     if (!docente || !guardarBoletinDocentePorModulo) {
       try { return await sincronizarCalifGoogleSheet('guardar-boletin', {planillas: [...planillas.values()]}); }
@@ -9768,6 +10390,9 @@ ${firmasRegistro(registro)}
 
   window.guardarNotasBoletin = async function() {
     if (guardandoNotasBoletin) return false;
+    document.querySelectorAll('.boletin-promedios-editables [data-promedio-boletin]').forEach(inp => {
+      aplicarPromedioBoletin(inp);
+    });
     if (!notasBoletinPendientes.size) {
       mostrarProgresoGuardadoCalif(null, 'confirmado', 100, 'No hay cambios pendientes.');
       return true;
@@ -10569,12 +11194,25 @@ function renderVistaListaRegistrosDirector(container, tipo = 'tecnica') {
                 ${paralelosDisponibles.map(par => `<option value="${par}" ${par === p ? 'selected' : ''}>Paralelo "${par}"</option>`).join('')}
               </select>
             ` : ''}
+            ${esDocente ? `
+              ${window._docenteCentralizadorModoEdicion ? `
+                <button type="button" class="btn-calif btn-calif-publish btn-cen-finish-edit btn-topbar-select" onclick="window.conmutarEdicionCentralizadorDocente(false)" title="Finalizar edición" style="min-height:38px;height:38px;padding:6px 16px;font-size:0.80rem;border-radius:9999px">
+                  <span>Finalizar</span>
+                </button>
+              ` : `
+                <button type="button" class="btn-calif btn-calif-publish btn-cen-edit btn-topbar-select" onclick="window.conmutarEdicionCentralizadorDocente(true)" title="Editar" style="min-height:38px;height:38px;padding:6px 16px;font-size:0.80rem;border-radius:9999px">
+                  <span>Editar</span>
+                </button>
+              `}
+            ` : ''}
+            <div data-origen-barra-notas>${controlesPublicacionBoletin(datos)}</div>
+            ${!esDocente ? `
             <select class="calif-filter-select calif-topbar-select" aria-label="Gestión" onchange="window.mostrarVisorDigitalCentralizador('${escapeHTML(cKey)}', '${escapeHTML(nNom)}', this.value, '${escapeHTML(s)}', '${escapeHTML(p)}', '${targetEl.id}')">
               ${gestiones.map(ges => `<option value="${ges}" ${ges === g ? 'selected' : ''}>Gestión ${ges}</option>`).join('')}
             </select>
             <select class="calif-filter-select calif-topbar-select" aria-label="Semestre" onchange="window.mostrarVisorDigitalCentralizador('${escapeHTML(cKey)}', '${escapeHTML(nNom)}', '${escapeHTML(g)}', this.value, '${escapeHTML(p)}', '${targetEl.id}')">
               ${semestres.map(sem => `<option value="${sem}" ${sem === s ? 'selected' : ''}>${sem}</option>`).join('')}
-            </select>
+            </select>` : ''}
           </div>
           <div class="calif-estado-planilla"></div>
           <button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" data-guardar-boletin onclick="window.guardarNotasBoletin()" ${(esDirector || window._docenteCentralizadorModoEdicion) ? '' : 'disabled'}>Guardar</button>
@@ -10593,24 +11231,7 @@ function renderVistaListaRegistrosDirector(container, tipo = 'tecnica') {
           </div>
         ` : ''}
 
-        <!-- CONTROL GLOBAL DE SUBIDA + EDITAR A LA IZQUIERDA DE PUBLICAR NOTAS -->
-          ${controlSubidaHTML}
-          <div data-origen-barra-notas><div class="cen-pub-edit-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            ${esDocente ? `
-              ${window._docenteCentralizadorModoEdicion ? `
-                <button type="button" class="btn-calif btn-calif-publish btn-cen-finish-edit" onclick="window.conmutarEdicionCentralizadorDocente(false)" title="Bloquear edición para proteger calificaciones">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Finalizar Edición</span>
-                </button>
-              ` : `
-                <button type="button" class="btn-calif btn-calif-publish btn-cen-edit" onclick="window.conmutarEdicionCentralizadorDocente(true)" title="Habilitar edición de calificaciones en el boletín">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  <span>Editar</span>
-                </button>
-              `}
-            ` : ''}
-            ${controlesPublicacionBoletin(datos)}
-          </div></div>
+        ${controlSubidaHTML}
 
         <!-- MATRIZ DIGITAL INTERACTIVA CON EDICIÓN DIRECTA DE NOTAS Y CHECK POR ESTUDIANTE -->
         <div class="cen-matrix-card">
@@ -10623,23 +11244,17 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
               </button>
             </div>` : ''}
 
-          <div class="cen-digital-table-wrap cen-centralizador-table-wrap">
-          <table class="cen-digital-table calif-eval-table cen-centralizador-table" style="width:100%;font-size:0.85rem">
+        ${resumenNominaCalif('boletin', estadisticasNomina(datos.estudiantes, estadoFiltroBoletin, e => e.promedio))}
+        <div class="cen-digital-table-wrap cen-centralizador-table-wrap">
+          <table class="cen-digital-table calif-eval-table cen-centralizador-table" style="width:auto;font-size:0.85rem;margin:0 auto">
             <thead>
               <tr>
                 <th style="padding:6px 6px;text-align:center;width:40px;vertical-align:middle" class="col-sticky-num th-main-cat">N°</th>
                 <th style="padding:6px 10px;text-align:left;min-width:180px;vertical-align:middle" class="col-sticky-name th-main-cat">APELLIDOS Y NOMBRES</th>
                 ${datos.modulos.map((m, idx) => `
                   <th class="th-dimension" style="padding:6px 8px;text-align:center;min-width:120px;max-width:180px;vertical-align:middle" title="${escapeHTML(m.nombre)}">
-                    ${m.numero ? `
-                      <span style="display:inline-flex;align-items:baseline;justify-content:center;gap:5px;font-size:0.76rem;line-height:1.2">
-                        <strong style="white-space:nowrap;color:#bfdbfe">Módulo ${m.numero}</strong>
-                        ${normalizarCadena(m.nombre) === 'modulo ' + m.numero ? '' : `<span style="text-align:left;overflow-wrap:anywhere;color:#ffffff">${escapeHTML(m.nombre)}</span>`}
-                      </span>
-                    ` : `
-                    <span style="display:block;font-size:0.68rem;font-weight:800;letter-spacing:0.5px;color:#bfdbfe;text-transform:uppercase;margin-bottom:2px">MÓDULO ${idx + 1}</span>
-                    <span style="display:block;font-size:0.76rem;font-weight:700;line-height:1.2;word-break:break-word;white-space:normal;color:#ffffff">${escapeHTML(m.nombre)}</span>
-                    `}
+                    <span style="display:block;font-size:0.70rem;font-weight:800;letter-spacing:0.4px;color:#bfdbfe;text-transform:uppercase;margin-bottom:2px;text-align:center">Módulo ${m.numero || (idx + 1)}</span>
+                    ${(m.numero && normalizarCadena(m.nombre) === 'modulo ' + m.numero) ? '' : `<span style="display:block;font-size:0.76rem;font-weight:700;line-height:1.25;word-break:break-word;white-space:normal;color:#ffffff;text-align:center">${escapeHTML(m.nombre)}</span>`}
                   </th>
                 `).join('')}
                 <th style="padding:6px 6px;text-align:center;width:90px;vertical-align:middle" class="th-sub-cat">
@@ -10660,7 +11275,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
                   ? obtenerEstadoSubidaEstudiante(cKey, nNom, g, s, p, estKey)
                   : false;
                 return `
-                  <tr id="cen-row-${i}" style="border-bottom:1px solid #1f3668;background:${i % 2 === 1 ? '#15285a' : '#0f1d3d'}">
+                  <tr id="cen-row-${i}" data-fila-centralizador="${i}" style="border-bottom:1px solid #1f3668;background:${i % 2 === 1 ? '#15285a' : '#0f1d3d'}">
                     <td style="padding:6px;text-align:center;font-weight:700;color:#93c5fd" class="col-sticky-num">${i + 1}</td>
                     <td style="padding:6px 10px;font-weight:700;color:#f1f5f9" class="col-sticky-name">${escapeHTML(est.nombreCompleto)}</td>
                     ${datos.modulos.map((m, mIdx) => {
@@ -10711,7 +11326,22 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       </div>
     `;
 
+    vincularFiltroNomina('boletin', targetEl.querySelector('.cen-digital-viewer'), JSON.stringify([cKey, nNom, g, s, p]));
     habilitarNavegacionBoletin(targetEl.querySelector('.cen-digital-table'));
+    if (!targetEl._fichaBolListener) {
+      targetEl._fichaBolListener = true;
+      targetEl.addEventListener('click', e => {
+        const celdaNum = e.target.closest?.('td.col-sticky-num, .boletin-tabla-movil td.movil-numero');
+        if (!celdaNum) return;
+        const tr = celdaNum.closest('tr');
+        if (!tr) return;
+        let idx = -1;
+        if (tr.dataset.filaCentralizador != null) idx = Number(tr.dataset.filaCentralizador);
+        else if (tr.dataset.filaBoletinMovil != null) idx = Number(tr.dataset.filaBoletinMovil);
+        else idx = [...tr.parentElement.children].indexOf(tr);
+        if (idx >= 0) window.abrirFichaEstudianteBoletin?.(idx);
+      });
+    }
 
     const dMainStage = document.getElementById('docente-main-stage');
     if (dMainStage) dMainStage.scrollTop = 0;
@@ -10856,6 +11486,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       vista?.classList.toggle('boletin-promedios-editables', habilitar);
       vista?.querySelector('[data-activar-promedios]')?.setAttribute('aria-pressed', String(habilitar));
     }
+    estadoBotonesGuardarBoletin();
   });
 
   document.addEventListener('change', evento => {
@@ -10935,6 +11566,20 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       detalle.observacion = resultadoModuloCalif({...detalle, notaFinal}, esTecnica);
     }
     detalle.notaFinal = notaFinal;
+    if (notaFinal != null) {
+      const allSync = (typeof lsGet === 'function' ? lsGet('cea_asistencia_criterio_sync', {}) : null) || {};
+      const claveSync = [registro.areaKey, registro.nivel, registro.moduloCodigo, registro.gestion, registro.semestre, registro.paralelo || 'A'].join('|');
+      const sync = allSync[claveSync];
+      if (sync && sync.dimension && detalle[sync.dimension] !== '' && detalle[sync.dimension] != null) {
+        const maxDim = sync.dimension === 'saber' ? 30 : (sync.dimension === 'hacer' ? 40 : (sync.dimension === 'proceso' || sync.dimension === 'producto' ? 20 : 10));
+        const pct = Math.min(100, Math.max(0, Math.round((Number(detalle[sync.dimension]) / maxDim) * 100)));
+        const pend = (typeof lsGet === 'function' ? lsGet('cea_asistencia_desde_notas', {}) : null) || {};
+        pend[claveSync] = pend[claveSync] || {};
+        pend[claveSync][estudiante.matriculaId || estudiante.id || detalle.id] = pct;
+        if (typeof lsSet === 'function') lsSet('cea_asistencia_desde_notas', pend);
+        else localStorage.setItem('cea_asistencia_desde_notas', JSON.stringify(pend));
+      }
+    }
     const campos = registro.tipo === 'tecnica'
       ? ['ser', 'saber', 'decidir', 'proceso', 'producto', 'autoevaluacion']
       : ['ser', 'saber', 'decidir', 'hacer', 'autoevaluacion'];
@@ -11495,59 +12140,8 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       return;
     }
 
-    let printArea = document.getElementById('centralizador-print-area');
-    if (!printArea) {
-      printArea = document.createElement('div');
-      printArea.id = 'centralizador-print-area';
-      document.body.appendChild(printArea);
-    }
-
-    const paginasHTML = items.map((it, idx) => {
-      const datos = obtenerDatosCentralizadorNivel(it.carreraKey, it.nivelNombre, it.gestion, it.semestre, it.paralelo);
-      const htmlDoc = generarHTMLCentralizador(datos);
-      const esUltimo = idx === items.length - 1;
-      return `
-        <div class="cen-doc-page" style="${esUltimo ? '' : 'page-break-after:always;break-after:page;'}page-break-inside:avoid;break-inside:avoid;padding:0;margin:0 auto;max-width:200mm">
-          ${htmlDoc}
-        </div>
-      `;
-    }).join('');
-
-    if (matchMedia('(max-width:900px)').matches && window.guardarDocumentoNotasPDF) {
-      void window.guardarDocumentoNotasPDF({html:paginasHTML,horizontal:false,lote:true,nombre:'Boletines_centralizadores'});
-      return;
-    }
-    printArea.innerHTML = paginasHTML;
-
-    let styleTag = document.getElementById('centralizador-print-page-style');
-    if (!styleTag) {
-      styleTag = document.createElement('style');
-      styleTag.id = 'centralizador-print-page-style';
-      if (document.head) document.head.appendChild(styleTag);
-      else if (document.body) document.body.appendChild(styleTag);
-    }
-    styleTag.textContent = '@page { size: letter portrait !important; margin: 6mm !important; }';
-
-    document.body.classList.remove('print-calificaciones-mode');
-    document.body.classList.add('print-centralizador-mode');
-
-    await window.ceaFirmaDocente?.esperarImagenes(printArea);
-    window.print();
-
-    let cleaned = false;
-    const limpiar = () => {
-      if (cleaned) return;
-      cleaned = true;
-      document.body.classList.remove('print-centralizador-mode', 'print-calificaciones-mode', 'print-afiliacion-reporte-mode');
-      if (styleTag && styleTag.parentNode) styleTag.parentNode.removeChild(styleTag);
-      if (printArea) {
-        printArea.style.display = 'none';
-        printArea.innerHTML = '';
-      }
-    };
-
-    if (typeof window.addEventListener === 'function') window.addEventListener('afterprint', limpiar, { once: true });
-    setTimeout(limpiar, 2000);
+    const doc = documentoLoteBoletines(items);
+    return window.imprimirDocumentoCalif(doc.html, false, true);
   }
 
   function cerrarModalImpresionMasiva() {
@@ -11713,7 +12307,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
               Cancelar
             </button>
             <button type="button" class="btn-calif btn-calif-publish" onclick="window.ejecutarImpresionMasivaDesdeModal()" style="font-weight:800;padding:8px 18px">
-              ${SVG_ICONS.PRINT} Imprimir Todos los Boletines (Carta Vertical)
+              ${SVG_ICONS.PRINT} Imprimir
             </button>
           </div>
         </div>
@@ -11813,59 +12407,8 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     const modal = document.getElementById('modal-impresion-masiva');
     if (modal) modal.style.display = 'none';
 
-    let printArea = document.getElementById('centralizador-print-area');
-    if (!printArea) {
-      printArea = document.createElement('div');
-      printArea.id = 'centralizador-print-area';
-      document.body.appendChild(printArea);
-    }
-
-    const paginasHTML = items.map((it, idx) => {
-      const datos = obtenerDatosCentralizadorNivel(it.carreraKey, it.nivelNombre, it.gestion, it.semestre, it.paralelo);
-      const htmlDoc = generarHTMLCentralizador(datos);
-      const esUltimo = idx === items.length - 1;
-      return `
-        <div class="cen-doc-page" style="${esUltimo ? '' : 'page-break-after:always;break-after:page;'}page-break-inside:avoid;break-inside:avoid;padding:0;margin:0 auto;max-width:200mm">
-          ${htmlDoc}
-        </div>
-      `;
-    }).join('');
-
-    if (matchMedia('(max-width:900px)').matches && window.guardarDocumentoNotasPDF) {
-      void window.guardarDocumentoNotasPDF({html:paginasHTML,horizontal:false,lote:true,nombre:'Boletines_centralizadores'});
-      return;
-    }
-    printArea.innerHTML = paginasHTML;
-
-    let styleTag = document.getElementById('centralizador-print-page-style');
-    if (!styleTag) {
-      styleTag = document.createElement('style');
-      styleTag.id = 'centralizador-print-page-style';
-      if (document.head) document.head.appendChild(styleTag);
-      else if (document.body) document.body.appendChild(styleTag);
-    }
-    styleTag.textContent = '@page { size: letter portrait !important; margin: 6mm !important; }';
-
-    document.body.classList.remove('print-calificaciones-mode');
-    document.body.classList.add('print-centralizador-mode');
-
-    await window.ceaFirmaDocente?.esperarImagenes(printArea);
-    window.print();
-
-    let cleaned = false;
-    const limpiar = () => {
-      if (cleaned) return;
-      cleaned = true;
-      document.body.classList.remove('print-centralizador-mode', 'print-calificaciones-mode', 'print-afiliacion-reporte-mode');
-      if (styleTag && styleTag.parentNode) styleTag.parentNode.removeChild(styleTag);
-      if (printArea) {
-        printArea.style.display = 'none';
-        printArea.innerHTML = '';
-      }
-    };
-
-    if (typeof window.addEventListener === 'function') window.addEventListener('afterprint', limpiar, { once: true });
-    setTimeout(limpiar, 2000);
+    const doc = documentoLoteBoletines(items);
+    return window.imprimirDocumentoCalif(doc.html, false, true);
   }
 
   // ─── 16. SINCRONIZACIÓN ASÍNCRONA CON GOOGLE APPS SCRIPT ───
@@ -11928,46 +12471,26 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       window.cambiarModuloPlanilla(areaKey, nivel, cod, nom, paralelo, modo);
     }
   };
-  window.abrirOpcionesImprimirBoletin = function(ambito, cKey, g, s, p) {
-    const dlg = document.createElement('dialog');
-    dlg.className = 'criterios-dialog';
-    dlg.innerHTML = `<h3>Imprimir Boletín Centralizador</h3>
-      <p>Elige si deseas imprimir el nivel actual o todos los boletines de todos los niveles.</p>
-      <div>
-        <button type="button" data-op="actual">Imprimir hoja / nivel actual</button>
-        <button type="button" data-op="todos">Imprimir todos los boletines (todos los niveles)</button>
-        <button type="button" data-op="config">Configurar niveles a imprimir</button>
-        <button type="button" data-op="cancelar">Cancelar</button>
-      </div>`;
-    dlg.onclose = () => dlg.remove();
-    dlg.querySelector('[data-op="cancelar"]').onclick = () => dlg.close();
-    dlg.querySelector('[data-op="actual"]').onclick = () => { dlg.close(); window.imprimirCentralizadorOficial?.(); };
-    dlg.querySelector('[data-op="todos"]').onclick = () => { dlg.close(); window.ejecutarImpresionMasiva?.(ambito, cKey); };
-    dlg.querySelector('[data-op="config"]').onclick = () => { dlg.close(); window.irAImprimirTodosBoletines?.(ambito, cKey, g, s, p); };
-    document.body.append(dlg);
-    window.mostrarDialogoAcademico ? window.mostrarDialogoAcademico(dlg) : dlg.showModal();
-  };
-  window.abrirOpcionesPDFBoletin = function(ambito, cKey, g, s, p) {
-    const dlg = document.createElement('dialog');
-    dlg.className = 'criterios-dialog';
-    dlg.innerHTML = `<h3>Guardar Boletín en PDF</h3>
-      <p>Elige si deseas descargar el PDF del nivel actual o pasar a la descarga de todos los niveles.</p>
-      <div>
-        <button type="button" data-op="actual">PDF del nivel actual</button>
-        <button type="button" data-op="todos">PDF de todos los niveles</button>
-        <button type="button" data-op="cancelar">Cancelar</button>
-      </div>`;
-    dlg.onclose = () => dlg.remove();
-    dlg.querySelector('[data-op="cancelar"]').onclick = () => dlg.close();
-    dlg.querySelector('[data-op="actual"]').onclick = () => {
-      dlg.close();
-      if (typeof window.guardarDocumentoNotasPDF === 'function') window.guardarDocumentoNotasPDF();
-      else window.imprimirCentralizadorOficial?.();
+  function opcionesExportarBoletin(pdf, ambito, cKey, g, s, p) {
+    const exportarTodos = () => {
+      const items = obtenerColeccionBoletinesMasivos(ambito, cKey, g, s).map(it => {
+        const carreraKey = ambito === 'area_humanistica' && cKey ? cKey : it.carreraKey;
+        const paralelos = getParalelosHabilitadosCurso(carreraKey, it.nivelNombre, g, s);
+        return {...it, carreraKey, paralelo: paralelos.includes(p) ? p : (paralelos[0] || 'A')};
+      });
+      if (!items.length) return alert('No se encontraron niveles para generar boletines.');
+      const doc = documentoLoteBoletines(items);
+      return pdf && window.guardarDocumentoNotasPDF ? window.guardarDocumentoNotasPDF(doc) : window.imprimirDocumentoCalif(doc.html, false, true);
     };
-    dlg.querySelector('[data-op="todos"]').onclick = () => { dlg.close(); window.irAImprimirTodosBoletines?.(ambito, cKey, g, s, p); };
-    document.body.append(dlg);
-    window.mostrarDialogoAcademico ? window.mostrarDialogoAcademico(dlg) : dlg.showModal();
-  };
+    const botones = [
+      [pdf ? 'PDF de este nivel' : 'Imprimir este nivel', 'Boletín del nivel y paralelo que tienes abiertos.', pdf ? descargarPDFCentralizadorOficial : imprimirCentralizadorOficial],
+      [pdf ? 'PDF de todos los niveles' : 'Imprimir todos los niveles', 'Un boletín por nivel de la especialidad.', exportarTodos]
+    ];
+    if (!pdf) botones.push(['Elegir niveles', 'Configura el alcance antes de imprimir.', () => irAImprimirTodosBoletines(ambito, cKey, g, s, p)]);
+    mostrarOpcionesDocumentoNotas('boletin', pdf, botones);
+  }
+  window.abrirOpcionesImprimirBoletin = (...args) => opcionesExportarBoletin(false, ...args);
+  window.abrirOpcionesPDFBoletin = (...args) => opcionesExportarBoletin(true, ...args);
   window.recalcularConteoMasivo = recalcularConteoMasivo;
   window.ejecutarImpresionMasiva = ejecutarImpresionMasiva;
   window.alAlternarSubidaNotas = async function(chk, key, cKey, niv, gest, sem, par) {
@@ -13243,7 +13766,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   window.calcularDiasRestantesPapelera = calcularDiasRestantesPapelera;
 
   function actualizarBadgesPapeleraUI() {
-    const papelera = (typeof obtenerPapeleraEstudiantes === 'function') ? obtenerPapeleraEstudiantes() : [];
+    const raw = (typeof obtenerPapeleraEstudiantes === 'function') ? obtenerPapeleraEstudiantes() : [];
+    const papelera = (typeof coincidePeriodoMatricula === 'function')
+      ? raw.filter(est => coincidePeriodoMatricula(est))
+      : raw;
     const count = papelera.length;
     ['badge-count-papelera-btn', 'badge-count-papelera-sidebar', 'badge-count-papelera-sidebar-doc', 'badge-count-papelera-mobile', 'badge-count-papelera-mobile-doc'].forEach(id => {
       const el = document.getElementById(id);
@@ -13282,8 +13808,115 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
   window.guardarEstudiantesAfiliacion = guardarEstudiantesAfiliacion;
 
+  const CEA_PAPELERA_NOTAS_KEY = 'cea_papelera_notas_respaldo';
+
+  function _docIdentidadValidoCalif(v) {
+    const s = String(v || '').trim().toUpperCase();
+    return (s && s !== '0' && s !== '-' && s !== 'N/A' && s !== 'S/N') ? s : '';
+  }
+
+  function _coincideEstudianteDetalleCalif(det, est) {
+    if (!det || !est) return false;
+    const dCi = _docIdentidadValidoCalif(det.ci);
+    const eCi = _docIdentidadValidoCalif(est.ci);
+    if (dCi && eCi) return dCi === eCi;
+    const dRude = _docIdentidadValidoCalif(det.rude);
+    const eRude = _docIdentidadValidoCalif(est.rude || est.codigoRude);
+    if (dRude && eRude) return dRude === eRude;
+    const dNom = normalizarCadena([det.paterno, det.materno, det.nombres].filter(Boolean).join(' '));
+    const eNom = normalizarCadena(est.nombreCompleto || [est.paterno, est.materno, est.nombres].filter(Boolean).join(' '));
+    return Boolean(dNom && eNom && dNom === eNom);
+  }
+
+  function _respaldarNotasParaPapelera(estudiantes) {
+    if (!Array.isArray(estudiantes) || !estudiantes.length) return;
+    try {
+      const detsAll = (typeof getDetalles === 'function') ? getDetalles() : [];
+      const regsAll = (typeof getRegistros === 'function') ? getRegistros() : [];
+      const regsMap = new Map(regsAll.map(r => [String(r.id), r]));
+      const detsCap = detsAll.filter(d => {
+        if (!estudiantes.some(est => _coincideEstudianteDetalleCalif(d, est))) return false;
+        const r = regsMap.get(String(d.idRegistro));
+        if (!r) return true;
+        return estudiantes.some(est =>
+          normalizarCadena(est.areaKey || '') === normalizarCadena(r.areaKey || '') &&
+          normalizarNivelCanonica(est.nivel || '') === normalizarNivelCanonica(r.nivel || '') &&
+          String(est.paralelo || 'A').toUpperCase() === String(r.paralelo || 'A').toUpperCase() &&
+          String(est.gestion || '') === String(r.gestion || '')
+        );
+      });
+      if (!detsCap.length) return;
+      const regIds = new Set(detsCap.map(d => String(d.idRegistro)));
+      const regsCap = regsAll.filter(r => regIds.has(String(r.id)));
+      const prev = (typeof lsGet === 'function') ? lsGet(CEA_PAPELERA_NOTAS_KEY, { registros: [], detalles: [] }) : { registros: [], detalles: [] };
+      const regsMapOut = new Map((prev.registros || []).map(r => [String(r.id), r]));
+      regsCap.forEach(r => regsMapOut.set(String(r.id), r));
+      const detsMapOut = new Map((prev.detalles || []).map(d => [String(d.id || (d.idRegistro + '|' + (d.ci || d.paterno + d.nombres))), d]));
+      detsCap.forEach(d => detsMapOut.set(String(d.id || (d.idRegistro + '|' + (d.ci || d.paterno + d.nombres))), d));
+      const payload = { registros: Array.from(regsMapOut.values()), detalles: Array.from(detsMapOut.values()) };
+      if (typeof lsSet === 'function') lsSet(CEA_PAPELERA_NOTAS_KEY, payload);
+      else localStorage.setItem(CEA_PAPELERA_NOTAS_KEY, JSON.stringify(payload));
+    } catch (err) {
+      console.warn('No se pudo respaldar notas antes de mover a papelera:', err);
+    }
+  }
+
+  async function _restaurarNotasDesdePapelera(estudiantes) {
+    if (!Array.isArray(estudiantes) || !estudiantes.length) return;
+    try {
+      const respaldo = (typeof lsGet === 'function') ? lsGet(CEA_PAPELERA_NOTAS_KEY, { registros: [], detalles: [] }) : { registros: [], detalles: [] };
+      const detsResp = Array.isArray(respaldo?.detalles) ? respaldo.detalles : [];
+      const regsResp = Array.isArray(respaldo?.registros) ? respaldo.registros : [];
+      if (!detsResp.length) return;
+
+      const detsRestaurar = detsResp.filter(d => estudiantes.some(est => _coincideEstudianteDetalleCalif(d, est)));
+      if (!detsRestaurar.length) return;
+
+      const regIdsRest = new Set(detsRestaurar.map(d => String(d.idRegistro)));
+      const regsRestaurar = regsResp.filter(r => regIdsRest.has(String(r.id)));
+
+      if (typeof getRegistros === 'function' && typeof setRegistros === 'function' && regsRestaurar.length) {
+        const regsAct = getRegistros();
+        const regsActIds = new Set(regsAct.map(r => String(r.id)));
+        const nuevosRegs = regsAct.slice();
+        regsRestaurar.forEach(r => { if (!regsActIds.has(String(r.id))) nuevosRegs.push(r); });
+        setRegistros(nuevosRegs);
+      }
+
+      if (typeof getDetalles === 'function' && typeof setDetalles === 'function') {
+        const detsAct = getDetalles();
+        const claveD = d => String(d.id || (d.idRegistro + '|' + (d.ci || d.paterno + d.nombres)));
+        const mapAct = new Map(detsAct.map(d => [claveD(d), d]));
+        detsRestaurar.forEach(d => mapAct.set(claveD(d), d));
+        setDetalles(Array.from(mapAct.values()));
+      }
+
+      // Limpiar del respaldo las notas ya restauradas
+      const clavesRest = new Set(detsRestaurar.map(d => String(d.id || (d.idRegistro + '|' + (d.ci || d.paterno + d.nombres)))));
+      const detsPend = detsResp.filter(d => !clavesRest.has(String(d.id || (d.idRegistro + '|' + (d.ci || d.paterno + d.nombres)))));
+      const regIdsPend = new Set(detsPend.map(d => String(d.idRegistro)));
+      const nuevoResp = { registros: regsResp.filter(r => regIdsPend.has(String(r.id))), detalles: detsPend };
+      if (typeof lsSet === 'function') lsSet(CEA_PAPELERA_NOTAS_KEY, nuevoResp);
+      else localStorage.setItem(CEA_PAPELERA_NOTAS_KEY, JSON.stringify(nuevoResp));
+
+      // Resincronizar en segundo plano las planillas restauradas con el servidor
+      if (window.ceaPersistencia?.send && typeof getDetalles === 'function') {
+        const detsFinal = getDetalles();
+        for (const reg of regsRestaurar) {
+          const detsDeReg = detsFinal.filter(d => String(d.idRegistro) === String(reg.id));
+          if (detsDeReg.length) {
+            window.ceaPersistencia.send({ action: 'guardar-calificaciones-registro', registro: reg, detalles: detsDeReg }).catch(() => {});
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Error al restaurar notas desde papelera:', err);
+    }
+  }
+
   async function retirarMatriculasAfiliacion(estudiantes, operacion, motivo) {
     if (!estudiantes.length) return 0;
+    if (operacion === 'baja') _respaldarNotasParaPapelera(estudiantes);
     const cambios = estudiantes.map(est => ({id: est.matriculaId, version: est.version, operacion, motivo}));
     const activos = await ceaPersistencia.changeStudents(cambios);
     const idsActivos = new Set(activos.map(est => est.matriculaId));
@@ -13321,6 +13954,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       estudiante: {...est, estadoMatricula: 'EFECTIVO', fechaEliminacion: '', motivoEliminacion: ''}
     }));
     await ceaPersistencia.changeStudents(cambios);
+    await _restaurarNotasDesdePapelera(estudiantes);
+    const idsRest = new Set(estudiantes.map(est => String(est.matriculaId || est.ci || est.rude || '')));
+    const papActual = obtenerPapeleraEstudiantes().filter(est => !idsRest.has(String(est.matriculaId || est.ci || est.rude || '')));
+    if (typeof lsSet === 'function') lsSet('cea_afiliacion_papelera', papActual);
     actualizarBadgesPapeleraUI();
     return cambios.length;
   }
@@ -13343,7 +13980,14 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
   async function restablecerEstudiantesSeleccionadosDesdePapelera(ids) {
     const seleccion = new Set(ids.map(String));
-    return restablecerMatriculasAfiliacion(obtenerPapeleraEstudiantes().filter(est => seleccion.has(String(est.matriculaId))));
+    return restablecerMatriculasAfiliacion(
+      obtenerPapeleraEstudiantes().filter(est =>
+        seleccion.has(String(est.matriculaId || '')) ||
+        (est.ci && seleccion.has(String(est.ci))) ||
+        (est.rude && seleccion.has(String(est.rude))) ||
+        (est.nombreCompleto && seleccion.has(String(est.nombreCompleto)))
+      )
+    );
   }
   window.restablecerEstudiantesSeleccionadosDesdePapelera = restablecerEstudiantesSeleccionadosDesdePapelera;
 
@@ -13382,8 +14026,15 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   // ─── MODAL OFICIAL: PAPELERA DE RECUPERACIÓN (7 DÍAS) Y RESTABLECIMIENTO INTELIGENTE ───
   let _pestanaModalPapeleraActiva = 'papelera';
 
-  function abrirModalPapeleraRecuperacion(pestanaInicial = 'papelera') {
-    _pestanaModalPapeleraActiva = pestanaInicial;
+  function abrirModalPapeleraRecuperacion(pestanaInicial = 'papelera', areaForzada = null) {
+    _pestanaModalPapeleraActiva = (pestanaInicial === 'restablecer_oficial') ? 'restablecer_oficial' : 'papelera';
+    const session = (typeof lsGet === 'function') ? lsGet('cea_session', {}) : {};
+    const docLog = (typeof obtenerDocenteLogueado === 'function') ? obtenerDocenteLogueado() : null;
+    const esDoc = (window._afiliacionModoActual === 'docente' || session.role === 'docente') && docLog?.areaKey;
+    window._papeleraAreaScope = (areaForzada && areaForzada !== 'todos' && areaForzada !== 'general')
+      ? areaForzada
+      : (esDoc ? docLog.areaKey : (_afiliacionCarreraSeleccionada || _afiliacionMateriaSeleccionada || ''));
+
     let modal = document.getElementById('modal-papelera-recuperacion');
     if (!modal) {
       modal = document.createElement('div');
@@ -13410,14 +14061,26 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   }
   window.conmutarPestanaModalPapelera = conmutarPestanaModalPapelera;
 
-  function renderContenidoModalPapelera(modal) {
-    const papelera = obtenerPapeleraEstudiantes().filter(est => coincidePeriodoMatricula(est));
-    const totalEnPapelera = papelera.length;
+  function formatearFechaPapelera(iso) {
+    if (!iso) return 'Reciente';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    return d.toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
 
-    // Agrupar elementos de la papelera por curso (carrera, nivel, paralelo)
+  function renderContenidoModalPapelera(modal) {
+    const areaScope = window._papeleraAreaScope || '';
+    const papelera = obtenerPapeleraEstudiantes().filter(est => {
+      if (!coincidePeriodoMatricula(est)) return false;
+      if (areaScope && typeof esEstudianteDeArea === 'function') return esEstudianteDeArea(est, areaScope);
+      return true;
+    });
+    const totalEnPapelera = papelera.length;
+    const nombreScope = areaScope ? (buscarCarreraOficial(areaScope)?.nombre || areaScope) : 'General';
+
     const gruposPorCurso = {};
     papelera.forEach(p => {
-      const cNom = p.carreraNombre || p.areaKey || 'Carrera';
+      const cNom = p.carreraNombre || p.areaKey || 'Curso';
       const niv = p.nivel || 'Nivel';
       const par = p.paralelo || 'A';
       const claveCurso = `${cNom}__${niv}__${par}`;
@@ -13427,62 +14090,30 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
           nivel: niv,
           paralelo: par,
           turno: p.turno || 'TARDE',
-          rama: p.rama || '',
+          fechaElim: p.fechaEliminacion || '',
           estudiantes: []
         };
+      }
+      if (p.fechaEliminacion && (!gruposPorCurso[claveCurso].fechaElim || p.fechaEliminacion > gruposPorCurso[claveCurso].fechaElim)) {
+        gruposPorCurso[claveCurso].fechaElim = p.fechaEliminacion;
       }
       gruposPorCurso[claveCurso].estudiantes.push(p);
     });
 
-    const listaCursos = Object.values(gruposPorCurso);
+    const listaCursos = Object.values(gruposPorCurso).sort((a, b) => String(b.fechaElim).localeCompare(String(a.fechaElim)));
 
     modal.innerHTML = `
-      <div style="background:#ffffff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,0.35);width:820px;max-width:94vw;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;animation:fadeInModal 0.25s ease-out">
-        <!-- CABECERA INSTITUCIONAL -->
-        <div style="background:linear-gradient(135deg, #063b17 0%, #0c5825 100%);color:#ffffff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #04240e">
-          <div style="display:flex;align-items:center;gap:12px">
-            <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="2.3"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-            </div>
-            <div>
-              <h3 style="margin:0;font-size:1.15rem;font-weight:900;letter-spacing:-0.2px">Papelera de Recuperación y Restablecimiento</h3>
-              <p style="margin:2px 0 0 0;font-size:0.78rem;color:#86efac;font-weight:600">Período de gracia: 7 días antes de la eliminación definitiva</p>
-            </div>
+      <div class="modal-crear-paralelo-card" style="background:#0f172a;color:#f8fafc;border-radius:20px;border:1.5px solid #2b4785;box-shadow:0 24px 50px rgba(2,6,23,0.7);width:760px;max-width:94vw;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;font-family:'Lexend',sans-serif">
+        <div style="background:linear-gradient(135deg,#13254b 0%,#0f1d3d 100%);color:#ffffff;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e3a8a">
+          <div>
+            <h3 style="margin:0;font-size:1.06rem;font-weight:900;font-family:'Lexend',sans-serif">Recuperar · ${escapeHTML(nombreScope)}</h3>
+            <span style="font-size:0.75rem;color:#93c5fd;font-weight:600">Eliminados · Resguardo por 7 días</span>
           </div>
-          <button type="button" onclick="window.cerrarModalPapeleraRecuperacion()" style="background:rgba(255,255,255,0.15);border:none;color:#ffffff;border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
+          <button type="button" onclick="window.cerrarModalPapeleraRecuperacion()" aria-label="Cerrar" style="width:32px;height:32px;border-radius:50%;background:#1e3a8a;border:1.5px solid #60a5fa;color:#ffffff;font-size:1.2rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;padding:0">&times;</button>
         </div>
 
-        <!-- BARRA DE PESTAÑAS DEL MODAL -->
-        <div style="display:flex;background:#f1f5f9;border-bottom:1.5px solid #cbd5e1;padding:0 16px;gap:8px">
-          <button type="button" onclick="window.conmutarPestanaModalPapelera('papelera')" style="padding:12px 18px;border:none;background:transparent;cursor:pointer;font-weight:800;font-size:0.85rem;color:${_pestanaModalPapeleraActiva === 'papelera' ? '#063b17' : '#64748b'};border-bottom:${_pestanaModalPapeleraActiva === 'papelera' ? '3px solid #063b17' : '3px solid transparent'};display:flex;align-items:center;gap:8px">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            <span>Papelera de Recuperación</span>
-            <span style="background:${totalEnPapelera > 0 ? '#ef4444' : '#cbd5e1'};color:#ffffff;padding:1px 7px;border-radius:12px;font-size:0.72rem;font-weight:900">${totalEnPapelera}</span>
-          </button>
-
-          <button type="button" onclick="window.conmutarPestanaModalPapelera('restablecer_oficial')" style="padding:12px 18px;border:none;background:transparent;cursor:pointer;font-weight:800;font-size:0.85rem;color:${_pestanaModalPapeleraActiva === 'restablecer_oficial' ? '#063b17' : '#64748b'};border-bottom:${_pestanaModalPapeleraActiva === 'restablecer_oficial' ? '3px solid #063b17' : '3px solid transparent'};display:flex;align-items:center;gap:8px">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span>Restablecer Nómina Ministerial (239)</span>
-          </button>
-        </div>
-
-        <!-- CUERPO SCROLLABLE -->
-        <div style="flex:1;overflow-y:auto;padding:18px 20px;background:#f8fafc">
-          ${_pestanaModalPapeleraActiva === 'papelera' ? renderCuerpoPestanaPapelera(listaCursos, totalEnPapelera) : renderCuerpoPestanaMinisterial()}
-        </div>
-
-        <!-- PIE DEL MODAL -->
-        <div style="background:#ffffff;border-top:1px solid #e2e8f0;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-          <span style="font-size:0.78rem;color:#64748b">
-            ${_pestanaModalPapeleraActiva === 'papelera' 
-              ? 'Los elementos en papelera se eliminan definitivamente tras 7 días.' 
-              : 'La nómina ministerial oficial corresponde a la gestión 2026.'}
-          </span>
-          <button type="button" onclick="window.cerrarModalPapeleraRecuperacion()" class="btn-calif btn-calif-secondary" style="font-weight:800;padding:8px 18px">
-            Cerrar Ventana
-          </button>
+        <div style="flex:1;overflow-y:auto;padding:16px 20px;background:#0f172a">
+          ${renderCuerpoPestanaPapelera(listaCursos, totalEnPapelera)}
         </div>
       </div>
     `;
@@ -13491,86 +14122,68 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   function renderCuerpoPestanaPapelera(listaCursos, totalEnPapelera) {
     if (totalEnPapelera === 0) {
       return `
-        <div style="text-align:center;padding:45px 20px;background:#ffffff;border-radius:12px;border:1.5px dashed #cbd5e1">
-          <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#94a3b8" stroke-width="1.8" style="margin-bottom:12px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          <h4 style="margin:0 0 6px 0;font-size:1.05rem;font-weight:800;color:#1e293b">La Papelera de Recuperación está vacía</h4>
-          <p style="margin:0;font-size:0.83rem;color:#64748b;max-width:440px;margin:0 auto">
-            Cuando elimines un curso completo o estudiantes individuales, permanecerán resguardados aquí durante 7 días para que puedas restablecerlos en cualquier momento.
-          </p>
+        <div style="text-align:center;padding:40px 20px;background:#13254b;border-radius:16px;border:1.5px dashed #2b4785">
+          <h4 style="margin:0 0 4px 0;font-size:0.98rem;font-weight:800;color:#ffffff">Papelera vacía</h4>
+          <p style="margin:0;font-size:0.80rem;color:#94a3b8">No hay cursos ni estudiantes eliminados en esta área.</p>
         </div>
       `;
     }
 
     return `
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-          <div>
-            <strong style="color:#1e40af;font-size:0.88rem;display:block">Tienes ${totalEnPapelera} estudiante(s) resguardado(s) en la papelera</strong>
-            <span style="font-size:0.78rem;color:#3b82f6">Puedes restablecer cursos completos o marcar estudiantes individuales.</span>
-          </div>
-          <button type="button" class="btn-calif btn-calif-primary" onclick="window.ejecutarRestablecerTodosPapelera()" style="background:#063b17;color:#ffffff;border:none;font-weight:800;font-size:0.80rem;padding:7px 14px">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-            <span>Restablecer Todo a la Nómina (${totalEnPapelera})</span>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#13254b;border:1px solid #2b4785;border-radius:14px;padding:10px 14px">
+          <strong style="color:#93c5fd;font-size:0.84rem">${totalEnPapelera} estudiante(s) en papelera</strong>
+          <button type="button" class="btn-calif" onclick="window.ejecutarRestablecerTodosPapelera()" style="background:linear-gradient(135deg,#16a34a,#15803d);border:1.5px solid #86efac;color:#ffffff;font-weight:800;font-size:0.78rem;padding:7px 14px;border-radius:9999px;cursor:pointer">
+            Recuperar todo (${totalEnPapelera})
           </button>
         </div>
 
+        <div style="font-size:0.74rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">Últimos cursos eliminados</div>
         ${listaCursos.map((grp, gIdx) => {
-          const diasMin = Math.min(...grp.estudiantes.map(e => calcularDiasRestantesPapelera(e.fechaEliminacion)));
           const cid = `curso-papelera-${gIdx}`;
-
+          const fechaTxt = formatearFechaPapelera(grp.fechaElim);
           return `
-            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04)">
-              <!-- CABECERA DEL CURSO -->
-              <div style="padding:12px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                  <strong style="color:#0f172a;font-size:0.92rem">${escapeHTML(grp.carrera)}</strong>
-                  <span style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:8px;font-size:0.75rem;font-weight:800">${escapeHTML(grp.nivel)}</span>
-                  <span style="font-size:0.78rem;color:#64748b">Paralelo "${escapeHTML(grp.paralelo)}" &bull; Turno ${escapeHTML(grp.turno)}</span>
-                  <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:12px;font-size:0.72rem;font-weight:800;border:1px solid #fde68a">
-                    Quedan ${diasMin} día(s)
-                  </span>
+            <div style="background:#13254b;border:1.5px solid #2b4785;border-radius:14px;overflow:hidden">
+              <div style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong style="color:#ffffff;font-size:0.90rem">${escapeHTML(grp.nivel)}</strong>
+                  <span style="background:rgba(59,130,246,0.22);color:#93c5fd;border:1px solid #3b82f6;padding:2px 9px;border-radius:9999px;font-size:0.74rem;font-weight:800">Par. ${escapeHTML(grp.paralelo)}</span>
+                  <span style="font-size:0.76rem;color:#cbd5e1">Eliminado: <strong>${escapeHTML(fechaTxt)}</strong></span>
                 </div>
 
                 <div style="display:flex;align-items:center;gap:8px">
-                  <button type="button" class="btn-calif btn-calif-publish" onclick="window.ejecutarRestablecerCursoCompletoPapelera('${escapeHTML(grp.carrera)}', '${escapeHTML(grp.nivel)}', '${escapeHTML(grp.paralelo)}')" style="background:#063b17;color:#ffffff;border:none;font-weight:800;font-size:0.78rem;padding:6px 12px">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                    <span>Restablecer Todo el Curso (${grp.estudiantes.length})</span>
+                  <button type="button" class="btn-calif" onclick="window.ejecutarRestablecerCursoCompletoPapelera('${escapeHTML(grp.carrera)}', '${escapeHTML(grp.nivel)}', '${escapeHTML(grp.paralelo)}')" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #93c5fd;color:#ffffff;font-weight:800;font-size:0.76rem;padding:6px 14px;border-radius:9999px;cursor:pointer">
+                    Recuperar (${grp.estudiantes.length})
                   </button>
-
-                  <button type="button" onclick="window.toggleAcordeonCursoPapelera('${cid}')" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:0.75rem;font-weight:700;color:#334155;cursor:pointer">
-                    <span>Ver Estudiantes</span>
-                    <svg id="chevron-${cid}" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:4px;vertical-align:middle"><polyline points="6 9 12 15 18 9"/></svg>
+                  <button type="button" onclick="window.toggleAcordeonCursoPapelera('${cid}')" style="background:#0f172a;border:1px solid #3558a3;border-radius:9999px;padding:6px 12px;font-size:0.74rem;font-weight:700;color:#cbd5e1;cursor:pointer">
+                    Ver (${grp.estudiantes.length})
                   </button>
                 </div>
               </div>
 
-              <!-- LISTADO ACORDEÓN DE ESTUDIANTES DEL CURSO -->
-              <div id="${cid}" style="display:none;padding:12px 16px;background:#ffffff">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:1px dashed #cbd5e1">
-                  <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:#475569;cursor:pointer">
+              <div id="${cid}" style="display:none;padding:10px 14px;background:#0f172a;border-top:1px solid #254078">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:700;color:#93c5fd;cursor:pointer">
                     <input type="checkbox" onchange="window.toggleSeleccionTodosCursoPapelera('${cid}', this)" />
-                    <span>Seleccionar todos los de este curso</span>
+                    <span>Seleccionar todos</span>
                   </label>
-                  <button type="button" class="btn-calif" onclick="window.ejecutarRestablecerSeleccionadosCurso('${cid}')" style="background:#0284c7;color:#ffffff;border:none;font-size:0.75rem;font-weight:800;padding:5px 12px">
-                    <span>Restablecer Seleccionados</span>
+                  <button type="button" class="btn-calif" onclick="window.ejecutarRestablecerSeleccionadosCurso('${cid}')" style="background:linear-gradient(135deg,#16a34a,#15803d);border:1px solid #86efac;color:#ffffff;font-size:0.74rem;font-weight:800;padding:5px 12px;border-radius:9999px;cursor:pointer">
+                    Recuperar seleccionados
                   </button>
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:6px">
                   ${grp.estudiantes.map((e, eIdx) => {
                     const idKey = String(e.matriculaId || e.ci || e.rude || e.nombreCompleto);
-                    const dRest = calcularDiasRestantesPapelera(e.fechaEliminacion);
                     return `
-                      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;font-size:0.80rem">
+                      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:10px;background:#13254b;border:1px solid #254078;font-size:0.80rem">
                         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0">
                           <input type="checkbox" class="chk-papelera-${cid}" value="${escapeHTML(idKey)}" />
-                          <span style="font-weight:700;color:#0f172a">${escapeHTML(e.nombreCompleto)}</span>
-                          <span style="color:#64748b;font-family:monospace;font-size:0.75rem">CI: ${escapeHTML(e.ci || '-')}</span>
-                          <span style="color:#94a3b8;font-size:0.72rem">Quedan ${dRest}d</span>
+                          <span style="font-weight:700;color:#ffffff">${escapeHTML(e.nombreCompleto)}</span>
+                          <span style="color:#94a3b8;font-size:0.72rem">${escapeHTML(formatearFechaPapelera(e.fechaEliminacion))}</span>
                         </label>
-                        <button type="button" onclick="window.ejecutarRestablecerUnicoEstudiantePapelera('${escapeHTML(idKey)}')" style="background:none;border:none;color:#16a34a;cursor:pointer;font-weight:800;font-size:0.75rem;padding:3px 8px;display:flex;align-items:center;gap:4px">
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                          <span>Restablecer</span>
+                        <button type="button" onclick="window.ejecutarRestablecerUnicoEstudiantePapelera('${escapeHTML(idKey)}')" style="background:rgba(22,163,74,0.22);border:1px solid #86efac;color:#86efac;border-radius:9999px;cursor:pointer;font-weight:800;font-size:0.72rem;padding:4px 10px">
+                          Recuperar
                         </button>
                       </div>
                     `;
@@ -13648,59 +14261,145 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   }
   window.toggleSeleccionTodosCursoPapelera = toggleSeleccionTodosCursoPapelera;
 
+  function mostrarProgresoRecuperacion(actual, total) {
+    let box = document.getElementById('cea-recuperar-fx');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'cea-recuperar-fx';
+      box.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(2,6,23,0.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Lexend",sans-serif';
+      box.innerHTML = `
+        <div style="background:linear-gradient(135deg,#13254b 0%,#0b1633 100%);border:1.5px solid #60a5fa;border-radius:9999px;padding:12px 24px;min-width:250px;box-shadow:0 18px 42px rgba(2,6,23,0.65);display:flex;flex-direction:column;align-items:center;gap:8px;color:#ffffff">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:0.90rem;color:#ffffff">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#86efac" stroke-width="2.4" style="animation:spin 1s linear infinite"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span id="cea-recuperar-fx-txt" style="color:#ffffff">Recuperando…</span>
+          </div>
+          <div style="width:100%;height:4px;border-radius:9999px;background:rgba(255,255,255,0.16);overflow:hidden">
+            <div id="cea-recuperar-fx-bar" style="width:10%;height:100%;border-radius:9999px;background:linear-gradient(90deg,#22c55e,#86efac);transition:width 0.15s ease"></div>
+          </div>
+        </div>`;
+      document.body.appendChild(box);
+    }
+    const txt = document.getElementById('cea-recuperar-fx-txt');
+    const bar = document.getElementById('cea-recuperar-fx-bar');
+    if (txt) txt.textContent = total > 1 ? `Recuperando ${actual} de ${total}…` : 'Recuperando…';
+    if (bar) bar.style.width = `${Math.min(100, Math.max(8, Math.round((actual / Math.max(1, total)) * 100)))}%`;
+  }
+
+  function cerrarProgresoRecuperacion() {
+    document.getElementById('cea-recuperar-fx')?.remove();
+  }
+
+  async function restablecerIdsConProgresoReal(ids) {
+    const lista = Array.isArray(ids) ? ids.filter(Boolean) : [];
+    const total = lista.length;
+    if (!total) return 0;
+    let recuperados = 0;
+    try {
+      for (let i = 0; i < total; i++) {
+        mostrarProgresoRecuperacion(i + 1, total);
+        await new Promise(r => setTimeout(r, 0));
+        await restablecerEstudiantesSeleccionadosDesdePapelera([lista[i]]);
+        recuperados++;
+      }
+    } finally {
+      cerrarProgresoRecuperacion();
+    }
+    return recuperados;
+  }
+
   async function ejecutarRestablecerSeleccionadosCurso(cid) {
     const chks = document.querySelectorAll(`.chk-papelera-${cid}:checked`);
     if (chks.length === 0) {
-      alert('Por favor selecciona al menos un estudiante para restablecer.');
+      mostrarToastCalif('Selecciona al menos un estudiante.', 'warning');
       return;
     }
     const ids = Array.from(chks).map(c => c.value);
-    const count = await restablecerEstudiantesSeleccionadosDesdePapelera(ids);
+    const count = await restablecerIdsConProgresoReal(ids);
+    actualizarBadgesPapeleraUI();
     if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
+    const areaScope = window._papeleraAreaScope || '';
+    const restantes = obtenerPapeleraEstudiantes().filter(est =>
+      coincidePeriodoMatricula(est) && (!areaScope || typeof esEstudianteDeArea !== 'function' || esEstudianteDeArea(est, areaScope))
+    );
     const modal = document.getElementById('modal-papelera-recuperacion');
-    if (modal) renderContenidoModalPapelera(modal);
+    if (modal) {
+      if (restantes.length === 0) modal.style.display = 'none';
+      else renderContenidoModalPapelera(modal);
+    }
     mostrarModalAlertaModerno({
-      titulo: 'Restablecimiento Exitoso',
-      mensaje: `Se han restablecido ${count} estudiante(s) a la nómina oficial.`
+      titulo: 'Recuperación Exitosa',
+      mensaje: `Se recuperaron ${count} estudiante(s) a la nómina.`
     });
   }
   window.ejecutarRestablecerSeleccionadosCurso = ejecutarRestablecerSeleccionadosCurso;
 
   async function ejecutarRestablecerCursoCompletoPapelera(carrera, nivel, paralelo) {
-    const count = await restablecerCursoCompletoDesdePapelera(carrera, nivel, paralelo);
+    const papelera = obtenerPapeleraEstudiantes().filter(est =>
+      coincidePeriodoMatricula(est) &&
+      (est.carreraNombre || est.areaKey || 'Curso') === carrera &&
+      (est.nivel || 'Nivel') === nivel &&
+      (est.paralelo || 'A') === paralelo
+    );
+    const count = await restablecerMatriculasAfiliacion(papelera);
+    actualizarBadgesPapeleraUI();
     if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
+    const areaScope = window._papeleraAreaScope || '';
+    const restantes = obtenerPapeleraEstudiantes().filter(est =>
+      coincidePeriodoMatricula(est) && (!areaScope || typeof esEstudianteDeArea !== 'function' || esEstudianteDeArea(est, areaScope))
+    );
     const modal = document.getElementById('modal-papelera-recuperacion');
-    if (modal) renderContenidoModalPapelera(modal);
+    if (modal) {
+      if (restantes.length === 0) modal.style.display = 'none';
+      else renderContenidoModalPapelera(modal);
+    }
     mostrarModalAlertaModerno({
-      titulo: 'Curso Restablecido',
-      mensaje: `Se ha restablecido todo el curso "${carrera} - ${nivel}" (${count} estudiantes) a la nómina oficial.`
+      titulo: 'Curso Recuperado',
+      mensaje: `Se recuperó ${nivel} (${count} estudiantes).`
     });
   }
   window.ejecutarRestablecerCursoCompletoPapelera = ejecutarRestablecerCursoCompletoPapelera;
 
   async function ejecutarRestablecerUnicoEstudiantePapelera(idEst) {
-    await restablecerEstudianteDesdePapelera(idEst);
+    await restablecerEstudiantesSeleccionadosDesdePapelera([idEst]);
+    actualizarBadgesPapeleraUI();
     if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
+    const areaScope = window._papeleraAreaScope || '';
+    const restantes = obtenerPapeleraEstudiantes().filter(est =>
+      coincidePeriodoMatricula(est) && (!areaScope || typeof esEstudianteDeArea !== 'function' || esEstudianteDeArea(est, areaScope))
+    );
     const modal = document.getElementById('modal-papelera-recuperacion');
-    if (modal) renderContenidoModalPapelera(modal);
+    if (modal) {
+      if (restantes.length === 0) modal.style.display = 'none';
+      else renderContenidoModalPapelera(modal);
+    }
     mostrarModalAlertaModerno({
-      titulo: 'Estudiante Restablecido',
-      mensaje: 'El estudiante ha sido restablecido a la nómina oficial.'
+      titulo: 'Estudiante Recuperado',
+      mensaje: 'El estudiante fue recuperado a la nómina.'
     });
   }
   window.ejecutarRestablecerUnicoEstudiantePapelera = ejecutarRestablecerUnicoEstudiantePapelera;
 
   async function ejecutarRestablecerTodosPapelera() {
-    const papelera = obtenerPapeleraEstudiantes().filter(est => coincidePeriodoMatricula(est));
-    if (papelera.length === 0) return;
-    const ids = papelera.map(p => String(p.matriculaId || p.ci || p.rude || p.nombreCompleto));
-    const count = await restablecerEstudiantesSeleccionadosDesdePapelera(ids);
+    const areaScope = window._papeleraAreaScope || '';
+    const papelera = obtenerPapeleraEstudiantes().filter(est => {
+      if (!coincidePeriodoMatricula(est)) return false;
+      if (areaScope && typeof esEstudianteDeArea === 'function') return esEstudianteDeArea(est, areaScope);
+      return true;
+    });
+    if (papelera.length === 0) {
+      const modalV = document.getElementById('modal-papelera-recuperacion');
+      if (modalV) modalV.style.display = 'none';
+      actualizarBadgesPapeleraUI();
+      return;
+    }
+    const count = await restablecerMatriculasAfiliacion(papelera);
+    actualizarBadgesPapeleraUI();
     if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
     const modal = document.getElementById('modal-papelera-recuperacion');
-    if (modal) renderContenidoModalPapelera(modal);
+    if (modal) modal.style.display = 'none';
     mostrarModalAlertaModerno({
       titulo: 'Papelera Vaciada con Éxito',
-      mensaje: `Se han restablecido todos los ${count} estudiantes a la nómina oficial.`
+      mensaje: `Se recuperaron ${count} estudiante(s) a la nómina.`
     });
   }
   window.ejecutarRestablecerTodosPapelera = ejecutarRestablecerTodosPapelera;
@@ -13770,25 +14469,59 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   window.quitarEstudianteDeAfiliacion = quitarEstudianteDeAfiliacion;
 
   function solicitarEliminarCursoConRecuperacion(areaKey, nivel, paralelo, carreraNombre) {
-    const cursoDesc = `${carreraNombre} - ${nivel} (Paralelo "${paralelo}")`;
-    mostrarModalConfirmacionModerno({
-      titulo: '¿Mover Curso Completo a Papelera?',
-      mensaje: `¿Deseas eliminar a todos los estudiantes de ${cursoDesc}?`,
-      subtexto: 'Los estudiantes de este curso no serán visibles en la página web, pero quedarán guardados en la Papelera de Recuperación durante 7 días para que puedas restablecer todo el curso o estudiantes individuales si lo necesitas.',
-      textoConfirmar: 'Sí, Mover Curso a Papelera',
-      textoCancelar: 'Cancelar',
-      esPeligroso: true,
-      onConfirmar: async function() {
-        const cant = await moverCursoAPapelera(areaKey, nivel, paralelo, 'Eliminación de curso completo');
-        if (typeof filtrarTablaAfiliacion === 'function') {
-          filtrarTablaAfiliacion();
-        }
-        mostrarModalAlertaModerno({
-          titulo: 'Curso en Papelera',
-          mensaje: `Se han movido ${cant} estudiante(s) de "${cursoDesc}" a la Papelera de Recuperación (disponibles por 7 días).`
-        });
-      }
-    });
+    const cursoDesc = `${nivel} (Par. ${paralelo})`;
+    const modalId = 'modal-eliminar-curso-afi';
+    let modal = document.getElementById(modalId);
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = modalId;
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);z-index:100085;display:flex;align-items:center;justify-content:center;padding:16px';
+      document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+    modal.innerHTML = `
+      <div class="modal-crear-paralelo-card" style="background:#0f172a;border:1.5px solid #2b4785;border-radius:20px;box-shadow:0 24px 50px rgba(2,6,23,0.7);max-width:400px;width:94%;padding:22px;color:#f8fafc" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #1e3a8a">
+          <div>
+            <h3 style="margin:0;color:#ffffff;font-size:1.04rem;font-weight:900">Eliminar curso</h3>
+            <span style="font-size:0.78rem;color:#93c5fd;font-weight:700">${escapeHTML(cursoDesc)}</span>
+          </div>
+          <button type="button" class="cea-afi-close-x" onclick="document.getElementById('${modalId}').style.display='none'" aria-label="Cerrar" style="width:32px;height:32px;border-radius:50%;background:#dc2626 !important;border:1.5px solid #fca5a5 !important;color:#ffffff !important;font-size:1.2rem;font-weight:800;display:inline-grid;place-items:center;cursor:pointer;line-height:1;padding:0">&times;</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button type="button" class="cea-afi-modal-btn" id="btn-curso-papelera" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);border:1.5px solid #93c5fd;color:#ffffff !important;font-family:'Lexend',sans-serif;font-weight:800;font-size:0.94rem;cursor:pointer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2" style="stroke:#ffffff !important;color:#ffffff !important"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span style="color:#ffffff !important">Mover a la papelera</span>
+          </button>
+
+          <button type="button" class="cea-afi-modal-btn" id="btn-curso-permanente" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#dc2626 0%,#b91c1c 100%);border:1.5px solid #f87171;color:#ffffff !important;font-family:'Lexend',sans-serif;font-weight:800;font-size:0.94rem;cursor:pointer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2" style="stroke:#ffffff !important;color:#ffffff !important"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span style="color:#ffffff !important">Eliminar permanentemente</span>
+          </button>
+        </div>
+      </div>
+    `;
+    modal.onclick = e => { if (e.target === modal) modal.style.display = 'none'; };
+    modal.querySelector('#btn-curso-papelera').onclick = async () => {
+      modal.style.display = 'none';
+      const cant = await moverCursoAPapelera(areaKey, nivel, paralelo, 'Eliminación de curso');
+      if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
+      mostrarToastCalif(`${cant} estudiante(s) movidos a la papelera.`, 'success');
+    };
+    modal.querySelector('#btn-curso-permanente').onclick = () => {
+      modal.style.display = 'none';
+      const estsCurso = obtenerEstudiantesParaCurso(areaKey, nivel, paralelo, _gestionActiva, _semestreActivo);
+      mostrarModalConfirmacionModerno({
+        titulo: 'Eliminar permanentemente',
+        mensaje: `¿Eliminar definitivamente ${cursoDesc}?`,
+        subtexto: 'Si eliminas definitivamente, no podrás recuperar luego los datos registrados.',
+        textoConfirmar: 'Eliminar definitivamente',
+        textoCancelar: 'Cancelar',
+        esPeligroso: true,
+        onConfirmar: () => ejecutarBorradoAfiliacion(estsCurso, 'eliminar')
+      });
+    };
   }
   window.solicitarEliminarCursoConRecuperacion = solicitarEliminarCursoConRecuperacion;
 
@@ -13825,44 +14558,50 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     const gestionDestino = promover && esSegundo ? String(Number(gestion) + 1) : gestion;
     const semestreDestino = promover ? (esSegundo ? 'Primer Semestre' : 'Segundo Semestre') : semestre;
     const dialogo = document.createElement('dialog');
-    dialogo.className = 'calif-modal-confirm-card';
+    dialogo.className = 'calif-modal-confirm-card modal-crear-paralelo-card';
     dialogo.setAttribute('aria-labelledby', 'titulo-traslado-afiliacion');
-    dialogo.style.cssText = 'border:1px solid #d6e5da;border-radius:14px;padding:0;width:min(540px,calc(100% - 24px));background:white;color:#0f172a';
+    dialogo.style.cssText = 'border:1.5px solid #2b4785;border-radius:20px;padding:0;width:min(460px,calc(100% - 24px));background:#0f172a;color:#f8fafc;box-shadow:0 24px 50px rgba(2,6,23,0.7)';
+    const lblSt = 'display:grid;gap:5px;font-size:0.78rem;font-weight:700;color:#93c5fd';
+    const selSt = 'width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #2b4785;background:#13254b;color:#ffffff;font-weight:700;font-size:0.86rem';
     dialogo.innerHTML = `
       <form>
-        <header class="calif-modal-confirm-header institutional">
-          <h3 id="titulo-traslado-afiliacion" class="calif-modal-confirm-title">${promover ? 'Promover curso' : 'Cambiar nivel o paralelo'}</h3>
-        </header>
-        <div class="calif-modal-confirm-body" style="display:grid;gap:12px">
-          <p style="margin:0">Origen · ${escapeHTML(nivel)} · ${escapeHTML(gestion)} · ${escapeHTML(semestre)}</p>
-          <label>Paralelo de origen <select name="origen" class="calif-filter-select">
+        <div style="background:linear-gradient(135deg,#13254b 0%,#0f1d3d 100%);padding:14px 20px;border-bottom:1px solid #1e3a8a;display:flex;justify-content:space-between;align-items:center">
+          <h3 id="titulo-traslado-afiliacion" style="margin:0;color:#ffffff;font-size:1.04rem;font-weight:900;font-family:'Lexend',sans-serif">${promover ? 'Promover curso' : 'Cambiar nivel o paralelo'}</h3>
+          <button type="button" data-cerrar-traslado class="cea-afi-close-x" aria-label="Cerrar" style="width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;max-width:32px !important;max-height:32px !important;flex:0 0 32px !important;aspect-ratio:1/1 !important;border-radius:50% !important;background:#dc2626 !important;border:1.5px solid #fca5a5 !important;color:#ffffff !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;cursor:pointer;line-height:1;padding:0 !important">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div style="padding:18px 20px;display:grid;gap:12px">
+          <div style="font-size:0.80rem;color:#cbd5e1;background:#13254b;padding:8px 12px;border-radius:10px;border:1px solid #2b4785">
+            ${escapeHTML(nivel)} · ${escapeHTML(gestion)} · ${escapeHTML(semestre)}
+          </div>
+          <label style="${lblSt}">Paralelo de origen <select name="origen" style="${selSt}">
             ${paralelos.map(par => `<option ${par === paraleloOrigen ? 'selected' : ''}>${escapeHTML(par)}</option>`).join('')}
           </select></label>
-          <p style="margin:0">Destino · ${escapeHTML(gestionDestino)} · ${escapeHTML(semestreDestino)}</p>
-          <label>Nivel de destino <select name="nivel" class="calif-filter-select">
+          <label style="${lblSt}">Nivel de destino <select name="nivel" style="${selSt}">
             ${(promover ? [siguiente] : niveles).map(item =>
               `<option ${item === niveles[actual] ? 'selected' : ''}>${escapeHTML(item)}</option>`).join('')}
           </select></label>
-          <label>Paralelo de destino
-            <select name="paralelo" class="calif-filter-select" required>
+          <label style="${lblSt}">Paralelo de destino
+            <select name="paralelo" style="${selSt}" required>
               ${['A', 'B', 'C', 'D'].map(par => `<option>${par}</option>`).join('')}
               <option value="__OTRO__">Otro</option>
             </select>
           </label>
-          <label data-otro-paralelo hidden>Otro paralelo
-            <input name="otroParalelo" class="calif-filter-input" maxlength="3" pattern="[A-Za-z0-9]{1,3}" disabled>
+          <label data-otro-paralelo hidden style="${lblSt}">Otro paralelo
+            <input name="otroParalelo" style="${selSt}" maxlength="3" pattern="[A-Za-z0-9]{1,3}" disabled>
           </label>
-          <p style="margin:0">${promover ? 'Se crearán matrículas para el siguiente período.' : 'Se moverán las matrículas dentro del mismo período.'}
-            Las notas quedan en sus planillas de origen.</p>
-          <p data-estado-traslado role="status" style="margin:0;font-weight:700"></p>
+          <p data-estado-traslado role="status" style="margin:0;font-weight:700;font-size:0.80rem;color:#93c5fd"></p>
         </div>
-        <div class="calif-modal-confirm-actions">
-          <button type="button" class="btn-calif-confirm-cancel">Cancelar</button>
-          <button type="submit" class="btn-calif-confirm-primary">${promover ? 'Promover curso' : 'Guardar cambio'}</button>
+        <div style="padding:12px 20px 18px;display:flex;justify-content:flex-end">
+          <button type="submit" class="cea-afi-modal-btn" style="border-radius:9999px;padding:10px 24px;background:linear-gradient(135deg,#2563eb,#1d4ed8) !important;border:1.5px solid #93c5fd !important;color:#ffffff !important;font-family:'Lexend',sans-serif;font-weight:800;cursor:pointer">
+            <span style="color:#ffffff !important">${promover ? 'Promover' : 'Guardar'}</span>
+          </button>
         </div>
       </form>`;
     document.body.appendChild(dialogo);
     dialogo.addEventListener('close', () => dialogo.remove(), {once: true});
+    dialogo.querySelector('[data-cerrar-traslado]').onclick = () => dialogo.close();
     const form = dialogo.querySelector('form');
     const origen = form.elements.origen;
     const paralelo = form.elements.paralelo;
@@ -13878,7 +14617,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       if (!otroParalelo.disabled) otroParalelo.focus();
     });
     const estado = form.querySelector('[data-estado-traslado]');
-    const cancelar = form.querySelector('button[type="button"]');
+    const cancelar = dialogo.querySelector('[data-cerrar-traslado]');
     const aceptar = form.querySelector('button[type="submit"]');
     const seleccionados = () => estudiantes.filter(est => grupoDe(est) === origen.value);
     const mostrarSeleccion = () => {
@@ -14247,17 +14986,17 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
         </div>
 
         <!-- BOTONES DE ACCIÓN COMPLETOS -->
-        <div class="calif-modal-confirm-actions">
-          <button type="button" class="btn-calif-confirm-cancel" id="btn-modal-confirm-cancel">
-            ${escapeHTML(textoCancelar)}
+        <div class="calif-modal-confirm-actions" style="font-family:'Lexend',sans-serif">
+          <button type="button" class="btn-calif-confirm-cancel cea-afi-modal-btn" id="btn-modal-confirm-cancel" style="font-family:'Lexend',sans-serif;color:#ffffff !important;background:#334155 !important;border:1.5px solid #94a3b8 !important">
+            <span style="color:#ffffff !important">${escapeHTML(textoCancelar)}</span>
           </button>
-          <button type="button" class="${btnConfirmClass}" id="btn-modal-confirm-ok">
+          <button type="button" class="${btnConfirmClass} cea-afi-modal-btn" id="btn-modal-confirm-ok" style="font-family:'Lexend',sans-serif;color:#ffffff !important">
             ${esPeligroso ? `
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.3" style="stroke:#ffffff !important"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             ` : `
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.3" style="stroke:#ffffff !important"><polyline points="20 6 9 17 4 12"/></svg>
             `}
-            <span>${escapeHTML(textoConfirmar)}</span>
+            <span style="color:#ffffff !important">${escapeHTML(textoConfirmar)}</span>
           </button>
         </div>
       </div>
@@ -14428,62 +15167,34 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'modal-opciones-borrado-afiliacion';
-      modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(3px);z-index:100080;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeInModal 0.2s ease-out';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);z-index:100080;display:flex;align-items:center;justify-content:center;padding:16px';
       document.body.appendChild(modal);
     }
 
-    const textoAmbito = docScope ? `en la especialidad de <strong>${escapeHTML(docScope.nombre)}</strong>` : 'en la afiliación del período seleccionado';
-
     modal.innerHTML = `
-      <div style="background:#ffffff;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,0.30);max-width:520px;width:100%;overflow:hidden;border:1px solid #cbd5e1">
-        <div style="background:#b91c1c;color:#ffffff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between">
-          <div style="display:flex;align-items:center;gap:10px">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="2.3"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <h3 style="margin:0;font-size:1.05rem;font-weight:900">Opciones de Borrado ${docScope ? `— ${escapeHTML(docScope.nombre)}` : 'de Afiliación'}</h3>
+      <div class="modal-crear-paralelo-card" style="background:#0f172a;border:1.5px solid #2b4785;border-radius:20px;box-shadow:0 24px 50px rgba(2,6,23,0.7);max-width:400px;width:94%;padding:22px;color:#f8fafc" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #1e3a8a">
+          <div>
+            <h3 style="margin:0;color:#ffffff;font-size:1.04rem;font-weight:900">Borrar estudiantes</h3>
+            <span style="font-size:0.78rem;color:#93c5fd;font-weight:700">${total} registrado(s)${docScope ? ' · ' + escapeHTML(docScope.nombre) : ''}</span>
           </div>
-          <button type="button" onclick="document.getElementById('modal-opciones-borrado-afiliacion').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:#ffffff;border-radius:6px;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <button type="button" class="cea-afi-close-x" onclick="document.getElementById('modal-opciones-borrado-afiliacion').style.display='none'" aria-label="Cerrar" style="width:32px;height:32px;border-radius:50%;background:#dc2626 !important;border:1.5px solid #fca5a5 !important;color:#ffffff !important;font-size:1.2rem;font-weight:800;display:inline-grid;place-items:center;cursor:pointer;line-height:1;padding:0">&times;</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button type="button" class="cea-afi-modal-btn" onclick="window.ejecutarOpcionBorradoPapelera()" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%) !important;border:1.5px solid #93c5fd !important;color:#ffffff !important;font-family:'Lexend',sans-serif;font-weight:800;font-size:0.94rem;cursor:pointer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2" style="stroke:#ffffff !important;color:#ffffff !important"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span style="color:#ffffff !important">Mover a papelera</span>
           </button>
-        </div>
 
-        <div style="padding:20px;background:#f8fafc">
-          <p style="margin:0 0 14px 0;font-size:0.86rem;color:#334155;line-height:1.45">
-            Actualmente hay <strong>${total} estudiantes</strong> registrados ${textoAmbito}. ${docScope ? 'Solo se afectará a los estudiantes de su especialidad, las demás carreras y áreas no sufrirán cambios.' : 'Elija cómo desea proceder con el borrado:'}
-          </p>
-
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <!-- OPCION 1: PAPELERA DE RECUPERACION (7 DIAS) -->
-            <div onclick="window.ejecutarOpcionBorradoPapelera()" style="background:#ffffff;border:2px solid #0284c7;border-radius:10px;padding:14px;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:flex-start;gap:12px" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='#ffffff'">
-              <div style="background:#e0f2fe;color:#0369a1;width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-              </div>
-              <div style="flex:1">
-                <div style="font-weight:900;color:#0369a1;font-size:0.92rem">Mover a la Papelera de Recuperación (Recomendado)</div>
-                <div style="font-size:0.78rem;color:#64748b;margin-top:2px">Los estudiantes se ocultan de la lista, pero quedan resguardados durante <strong>7 días</strong> para que pueda recuperarlos en cualquier momento.</div>
-              </div>
-            </div>
-
-            <!-- OPCION 2: BORRAR DEFINITIVAMENTE SIN VOLVER ATRAS (3 AVISOS) -->
-            <div onclick="window.iniciarProcesoBorradoDefinitivo(${total})" style="background:#ffffff;border:2px solid #ef4444;border-radius:10px;padding:14px;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:flex-start;gap:12px" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='#ffffff'">
-              <div style="background:#fee2e2;color:#b91c1c;width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-              </div>
-              <div style="flex:1">
-                <div style="font-weight:900;color:#b91c1c;font-size:0.92rem">Borrar Definitivamente (Sin Volver Atrás)</div>
-                <div style="font-size:0.78rem;color:#64748b;margin-top:2px">Eliminación permanente e irreversible sin opción de recuperación en papelera. Requiere 3 avisos de confirmación.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div style="padding:12px 20px;background:#ffffff;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end">
-          <button type="button" class="btn-calif btn-calif-secondary" onclick="document.getElementById('modal-opciones-borrado-afiliacion').style.display='none'">
-            Cancelar
+          <button type="button" class="cea-afi-modal-btn" onclick="window.iniciarProcesoBorradoDefinitivo(${total})" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#dc2626 0%,#b91c1c 100%) !important;border:1.5px solid #f87171 !important;color:#ffffff !important;font-family:'Lexend',sans-serif;font-weight:800;font-size:0.94rem;cursor:pointer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2" style="stroke:#ffffff !important;color:#ffffff !important"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span style="color:#ffffff !important">Borrar definitivamente</span>
           </button>
         </div>
       </div>
     `;
-
+    modal.onclick = e => { if (e.target === modal) modal.style.display = 'none'; };
     modal.style.display = 'flex';
   }
   window.abrirModalOpcionesBorradoAfiliacion = abrirModalOpcionesBorradoAfiliacion;
@@ -14572,40 +15283,15 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     if (modalOpc) modalOpc.style.display = 'none';
 
     const estudiantes = estudiantesBorradoAfiliacion;
-    const txtAmb = 'del período seleccionado';
-
-    // AVISO 1 DE 3
     mostrarModalConfirmacionModerno({
-      titulo: '¿Borrar Definitivamente? (Aviso 1 de 3)',
-      mensaje: `¿Seguro que desea BORRAR DEFINITIVAMENTE los nombres ${txtAmb} sin período de recuperación?`,
-      subtexto: 'Esta acción omitirá la Papelera de Recuperación. No habrá período de gracia de 7 días para los ' + total + ' participantes.',
-      textoConfirmar: 'Continuar al Aviso 2 de 3',
-      textoCancelar: 'Cancelar y Mantener',
+      titulo: 'Eliminar permanentemente',
+      mensaje: `¿Borrar definitivamente ${total} estudiante(s)?`,
+      subtexto: 'Si eliminas definitivamente, no podrás recuperar luego los datos registrados.',
+      textoConfirmar: 'Borrar definitivamente',
+      textoCancelar: 'Cancelar',
       esPeligroso: true,
       onConfirmar: function() {
-        // AVISO 2 DE 3
-        mostrarModalConfirmacionModerno({
-          titulo: '¡ADVERTENCIA CRÍTICA! (Aviso 2 de 3)',
-          mensaje: '¡ALERTA DE SEGURIDAD INSTITUCIONAL! Esta acción destruirá permanentemente los datos.',
-          subtexto: `Se eliminarán permanentemente los registros ${txtAmb} tanto en el navegador como en el resguardo en la nube sin volver atrás. ¿Desea proceder?`,
-          textoConfirmar: 'Continuar a la Confirmación Final (3 de 3)',
-          textoCancelar: 'Cancelar y Mantener',
-          esPeligroso: true,
-          onConfirmar: function() {
-            // AVISO 3 DE 3 (CONFIRMACIÓN DEFINITIVA FINAL)
-            mostrarModalConfirmacionModerno({
-              titulo: 'CONFIRMACIÓN FINAL (Aviso 3 de 3)',
-              mensaje: `ÚLTIMO AVISO: ¿Confirma el BORRADO DEFINITIVO IRREVERSIBLE ${txtAmb}?`,
-              subtexto: 'Al presionar este botón, no habrá forma de recuperar los estudiantes. La nómina quedará completamente en 0 de forma definitiva.',
-              textoConfirmar: 'Sí, Borrar Definitivamente Sin Vuelta Atrás',
-              textoCancelar: 'Cancelar y Proteger Datos',
-              esPeligroso: true,
-              onConfirmar: function() {
-                return ejecutarBorradoAfiliacion(estudiantes, 'eliminar');
-              }
-            });
-          }
-        });
+        return ejecutarBorradoAfiliacion(estudiantes, 'eliminar');
       }
     });
   }
@@ -14673,20 +15359,315 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     }
   };
 
+  function calcularEdadDesdeFechaAfi(fechaStr) {
+    const raw = String(fechaStr || '').trim();
+    if (!raw) return '';
+    let d, m, y;
+    const mIso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    const mLat = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+    if (mIso) {
+      y = Number(mIso[1]); m = Number(mIso[2]); d = Number(mIso[3]);
+    } else if (mLat) {
+      d = Number(mLat[1]); m = Number(mLat[2]); y = Number(mLat[3]);
+      if (y < 100) y += (y > 30 ? 1900 : 2000);
+    } else {
+      return '';
+    }
+    if (!y || !m || !d) return '';
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - y;
+    const mesDiff = (hoy.getMonth() + 1) - m;
+    if (mesDiff < 0 || (mesDiff === 0 && hoy.getDate() < d)) edad--;
+    return (edad >= 0 && edad < 120) ? edad : '';
+  }
+
   window.exportarNominaAfiliacionCSV = () => {
-    const filas = filasNominaAfiliacion();
-    if (!filas) return;
-    const csv = filas.map(fila => fila.map(valor => {
-      const texto = String(valor ?? '');
-      const seguro = /^[\s]*[=+@-]|^[\t\r\n]/.test(texto) ? "'" + texto : texto;
-      return '"' + seguro.replace(/"/g, '""') + '"';
-    }).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], {type: 'text/csv;charset=utf-8'}));
+    const session = lsGet('cea_session', {});
+    const esDocente = window._afiliacionModoActual === 'docente' || session.role === 'docente';
+    const docLog = esDocente ? obtenerDocenteLogueado() : null;
+    const area = esDocente ? docLog?.areaKey : null;
+    if (esDocente && !area) return;
+
+    const nivelSel = _afiliacionNivelSeleccionado || '';
+    const parTop = document.getElementById('afi-topbar-paralelo')?.value || 'TODOS';
+
+    const estudiantes = obtenerEstudiantesAfiliacion().filter(est => {
+      if (!coincidePeriodoMatricula(est)) return false;
+      if (area && !esEstudianteDeArea(est, area)) return false;
+      if (!area && _afiliacionCarreraSeleccionada && est.areaKey !== _afiliacionCarreraSeleccionada) return false;
+      if (nivelSel && normalizarNivelCanonica(est.nivel) !== normalizarNivelCanonica(nivelSel)) return false;
+      if (parTop && parTop !== 'TODOS' && String(est.paralelo || 'A').toUpperCase() !== parTop.toUpperCase()) return false;
+      return true;
+    });
+
+    if (!estudiantes.length) {
+      if (typeof mostrarToastCalif === 'function') mostrarToastCalif('No hay estudiantes para exportar con los filtros actuales.', 'warning');
+      return;
+    }
+
+    const directorNom = document.getElementById('display-director-nombre')?.textContent?.trim() || 'José Luis Alanoca Mamani';
+    const fechaHoy = new Date().toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const ordenNiveles = [
+      'Técnico Básico',
+      'Técnico Auxiliar',
+      'Técnico Medio I',
+      'Técnico Medio II',
+      'Aprendizajes Elementales',
+      'Aprendizajes Avanzados',
+      'Aprendizajes Aplicados',
+      'Aprendizajes Complementarios',
+      'Aprendizajes Especializados'
+    ];
+    const idxNivel = niv => {
+      const canon = normalizarNivelCanonica(niv || '');
+      const i = ordenNiveles.findIndex(n => normalizarNivelCanonica(n) === canon);
+      return i >= 0 ? i : 99;
+    };
+
+    // Agrupar por hoja de nivel + paralelo (ej. "Técnico Básico A", "Técnico Básico B")
+    const hojasMap = new Map();
+    estudiantes.forEach(est => {
+      const niv = est.nivel || 'Técnico Básico';
+      const par = (est.paralelo || 'A').toUpperCase();
+      const claveHoja = `${niv}|||${par}`;
+      if (!hojasMap.has(claveHoja)) hojasMap.set(claveHoja, { niv, par, ests: [] });
+      hojasMap.get(claveHoja).ests.push(est);
+    });
+
+    const hojasOrdenadas = Array.from(hojasMap.values()).sort((a, b) =>
+      idxNivel(a.niv) - idxNivel(b.niv) || a.niv.localeCompare(b.niv, 'es') || a.par.localeCompare(b.par)
+    );
+    const headerCols = ['N°', 'Apellidos y Nombres', 'Cédula de Identidad', 'Código RUDE', 'Fecha de Nacimiento', 'Edad', 'Género', 'Paralelo', 'Turno'];
+
+    const formatearFechaYEdadExcel = est => {
+      const raw = est.fechaNacimiento || est.fechaNac || est.nacimiento || '';
+      const feObj = (typeof descomponerFechaYEdad === 'function') ? descomponerFechaYEdad(raw) : { fecha: raw, edad: '' };
+      let fechaTxt = feObj.fecha && feObj.fecha !== '-' ? String(feObj.fecha).replace(/-/g, '/') : '';
+      if (!fechaTxt && raw) fechaTxt = String(raw).trim();
+      let edadVal = (est.edad != null && est.edad !== '' && est.edad !== '-') ? est.edad : '';
+      if (edadVal === '' && feObj.edad != null && feObj.edad !== '-' && feObj.edad !== '') edadVal = feObj.edad;
+      if (edadVal === '') edadVal = calcularEdadDesdeFechaAfi(raw);
+      return { fechaTxt, edadVal };
+    };
+
+    const construirBloquesNivel = (niv, estsNivel) => {
+      const grupos = new Map();
+      estsNivel.forEach(est => {
+        const car = est.carreraNombre || buscarCarreraOficial(est.areaKey)?.nombre || est.areaKey || 'Especialidad';
+        const par = (est.paralelo || 'A').toUpperCase();
+        const tur = (est.turno || 'TARDE').toUpperCase();
+        const k = `${car}|||${par}`;
+        if (!grupos.has(k)) {
+          const carOf = buscarCarreraOficial(est.areaKey || car);
+          const maestro = (esDocente && docLog?.name) ? docLog.name : (carOf?.docente || 'Docente Facilitador');
+          grupos.set(k, { car, niv, par, tur, maestro, ests: [] });
+        }
+        grupos.get(k).ests.push(est);
+      });
+
+      const gruposOrdenados = Array.from(grupos.values()).sort((a, b) => a.car.localeCompare(b.car, 'es') || a.par.localeCompare(b.par));
+      const aoa = [];
+      const merges = [];
+      const rowsMeta = [];
+
+      gruposOrdenados.forEach(g => {
+        g.ests.sort((a, b) => (a.nombreCompleto || '').localeCompare(b.nombreCompleto || '', 'es'));
+        const startRow = aoa.length;
+        aoa.push(['CENTRO DE EDUCACIÓN ALTERNATIVA «MADRE MARIE POUSSEPIN»']);
+        merges.push({ s: { r: startRow, c: 0 }, e: { r: startRow, c: 8 } });
+        rowsMeta[startRow] = { hpt: 22 };
+
+        aoa.push([`NÓMINA OFICIAL — ${String(g.car).toUpperCase()} — ${String(g.niv).toUpperCase()} (PARALELO ${g.par})`]);
+        merges.push({ s: { r: startRow + 1, c: 0 }, e: { r: startRow + 1, c: 8 } });
+        rowsMeta[startRow + 1] = { hpt: 19 };
+
+        aoa.push(['CEA:', 'Madre Marie Poussepin', '', 'Director/a:', directorNom, '', 'Gestión:', String(_gestionActiva || '2026'), '']);
+        aoa.push(['Maestro/a:', g.maestro, '', 'Especialidad:', g.car, '', 'Semestre:', String(_semestreActivo || ''), '']);
+        aoa.push(['Nivel:', g.niv, '', 'Paralelo:', g.par, '', 'Cant. Est.:', g.ests.length, '']);
+        aoa.push(['Fecha:', fechaHoy, '', 'Turno:', g.tur, '', '', '', '']);
+        aoa.push([]);
+        aoa.push(headerCols);
+        rowsMeta[startRow + 7] = { hpt: 20 };
+
+        g.ests.forEach((est, idx) => {
+          const nom = est.nombreCompleto || [est.paterno, est.materno, est.nombres].filter(Boolean).join(' ');
+          const { fechaTxt, edadVal } = formatearFechaYEdadExcel(est);
+          aoa.push([
+            idx + 1,
+            nom,
+            est.ci || '',
+            est.rude || '',
+            fechaTxt,
+            edadVal,
+            est.genero || 'F',
+            (est.paralelo || g.par || 'A').toUpperCase(),
+            (est.turno || g.tur || 'TARDE').toUpperCase()
+          ]);
+        });
+        aoa.push([]);
+      });
+      return { aoa, merges, rowsMeta };
+    };
+
+    const construirHtmlHoja = (niv, estsNivel) => {
+      const grupos = new Map();
+      estsNivel.forEach(est => {
+        const car = est.carreraNombre || buscarCarreraOficial(est.areaKey)?.nombre || est.areaKey || 'Especialidad';
+        const par = (est.paralelo || 'A').toUpperCase();
+        const tur = (est.turno || 'TARDE').toUpperCase();
+        const k = `${car}|||${par}`;
+        if (!grupos.has(k)) {
+          const carOf = buscarCarreraOficial(est.areaKey || car);
+          const maestro = (esDocente && docLog?.name) ? docLog.name : (carOf?.docente || 'Docente Facilitador');
+          grupos.set(k, { car, niv, par, tur, maestro, ests: [] });
+        }
+        grupos.get(k).ests.push(est);
+      });
+
+      const gruposOrdenados = Array.from(grupos.values()).sort((a, b) => a.car.localeCompare(b.car, 'es') || a.par.localeCompare(b.par));
+      const bloques = gruposOrdenados.map(g => {
+        g.ests.sort((a, b) => (a.nombreCompleto || '').localeCompare(b.nombreCompleto || '', 'es'));
+        const filasEst = g.ests.map((est, idx) => {
+          const nom = est.nombreCompleto || [est.paterno, est.materno, est.nombres].filter(Boolean).join(' ');
+          const { fechaTxt, edadVal } = formatearFechaYEdadExcel(est);
+          const esPar = idx % 2 === 1;
+          const bg = esPar ? '#e8f0eb' : '#ffffff';
+          const fw = esPar ? '700' : '400';
+          const td = `border:1px solid #cbd5e1;padding:6px 8px;background:${bg};font-weight:${fw};color:#0f172a;`;
+          return `<tr>
+            <td style="${td}text-align:center">${idx + 1}</td>
+            <td style="${td}text-align:left">${escapeHTML(nom)}</td>
+            <td style="${td}text-align:center">${escapeHTML(est.ci || '')}</td>
+            <td style="${td}text-align:center">${escapeHTML(est.rude || '')}</td>
+            <td style="${td}text-align:center">${escapeHTML(fechaTxt)}</td>
+            <td style="${td}text-align:center">${escapeHTML(String(edadVal))}</td>
+            <td style="${td}text-align:center">${escapeHTML(est.genero || 'F')}</td>
+            <td style="${td}text-align:center">${escapeHTML((est.paralelo || g.par || 'A').toUpperCase())}</td>
+            <td style="${td}text-align:center">${escapeHTML((est.turno || g.tur || 'TARDE').toUpperCase())}</td>
+          </tr>`;
+        }).join('');
+
+        const lbl = 'border:1px solid #cbd5e1;padding:5px 8px;background:#e8f5e9;font-weight:700;color:#063b17;';
+        const val = 'border:1px solid #cbd5e1;padding:5px 8px;background:#ffffff;font-weight:400;color:#0f172a;';
+        const th = 'border:1px solid #063b17;padding:7px 8px;background:#063b17;color:#ffffff;font-weight:700;text-align:center;';
+
+        return `<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:10pt;margin-bottom:18px">
+          <colgroup><col width="45"><col width="260"><col width="120"><col width="145"><col width="125"><col width="60"><col width="70"><col width="75"><col width="90"></colgroup>
+          <tr><td colspan="9" style="background:#063b17;color:#ffffff;font-weight:700;font-size:12pt;text-align:center;padding:8px">CENTRO DE EDUCACIÓN ALTERNATIVA «MADRE MARIE POUSSEPIN»</td></tr>
+          <tr><td colspan="9" style="background:#0c5825;color:#ffffff;font-weight:700;font-size:10.5pt;text-align:center;padding:6px">NÓMINA OFICIAL — ${escapeHTML(String(g.car).toUpperCase())} — ${escapeHTML(String(g.niv).toUpperCase())} (PARALELO ${escapeHTML(g.par)})</td></tr>
+          <tr>
+            <td colspan="2" style="${lbl}">CEA:</td><td colspan="2" style="${val}">Madre Marie Poussepin</td>
+            <td style="${lbl}">Director/a:</td><td colspan="2" style="${val}">${escapeHTML(directorNom)}</td>
+            <td style="${lbl}">Gestión:</td><td style="${val}">${escapeHTML(String(_gestionActiva || '2026'))}</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="${lbl}">Maestro/a:</td><td colspan="2" style="${val}">${escapeHTML(g.maestro)}</td>
+            <td style="${lbl}">Especialidad:</td><td colspan="2" style="${val}">${escapeHTML(g.car)}</td>
+            <td style="${lbl}">Semestre:</td><td style="${val}">${escapeHTML(String(_semestreActivo || ''))}</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="${lbl}">Nivel:</td><td colspan="2" style="${val}">${escapeHTML(g.niv)}</td>
+            <td style="${lbl}">Paralelo:</td><td colspan="2" style="${val}">${escapeHTML(g.par)}</td>
+            <td style="${lbl}">Cant. Est.:</td><td style="${val}">${g.ests.length}</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="${lbl}">Fecha:</td><td colspan="2" style="${val}">${escapeHTML(fechaHoy)}</td>
+            <td style="${lbl}">Turno:</td><td colspan="4" style="${val}">${escapeHTML(g.tur)}</td>
+          </tr>
+          <tr><td colspan="9" style="height:8px"></td></tr>
+          <tr>
+            <th style="${th}">N°</th>
+            <th style="${th}text-align:left">Apellidos y Nombres</th>
+            <th style="${th}">Cédula de Identidad</th>
+            <th style="${th}">Código RUDE</th>
+            <th style="${th}">Fecha de Nacimiento</th>
+            <th style="${th}">Edad</th>
+            <th style="${th}">Género</th>
+            <th style="${th}">Paralelo</th>
+            <th style="${th}">Turno</th>
+          </tr>
+          ${filasEst}
+        </table>`;
+      }).join('');
+      return bloques;
+    };
+
+    if (typeof XLSX !== 'undefined' && XLSX.utils && typeof XLSX.writeFile === 'function') {
+      const wb = XLSX.utils.book_new();
+      const nombresUsados = new Set();
+      const bordeSuave = {
+        top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+      };
+      const stTitulo = { fill: { fgColor: { rgb: '063B17' } }, font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 11 }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+      const stSub = { fill: { fgColor: { rgb: '0C5825' } }, font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 9.5 }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+      const stLbl = { fill: { fgColor: { rgb: 'E8F5E9' } }, font: { bold: true, color: { rgb: '063B17' }, sz: 9 }, border: bordeSuave, alignment: { vertical: 'center', wrapText: true } };
+      const stVal = { fill: { fgColor: { rgb: 'FFFFFF' } }, font: { bold: false, color: { rgb: '0F172A' }, sz: 9 }, border: bordeSuave, alignment: { vertical: 'center', wrapText: true } };
+      const stTh = (izq) => ({ fill: { fgColor: { rgb: '063B17' } }, font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 9 }, border: bordeSuave, alignment: { horizontal: izq ? 'left' : 'center', vertical: 'center', wrapText: true } });
+      const stTd = (esPar, izq) => ({ fill: { fgColor: { rgb: esPar ? 'E8F0EB' : 'FFFFFF' } }, font: { bold: esPar, color: { rgb: '0F172A' }, sz: 9 }, border: bordeSuave, alignment: { horizontal: izq ? 'left' : 'center', vertical: 'center', wrapText: true } });
+
+      hojasOrdenadas.forEach(h => {
+        const { aoa, merges, rowsMeta } = construirBloquesNivel(h.niv, h.ests);
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [
+          { wch: 5.5 }, { wch: 33 }, { wch: 13 }, { wch: 21 },
+          { wch: 15 }, { wch: 6.5 }, { wch: 8 }, { wch: 9.5 }, { wch: 11 }
+        ];
+        ws['!margins'] = { left: 0.3, right: 0.3, top: 0.35, bottom: 0.35, header: 0.15, footer: 0.15 };
+        ws['!pageSetup'] = { paperSize: 1, orientation: 'landscape', scale: 90, fitToWidth: 1, fitToHeight: 0 };
+        ws['!merges'] = merges;
+        ws['!rows'] = rowsMeta;
+
+        // Aplicar estilos reales a cada celda según fila/rol
+        const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:I1');
+        let enTabla = false;
+        let idxAlumno = 0;
+        for (let r = range.s.r; r <= range.e.r; r++) {
+          const v0 = ws[XLSX.utils.encode_cell({ r, c: 0 })]?.v;
+          const esTitulo = String(v0 || '').includes('CENTRO DE EDUCACIÓN ALTERNATIVA');
+          const esSub = String(v0 || '').startsWith('NÓMINA OFICIAL');
+          const esHeaderTabla = v0 === 'N°';
+          const esMeta = ['CEA:', 'Maestro/a:', 'Nivel:', 'Fecha:'].includes(String(v0 || ''));
+          if (esHeaderTabla) { enTabla = true; idxAlumno = 0; }
+          else if (!v0 && enTabla) { enTabla = false; }
+
+          for (let c = 0; c <= 8; c++) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+            const esEtiquetaMeta = [0, 3, 6].includes(c) && String(ws[addr].v || '').trim() !== '';
+            if (esTitulo) ws[addr].s = stTitulo;
+            else if (esSub) ws[addr].s = stSub;
+            else if (esMeta) ws[addr].s = esEtiquetaMeta ? stLbl : stVal;
+            else if (esHeaderTabla) ws[addr].s = stTh(c === 1);
+            else if (enTabla) ws[addr].s = stTd(idxAlumno % 2 === 1, c === 1);
+          }
+          if (enTabla && !esHeaderTabla) idxAlumno++;
+        }
+
+        const rawSheet = `${h.niv} ${h.par}`.replace(/[\\/?*\[\]:]/g, '').trim();
+        let sheetName = rawSheet.slice(0, 31) || 'Hoja';
+        let sufijo = 2;
+        while (nombresUsados.has(sheetName)) {
+          sheetName = `${sheetName.slice(0, 28)}_${sufijo++}`;
+        }
+        nombresUsados.add(sheetName);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      });
+      XLSX.writeFile(wb, `Afiliacion-${_gestionActiva || '2026'}.xlsx`);
+      return;
+    }
+
+    const htmlSingle = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>${hojasOrdenadas.map(h => construirHtmlHoja(h.niv, h.ests)).join('<br>')}</body></html>`;
+    const url = URL.createObjectURL(new Blob(['\uFEFF', htmlSingle], { type: 'application/vnd.ms-excel;charset=utf-8' }));
     const enlace = document.createElement('a');
     enlace.href = url;
-    enlace.download = 'Afiliacion-' + _gestionActiva + '.csv';
+    enlace.download = `Afiliacion-${_gestionActiva || '2026'}.xls`;
+    document.body.appendChild(enlace);
     enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
 
   function renderVistaAfiliacionEstudiantes(container, modo = 'director', filtroAreaInicial = 'tecnica') {
@@ -14710,77 +15691,39 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       _afiliacionVistaArea = 'tecnica';
     }
 
+    const nivelesAfiTop = (_afiliacionVistaArea === 'humanistica')
+      ? NIVELES_HUMANISTICA_OFICIALES.map(h => h.nivel)
+      : (typeof NIVELES_TECNICOS_OFICIALES !== 'undefined' ? NIVELES_TECNICOS_OFICIALES : ['Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II']);
+
     container.innerHTML = `
       <div class="calif-afiliacion-container">
-        <template class="calif-acciones-superiores">
+        <template class="calif-acciones-superiores" data-barra-notas="afiliacion">
           <div class="calif-topbar-selects">
-            <select data-gestion-afiliacion class="calif-filter-select calif-topbar-select" aria-label="Gestión" onchange="window.cambiarPeriodoAfiliacion('gestion',this)">
-              ${getGestionesDisponibles().map(anio => `<option value="${anio}" ${anio === _gestionActiva ? 'selected' : ''}>Gestión ${anio}</option>`).join('')}
+            <select id="afi-topbar-nivel" class="calif-filter-select calif-topbar-select" aria-label="Cambiar nivel" onchange="if(this.value==='__TODOS__'){window.volverNivelesAfiliacion();}else{window.seleccionarNivelAfiliacion(this.value);}">
+              <option value="__TODOS__" ${!_afiliacionNivelSeleccionado ? 'selected' : ''}>Todos los niveles</option>
+              ${nivelesAfiTop.map(niv => `<option value="${escapeHTML(niv)}" ${_afiliacionNivelSeleccionado === niv ? 'selected' : ''}>${escapeHTML(niv)}</option>`).join('')}
             </select>
-            <select class="calif-filter-select calif-topbar-select" aria-label="Semestre" onchange="window.cambiarPeriodoAfiliacion('semestre',this)">
-              ${['Primer Semestre', 'Segundo Semestre'].map(semestre => `<option value="${semestre}" ${semestre === _semestreActivo ? 'selected' : ''}>${semestre}</option>`).join('')}
+            <select id="afi-topbar-paralelo" class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo" onchange="window.filtrarPorParaleloAfiliacionTopbar(this.value)">
+              <option value="TODOS">Todos los paralelos</option>
             </select>
+            <button type="button" class="btn-calif" onclick="window.abrirOpcionesAfiliarEstudiante('${esDoc ? escapeHTML(areaKeyDoc) : 'todos'}', '${esDoc ? escapeHTML(carNombreDoc) : 'Institucional'}')" title="Añadir estudiante" style="min-height:36px;height:36px;padding:0 14px;border-radius:9999px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:1px solid #86efac;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              <span>Añadir</span>
+            </button>
+            <button type="button" class="btn-calif btn-calif-secondary" onclick="window.exportarNominaAfiliacionCSV()" title="Exportar CSV" style="min-height:36px;height:36px;padding:0 14px;border-radius:9999px;font-size:0.78rem;font-weight:700;white-space:nowrap">Exportar</button>
+            <button type="button" class="btn-calif btn-calif-secondary" id="btn-afiliacion-papelera" onclick="window.abrirModalPapeleraRecuperacion('general', '${esDoc ? escapeHTML(areaKeyDoc) : 'todos'}')" title="Recuperar eliminados" style="min-height:36px;height:36px;padding:0 14px;border-radius:9999px;font-size:0.78rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap">
+              <span>Recuperar</span>
+              <span id="badge-count-papelera-btn" class="badge-papelera-count" style="display:none;background:#ef4444;color:#ffffff;font-size:0.70rem;font-weight:900;padding:1px 6px;border-radius:9999px">0</span>
+            </button>
+            <button type="button" class="btn-calif" onclick="window.solicitarBorrarTodaAfiliacionGeneral()" title="Borrar todos" style="min-height:36px;height:36px;padding:0 14px;border-radius:9999px;background:#dc2626;color:#fff;border:1px solid #f87171;font-size:0.78rem;font-weight:800;white-space:nowrap">Borrar</button>
           </div>
           <div class="calif-estado-planilla"></div>
-          <button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" onclick="window.guardarCambiosAfiliacion()">Guardar</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="window.abrirModalImprimirReporteAfiliacion()">${SVG_ICONS.PRINT} Imprimir</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="window.descargarNominaAfiliacionPDF()">PDF</button>
+          <button type="button" class="btn-calif btn-calif-primary btn-topbar-guardar" onclick="window.guardarCambiosAfiliacion()" hidden>Guardar</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="window.abrirModalImprimirReporteAfiliacion('pdf')">PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="window.abrirModalImprimirReporteAfiliacion('imprimir')">${SVG_ICONS.PRINT} Imprimir</button>
         </template>
-        <!-- CABECERA INSTITUCIONAL CON TÍTULO Y BOTONES DE ACCIÓN PRINCIPALES -->
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #cbd5e1">
-          <div>
-            <h2 style="margin:0;color:#063b17;font-size:1.35rem;font-weight:900;display:flex;align-items:center;gap:10px">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
-              ${esDoc ? `AFILIACIÓN DE ESTUDIANTES — ${escapeHTML((carNombreDoc || '').toUpperCase())}` : 'AFILIACIÓN GENERAL Y PADRÓN INSTITUCIONAL DE ESTUDIANTES '+escapeHTML(_gestionActiva)}
-            </h2>
-            <p style="margin:4px 0 0 0;font-size:0.85rem;color:#475569">
-              ${esDoc 
-                ? `Padrón oficial de estudiantes matriculados en ${escapeHTML(carNombreDoc || '')}. Gestión ${escapeHTML(_gestionActiva)}.` 
-                : 'Padrón oficial del CEA Madre Marie Poussepin: Códigos RUDE, C.I., Fechas de Nacimiento y Asignaciones por Carrera y Nivel.'}
-            </p>
-          </div>
 
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <button type="button" class="btn-calif btn-calif-subir-excel" onclick="window.abrirOpcionesAfiliarEstudiante('${esDoc ? escapeHTML(areaKeyDoc) : 'todos'}', '${esDoc ? escapeHTML(carNombreDoc) : 'Institucional'}')" title="Afiliar o añadir estudiantes mediante archivo Excel/CSV o manualmente por teclado">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-              <span>+ Afiliar / Añadir Estudiante</span>
-            </button>
-
-            <button type="button" class="btn-calif btn-calif-borrar-todo" onclick="window.solicitarBorrarTodaAfiliacionGeneral()" title="${esDoc ? `Borrar estudiantes registrados de ${escapeHTML(carNombreDoc)}` : 'Borrar todos los estudiantes registrados de la afiliación general'}">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-              <span>${esDoc ? `Borrar Nombres de ${escapeHTML(carNombreDoc)}` : 'Borrar Todos los Nombres'}</span>
-            </button>
-
-            <button type="button" class="btn-calif btn-calif-secondary" id="btn-afiliacion-papelera" onclick="window.abrirModalPapeleraRecuperacion('general', '${esDoc ? escapeHTML(areaKeyDoc) : 'todos'}')" title="Recuperar o Papelera de Recuperación: Restablecer cursos o estudiantes eliminados (7 días)" style="display:inline-flex;align-items:center;gap:6px">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-              <span>Recuperar o Papelera de Recuperación</span>
-              <span id="badge-count-papelera-btn" class="badge-papelera-count" style="display:none;background:#ef4444;color:#ffffff;font-size:0.72rem;font-weight:900;padding:2px 6px;border-radius:10px;margin-left:4px">0</span>
-            </button>
-
-            <button type="button" class="btn-calif btn-calif-secondary" onclick="window.exportarNominaAfiliacionCSV()" title="Exportar la lista de afiliación a formato CSV">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Exportar CSV</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- TARJETAS DE ESTADÍSTICAS CON BORDES VISIBLES, LETRAS EN NEGRITA Y PORCENTAJES -->
-        <div class="calif-filters" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-          <label>Gestión
-            <select data-gestion-afiliacion class="calif-filter-select" onchange="window.cambiarPeriodoAfiliacion('gestion',this)">
-              ${getGestionesDisponibles().map(anio => `<option ${anio === _gestionActiva ? 'selected' : ''}>${anio}</option>`).join('')}
-            </select>
-          </label>
-          <label>Semestre
-            <select class="calif-filter-select" onchange="window.cambiarPeriodoAfiliacion('semestre',this)">
-              ${['Primer Semestre', 'Segundo Semestre'].map(semestre => `<option ${semestre === _semestreActivo ? 'selected' : ''}>${semestre}</option>`).join('')}
-            </select>
-          </label>
-        </div>
-        <div id="resumen-afiliacion-periodo" class="calif-afiliacion-stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px"></div>
-
-
-        <!-- BARRA DE PESTAÑAS (SOLO EN MODO DIRECTOR, OCULTA EN MODO DOCENTE PARA PROTEGER EL ALCANCE) -->
+        <!-- BARRA DE PESTAÑAS (SOLO EN MODO DIRECTOR) -->
         ${!esDoc ? `
           <div class="calif-afiliacion-tabs">
             <button type="button" class="calif-afiliacion-tab-btn ${_afiliacionVistaArea === 'tecnica' ? 'active' : ''}" data-area="tecnica" onclick="window.conmutarPestanaAfiliacion('tecnica')">
@@ -14792,16 +15735,12 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
               <span>Área Humanística EPJA <span data-conteo-afiliacion="humanistica"></span></span>
             </button>
           </div>
-        ` : `
-          <div style="margin-bottom:14px;padding:8px 14px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;display:flex;align-items:center;gap:8px">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#15803d" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span style="font-size:0.82rem;font-weight:800;color:#166534">Vista de Docente: Padrón limitado exclusivamente a la especialidad de ${escapeHTML(carNombreDoc || '')}.</span>
-          </div>
-        `}
+        ` : ''}
 
-        <!-- BARRA DE BÚSQUEDA RÁPIDA A LA DERECHA CON LUPA BIEN NOTORIA -->
-        <div style="display:flex;justify-content:flex-end;margin-bottom:18px">
-          <div style="display:flex;align-items:center;gap:10px;background:#ffffff;border:2.5px solid #063b17;border-radius:30px;padding:6px 16px;box-shadow:0 3px 12px rgba(6,59,23,0.12);max-width:480px;width:100%">
+        <!-- BARRA DE BÚSQUEDA RÁPIDA Y CONTADORES EN LA MISMA FILA -->
+        <div class="afi-sticky-search-bar" style="position:sticky;top:0;z-index:25;background:var(--ac-fondo,#0b152c);padding:6px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+          <div id="resumen-afiliacion-topbar" class="afi-topbar-stats" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"></div>
+          <div style="display:flex;align-items:center;gap:10px;background:#ffffff;border:2.5px solid #063b17;border-radius:30px;padding:6px 16px;box-shadow:0 3px 12px rgba(6,59,23,0.12);max-width:440px;width:100%;margin-left:auto">
             <input type="text" id="filtro-afiliacion-texto" placeholder="Buscar por Nombre, C.I., RUA o RUDE..." oninput="window.filtrarTablaAfiliacion()" style="border:none;background:transparent;outline:none;width:100%;font-size:0.92rem;color:#0f172a;font-weight:700">
             <button type="button" onclick="window.filtrarTablaAfiliacion()" title="Buscar en padrón de afiliados" style="background:#063b17;border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#ffffff;cursor:pointer;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.2)">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -14841,9 +15780,21 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     actualizarBadgesPapeleraUI();
   };
 
+  window._afiIdsSeleccionados ||= new Set();
+
   function filtrarTablaAfiliacion() {
     const cont = document.getElementById('contenedor-afiliacion-organizada');
     if (!cont) return;
+    const prevChecks = cont.querySelectorAll('.check-est-paralelo');
+    if (prevChecks.length) {
+      prevChecks.forEach(c => {
+        const id = c.getAttribute('data-id');
+        if (id) {
+          if (c.checked) window._afiIdsSeleccionados.add(id);
+          else window._afiIdsSeleccionados.delete(id);
+        }
+      });
+    }
 
     const session = (typeof lsGet === 'function') ? lsGet('cea_session', {}) : {};
     const docInfo = (typeof obtenerDocenteLogueado === 'function') ? obtenerDocenteLogueado() : null;
@@ -14859,16 +15810,49 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
     const tecnica = todos.filter(est => est.areaKey?.startsWith('tec-')).length;
     const humanistica = todos.filter(est => est.areaKey?.startsWith('hum-')).length;
-    const resumen = document.getElementById('resumen-afiliacion-periodo');
-    if (resumen) {
-      const datos = [['Total de afiliados', todos.length]];
-      if (!esDoc) datos.push(['Área Técnica', tecnica], ['Área Humanística', humanistica]);
-      datos.push(['Mujeres', todos.filter(est => est.genero === 'F').length], ['Varones', todos.filter(est => est.genero === 'M').length]);
-      resumen.innerHTML = datos.map(([nombre, cantidad]) => `
-        <div style="background:#f0fdf4;border:1px solid #bbdec4;border-radius:10px;padding:12px;text-align:center;color:#063b17">
-          <strong style="display:block;font-size:1.5rem">${cantidad}</strong><span>${nombre}</span>
-        </div>`).join('');
+    const resumenTop = document.getElementById('resumen-afiliacion-topbar');
+    const genAct = window._afiliacionFiltroGenero || 'TODOS';
+    window.filtrarGeneroAfiliacionTopbar = (gen) => {
+      if (gen === 'TODOS') {
+        window._afiliacionFiltroGenero = 'TODOS';
+        _afiliacionNivelSeleccionado = null;
+      } else {
+        window._afiliacionFiltroGenero = (window._afiliacionFiltroGenero === gen) ? 'TODOS' : gen;
+      }
+      filtrarTablaAfiliacion();
+    };
+    if (resumenTop) {
+      const cantMuj = todos.filter(est => est.genero === 'F').length;
+      const cantVar = todos.filter(est => est.genero === 'M').length;
+      resumenTop.innerHTML = `
+        <button type="button" onclick="window.filtrarGeneroAfiliacionTopbar('TODOS')" title="Ver todos organizados por nivel" class="afi-top-pill afi-top-total ${genAct === 'TODOS' ? 'is-active' : ''}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 16px;border-radius:9999px;background:#0f172a;border:1.5px solid ${genAct === 'TODOS' ? '#ffffff' : '#475569'};color:#f8fafc;font-family:'Lexend',sans-serif;font-size:0.84rem;font-weight:700;white-space:nowrap;cursor:pointer">
+          <span>Afiliados</span>
+          <strong style="color:#ffffff !important;font-weight:900;font-size:0.92rem;background:rgba(255,255,255,0.18);padding:2px 9px;border-radius:9999px;text-shadow:0 2px 4px rgba(0,0,0,0.75) !important;box-shadow:0 2px 6px rgba(0,0,0,0.4)">${todos.length}</strong>
+        </button>
+        <button type="button" onclick="window.filtrarGeneroAfiliacionTopbar('F')" title="Filtrar todas las mujeres" class="afi-top-pill afi-top-mujeres ${genAct === 'F' ? 'is-active' : ''}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 16px;border-radius:9999px;background:${genAct === 'F' ? '#831843' : '#500724'};border:1.5px solid #f472b6;color:#fce7f3;font-family:'Lexend',sans-serif;font-size:0.84rem;font-weight:700;white-space:nowrap;cursor:pointer">
+          <span>Mujeres</span>
+          <strong style="color:#ffffff !important;font-weight:900;font-size:0.92rem;background:#db2777;padding:2px 9px;border-radius:9999px;text-shadow:0 2px 4px rgba(0,0,0,0.75) !important;box-shadow:0 2px 6px rgba(0,0,0,0.4)">${cantMuj}</strong>
+        </button>
+        <button type="button" onclick="window.filtrarGeneroAfiliacionTopbar('M')" title="Filtrar todos los varones" class="afi-top-pill afi-top-varones ${genAct === 'M' ? 'is-active' : ''}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 16px;border-radius:9999px;background:${genAct === 'M' ? '#075985' : '#082f49'};border:1.5px solid #38bdf8;color:#e0f2fe;font-family:'Lexend',sans-serif;font-size:0.84rem;font-weight:700;white-space:nowrap;cursor:pointer">
+          <span>Varones</span>
+          <strong style="color:#ffffff !important;font-weight:900;font-size:0.92rem;background:#0284c7;padding:2px 9px;border-radius:9999px;text-shadow:0 2px 4px rgba(0,0,0,0.75) !important;box-shadow:0 2px 6px rgba(0,0,0,0.4)">${cantVar}</strong>
+        </button>`;
     }
+    const selNivelTop = document.getElementById('afi-topbar-nivel');
+    if (selNivelTop) selNivelTop.value = _afiliacionNivelSeleccionado || '__TODOS__';
+    const selParTop = document.getElementById('afi-topbar-paralelo');
+    if (selParTop) {
+      const parsDisp = Array.from(new Set(todos.map(e => (e.paralelo || 'A').toUpperCase()))).sort();
+      const valActual = window._afiliacionParaleloTopbar || 'TODOS';
+      selParTop.innerHTML = '<option value="TODOS">Todos los paralelos</option>' + parsDisp.map(p => `<option value="${p}" ${p === valActual ? 'selected' : ''}>Paralelo "${p}"</option>`).join('');
+    }
+    window.filtrarPorParaleloAfiliacionTopbar = par => {
+      window._afiliacionParaleloTopbar = par || 'TODOS';
+      document.querySelectorAll('[id^="nivel-bloque-"]').forEach(b => {
+        const safeId = b.id.replace('nivel-bloque-', '');
+        window.filtrarPorParaleloNivel?.(safeId, window._afiliacionParaleloTopbar);
+      });
+    };
     for (const [area, cantidad] of [['tecnica', tecnica], ['humanistica', humanistica]]) {
       const contador = document.querySelector('[data-conteo-afiliacion="' + area + '"]');
       if (contador) contador.textContent = '(' + cantidad + ' estudiantes)';
@@ -14888,8 +15872,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       return;
     }
 
-    // Filtrar por texto si hay búsqueda
+    // Filtrar por texto y género (Afiliados / Mujeres / Varones)
     const filtrados = todos.filter(e => {
+      if (genAct === 'F' && e.genero !== 'F') return false;
+      if (genAct === 'M' && e.genero !== 'M') return false;
       if (!texto) return true;
       const nom = (e.nombreCompleto || '').toLowerCase();
       const ci = (e.ci || '').toLowerCase();
@@ -15098,51 +16084,9 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
         return;
       }
 
-      // SUB-CASO B2: MOSTRAR LA LISTA DE ESTUDIANTES SIN NOTAS CON SELECTOR DIRECTO DE NIVELES
+      // SUB-CASO B2: MOSTRAR LA LISTA DE ESTUDIANTES SIN NOTAS DIRECTAMENTE (NIVEL Y PARALELOS EN TOPBAR)
       const nivelActivo = _afiliacionNivelSeleccionado;
       const nivelesAMostrar = nivelActivo ? [nivelActivo] : nivelesOrder;
-
-      // ── BARRA SUPERIOR DE SELECTOR RÁPIDO DE NIVELES (1-CLIC DIRECTO) ──
-      html += `
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding:10px 14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <button type="button" class="btn-calif btn-calif-secondary" onclick="window.volverNivelesAfiliacion()" style="font-weight:800;padding:6px 14px;background:#ffffff;color:#063b17;border:1.5px solid #063b17;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);display:inline-flex;align-items:center;gap:6px">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-              <span>Ver Tarjetas de Niveles</span>
-            </button>
-            <div>
-              <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#063b17">
-                ${nivelActivo ? `NÓMINA OFICIAL DE ESTUDIANTES (SIN NOTAS) — ${escapeHTML(nivelActivo).toUpperCase()}` : `RESULTADOS DE BÚSQUEDA EN ${escapeHTML(cSelObj.nombre).toUpperCase()}`}
-              </h3>
-              <span style="font-size:0.78rem;color:#475569">
-                Padrón oficial de filiación estudiantil (Sin notas ni dimensiones de evaluación).
-              </span>
-            </div>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="btn-calif btn-calif-subir-excel" onclick="window.abrirOpcionesAfiliarEstudiante('${escapeHTML(cSelObj.key)}', '${escapeHTML(cSelObj.nombre)}')" title="Añadir estudiantes a este nivel">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-              <span>+ Afiliar / Añadir Estudiante</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- SELECTOR DE NIVELES DIRECTO EN PESTAÑAS (PARA NO VOLVER ATRÁS CADA VEZ) -->
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#ffffff;border:1.5px solid #cbd5e1;padding:8px 12px;border-radius:10px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,0.04)">
-          <span style="font-size:0.78rem;font-weight:900;color:#475569;margin-right:6px;text-transform:uppercase">Cambiar Nivel:</span>
-          ${nivelesOrder.map(niv => {
-            const esActivo = (_afiliacionNivelSeleccionado === niv);
-            const cant = (nivelesMapEsts[niv] || []).length;
-            return `
-              <button type="button" onclick="window.seleccionarNivelAfiliacion('${escapeHTML(niv)}')" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;font-size:0.80rem;font-weight:${esActivo ? '900' : '700'};background:${esActivo ? '#063b17' : '#f1f5f9'};color:${esActivo ? '#ffffff' : '#334155'};border:1.5px solid ${esActivo ? '#063b17' : '#cbd5e1'};cursor:pointer;transition:all 0.15s">
-                <span>${escapeHTML(niv)}</span>
-                <span style="background:${esActivo ? 'rgba(255,255,255,0.25)' : '#e2e8f0'};color:${esActivo ? '#ffffff' : '#0f172a'};padding:1px 6px;border-radius:10px;font-size:0.72rem;font-weight:900">${cant}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      `;
 
       nivelesAMostrar.forEach(niv => {
         const estsNiv = nivelesMapEsts[niv] || [];
@@ -15169,73 +16113,59 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
         html += `
           <div class="calif-afiliacion-level-block" id="nivel-bloque-${safeNivId}" style="margin-bottom:24px">
-            <div class="calif-afiliacion-level-header" style="background:#063b17;color:#ffffff;padding:12px 18px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div class="calif-afiliacion-level-header" style="position:sticky;top:54px;z-index:22;background:#063b17;color:#ffffff;padding:12px 18px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                 <strong style="color:#ffffff;font-size:0.98rem">${escapeHTML(niv)}</strong>
                 ${hojaInfo ? `<span class="calif-sheet-badge" style="background:rgba(255,255,255,0.22);color:#ffffff">${escapeHTML(hojaInfo)}</span>` : ''}
                 <span style="font-size:0.80rem;color:#cbd5e1">Turno ${escapeHTML(turInfo)}</span>
-
-                <!-- Píldoras de Filtro por Paralelo -->
-                <div style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;background:rgba(0,0,0,0.25);padding:3px 6px;border-radius:20px;border:1px solid rgba(255,255,255,0.15)">
-                  <span style="font-size:0.70rem;color:#86efac;font-weight:800;padding:0 4px">PARALELOS:</span>
-                  <button type="button" class="pill-filtro-paralelo active" data-pill-safe="${safeNivId}" data-par="TODOS" onclick="window.filtrarPorParaleloNivel('${safeNivId}', 'TODOS')" style="cursor:pointer">Todos (${estsNiv.length})</button>
-                  ${paralelosEnNivel.map(p => {
-                    const cntP = estsNiv.filter(e => (e.paralelo || 'A').toUpperCase() === p).length;
-                    return `<button type="button" class="pill-filtro-paralelo" data-pill-safe="${safeNivId}" data-par="${p}" onclick="window.filtrarPorParaleloNivel('${safeNivId}', '${p}')" style="cursor:pointer">Par. "${p}" (${cntP})</button>`;
-                  }).join('')}
-                </div>
               </div>
 
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <button type="button" class="btn-unificar-paralelos" onclick="window.abrirModalUnificarParalelos('${cSelObj.key}', '${escapeHTML(niv)}', '${escapeHTML(cSelObj.nombre)}')" title="Unificar todos los estudiantes de este curso en un solo paralelo">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                  <span>⚡ Unificar Paralelos</span>
-                </button>
-                <span style="background:rgba(255,255,255,0.22);color:#ffffff;font-weight:900;padding:3px 10px;border-radius:10px;font-size:0.78rem">
+                <span style="background:rgba(255,255,255,0.22);color:#ffffff;font-weight:900;padding:4px 12px;border-radius:9999px;font-size:0.78rem">
                   ${estsNiv.length} Estudiantes
                 </span>
                 ${botonesTrasladoCursoAfiliacion(cSelObj.key, niv)}
-                <button type="button" onclick="window.solicitarEliminarCursoConRecuperacion('${cSelObj.key}', '${escapeHTML(niv)}', '${escapeHTML(parInfo)}', '${escapeHTML(cSelObj.nombre)}')" title="Mover este curso a la Papelera de Recuperación (7 días)" style="background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fee2e2;cursor:pointer;padding:4px 8px;display:flex;align-items:center;gap:4px;border-radius:6px;font-size:0.75rem;font-weight:800">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                  <span>Eliminar Curso</span>
+                <button type="button" class="btn-calif" onclick="window.solicitarEliminarCursoConRecuperacion('${cSelObj.key}', '${escapeHTML(niv)}', '${escapeHTML(parInfo)}', '${escapeHTML(cSelObj.nombre)}')" title="Eliminar curso" style="min-height:36px;height:36px;background:linear-gradient(135deg,#dc2626,#b91c1c);border:1px solid #f87171;color:#ffffff;cursor:pointer;padding:0 14px;display:inline-flex;align-items:center;gap:6px;border-radius:9999px;font-family:'Lexend',sans-serif;font-size:0.78rem;font-weight:800;white-space:nowrap">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ffffff" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                  <span style="color:#ffffff">Eliminar Curso</span>
                 </button>
               </div>
             </div>
 
             <!-- BARRA FLOTANTE DE ACCIONES POR LOTE -->
-            <div id="barra-lote-${safeNivId}" class="barra-acciones-lote-paralelos" style="display:none;background:#03280c;color:#ffffff;padding:8px 16px;border-bottom:2px solid #063b17;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div id="barra-lote-${safeNivId}" class="barra-acciones-lote-paralelos" style="display:none;background:linear-gradient(135deg,#13254b 0%,#0f172a 100%);color:#ffffff;padding:10px 16px;border-bottom:1.5px solid #2b4785;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:'Lexend',sans-serif">
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                <span style="background:#86efac;color:#04260e;font-weight:900;padding:2px 8px;border-radius:12px;font-size:0.74rem">
+                <span class="afi-badge-seleccionados" style="background:linear-gradient(135deg,#facc15,#f97316);color:#0f172a;border:1.5px solid #fde047;font-weight:900;padding:4px 13px;border-radius:9999px;font-size:0.78rem;box-shadow:0 2px 8px rgba(249,115,22,0.35)">
                   <strong id="badge-lote-count-${safeNivId}">0</strong> seleccionados
                 </span>
-                <span style="font-size:0.80rem;color:#cbd5e1;font-weight:700">Mover estudiantes a:</span>
-                <select id="select-lote-paralelo-${safeNivId}" style="padding:4px 8px;border-radius:6px;border:1.5px solid #86efac;font-weight:800;font-size:0.80rem;color:#063b17;background:#ffffff">
+                <span style="font-size:0.80rem;color:#93c5fd;font-weight:700">Mover a:</span>
+                <select id="select-lote-nivel-${safeNivId}" style="padding:6px 12px;border-radius:9999px;border:1.5px solid #3b82f6;font-family:'Lexend',sans-serif;font-weight:800;font-size:0.80rem;color:#ffffff;background:#1e3a8a">
+                  ${(typeof NIVELES_TECNICOS_OFICIALES !== 'undefined' ? NIVELES_TECNICOS_OFICIALES : ['Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II']).map(nv => `<option value="${escapeHTML(nv)}" ${normalizarNivelCanonica(nv) === normalizarNivelCanonica(niv) ? 'selected' : ''}>${escapeHTML(nv)}</option>`).join('')}
+                </select>
+                <select id="select-lote-paralelo-${safeNivId}" style="padding:6px 12px;border-radius:9999px;border:1.5px solid #3b82f6;font-family:'Lexend',sans-serif;font-weight:800;font-size:0.80rem;color:#ffffff;background:#1e3a8a">
                   ${['A', 'B', 'C', 'D', 'E'].map(l => `<option value="${l}">Paralelo "${l}"</option>`).join('')}
                   <option value="__NUEVO__">+ Crear Nuevo Paralelo...</option>
                 </select>
-                <button type="button" class="btn-calif btn-calif-primary" style="padding:4px 12px;font-size:0.78rem;background:#86efac;color:#04260e;font-weight:900;border:none;border-radius:6px" onclick="window.aplicarCambioParaleloLote('${safeNivId}', '${cSelObj.key}', '${escapeHTML(niv)}')">
-                  ✓ Asignar Paralelo
+                <button type="button" class="cea-afi-modal-btn" style="padding:7px 16px;font-size:0.78rem;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;border:1.5px solid #93c5fd;font-weight:800;border-radius:9999px;cursor:pointer" onclick="window.aplicarCambioParaleloLote('${safeNivId}', '${cSelObj.key}', '${escapeHTML(niv)}')">
+                  <span style="color:#ffffff !important">✓ Mover / Asignar</span>
                 </button>
               </div>
               <div style="display:flex;align-items:center;gap:8px">
-                <button type="button" class="btn-calif btn-calif-secondary" style="padding:4px 10px;font-size:0.74rem;background:rgba(255,255,255,0.15);color:#ffffff;border:1px solid rgba(255,255,255,0.3);border-radius:6px" onclick="window.distribuirEquitativamenteLote('${safeNivId}', '${cSelObj.key}', '${escapeHTML(niv)}')">
-                  ⚖️ Distribuir (50% A, 50% B)
-                </button>
-                <button type="button" style="padding:4px 8px;font-size:0.74rem;background:transparent;color:#fca5a5;border:1px solid rgba(239,68,68,0.5);border-radius:6px;cursor:pointer" onclick="window.conmutarTodosParaleloLote({checked:false}, '${safeNivId}')">
-                  ✕ Desmarcar
+                <button type="button" class="cea-afi-modal-btn" style="padding:6px 14px;font-size:0.76rem;background:rgba(220,38,38,0.24);color:#ffffff;border:1.5px solid #f87171;border-radius:9999px;font-weight:800;cursor:pointer" onclick="window.conmutarTodosParaleloLote({checked:false}, '${safeNivId}')">
+                  <span>✕ Desmarcar</span>
                 </button>
               </div>
             </div>
 
-            <div class="calif-afiliacion-table-wrap" style="background:#ffffff;border:1.5px solid #cbd5e1;border-top:none;border-radius:0 0 10px 10px;box-shadow:0 3px 10px rgba(0,0,0,0.05);overflow-x:auto">
-              <table class="calif-afiliacion-table" style="width:100%;border-collapse:collapse;font-size:0.83rem">
-                <thead>
+            <div class="calif-afiliacion-table-wrap" style="background:#ffffff;border:1.5px solid #cbd5e1;border-top:none;border-radius:0 0 10px 10px;box-shadow:0 3px 10px rgba(0,0,0,0.05);overflow:auto;max-height:calc(100vh - 245px)">
+              <table class="calif-afiliacion-table" style="width:auto;margin:0 auto;border-collapse:collapse;font-size:0.83rem">
+                <thead style="position:sticky;top:0;z-index:10">
                   <tr style="background:#063b17;color:#ffffff;border-bottom:2px solid #04240e">
                     <th style="width:36px;text-align:center;padding:10px 4px">
                       <input type="checkbox" id="check-master-${safeNivId}" title="Seleccionar todos" onchange="window.conmutarTodosParaleloLote(this, '${safeNivId}')" style="cursor:pointer;accent-color:#86efac;width:15px;height:15px">
                     </th>
                     <th style="width:40px;text-align:center;padding:10px 6px;font-weight:900;color:#ffffff">N°</th>
-                    <th style="min-width:240px;text-align:left;padding:10px 10px;font-weight:900;color:#ffffff">APELLIDOS Y NOMBRES</th>
+                    <th style="text-align:left;padding:10px 12px;font-weight:900;color:#ffffff;white-space:nowrap">APELLIDOS Y NOMBRES</th>
                     <th style="width:110px;text-align:center;padding:10px 6px;font-weight:900;color:#ffffff">C.I.</th>
                     <th style="width:150px;text-align:center;padding:10px 6px;font-weight:900;color:#ffffff">CÓDIGO RUDE / RUA</th>
                     <th style="width:130px;text-align:center;padding:10px 6px;font-weight:900;color:#ffffff">FECHA DE NACIMIENTO</th>
@@ -15273,23 +16203,25 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
                         </select>
                       </td>
                       <td style="text-align:center;font-size:0.78rem;font-weight:800;color:#063b17;padding:9px 6px">${escapeHTML(e.turno || 'TARDE')}</td>
-                      <td style="text-align:center;padding:9px 6px;display:flex;align-items:center;gap:6px;justify-content:flex-end">
-                        <button type="button" class="btn-afi-card-edit" onclick="event.stopPropagation(); window.abrirModalEditarEstudianteAfiliacion('${eIdSafe}')" title="Editar nombre y datos del estudiante">
-                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                          <span>Editar</span>
-                        </button>
-                        <button type="button" class="btn-afi-card-del" onclick="event.stopPropagation(); window.quitarEstudianteDeAfiliacion('${escapeHTML(e.matriculaId || e.ci || e.rude || e.nombreCompleto)}')" title="Quitar estudiante de afiliación y mover a papelera">
-                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                        </button>
+                      <td style="text-align:center;padding:9px 6px;vertical-align:middle">
+                        <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
+                          <button type="button" class="btn-afi-card-edit" onclick="event.stopPropagation(); window.abrirModalEditarEstudianteAfiliacion('${eIdSafe}')" title="Editar nombre y datos del estudiante">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            <span>Editar</span>
+                          </button>
+                          <button type="button" class="btn-afi-card-del" onclick="event.stopPropagation(); window.quitarEstudianteDeAfiliacion('${escapeHTML(e.matriculaId || e.ci || e.rude || e.nombreCompleto)}')" title="Quitar estudiante de afiliación y mover a papelera">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                     `;
                   }).join('')}
                 </tbody>
                 <tfoot>
-                  <tr style="background:#063b17;color:#ffffff;font-weight:900">
-                    <td colspan="11" style="padding:10px 14px;text-align:left;color:#ffffff;font-size:0.86rem">
-                      Total Nivel ${escapeHTML(niv)}: <strong>${estsNiv.length} estudiantes registrados</strong> (${cantVar} Varones, ${cantMuj} Mujeres) &bull; Paralelos activos: <strong>${paralelosEnNivel.map(p => '"' + p + '"').join(', ')}</strong>
+                  <tr style="background:#0f172a;color:#f8fafc;font-weight:800;border-top:2px solid #334155">
+                    <td colspan="11" style="padding:11px 16px;text-align:left;color:#f8fafc;font-size:0.86rem">
+                      Total Nivel ${escapeHTML(niv)}: <strong style="color:#38bdf8">${estsNiv.length} estudiantes registrados</strong> (${cantVar} Varones, ${cantMuj} Mujeres) &bull; Paralelos activos: <strong style="color:#93c5fd">${paralelosEnNivel.map(p => '"' + p + '"').join(', ')}</strong>
                     </td>
                   </tr>
                 </tfoot>
@@ -15395,14 +16327,6 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
             <span>Ver Tarjetas de Niveles</span>
           </button>
-          <div>
-            <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#15803d">
-              ${nivAct ? `NÓMINA OFICIAL DE ESTUDIANTES (SIN NOTAS) — ${escapeHTML(nivAct).toUpperCase()}` : 'RESULTADOS DE BÚSQUEDA HUMANÍSTICA'}
-            </h3>
-            <span style="font-size:0.78rem;color:#475569">
-              Padrón oficial de filiación estudiantil (Sin notas ni dimensiones de evaluación).
-            </span>
-          </div>
         </div>
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -15440,39 +16364,39 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
           ${paralelosEnNivel.map(paralelo => `<button type="button" class="pill-filtro-paralelo" data-pill-safe="${safeNivId}" data-par="${escapeHTML(paralelo)}" onclick="window.filtrarPorParaleloNivel('${safeNivId}', '${escapeHTML(paralelo)}')">Paralelo ${escapeHTML(paralelo)} (${estsMostrar.filter(est => String(est.paralelo || 'A').toUpperCase() === paralelo).length})</button>`).join('')}
         </div>
         <!-- BARRA FLOTANTE DE ACCIONES POR LOTE HUMANÍSTICA -->
-        <div id="barra-lote-${safeNivId}" class="barra-acciones-lote-paralelos" style="display:none;background:#063b17;color:#ffffff;padding:8px 16px;border-bottom:2px solid #03280c;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-radius:10px 10px 0 0">
+        <div id="barra-lote-${safeNivId}" class="barra-acciones-lote-paralelos" style="display:none;background:linear-gradient(135deg,#13254b 0%,#0f172a 100%);color:#ffffff;padding:10px 16px;border-bottom:1.5px solid #2b4785;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-radius:12px 12px 0 0;font-family:'Lexend',sans-serif">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <span style="background:#86efac;color:#04260e;font-weight:900;padding:2px 8px;border-radius:12px;font-size:0.74rem">
+            <span class="afi-badge-seleccionados" style="background:linear-gradient(135deg,#facc15,#f97316);color:#0f172a;border:1.5px solid #fde047;font-weight:900;padding:4px 13px;border-radius:9999px;font-size:0.78rem;box-shadow:0 2px 8px rgba(249,115,22,0.35)">
               <strong id="badge-lote-count-${safeNivId}">0</strong> seleccionados
             </span>
-            <span style="font-size:0.80rem;color:#cbd5e1;font-weight:700">Mover estudiantes a:</span>
-            <select id="select-lote-paralelo-${safeNivId}" style="padding:4px 8px;border-radius:6px;border:1.5px solid #86efac;font-weight:800;font-size:0.80rem;color:#063b17;background:#ffffff">
+            <span style="font-size:0.80rem;color:#93c5fd;font-weight:700">Mover a:</span>
+            <select id="select-lote-nivel-${safeNivId}" style="padding:6px 12px;border-radius:9999px;border:1.5px solid #3b82f6;font-family:'Lexend',sans-serif;font-weight:800;font-size:0.80rem;color:#ffffff;background:#1e3a8a">
+              ${NIVELES_HUMANISTICA_OFICIALES.map(h => h.nivel).map(nv => `<option value="${escapeHTML(nv)}" ${normalizarNivelCanonica(nv) === normalizarNivelCanonica(nivAct || '') ? 'selected' : ''}>${escapeHTML(nv)}</option>`).join('')}
+            </select>
+            <select id="select-lote-paralelo-${safeNivId}" style="padding:6px 12px;border-radius:9999px;border:1.5px solid #3b82f6;font-family:'Lexend',sans-serif;font-weight:800;font-size:0.80rem;color:#ffffff;background:#1e3a8a">
               ${['A', 'B', 'C', 'D', 'E'].map(l => `<option value="${l}">Paralelo "${l}"</option>`).join('')}
               <option value="__NUEVO__">+ Crear Nuevo Paralelo...</option>
             </select>
-            <button type="button" class="btn-calif btn-calif-primary" style="padding:4px 12px;font-size:0.78rem;background:#86efac;color:#04260e;font-weight:900;border:none;border-radius:6px" onclick="window.aplicarCambioParaleloLote('${safeNivId}', 'hum-humanistica', '${escapeHTML(nivAct || 'Aprendizajes')}')">
-              ✓ Asignar Paralelo
+            <button type="button" class="cea-afi-modal-btn" style="padding:7px 16px;font-size:0.78rem;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;border:1.5px solid #93c5fd;font-weight:800;border-radius:9999px;cursor:pointer" onclick="window.aplicarCambioParaleloLote('${safeNivId}', 'hum-humanistica', '${escapeHTML(nivAct || 'Aprendizajes')}')">
+              <span style="color:#ffffff !important">✓ Mover / Asignar</span>
             </button>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="btn-calif btn-calif-secondary" style="padding:4px 10px;font-size:0.74rem;background:rgba(255,255,255,0.15);color:#ffffff;border:1px solid rgba(255,255,255,0.3);border-radius:6px" onclick="window.distribuirEquitativamenteLote('${safeNivId}', 'hum-humanistica', '${escapeHTML(nivAct || 'Aprendizajes')}')">
-              ⚖️ Distribuir (50% A, 50% B)
-            </button>
-            <button type="button" style="padding:4px 8px;font-size:0.74rem;background:transparent;color:#fca5a5;border:1px solid rgba(239,68,68,0.5);border-radius:6px;cursor:pointer" onclick="window.conmutarTodosParaleloLote({checked:false}, '${safeNivId}')">
-              ✕ Desmarcar
+            <button type="button" class="cea-afi-modal-btn" style="padding:6px 14px;font-size:0.76rem;background:rgba(220,38,38,0.24);color:#ffffff;border:1.5px solid #f87171;border-radius:9999px;font-weight:800;cursor:pointer" onclick="window.conmutarTodosParaleloLote({checked:false}, '${safeNivId}')">
+              <span>✕ Desmarcar</span>
             </button>
           </div>
         </div>
 
-        <div class="calif-afiliacion-table-wrap" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:0 0 10px 10px;box-shadow:0 3px 10px rgba(0,0,0,0.05);overflow-x:auto">
-          <table class="calif-afiliacion-table" style="width:100%;border-collapse:collapse;font-size:0.83rem">
-            <thead>
+        <div class="calif-afiliacion-table-wrap" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:0 0 10px 10px;box-shadow:0 3px 10px rgba(0,0,0,0.05);overflow:auto;max-height:calc(100vh - 245px)">
+          <table class="calif-afiliacion-table" style="width:auto;margin:0 auto;border-collapse:collapse;font-size:0.83rem">
+            <thead style="position:sticky;top:0;z-index:10">
               <tr style="background:#15803d;color:#ffffff;border-bottom:2px solid #0f5132">
                 <th style="width:36px;text-align:center;padding:10px 4px">
                   <input type="checkbox" id="check-master-${safeNivId}" title="Seleccionar todos" onchange="window.conmutarTodosParaleloLote(this, '${safeNivId}')" style="cursor:pointer;accent-color:#86efac;width:15px;height:15px">
                 </th>
                 <th style="width:40px;text-align:center;padding:10px 6px;font-weight:900;color:#ffffff">N°</th>
-                <th style="min-width:240px;text-align:left;padding:10px 10px;font-weight:900;color:#ffffff">APELLIDOS Y NOMBRES</th>
+                <th style="text-align:left;padding:10px 12px;font-weight:900;color:#ffffff;white-space:nowrap">APELLIDOS Y NOMBRES</th>
                 <th style="width:110px;text-align:center;padding:10px 6px;font-weight:900;color:#ffffff">C.I.</th>
                 <th style="width:150px;text-align:center;padding:10px 6px;font-weight:900;color:#ffffff">CÓDIGO RUDE / RUA</th>
                 <th style="width:130px;text-align:center;padding:10px 6px;font-weight:900;color:#ffffff">FECHA DE NACIMIENTO</th>
@@ -15540,9 +16464,36 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   }
 
   function restaurarParalelosAfiliacion(contenedor) {
+    if (!contenedor._afiRowHighlightInit) {
+      contenedor._afiRowHighlightInit = true;
+      contenedor.addEventListener('click', (ev) => {
+        if (ev.target.closest('button, select, input, a')) return;
+        const tr = ev.target.closest('tr.fila-estudiante-afiliacion');
+        if (!tr) return;
+        const yaActiva = tr.classList.contains('estudiante-fila-activa');
+        contenedor.querySelectorAll('tr.fila-estudiante-afiliacion.estudiante-fila-activa').forEach(r => r.classList.remove('estudiante-fila-activa'));
+        if (!yaActiva) {
+          tr.classList.add('estudiante-fila-activa');
+          window._afiFilaActivaId = tr.querySelector('.check-est-paralelo')?.getAttribute('data-id') || '';
+        } else {
+          window._afiFilaActivaId = '';
+        }
+      });
+    }
     contenedor.querySelectorAll('[id^="nivel-bloque-"]').forEach(bloque => {
       const safeId = bloque.id.slice('nivel-bloque-'.length);
       filtrarPorParaleloNivel(safeId, paralelosAfiliacionSeleccionados.get(claveParaleloAfiliacion(safeId)) || 'TODOS');
+      if (window._afiIdsSeleccionados && window._afiIdsSeleccionados.size) {
+        bloque.querySelectorAll('.check-est-paralelo').forEach(c => {
+          const id = c.getAttribute('data-id');
+          if (id && window._afiIdsSeleccionados.has(id)) c.checked = true;
+        });
+        actualizarBarraAccionesLoteAfiliacion(safeId);
+      }
+      if (window._afiFilaActivaId) {
+        const chkAct = bloque.querySelector(`.check-est-paralelo[data-id="${CSS.escape ? CSS.escape(window._afiFilaActivaId) : window._afiFilaActivaId}"]`);
+        if (chkAct) chkAct.closest('tr')?.classList.add('estudiante-fila-activa');
+      }
     });
   }
 
@@ -15614,7 +16565,8 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       (e.id && String(e.id) === String(idORci)) ||
       (e.matriculaId && String(e.matriculaId) === String(idORci)) ||
       (e.ci && String(e.ci) === String(idORci)) ||
-      (e.rude && String(e.rude) === String(idORci))
+      (e.rude && String(e.rude) === String(idORci)) ||
+      (e.nombreCompleto && String(e.nombreCompleto) === String(idORci))
     );
     if (!est) return;
     let modal = document.getElementById('modal-editar-estudiante-afiliacion');
@@ -15624,6 +16576,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       modal.className = 'modal-edit-live';
       document.body.appendChild(modal);
     }
+    modal.style.zIndex = '999999';
     modal.style.display = 'flex';
     modal.innerHTML = `
       <div class="modal-edit-live-content" style="max-width:480px;width:92%;padding:22px;border-radius:18px">
@@ -15702,11 +16655,17 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     const badge = document.getElementById('badge-lote-count-' + safeId);
     const master = document.getElementById('check-master-' + safeId);
 
-    // Actualizar estilo visual de filas seleccionadas
+    // Actualizar estilo visual de filas seleccionadas y sincronizar Set persistente
+    window._afiIdsSeleccionados ||= new Set();
     const allChecks = contenedor.querySelectorAll('.check-est-paralelo');
     allChecks.forEach(c => {
       const tr = c.closest('tr');
       if (tr) tr.classList.toggle('estudiante-fila-seleccionada', c.checked);
+      const id = c.getAttribute('data-id');
+      if (id) {
+        if (c.checked) window._afiIdsSeleccionados.add(id);
+        else window._afiIdsSeleccionados.delete(id);
+      }
     });
 
     if (master) {
@@ -15728,8 +16687,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   async function aplicarCambioParaleloLote(safeId, areaKey, nivel) {
     const contenedor = document.getElementById('nivel-bloque-' + safeId);
     const selDest = document.getElementById('select-lote-paralelo-' + safeId);
+    const selNivel = document.getElementById('select-lote-nivel-' + safeId);
     if (!contenedor || !selDest) return;
 
+    const nivDest = selNivel?.value || nivel;
     let dest = selDest.value;
     if (dest === '__NUEVO__') {
       const letra = prompt('Ingrese la letra del nuevo paralelo (ej. C, D, E):');
@@ -15754,18 +16715,21 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       const erude = String(e.rude || '');
       if (idsSeleccionados.has(eid) || (eci && idsSeleccionados.has(eci)) || (erude && idsSeleccionados.has(erude))) {
         e.paralelo = dest;
+        if (nivDest) e.nivel = nivDest;
         cont++;
       }
     });
 
     await guardarEstudiantesAfiliacion(todos);
+    if (window._afiIdsSeleccionados) window._afiIdsSeleccionados.clear();
     if (typeof sincronizarRegistrosNotasTrasCambioParalelo === 'function') {
       sincronizarRegistrosNotasTrasCambioParalelo(areaKey, nivel);
+      if (nivDest && nivDest !== nivel) sincronizarRegistrosNotasTrasCambioParalelo(areaKey, nivDest);
     }
     if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
     mostrarModalAlertaModerno({
-      titulo: 'Distribución en Paralelo Completada',
-      mensaje: `Se han trasladado exitosamente ${cont} estudiante(s) al Paralelo "${dest}". Las planillas de calificaciones y boletines centralizadores han sido sincronizados inmediatamente.`
+      titulo: 'Traslado Completado',
+      mensaje: `Se han trasladado exitosamente ${cont} estudiante(s) a ${nivDest || nivel} — Paralelo "${dest}".`
     });
   }
   window.aplicarCambioParaleloLote = aplicarCambioParaleloLote;
@@ -16219,133 +17183,92 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       document.body.appendChild(modal);
     }
 
+    modal.classList.toggle('subir-nomina-afiliacion', tipo === 'afiliacion');
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;z-index:999999;backdrop-filter:blur(4px);padding:16px;box-sizing:border-box';
     modal.style.display = 'flex';
 
 
     modal.innerHTML = `
-      <div class="calif-modal-card" style="background:#ffffff;border-radius:14px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.4);width:100%;max-width:720px;max-height:92vh;display:flex;flex-direction:column;border:2px solid #cbd5e1;overflow:hidden" onclick="event.stopPropagation()">
-        <!-- CABECERA INSTITUCIONAL CON BOTÓN X VISIBLE Y ELEGANTE -->
-        <div style="background:linear-gradient(135deg, #063b17 0%, #0c5825 100%);color:#ffffff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
-          <div style="display:flex;align-items:center;gap:12px">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <h3 style="margin:0;font-size:1.10rem;font-weight:800">Subir Nómina de Estudiantes (Excel / CSV)</h3>
+      <div class="calif-modal-card modal-crear-paralelo-card" role="dialog" aria-modal="true" aria-labelledby="subir-nomina-titulo" style="background:#0f172a;color:#f8fafc;border-radius:20px;box-shadow:0 25px 50px -12px rgba(2,6,23,0.7);width:100%;max-width:660px;max-height:92vh;display:flex;flex-direction:column;border:1.5px solid #2b4785;overflow:hidden" onclick="event.stopPropagation()">
+        <div style="background:linear-gradient(135deg,#13254b 0%,#0f1d3d 100%);color:#ffffff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid #1e3a8a">
+          <div style="display:flex;align-items:center;gap:10px">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#34d399" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <h3 id="subir-nomina-titulo" style="margin:0;font-size:1.06rem;font-weight:900;color:#ffffff">Subir Excel</h3>
           </div>
-          <button type="button" class="calif-modal-confirm-close" onclick="window.cerrarModalSubirNominaExcel()" title="Cerrar ventana">&times;</button>
+          <button type="button" class="cea-afi-close-x" onclick="window.cerrarModalSubirNominaExcel()" aria-label="Cerrar" style="width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;max-width:32px !important;max-height:32px !important;flex:0 0 32px !important;border-radius:50% !important;background:#dc2626 !important;border:1.5px solid #fca5a5 !important;color:#ffffff !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;line-height:1;padding:0 !important;cursor:pointer">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
         <textarea id="textarea-nomina-pegar" style="display:none"></textarea>
 
-        <!-- CUERPO CON SCROLL -->
-        <div style="padding:20px;overflow-y:auto;flex-grow:1">
-          <!-- BANNER INFORMATIVO -->
-          <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.86rem;color:#334155">
-            ${tipo === 'afiliacion' ? `
-              <div><strong>Afiliación · ${escapeHTML(_nominaModalContext.gestion)} · ${escapeHTML(_nominaModalContext.semestre)}</strong></div>
-              <div style="margin-top:4px;font-size:0.79rem;color:#64748b">Carga el archivo y elige afiliar el curso seleccionado o todos los cursos permitidos.</div>
-            ` : `
-              <div><strong>Módulo Activo:</strong> ${escapeHTML(carreraNombre)} &bull; ${escapeHTML(_nominaModalContext.nivel)} (Paralelo "${escapeHTML(_nominaModalContext.paralelo)}")</div>
-              <div style="margin-top:4px;font-size:0.79rem;color:#64748b">El sistema detectará en cuál de las 26 hojas está el curso (o le permitirá seleccionar la hoja deseada con su total de alumnos).</div>
-            `}
+        <div style="padding:20px;overflow-y:auto;flex-grow:1;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#13254b;border:1px solid #2b4785;border-radius:12px;padding:10px 14px;font-size:0.82rem;color:#cbd5e1">
+            <span><strong style="color:#ffffff">${tipo === 'afiliacion' ? 'Afiliación' : escapeHTML(carreraNombre)}</strong> · ${escapeHTML(_nominaModalContext.gestion)} · ${escapeHTML(_nominaModalContext.semestre)}</span>
+            <button type="button" class="btn-calif" style="padding:6px 14px;font-size:0.78rem;font-weight:800;border-radius:9999px;background:rgba(59,130,246,0.2);color:#93c5fd;border:1px solid #3b82f6;cursor:pointer" onclick="window.cargarNominaOficialMinisterioDirecta()">
+              Nómina Oficial (239)
+            </button>
           </div>
 
-          <!-- ZONA DE CARGA ELEGANTE DRAG & DROP -->
-          <div class="calif-upload-dropzone" id="calif-dropzone-box" onclick="document.getElementById('input-archivo-nomina').click()">
-            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#063b17" stroke-width="2" style="margin-bottom:8px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <div style="font-weight:800;color:#0f172a;font-size:0.98rem;margin-bottom:4px">
-              Arrastra tu archivo Excel ministerial (.xlsx / .xls) o CSV aquí
-            </div>
-            <div style="font-size:0.80rem;color:#64748b;margin-bottom:14px">
-              Analiza todas las hojas del documento y combina automáticamente continuaciones de más de 23 estudiantes
+          <div class="calif-upload-dropzone" id="calif-dropzone-box" onclick="document.getElementById('input-archivo-nomina').click()" style="border:2px dashed #10b981;border-radius:16px;padding:28px 20px;text-align:center;background:rgba(16,185,129,0.08);cursor:pointer;transition:background 0.2s ease">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#34d399" stroke-width="2" style="margin:0 auto 10px;display:block"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            <div style="font-weight:800;color:#ffffff;font-size:0.95rem;margin-bottom:12px">
+              Arrastra tu archivo Excel o CSV aquí
             </div>
             <input type="file" id="input-archivo-nomina" accept=".xlsx,.xls,.csv,.txt" onclick="event.stopPropagation()" onchange="window.alCargarArchivoNomina(event)" style="display:none">
-            <button type="button" class="btn-calif btn-calif-subir-excel" onclick="event.stopPropagation(); document.getElementById('input-archivo-nomina').click()" style="padding:10px 20px;font-size:0.86rem;font-weight:800">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>Examinar Archivo Excel / CSV</span>
-            </button>
-          </div>
-
-          <!-- BOTÓN DE NÓMINA OFICIAL DIRECTA -->
-          <div style="display:flex;align-items:center;justify-content:space-between;background:#f1f5f9;border-radius:10px;padding:10px 14px;margin-top:12px;border:1px solid #cbd5e1">
-            <div style="font-size:0.82rem;color:#334155">
-              <strong>Nómina Oficial Consolidada del CEA:</strong> Nómina ministerial consolidada y continuaciones oficiales
-            </div>
-            <button type="button" class="btn-calif btn-calif-importar-web" style="padding:6px 14px;font-size:0.82rem;font-weight:700" onclick="window.cargarNominaOficialMinisterioDirecta()">
-              Usar Nómina Oficial Ministerial (239)
-            </button>
-          </div>
-
-          <!-- PANEL DE DETECCIÓN DE HOJAS Y VISTA PREVIA -->
-          <p id="estado-importacion-nomina" role="status" aria-live="polite" style="margin:12px 0 0;font-weight:700;color:#334155" hidden></p>
-          <div id="panel-deteccion-nomina" style="display:none;margin-top:18px;border:2px solid #10b981;border-radius:12px;background:#f0fdf4;padding:16px">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
-              <div>
-                <span id="detect-hoja-badge" class="calif-sheet-badge" style="font-size:0.75rem;padding:3px 10px">
-                  HOJA DETECTADA
-                </span>
-                <h4 id="detect-curso-titulo" style="margin:8px 0 3px 0;font-size:1.10rem;color:#063b17;font-weight:900">
-                  <!-- Título del curso detectado -->
-                </h4>
-                <div id="detect-curso-detalles" style="font-size:0.82rem;color:#334155;font-weight:600">
-                  <!-- Detalles adicionales -->
-                </div>
-              </div>
-              <div>
-                <span id="detect-total-badge" style="background:#dcfce7;color:#065f46;border:1.5px solid #86efac;font-weight:900;padding:6px 14px;border-radius:10px;font-size:0.88rem;display:inline-block">
-                  0 Estudiantes
-                </span>
-              </div>
-            </div>
-
-            <!-- DESPLEGABLE PARA SELECCIONAR HOJAS DETECTADAS -->
-            <div style="margin-top:14px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;padding:12px">
-              <label style="display:block;font-size:0.82rem;font-weight:800;color:#0f172a;margin-bottom:6px">
-                Hoja del documento a importar (Selecciona la hoja detectada a procesar):
-              </label>
-              <select id="select-cursos-detectados" class="calif-filter-select" style="width:100%;padding:8px 12px;font-size:0.84rem;font-weight:700;border:1.5px solid #063b17" onchange="window.alCambiarCursoDetectado(this.value)">
-                <!-- Opciones dinámicas de las 26 hojas -->
-              </select>
-            </div>
-
-            ${tipo === 'afiliacion' ? `
-              <div id="destino-importacion-nomina" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
-            ` : ''}
-            <!-- VISTA PREVIA DE ESTUDIANTES -->
-            <div style="margin-top:14px">
-              <span style="font-size:0.82rem;font-weight:800;color:#065f46;display:block;margin-bottom:6px">
-                Estudiantes Identificados en esta Hoja:
-              </span>
-              <div style="max-height:180px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff">
-                <table class="calif-preview-table">
-                  <thead>
-                    <tr>
-                      <th style="width:34px;text-align:center">N°</th>
-                      <th>Apellidos y Nombres</th>
-                      <th style="width:85px">C.I.</th>
-                      <th style="width:130px">Código RUDE</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbody-preview-nomina">
-                    <!-- Filas dinámicas -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- BOTONES DE CONFIRMACIÓN CON ALTO DISEÑO -->
-            <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap">
-              <button type="button" class="btn-calif-confirm-cancel" onclick="window.cerrarModalSubirNominaExcel()">
-                Cancelar
+            <div style="display:flex;justify-content:center;width:100%;margin-top:4px">
+              <button type="button" class="btn-calif cea-afi-modal-btn" onclick="event.stopPropagation(); document.getElementById('input-archivo-nomina').click()" style="margin:0 auto;padding:10px 24px;font-size:0.86rem;font-weight:800;border-radius:9999px;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%) !important;color:#ffffff !important;border:1.5px solid #86efac !important;box-shadow:0 6px 16px rgba(22,163,74,0.35);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'Lexend',sans-serif !important;text-shadow:0 2px 4px rgba(0,0,0,0.65) !important">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.3" style="stroke:#ffffff !important;color:#ffffff !important;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.5))"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span style="color:#ffffff !important;font-family:'Lexend',sans-serif !important;text-shadow:0 2px 4px rgba(0,0,0,0.65) !important">Elegir archivo</span>
               </button>
+            </div>
+          </div>
 
+          <p id="estado-importacion-nomina" role="status" aria-live="polite" style="margin:0;font-weight:700;color:#93c5fd;font-size:0.84rem" hidden></p>
+
+          <div id="panel-deteccion-nomina" style="display:none;border:1.5px solid #10b981;border-radius:16px;background:#13254b;padding:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+              <div>
+                <span id="detect-hoja-badge" style="font-size:0.72rem;font-weight:800;padding:3px 10px;border-radius:9999px;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid #10b981">HOJA DETECTADA</span>
+                <h4 id="detect-curso-titulo" style="margin:6px 0 2px 0;font-size:1.02rem;color:#ffffff;font-weight:900"></h4>
+                <div id="detect-curso-detalles" style="font-size:0.80rem;color:#cbd5e1;font-weight:600"></div>
+              </div>
+              <span id="detect-total-badge" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1.5px solid #3b82f6;font-weight:900;padding:5px 14px;border-radius:9999px;font-size:0.82rem">
+                0 Estudiantes
+              </span>
+            </div>
+
+            <div style="margin-bottom:12px">
+              <label style="display:block;font-size:0.76rem;font-weight:700;color:#93c5fd;margin-bottom:5px">Hoja / Curso</label>
+              <select id="select-cursos-detectados" class="calif-filter-select" style="width:100%;padding:9px 12px;font-size:0.84rem;font-weight:700;border:1.5px solid #3b82f6;background:#0f172a;color:#f8fafc;border-radius:10px" onchange="window.alCambiarCursoDetectado(this.value)"></select>
+            </div>
+
+            ${tipo === 'afiliacion' ? `<div id="destino-importacion-nomina" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>` : ''}
+
+            <div style="max-height:180px;overflow-y:auto;border:1px solid #2b4785;border-radius:12px;background:#0f172a">
+              <table class="calif-preview-table" style="color:#f1f5f9;width:100%">
+                <thead>
+                  <tr style="background:#173068;color:#ffffff">
+                    <th style="width:36px;text-align:center">N°</th>
+                    <th>Apellidos y Nombres</th>
+                    <th style="width:88px">C.I.</th>
+                    <th style="width:130px">RUDE</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-preview-nomina"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap">
+              <button type="button" class="btn-calif" onclick="window.cerrarModalSubirNominaExcel()" style="border-radius:9999px;padding:9px 18px;background:#1e293b;color:#e2e8f0;border:1.5px solid #475569;font-weight:700;cursor:pointer">Cancelar</button>
               ${tipo === 'afiliacion' ? `
-                <button type="button" class="btn-calif btn-calif-secondary" onclick="window.confirmarImportacionMasivaTodosCursos()">
-                  Afiliar todos los cursos permitidos
+                <button type="button" class="btn-calif" onclick="window.confirmarImportacionMasivaTodosCursos()" style="border-radius:9999px;padding:9px 18px;background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#ffffff;border:1.5px solid #34d399;font-weight:800;cursor:pointer">
+                  Afiliar todos
                 </button>
               ` : ''}
-              <button type="button" class="btn-calif-confirm-primary" onclick="window.confirmarImportacionCursoSeleccionado()">
+              <button type="button" class="btn-calif" onclick="window.confirmarImportacionCursoSeleccionado()" style="border-radius:9999px;padding:9px 20px;background:linear-gradient(135deg,#3b82f6 0%,#1d4ed8 100%);color:#ffffff;border:1.5px solid #60a5fa;font-weight:800;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>${tipo === 'afiliacion' ? 'Afiliar curso seleccionado' : 'Importar curso seleccionado'}</span>
+                <span>${tipo === 'afiliacion' ? 'Afiliar curso' : 'Importar curso'}</span>
               </button>
             </div>
           </div>
@@ -16353,14 +17276,13 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       </div>
     `;
 
-    // Configurar dropzone
     const dropzone = (typeof modal.querySelector === 'function') ? modal.querySelector('#calif-dropzone-box') : null;
     if (dropzone) {
-      dropzone.ondragover = function(e) { e.preventDefault(); dropzone.style.background = '#dcfce7'; };
-      dropzone.ondragleave = function(e) { e.preventDefault(); dropzone.style.background = '#f0fdf4'; };
+      dropzone.ondragover = function(e) { e.preventDefault(); dropzone.style.background = 'rgba(16,185,129,0.22)'; };
+      dropzone.ondragleave = function(e) { e.preventDefault(); dropzone.style.background = 'rgba(16,185,129,0.08)'; };
       dropzone.ondrop = function(e) {
         e.preventDefault();
-        dropzone.style.background = '#f0fdf4';
+        dropzone.style.background = 'rgba(16,185,129,0.08)';
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
         if (file) procesarArchivoSeleccionado(file);
       };
@@ -16560,6 +17482,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     }
     estado.appendChild(document.createTextNode(mensaje));
     estado.style.color = error ? '#991b1b' : '#334155';
+    estado.toggleAttribute('data-error', error);
     estado.hidden = !mensaje;
     document.getElementById('modal-subir-nomina-excel')?.setAttribute('aria-busy', String(trabajando));
   }
@@ -16671,36 +17594,59 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   window.NOMINA_MINISTERIAL_CEA_DEFAULT_CSV = NOMINA_MINISTERIAL_CEA_DEFAULT_CSV;
 
   // ─── MODAL Y GENERACIÓN DE REPORTE OFICIAL DE AFILIACIÓN ───
-  function abrirModalImprimirReporteAfiliacion() {
+  function resolverContextoReporteAfiliacion() {
+    const session = (typeof lsGet === 'function') ? lsGet('cea_session', {}) : {};
+    const docInfo = (typeof obtenerDocenteLogueado === 'function') ? obtenerDocenteLogueado() : null;
+    const esDoc = (window._afiliacionModoActual === 'docente' || session.role === 'docente') && docInfo && docInfo.areaKey;
+    const areaActiva = esDoc
+      ? docInfo.areaKey
+      : (_afiliacionCarreraSeleccionada || _afiliacionMateriaSeleccionada || '');
+    const nivel = _afiliacionNivelSeleccionado || '';
+    const paralelo = document.getElementById('afi-topbar-paralelo')?.value || 'TODOS';
+    return { esDoc, areaActiva, nivel, paralelo };
+  }
+
+  function abrirModalImprimirReporteAfiliacion(modo = 'imprimir') {
+    const esPdf = modo === 'pdf';
+    window._afiReporteModo = esPdf ? 'pdf' : 'imprimir';
+    const ctx = resolverContextoReporteAfiliacion();
+    window._afiReporteCtx = ctx;
+
     if (document.getElementById('modal-calif-reporte-afiliacion')?.open) return;
     const modal = document.createElement('dialog');
     modal.id = 'modal-calif-reporte-afiliacion';
     modal.setAttribute('aria-labelledby', 'afi-print-title');
     const areasTec = typeof obtenerAreasTecnicasConfig === 'function' ? obtenerAreasTecnicasConfig() : [];
-    const cantidad = obtenerEstudiantesAfiliacion().filter(est => coincidePeriodoMatricula(est)).length;
+    const alcanceDef = ctx.areaActiva || (_afiliacionVistaArea === 'humanistica' ? 'humanistica' : (_afiliacionVistaArea === 'tecnica' ? 'tecnica' : 'todas'));
+    const carNombre = ctx.areaActiva
+      ? (buscarCarreraOficial(ctx.areaActiva)?.nombre || ctx.areaActiva)
+      : '';
+
     modal.innerHTML = `
-      <header><span class="afi-print-icon" aria-hidden="true">${SVG_ICONS.PRINT}</span>
-        <h3 id="afi-print-title">Imprimir reporte oficial de afiliación</h3>
-        <button type="button" data-cerrar aria-label="Cerrar">×</button></header>
+      <div class="afi-print-cabecera"><span class="afi-print-icon" aria-hidden="true">${SVG_ICONS.PRINT}</span>
+        <h3 id="afi-print-title">${esPdf ? 'Descargar PDF' : 'Imprimir reporte'}</h3>
+        <button type="button" data-cerrar aria-label="Cerrar">&times;</button></div>
       <section>
-        <p>${cantidad} estudiantes afiliados en el periodo seleccionado.</p>
-        <fieldset><legend>Formato del reporte</legend>
+        ${carNombre ? `<p style="margin:0 0 8px;font-weight:800;color:#93c5fd">${escapeHTML(carNombre)}${ctx.nivel ? ' · ' + escapeHTML(ctx.nivel) : ''}</p>` : ''}
+        <fieldset><legend>Tipo de reporte</legend>
           <label><input type="radio" name="tipo-reporte-afi" id="opt-rep-afi-nominal" value="nominal" checked>
-            <span><strong>Nómina nominal completa</strong><small>RUDE, C.I., fecha de nacimiento, género y turno por carrera y nivel.</small></span></label>
+            <span><strong>Reporte completo</strong><small>Nómina oficial de estudiantes</small></span></label>
           <label><input type="radio" name="tipo-reporte-afi" id="opt-rep-afi-estadistico" value="estadistico">
-            <span><strong>Cuadro estadístico de matrícula</strong><small>Totales por especialidad, distribución por género y porcentajes de inscripción.</small></span></label>
+            <span><strong>Resumen estadístico</strong><small>Totales por nivel, género y gráficos en 1 hoja</small></span></label>
         </fieldset>
-        <label for="select-alcance-reporte-afi">Alcance del reporte</label>
-        <select id="select-alcance-reporte-afi">
-          <option value="todas">Todo el CEA (Área Técnica + Área Humanística)</option>
-          <option value="tecnica">Solo Área Técnica Tecnológica Productiva</option>
-          <option value="humanistica">Solo Área Humanística (EPJA)</option>
-          ${areasTec.map(a => `<option value="${escapeHTML(a.key)}">${escapeHTML(a.nombre)}</option>`).join('')}
-        </select>
+        ${ctx.areaActiva ? '' : `
+          <label for="select-alcance-reporte-afi">Área / Carrera</label>
+          <select id="select-alcance-reporte-afi">
+            <option value="todas" ${alcanceDef === 'todas' ? 'selected' : ''}>Todo el CEA</option>
+            <option value="tecnica" ${alcanceDef === 'tecnica' ? 'selected' : ''}>Área Técnica</option>
+            <option value="humanistica" ${alcanceDef === 'humanistica' ? 'selected' : ''}>Área Humanística</option>
+            ${areasTec.map(a => `<option value="${escapeHTML(a.key)}">${escapeHTML(a.nombre)}</option>`).join('')}
+          </select>
+        `}
       </section>
-      <footer><button type="button" data-cerrar>Cancelar</button>
-        <button type="button" data-generar>Generar e imprimir reporte</button></footer>`;
-    modal.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => modal.close());
+      <div class="afi-print-acciones"><button type="button" data-cerrar>Cancelar</button>
+        <button type="button" data-generar>${esPdf ? 'Descargar PDF' : 'Imprimir'}</button></div>`;
+    modal.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => { modal.close(); window.limpiarCeaPrintFx?.(); });
     modal.querySelector('[data-generar]').onclick = confirmarGeneracionReporteAfiliacion;
     modal.onclick = e => { if (e.target === modal) modal.close(); };
     modal.onclose = () => modal.remove();
@@ -16717,19 +17663,26 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   window.cerrarModalImprimirReporteAfiliacion = cerrarModalImprimirReporteAfiliacion;
 
   function confirmarGeneracionReporteAfiliacion() {
+    const ctx = window._afiReporteCtx || {};
     const selAlcance = document.getElementById('select-alcance-reporte-afi');
     const radEst = document.getElementById('opt-rep-afi-estadistico');
-    const alcance = selAlcance ? selAlcance.value : 'todas';
+    const alcance = ctx.areaActiva || (selAlcance ? selAlcance.value : 'todas');
     const soloEstadisticas = radEst ? radEst.checked : false;
+    const esPdf = window._afiReporteModo === 'pdf';
 
     cerrarModalImprimirReporteAfiliacion();
-    ejecutarImpresionReporteAfiliacion(alcance, soloEstadisticas);
+    ejecutarImpresionReporteAfiliacion(alcance, soloEstadisticas, esPdf, ctx.areaActiva ? {
+      nivel: ctx.nivel,
+      paralelo: ctx.paralelo
+    } : null);
   }
   window.confirmarGeneracionReporteAfiliacion = confirmarGeneracionReporteAfiliacion;
 
   
   // ─── GENERADOR DE REPORTE DE AFILIACIÓN (DISEÑO IDÉNTICO AL DE PREINSCRIPCIONES) ───
-  async function ejecutarImpresionReporteAfiliacion(areaFiltro = 'todas', soloEstadisticas = false) {
+  async function ejecutarImpresionReporteAfiliacion(areaFiltro = 'todas', soloEstadisticas = false, comoPdf = false, filtrosExtra = null) {
+    if (comoPdf) window.activarCeaPrintFx?.('pdf', !soloEstadisticas, null);
+
     let printArea = document.getElementById('afiliacion-reporte-print-area');
     if (!printArea) {
       printArea = document.createElement('div');
@@ -16745,11 +17698,22 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     } else if (areaFiltro === 'humanistica') {
       estudiantesFiltrados = todos.filter(e => e.areaKey && (e.areaKey.startsWith('hum-') || normalizarCadena(e.carreraNombre || '').includes('human')));
     } else if (areaFiltro !== 'todas') {
-      estudiantesFiltrados = todos.filter(e => e.areaKey === areaFiltro || normalizarCadena(e.areaKey || '') === normalizarCadena(areaFiltro));
+      estudiantesFiltrados = todos.filter(e =>
+        (typeof esEstudianteDeArea === 'function' && esEstudianteDeArea(e, areaFiltro)) ||
+        e.areaKey === areaFiltro ||
+        normalizarCadena(e.areaKey || '') === normalizarCadena(areaFiltro)
+      );
+    }
+    if (filtrosExtra && filtrosExtra.nivel) {
+      estudiantesFiltrados = estudiantesFiltrados.filter(e => normalizarNivelCanonica(e.nivel) === normalizarNivelCanonica(filtrosExtra.nivel));
+    }
+    if (filtrosExtra && filtrosExtra.paralelo && filtrosExtra.paralelo !== 'TODOS') {
+      const parObj = String(filtrosExtra.paralelo).toUpperCase();
+      estudiantesFiltrados = estudiantesFiltrados.filter(e => String(e.paralelo || 'A').toUpperCase() === parObj);
     }
 
     const anio = _gestionActiva || '2026';
-    const fechaEmision = new Date().toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+    const fechaEmision = new Date().toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const totalEst = estudiantesFiltrados.length;
     const totalVarones = estudiantesFiltrados.filter(e => e.genero === 'M').length;
     const totalMujeres = estudiantesFiltrados.filter(e => e.genero === 'F').length;
@@ -16775,11 +17739,268 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       subtituloReporte = soloEstadisticas
         ? `CUADRO ESTADÍSTICO — ÁREA HUMANÍSTICA (EPJA) — GESTIÓN ${anio}`
         : `NÓMINA OFICIAL DE ESTUDIANTES AFILIADOS — ÁREA HUMANÍSTICA (EPJA) — GESTIÓN ${anio}`;
+    } else if (areaFiltro !== 'todas') {
+      const carNom = buscarCarreraOficial(areaFiltro)?.nombre || estudiantesFiltrados[0]?.carreraNombre || areaFiltro;
+      const nivTxt = filtrosExtra?.nivel ? ` — ${filtrosExtra.nivel.toUpperCase()}` : '';
+      const parTxt = (filtrosExtra?.paralelo && filtrosExtra.paralelo !== 'TODOS') ? ` (PARALELO ${filtrosExtra.paralelo})` : '';
+      subtituloReporte = `NÓMINA OFICIAL — ${String(carNom).toUpperCase()}${nivTxt}${parTxt} — GESTIÓN ${anio}`;
     }
+
+    const esAreaEspecifica = areaFiltro !== 'todas' && areaFiltro !== 'tecnica' && areaFiltro !== 'humanistica';
+    const esSoloTecnica = areaFiltro === 'tecnica' || (esAreaEspecifica && !String(areaFiltro).startsWith('hum-'));
+    const esSoloHumanistica = areaFiltro === 'humanistica' || (esAreaEspecifica && String(areaFiltro).startsWith('hum-'));
+    const nombreAreaEsp = esAreaEspecifica
+      ? (buscarCarreraOficial(areaFiltro)?.nombre || estudiantesFiltrados[0]?.carreraNombre || areaFiltro)
+      : (esSoloTecnica ? 'Área Técnica Tecnológica' : 'Área Humanística EPJA');
+
+    const kpisAfiHTML = `
+      <div class="afi-rep-kpis" style="display:grid;grid-template-columns:repeat(${esSoloTecnica || esSoloHumanistica ? 3 : 4}, 1fr);gap:8px;text-align:center;margin-bottom:10pt">
+        <div style="border:1.5pt solid #063b17;border-radius:10px;padding:6pt 5pt;background:#f0fdf4;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+          <span style="display:block;font-size:15pt;font-weight:900;color:#063b17;line-height:1">${totalEst}</span>
+          <span style="font-size:6.8pt;color:#166534;font-weight:800;text-transform:uppercase;display:block;margin-top:2px">Total Matriculados</span>
+          <span style="font-size:6pt;color:#475569">${escapeHTML(nombreAreaEsp)}</span>
+        </div>
+        ${!esSoloHumanistica ? `
+          <div style="border:1.5pt solid #059669;border-radius:10px;padding:6pt 5pt;background:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+            <span style="display:block;font-size:15pt;font-weight:900;color:#059669;line-height:1">${totalTec} <small style="font-size:8pt;font-weight:800">(${pctTec}%)</small></span>
+            <span style="font-size:6.8pt;color:#059669;font-weight:800;text-transform:uppercase;display:block;margin-top:2px">${esAreaEspecifica ? escapeHTML(nombreAreaEsp) : 'Área Técnica (ETTP)'}</span>
+            <span style="font-size:6pt;color:#475569">Especialidad Técnica</span>
+          </div>
+        ` : ''}
+        ${!esSoloTecnica ? `
+          <div style="border:1.5pt solid #1d4ed8;border-radius:10px;padding:6pt 5pt;background:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+            <span style="display:block;font-size:15pt;font-weight:900;color:#1d4ed8;line-height:1">${totalHum} <small style="font-size:8pt;font-weight:800">(${pctHum}%)</small></span>
+            <span style="font-size:6.8pt;color:#1d4ed8;font-weight:800;text-transform:uppercase;display:block;margin-top:2px">${esAreaEspecifica ? escapeHTML(nombreAreaEsp) : 'Área Humanística (EPJA)'}</span>
+            <span style="font-size:6pt;color:#475569">EPA y ESA</span>
+          </div>
+        ` : ''}
+        <div style="border:1.5pt solid #be185d;border-radius:10px;padding:6pt 5pt;background:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+          <span style="display:block;font-size:15pt;font-weight:900;line-height:1"><span style="color:#be185d">${totalMujeres}</span> <span style="font-size:11pt;color:#94a3b8">/</span> <span style="color:#0369a1">${totalVarones}</span></span>
+          <span style="font-size:6.8pt;font-weight:900;text-transform:uppercase;display:block;margin-top:2px"><span style="color:#be185d">Mujeres</span> / <span style="color:#0369a1">Varones</span></span>
+          <span style="font-size:6pt;color:#475569"><strong style="color:#be185d">${pctMujeres}% Mujeres</strong> • <strong style="color:#0369a1">${pctVarones}% Varones</strong></span>
+        </div>
+      </div>
+    `;
 
     let cuerpoReporteHTML = '';
 
-        if (soloEstadisticas) {
+    if (soloEstadisticas && esAreaEspecifica) {
+      const ordenNiv = esSoloHumanistica
+        ? ['Aprendizajes Elementales', 'Aprendizajes Avanzados', 'Aprendizajes Aplicados', 'Aprendizajes Complementarios', 'Aprendizajes Especializados']
+        : ['Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II'];
+      const filasNiv = ordenNiv.map(niv => {
+        const sub = estudiantesFiltrados.filter(e => normalizarNivelCanonica(e.nivel) === normalizarNivelCanonica(niv));
+        const muj = sub.filter(e => e.genero === 'F').length;
+        const varo = sub.filter(e => e.genero === 'M').length;
+        const pars = Array.from(new Set(sub.map(e => String(e.paralelo || 'A').toUpperCase()))).sort().join(', ') || '—';
+        const pct = totalEst > 0 ? Math.round((sub.length / totalEst) * 100) : 0;
+        return { niv, total: sub.length, muj, varo, pars, pct };
+      });
+      const maxNiv = Math.max(1, ...filasNiv.map(f => f.total));
+      const turnosMap = new Map();
+      estudiantesFiltrados.forEach(e => {
+        const t = String(e.turno || 'TARDE').toUpperCase();
+        turnosMap.set(t, (turnosMap.get(t) || 0) + 1);
+      });
+      const turnosArr = Array.from(turnosMap.entries());
+      const circ = 2 * Math.PI * 42;
+      const arcoMuj = totalEst > 0 ? (totalMujeres / totalEst) * circ : 0;
+      const arcoVar = circ - arcoMuj;
+
+      cuerpoReporteHTML = `
+        <div style="display:flex;flex-direction:column;gap:12pt">
+          ${kpisAfiHTML}
+
+          <div style="border:1.2pt solid #063b17;border-radius:10px;overflow:hidden">
+            <div style="background:#063b17;color:#ffffff;padding:6pt 10pt;font-size:8pt;font-weight:800;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+              Desglose Estadístico por Nivel — ${escapeHTML(nombreAreaEsp)}
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:7.8pt">
+              <thead>
+                <tr style="background:#e8f5e9;color:#063b17;font-weight:800;border-bottom:1pt solid #063b17;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                  <th style="padding:6pt 8pt;text-align:left;border-right:0.6pt solid #cbd5e1">NIVEL FORMATIVO</th>
+                  <th style="padding:6pt 6pt;text-align:center;border-right:0.6pt solid #cbd5e1">PARALELOS</th>
+                  <th style="padding:6pt 6pt;text-align:center;border-right:0.6pt solid #cbd5e1">TOTAL</th>
+                  <th style="padding:6pt 6pt;text-align:center;border-right:0.6pt solid #cbd5e1;color:#be185d">MUJERES</th>
+                  <th style="padding:6pt 6pt;text-align:center;border-right:0.6pt solid #cbd5e1;color:#0369a1">VARONES</th>
+                  <th style="padding:6pt 8pt;text-align:left;width:130pt">PARTICIPACIÓN</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filasNiv.map((f, i) => `
+                  <tr style="background:${i % 2 === 1 ? '#e8f0eb' : '#ffffff'};font-weight:${i % 2 === 1 ? '700' : '400'};border-bottom:0.5pt solid #cbd5e1;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                    <td style="padding:6pt 8pt;border-right:0.5pt solid #e2e8f0">${escapeHTML(f.niv)}</td>
+                    <td style="padding:6pt 6pt;text-align:center;border-right:0.5pt solid #e2e8f0">${escapeHTML(f.pars)}</td>
+                    <td style="padding:6pt 6pt;text-align:center;border-right:0.5pt solid #e2e8f0">${f.total} (${f.pct}%)</td>
+                    <td style="padding:6pt 6pt;text-align:center;color:#be185d;border-right:0.5pt solid #e2e8f0">${f.muj}</td>
+                    <td style="padding:6pt 6pt;text-align:center;color:#0369a1;border-right:0.5pt solid #e2e8f0">${f.varo}</td>
+                    <td style="padding:6pt 8pt">
+                      <div style="background:#e2e8f0;border-radius:9999px;height:8pt;overflow:hidden;width:100%">
+                        <div style="background:linear-gradient(90deg,#16a34a,#063b17);height:100%;width:${Math.round((f.total / maxNiv) * 100)}%;border-radius:9999px;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+                <tr style="background:#f0fdf4;font-weight:900;color:#063b17;border-top:1pt solid #063b17;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                  <td style="padding:6pt 8pt;border-right:0.5pt solid #cbd5e1">TOTAL GENERAL</td>
+                  <td style="padding:6pt 6pt;text-align:center;border-right:0.5pt solid #cbd5e1">—</td>
+                  <td style="padding:6pt 6pt;text-align:center;border-right:0.5pt solid #cbd5e1">${totalEst} (100%)</td>
+                  <td style="padding:6pt 6pt;text-align:center;color:#be185d;border-right:0.5pt solid #cbd5e1">${totalMujeres}</td>
+                  <td style="padding:6pt 6pt;text-align:center;color:#0369a1;border-right:0.5pt solid #cbd5e1">${totalVarones}</td>
+                  <td style="padding:6pt 8pt;font-size:7pt">${pctMujeres}% M / ${pctVarones}% V</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:12pt">
+            <div style="border:1.2pt solid #cbd5e1;border-radius:10px;padding:12pt;background:#f8fafc;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+              <div style="font-size:8pt;font-weight:800;color:#063b17;text-transform:uppercase;margin-bottom:10pt">Gráfico Comparativo por Nivel y Género</div>
+              <div style="display:grid;gap:10pt">
+                ${filasNiv.map(f => {
+                  const wM = Math.round((f.muj / maxNiv) * 100);
+                  const wV = Math.round((f.varo / maxNiv) * 100);
+                  return `
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:7.3pt;font-weight:700;color:#0f172a;margin-bottom:3pt">
+                        <span>${escapeHTML(f.niv)}</span>
+                        <span>${f.muj} Mujeres · ${f.varo} Varones</span>
+                      </div>
+                      <div style="display:grid;gap:3pt">
+                        <div style="height:7pt;background:#e2e8f0;border-radius:9999px;overflow:hidden"><div style="width:${wM}%;height:100%;background:#be185d;border-radius:9999px;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div></div>
+                        <div style="height:7pt;background:#e2e8f0;border-radius:9999px;overflow:hidden"><div style="width:${wV}%;height:100%;background:#0369a1;border-radius:9999px;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div style="border:1.2pt solid #cbd5e1;border-radius:10px;padding:12pt;background:#ffffff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+              <div style="font-size:8pt;font-weight:800;color:#063b17;text-transform:uppercase;width:100%;text-align:left">Proporción por Género</div>
+              <svg viewBox="0 0 120 120" width="126" height="126" style="margin:6pt 0">
+                <circle cx="60" cy="60" r="42" fill="none" stroke="#0369a1" stroke-width="18"></circle>
+                <circle cx="60" cy="60" r="42" fill="none" stroke="#be185d" stroke-width="18" stroke-dasharray="${arcoMuj.toFixed(1)} ${arcoVar.toFixed(1)}" transform="rotate(-90 60 60)"></circle>
+                <text x="60" y="57" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${totalEst}</text>
+                <text x="60" y="70" text-anchor="middle" font-size="7" font-weight="700" fill="#64748b">AFILIADOS</text>
+              </svg>
+              <div style="width:100%;display:grid;gap:4pt;font-size:7.3pt;border-top:0.8pt solid #e2e8f0;padding-top:6pt">
+                <div style="display:flex;justify-content:space-between"><span style="color:#be185d;font-weight:800">&#9679; Mujeres</span><strong>${totalMujeres} (${pctMujeres}%)</strong></div>
+                <div style="display:flex;justify-content:space-between"><span style="color:#0369a1;font-weight:800">&#9679; Varones</span><strong>${totalVarones} (${pctVarones}%)</strong></div>
+                ${turnosArr.map(([t, c]) => `<div style="display:flex;justify-content:space-between;color:#475569"><span>Turno ${escapeHTML(t)}</span><strong>${c}</strong></div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          ${(() => {
+            const extraerEdad = (e) => {
+              const edProp = parseInt(String(e?.edad ?? '').trim(), 10);
+              if (!isNaN(edProp) && edProp > 0 && edProp < 120) return edProp;
+              const raw = e?.fechaNacimiento || e?.fechaNac || e?.nacimiento || '';
+              if (typeof descomponerFechaYEdad === 'function') {
+                const fe = descomponerFechaYEdad(raw);
+                const edFe = parseInt(String(fe?.edad ?? '').trim(), 10);
+                if (!isNaN(edFe) && edFe > 0 && edFe < 120) return edFe;
+              }
+              if (typeof calcularEdadDesdeFechaAfi === 'function') {
+                const edCalc = parseInt(String(calcularEdadDesdeFechaAfi(raw) ?? '').trim(), 10);
+                if (!isNaN(edCalc) && edCalc > 0 && edCalc < 120) return edCalc;
+              }
+              const numSerial = Number(raw);
+              if (!isNaN(numSerial) && numSerial > 10000 && numSerial < 60000) {
+                const dt = new Date((numSerial - 25569) * 86400 * 1000);
+                if (!isNaN(dt.getTime())) {
+                  const edSer = new Date().getFullYear() - dt.getUTCFullYear();
+                  if (edSer > 0 && edSer < 120) return edSer;
+                }
+              }
+              return null;
+            };
+            const calcularTramosEdad = (lista) => {
+              const c = [0, 0, 0, 0];
+              let sum = 0, cnt = 0;
+              lista.forEach(e => {
+                const ed = extraerEdad(e);
+                if (ed === null) return;
+                sum += ed; cnt++;
+                if (ed < 20) c[0]++;
+                else if (ed <= 29) c[1]++;
+                else if (ed <= 39) c[2]++;
+                else c[3]++;
+              });
+              return { counts: c, prom: cnt > 0 ? (sum / cnt).toFixed(1) : '—' };
+            };
+            const gen = calcularTramosEdad(estudiantesFiltrados);
+            const tramos = [
+              { label: 'Menores de 20 años', count: gen.counts[0], color: '#16a34a' },
+              { label: '20 a 29 años', count: gen.counts[1], color: '#2563eb' },
+              { label: '30 a 39 años', count: gen.counts[2], color: '#7c3aed' },
+              { label: '40 años o más', count: gen.counts[3], color: '#ea580c' }
+            ];
+            const promEdad = gen.prom !== '—' ? gen.prom + ' años' : '—';
+            const maxTramo = Math.max(1, ...tramos.map(t => t.count));
+
+            const porNivelEdad = filasNiv.map(f => {
+              const estsNiv = estudiantesFiltrados.filter(e => normalizarNivelCanonica(e.nivel || '') === normalizarNivelCanonica(f.niv));
+              const r = calcularTramosEdad(estsNiv);
+              return { niv: f.niv, counts: r.counts, prom: r.prom };
+            });
+
+            return `
+              <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:12pt">
+                <div style="border:1.2pt solid #cbd5e1;border-radius:10px;padding:12pt;background:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8pt">
+                    <span style="font-size:8pt;font-weight:800;color:#063b17;text-transform:uppercase">Distribución por Rango de Edad (General)</span>
+                    <span style="font-size:7.2pt;font-weight:800;color:#063b17;background:#e8f5e9;padding:2pt 7pt;border-radius:9999px">Prom: ${escapeHTML(promEdad)}</span>
+                  </div>
+                  <div style="display:grid;gap:7pt">
+                    ${tramos.map(t => {
+                      const pctT = totalEst > 0 ? Math.round((t.count / totalEst) * 100) : 0;
+                      const wT = Math.round((t.count / maxTramo) * 100);
+                      return `
+                        <div style="display:grid;grid-template-columns:96pt 1fr 44pt;align-items:center;gap:6pt;font-size:7pt">
+                          <span style="font-weight:700;color:#334155">${t.label}</span>
+                          <div style="height:8pt;background:#e2e8f0;border-radius:9999px;overflow:hidden"><div style="width:${wT}%;height:100%;background:${t.color};border-radius:9999px;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div></div>
+                          <strong style="text-align:right;color:#0f172a">${t.count} (${pctT}%)</strong>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div style="border:1.2pt solid #cbd5e1;border-radius:10px;padding:10pt 12pt;background:#f8fafc;display:flex;flex-direction:column;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                  <div style="font-size:8pt;font-weight:800;color:#063b17;text-transform:uppercase;margin-bottom:6pt">Distribución de Rango por Edad por Nivel</div>
+                  <table style="width:100%;border-collapse:collapse;font-size:6.8pt;background:#ffffff;border-radius:6px;overflow:hidden">
+                    <thead>
+                      <tr style="background:#e8f5e9;color:#063b17;font-weight:800;border-bottom:1pt solid #063b17;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                        <th style="padding:4pt 5pt;text-align:left">NIVEL</th>
+                        <th style="padding:4pt 3pt;text-align:center">&lt;20</th>
+                        <th style="padding:4pt 3pt;text-align:center">20-29</th>
+                        <th style="padding:4pt 3pt;text-align:center">30-39</th>
+                        <th style="padding:4pt 3pt;text-align:center">40+</th>
+                        <th style="padding:4pt 4pt;text-align:center">PROM.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${porNivelEdad.length ? porNivelEdad.map((row, idxN) => `
+                        <tr style="background:${idxN % 2 === 1 ? '#e8f0eb' : '#ffffff'};font-weight:${idxN % 2 === 1 ? '700' : '400'};border-bottom:0.5pt solid #e2e8f0;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                          <td style="padding:3.5pt 5pt;color:#0f172a">${escapeHTML(row.niv)}</td>
+                          <td style="padding:3.5pt 3pt;text-align:center;color:#16a34a">${row.counts[0]}</td>
+                          <td style="padding:3.5pt 3pt;text-align:center;color:#2563eb">${row.counts[1]}</td>
+                          <td style="padding:3.5pt 3pt;text-align:center;color:#7c3aed">${row.counts[2]}</td>
+                          <td style="padding:3.5pt 3pt;text-align:center;color:#ea580c">${row.counts[3]}</td>
+                          <td style="padding:3.5pt 4pt;text-align:center;color:#063b17;font-weight:800">${escapeHTML(row.prom)}</td>
+                        </tr>
+                      `).join('') : '<tr><td colspan="6" style="padding:6pt;text-align:center;color:#64748b">Sin niveles activos</td></tr>'}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          })()}
+        </div>
+      `;
+    } else if (soloEstadisticas) {
       // REPORTE ESTADÍSTICO INSTITUCIONAL EJECUTIVO (1 SOLA HOJA EXACTA - FORMATO PREINSCRIPCIONES CON ROWSPAN, KPIS, BARRAS Y DESGLOSE)
       const epaNiveles = [
         { nivel: 'Aprendizajes Elementales', regular: '1ro - 3ro Primaria' },
@@ -17140,61 +18361,40 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       });
 
       cuerpoReporteHTML = `
-        <!-- 2. TARJETAS DE INDICADORES (KPIS) IDÉNTICAS AL REPORTE DE PREINSCRIPCIONES -->
-        <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;text-align:center;margin-bottom:12pt">
-          <div style="border:1.8px solid #063b17;border-radius:6px;padding:6pt 4pt;background:#f0fdf4;-webkit-print-color-adjust:exact;print-color-adjust:exact">
-            <span style="display:block;font-size:15pt;font-weight:900;color:#063b17;line-height:1">${totalEst}</span>
-            <span style="font-size:6.8pt;color:#166534;font-weight:800;text-transform:uppercase;display:block;margin-top:2px">Total Matriculados</span>
-            <span style="font-size:6pt;color:#475569">Padrón Oficial CEA</span>
-          </div>
-          <div style="border:1.8px solid #059669;border-radius:6px;padding:6pt 4pt;background:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact">
-            <span style="display:block;font-size:15pt;font-weight:900;color:#059669;line-height:1">${totalTec} <small style="font-size:8pt;font-weight:800">(${pctTec}%)</small></span>
-            <span style="font-size:6.8pt;color:#059669;font-weight:800;text-transform:uppercase;display:block;margin-top:2px">Área Técnica (ETTP)</span>
-            <span style="font-size:6pt;color:#475569">Carreras Técnicas</span>
-          </div>
-          <div style="border:1.8px solid #1d4ed8;border-radius:6px;padding:6pt 4pt;background:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact">
-            <span style="display:block;font-size:15pt;font-weight:900;color:#1d4ed8;line-height:1">${totalHum} <small style="font-size:8pt;font-weight:800">(${pctHum}%)</small></span>
-            <span style="font-size:6.8pt;color:#1d4ed8;font-weight:800;text-transform:uppercase;display:block;margin-top:2px">Área Humanística (EPJA)</span>
-            <span style="font-size:6pt;color:#475569">EPA y ESA</span>
-          </div>
-          <div style="border:1.8px solid #be185d;border-radius:6px;padding:6pt 4pt;background:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact">
-            <span style="display:block;font-size:15pt;font-weight:900;line-height:1"><span style="color:#be185d">${totalMujeres}</span> <span style="font-size:11pt;color:#94a3b8">/</span> <span style="color:#0369a1">${totalVarones}</span></span>
-            <span style="font-size:6.8pt;font-weight:900;text-transform:uppercase;display:block;margin-top:2px" title="Mujeres / Varones"><span style="color:#be185d">Mujeres</span> / <span style="color:#0369a1">Varones</span></span>
-            <span style="font-size:6pt;color:#475569"><strong style="color:#be185d">${pctMujeres}% Mujeres</strong> • <strong style="color:#0369a1">${pctVarones}% Varones</strong></span>
-          </div>
-        </div>
+        <!-- 2. TARJETAS DE INDICADORES (KPIS) -->
+        ${kpisAfiHTML}
 
-        <!-- 3. TABLAS AGRUPADAS POR CARRERA Y NIVEL (ESTILO PREINSCRIPCIONES CON FILAS CEBRA Y BORDES REDONDEADOS) -->
+        <!-- 3. TABLAS AGRUPADAS POR CARRERA Y NIVEL (FILAS IMPARES NORMAL, PARES NEGRITA, BORDES REDONDEADOS) -->
         ${listaGrupos.map(grp => `
-          <div style="margin-bottom:12pt;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;page-break-inside:avoid">
-            <div style="background:#063b17;color:#ffffff;padding:4pt 8pt;border-radius:5px 5px 0 0;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;font-weight:800;letter-spacing:0.4px;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+          <div class="afi-rep-grupo" style="margin-bottom:12pt;border:1.2pt solid #063b17;border-radius:10px;overflow:hidden;page-break-inside:avoid">
+            <div class="afi-rep-grupo-head" style="background:#063b17;color:#ffffff;padding:5pt 10pt;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;font-weight:800;letter-spacing:0.3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">
               <span>${escapeHTML(grp.carrera.toUpperCase())} — ${escapeHTML(grp.nivel.toUpperCase())} (PARALELO "${escapeHTML(grp.paralelo)}")</span>
-              <span style="font-size:7pt;background:rgba(255,255,255,0.2);padding:1.5pt 5pt;border-radius:10px">
+              <span style="font-size:7pt;background:rgba(255,255,255,0.2);padding:2pt 7pt;border-radius:9999px">
                 Turno: ${escapeHTML(grp.turno)} • ${grp.alumnos.length} Estudiante(s)
               </span>
             </div>
-            <table style="width:100%;border-collapse:collapse;font-size:7.2pt;border:1px solid #063b17;border-top:none">
+            <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:7.2pt">
               <thead>
-                <tr style="background:#e8f5e9;color:#063b17;font-weight:800;border-bottom:1px solid #063b17;-webkit-print-color-adjust:exact;print-color-adjust:exact">
-                  <th style="padding:3.5pt 4pt;text-align:center;width:24pt;border-right:1px solid #cbd5e1">N°</th>
-                  <th style="padding:3.5pt 6pt;text-align:left;border-right:1px solid #cbd5e1">APELLIDOS Y NOMBRES</th>
-                  <th style="padding:3.5pt 4pt;text-align:center;width:40pt;border-right:1px solid #cbd5e1">GÉNERO</th>
-                  <th style="padding:3.5pt 5pt;text-align:center;width:65pt;border-right:1px solid #cbd5e1">DOCUMENTO (CI)</th>
-                  <th style="padding:3.5pt 5pt;text-align:center;width:65pt;border-right:1px solid #cbd5e1">CELULAR</th>
-                  <th style="padding:3.5pt 5pt;text-align:center;width:55pt;border-right:1px solid #cbd5e1">ESTADO</th>
-                  <th style="padding:3.5pt 4pt;text-align:center;width:40pt">FIRMA</th>
+                <tr style="background:#e8f5e9;color:#063b17;font-weight:800;border-bottom:1pt solid #063b17;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                  <th style="padding:3.5pt 4pt;text-align:center;width:22pt;border-right:0.6pt solid #cbd5e1">N°</th>
+                  <th style="padding:3.5pt 6pt;text-align:left;width:158pt;border-right:0.6pt solid #cbd5e1">APELLIDOS Y NOMBRES</th>
+                  <th style="padding:3.5pt 4pt;text-align:center;width:36pt;border-right:0.6pt solid #cbd5e1">GÉN.</th>
+                  <th style="padding:3.5pt 4pt;text-align:center;width:58pt;border-right:0.6pt solid #cbd5e1">DOCUMENTO (CI)</th>
+                  <th style="padding:3.5pt 4pt;text-align:center;width:56pt;border-right:0.6pt solid #cbd5e1">CELULAR</th>
+                  <th style="padding:3.5pt 4pt;text-align:center;width:52pt;border-right:0.6pt solid #cbd5e1">ESTADO</th>
+                  <th style="padding:3.5pt 4pt;text-align:center;width:88pt">FIRMA</th>
                 </tr>
               </thead>
               <tbody>
                 ${grp.alumnos.map((a, i) => `
-                  <tr style="background:${i % 2 === 1 ? '#e8f0eb' : '#ffffff'};border-bottom:0.5pt solid #cbd5e1;-webkit-print-color-adjust:exact;print-color-adjust:exact">
-                    <td style="padding:3pt 4pt;text-align:center;font-weight:700;color:#64748b;border-right:0.5pt solid #e2e8f0">${i + 1}</td>
-                    <td style="padding:3pt 6pt;font-weight:700;color:#0f172a;border-right:0.5pt solid #e2e8f0">${escapeHTML(a.nombreCompleto)}</td>
-                    <td style="padding:3pt 4pt;text-align:center;color:${a.genero === 'F' ? '#be185d' : '#0369a1'};font-weight:800;border-right:0.5pt solid #e2e8f0">${a.genero || '-'}</td>
-                    <td style="padding:3pt 5pt;text-align:center;color:#334155;border-right:0.5pt solid #e2e8f0">${escapeHTML(a.ci || '-')}</td>
-                    <td style="padding:3pt 5pt;text-align:center;color:#334155;border-right:0.5pt solid #e2e8f0">${escapeHTML(a.celular || a.telefono || '-')}</td>
-                    <td style="padding:3pt 5pt;text-align:center;font-weight:700;border-right:0.5pt solid #e2e8f0;color:#166534">MATRICULADO</td>
-                    <td style="padding:3pt 4pt;text-align:center;color:#cbd5e1">__________</td>
+                  <tr style="background:${i % 2 === 1 ? '#e8f0eb' : '#ffffff'};font-weight:${i % 2 === 1 ? '700' : '400'};border-bottom:0.5pt solid #cbd5e1;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+                    <td style="padding:4.5pt 4pt;text-align:center;color:#475569;border-right:0.5pt solid #e2e8f0">${i + 1}</td>
+                    <td style="padding:4.5pt 6pt;color:#0f172a;border-right:0.5pt solid #e2e8f0;overflow:hidden;text-overflow:ellipsis">${escapeHTML(a.nombreCompleto)}</td>
+                    <td style="padding:4.5pt 4pt;text-align:center;color:${a.genero === 'F' ? '#be185d' : '#0369a1'};border-right:0.5pt solid #e2e8f0">${a.genero || '-'}</td>
+                    <td style="padding:4.5pt 4pt;text-align:center;color:#334155;border-right:0.5pt solid #e2e8f0">${escapeHTML(a.ci || '-')}</td>
+                    <td style="padding:4.5pt 4pt;text-align:center;color:#334155;border-right:0.5pt solid #e2e8f0">${escapeHTML(a.celular || a.telefono || '-')}</td>
+                    <td style="padding:4.5pt 4pt;text-align:center;border-right:0.5pt solid #e2e8f0;color:#166534">MATRICULADO</td>
+                    <td style="padding:4.5pt 4pt;text-align:center;color:#94a3b8">________________</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -17204,11 +18404,22 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       `;
     }
 
+    const docFirma = (typeof obtenerDocenteLogueado === 'function' ? obtenerDocenteLogueado() : null);
+    const carOfFirma = esAreaEspecifica ? buscarCarreraOficial(areaFiltro) : null;
+    const usarFirmaDocente = esAreaEspecifica || (docFirma && docFirma.areaKey);
+    const nombreFirmaPie = usarFirmaDocente
+      ? (docFirma?.name || carOfFirma?.docente || 'Docente Facilitador')
+      : (document.getElementById('display-director-nombre')?.textContent || 'Lic. José Luis Alanoca Mamani');
+    const cargoFirmaPie = usarFirmaDocente
+      ? 'FACILITADOR(A) / DOCENTE — C.E.A. «MADRE MARIE POUSSEPIN»'
+      : 'DIRECTOR(A) DEL C.E.A. «MADRE MARIE POUSSEPIN»';
+    const areaFirmaClave = usarFirmaDocente ? (esAreaEspecifica ? areaFiltro : docFirma?.areaKey) : null;
+
     // Plantilla visual oficial
     let html = `
-      <div class="print-doc-container" style="font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;padding:0;width:100%;max-width:210mm;margin:0 auto;box-sizing:border-box">
-        <!-- 1. ENCABEZADO INSTITUCIONAL OFICIAL (IDÉNTICO A PREINSCRIPCIONES) -->
-        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2pt solid #063b17;padding-bottom:5pt;margin-bottom:8pt">
+      <div class="print-doc-container" style="font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;padding:0;width:100%;max-width:210mm;margin:0 auto;box-sizing:border-box;${soloEstadisticas ? 'min-height:248mm;display:flex;flex-direction:column;justify-content:space-between;' : ''}">
+        <!-- 1. ENCABEZADO INSTITUCIONAL OFICIAL -->
+        <div class="afi-rep-cabecera" style="display:flex;align-items:center;justify-content:space-between;border-bottom:2pt solid #063b17;padding-bottom:5pt;margin-bottom:8pt">
           <div style="width:65px;text-align:left">
             <img src="logo.png" alt="Logo CEA" style="width:58px;height:auto;display:block" onerror="this.style.display='none'">
           </div>
@@ -17217,7 +18428,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
               CENTRO DE EDUCACIÓN ALTERNATIVA «MADRE MARIE POUSSEPIN»
             </div>
             <h1 style="margin:2pt 0;font-size:13pt;font-weight:900;color:#063b17;letter-spacing:0.5px;text-transform:uppercase">
-              ${soloEstadisticas ? 'CUADRO ESTADÍSTICO DE AFILIACIÓN Y MATRÍCULA' : 'REPORTE OFICIAL DE ESTUDIANTES AFILIADOS'}
+              ${soloEstadisticas ? 'RESUMEN ESTADÍSTICO DE MATRÍCULA' : 'REPORTE OFICIAL DE ESTUDIANTES AFILIADOS'}
             </h1>
             <div style="font-size:8pt;font-weight:800;color:#0c5825;text-transform:uppercase">
               ${subtituloReporte}
@@ -17228,62 +18439,218 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
           </div>
           <div style="width:100pt;text-align:right;font-size:7pt;line-height:1.25;color:#334155;border-left:1pt solid #cbd5e1;padding-left:6pt">
             <strong style="color:#063b17">GESTIÓN ${anio}</strong><br>
-            <span>${fechaEmision}</span><br>
-            <strong>CARTA VERTICAL</strong>
+            <span>${fechaEmision}</span>
           </div>
         </div>
 
         ${cuerpoReporteHTML}
 
-        <!-- 4. BLOQUE DE FIRMA DEL DIRECTOR INSTITUCIONAL (ESPACIO CÓMODO PARA FIRMA Y SELLO FÍSICO) -->
-        <div style="display:flex;justify-content:center;margin-top:16pt;page-break-inside:avoid">
-          <div style="width:230pt;text-align:center">
-            <div style="height:65px">${window.ceaFirmaDocente?.imagen(null, 'director') || ''}</div>
-            <div style="border-top:1.2pt solid #0f172a;padding-top:4pt">
-              <div style="font-weight:900;font-size:8pt;color:#0f172a;text-transform:uppercase">
-                ${escapeHTML((document.getElementById('display-director-nombre')?.textContent || 'Lic. José Luis Alanoca Mamani').toUpperCase())}
-              </div>
-              <div style="font-size:7pt;color:#475569;font-weight:700">
-                DIRECTOR(A) DEL C.E.A. «MADRE MARIE POUSSEPIN»
-              </div>
-            </div>
-          </div>
+        <!-- 4. BLOQUE DE FIRMA -->
+        <div class="afi-rep-firma" style="display:flex;justify-content:center;margin-top:14pt;page-break-inside:avoid">
+          ${bloqueFirmaRegistro(nombreFirmaPie, usarFirmaDocente ? 'DOCENTE' : 'DIRECTOR', esAreaEspecifica ? (carOfFirma?.nombre || areaFiltro) : 'CEA Madre Marie Poussepin', window.ceaFirmaDocente?.imagen(areaFirmaClave, usarFirmaDocente ? 'docente' : 'director', {ampliada:true}) || '')}
         </div>
       </div>
     `;
 
-    printArea.innerHTML = html;
-    printArea.style.display = 'block';
+    const nombrePdf = `Reporte_Afiliacion_${soloEstadisticas ? 'Estadistico' : 'Nomina'}_${anio}.pdf`;
+    const frame = document.createElement('iframe');
+    frame.title = soloEstadisticas ? 'Resumen Estadístico de Matrícula' : 'Reporte Oficial de Estudiantes Afiliados';
+    frame.style.cssText = 'position:fixed;left:-15000px;top:0;width:191.9mm;height:259.4mm;border:0;pointer-events:none';
+    document.body.append(frame);
+    const w = frame.contentWindow;
+    const baseHref = escapeHTML(document.baseURI || window.location.href);
+    const estilosAfiPdf = `@page{size:letter portrait;margin:10mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;background:#fff;margin:0;padding:0}.print-doc-container{width:191.9mm;margin:0 auto}.afi-pdf-page{width:191.9mm;min-height:256mm;display:flex;flex-direction:column;justify-content:space-between;background:#fff;page-break-after:always;break-after:page}.afi-pdf-page:last-child{page-break-after:auto;break-after:auto}.afi-pdf-page-foot{margin-top:6pt;text-align:right;font-size:7.2pt;color:#475569;font-weight:700}`;
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><base href="${baseHref}"><title>${escapeHTML(frame.title)}</title><style>${estilosAfiPdf}</style></head><body>${html}</body></html>`);
+    w.document.close();
 
-    let styleTag = document.getElementById('afiliacion-reporte-page-style');
-    if (!styleTag) {
-      styleTag = document.createElement('style');
-      styleTag.id = 'afiliacion-reporte-page-style';
-      if (document.head) document.head.appendChild(styleTag);
-      else if (document.body) document.body.appendChild(styleTag);
-    }
-    styleTag.textContent = '@page { size: letter portrait !important; margin: 1cm 1cm 1cm 1.5cm !important; }';
-
-    document.body.classList.remove('print-calificaciones-mode', 'print-centralizador-mode');
-    document.body.classList.add('print-afiliacion-reporte-mode');
-
-    await window.ceaFirmaDocente?.esperarImagenes(printArea);
-    window.print();
-
-    let cleaned = false;
-    const limpiar = () => {
-      if (cleaned) return;
-      cleaned = true;
-      document.body.classList.remove('print-afiliacion-reporte-mode', 'print-calificaciones-mode', 'print-centralizador-mode');
-      if (styleTag && styleTag.parentNode) styleTag.parentNode.removeChild(styleTag);
-      if (printArea) {
-        printArea.style.display = 'none';
-        printArea.innerHTML = '';
+    try {
+      if (window.KARDEX_LOGO_BASE64) {
+        w.document.querySelectorAll('img[src*="logo"]').forEach(img => { img.src = window.KARDEX_LOGO_BASE64; });
       }
-    };
+      await Promise.race([
+        window.ceaFirmaDocente?.esperarImagenes(w.document.body) || Promise.resolve(),
+        new Promise(r => setTimeout(r, 1500))
+      ]);
 
-    if (typeof window.addEventListener === 'function') window.addEventListener('afterprint', limpiar, { once: true });
-    setTimeout(limpiar, 2000);
+      // Paginación unificada en tamaño Carta para que Imprimir y PDF sean el mismo documento exacto
+      const contenedor = w.document.body.firstElementChild;
+      const anchoMm = 191.9;
+      const altoMm = 259.4;
+      const winWidthPx = Math.ceil(anchoMm * 96 / 25.4);
+      const paginasPdf = [];
+
+      if (soloEstadisticas) {
+        paginasPdf.push(contenedor);
+      } else {
+        const altoMaxPx = Math.floor(244 * 96 / 25.4);
+        const cabNode = contenedor.querySelector('.afi-rep-cabecera');
+        const kpiNode = contenedor.querySelector('.afi-rep-kpis');
+        const gruposNodes = [...contenedor.querySelectorAll('.afi-rep-grupo')];
+        const firmaNode = contenedor.querySelector('.afi-rep-firma');
+
+        const nuevaPagina = () => {
+          const p = w.document.createElement('div');
+          p.className = 'afi-pdf-page';
+          const bodyP = w.document.createElement('div');
+          bodyP.className = 'afi-pdf-page-body';
+          p.append(bodyP);
+          w.document.body.append(p);
+          paginasPdf.push(p);
+          return p;
+        };
+
+        let pagAct = nuevaPagina();
+        let cuerpoAct = pagAct.firstElementChild;
+        if (cabNode) cuerpoAct.append(cabNode);
+        if (kpiNode) cuerpoAct.append(kpiNode);
+
+        for (const grp of gruposNodes) {
+          const tbodyOrig = grp.querySelector('tbody');
+          const filas = tbodyOrig ? [...tbodyOrig.rows] : [];
+          const crearCasco = (contTxt) => {
+            const clone = grp.cloneNode(true);
+            const clBody = clone.querySelector('tbody');
+            if (clBody) clBody.replaceChildren();
+            if (contTxt) {
+              const spanTit = clone.querySelector('.afi-rep-grupo-head > span:first-child');
+              if (spanTit) spanTit.textContent += ' (CONTINUACIÓN)';
+            }
+            return clone;
+          };
+
+          let casco = crearCasco(false);
+          cuerpoAct.append(casco);
+          if (cuerpoAct.getBoundingClientRect().height > altoMaxPx && cuerpoAct.children.length > 1) {
+            casco.remove();
+            pagAct = nuevaPagina();
+            cuerpoAct = pagAct.firstElementChild;
+            cuerpoAct.append(casco);
+          }
+          let tbodyCasco = casco.querySelector('tbody');
+          const cascosGrupo = [casco];
+
+          if (filas.length <= 6) {
+            filas.forEach(fila => tbodyCasco.append(fila));
+            if (cuerpoAct.getBoundingClientRect().height > altoMaxPx && cuerpoAct.children.length > 1) {
+              casco.remove();
+              pagAct = nuevaPagina();
+              cuerpoAct = pagAct.firstElementChild;
+              cuerpoAct.append(casco);
+            }
+          } else {
+            for (const fila of filas) {
+              tbodyCasco.append(fila);
+              if (tbodyCasco.rows.length > 1 && cuerpoAct.getBoundingClientRect().height > altoMaxPx) {
+                pagAct = nuevaPagina();
+                cuerpoAct = pagAct.firstElementChild;
+                casco = crearCasco(true);
+                cuerpoAct.append(casco);
+                cascosGrupo.push(casco);
+                tbodyCasco = casco.querySelector('tbody');
+                tbodyCasco.append(fila);
+              }
+            }
+            // Evitar hojas finales huérfanas con menos de 4 estudiantes
+            if (cascosGrupo.length >= 2) {
+              const ultimoTb = cascosGrupo[cascosGrupo.length - 1].querySelector('tbody');
+              const prevTb = cascosGrupo[cascosGrupo.length - 2].querySelector('tbody');
+              while (ultimoTb && prevTb && ultimoTb.rows.length < 4 && prevTb.rows.length > 4) {
+                ultimoTb.insertBefore(prevTb.lastElementChild, ultimoTb.firstElementChild);
+              }
+            }
+          }
+          grp.remove();
+        }
+
+        if (firmaNode) {
+          cuerpoAct.append(firmaNode);
+          if (cuerpoAct.getBoundingClientRect().height > altoMaxPx && cuerpoAct.children.length > 1) {
+            pagAct = nuevaPagina();
+            cuerpoAct = pagAct.firstElementChild;
+            cuerpoAct.append(firmaNode);
+          }
+        }
+        contenedor.remove();
+
+        const totalPagsPag = paginasPdf.length;
+        paginasPdf.forEach((p, idxP) => {
+          const foot = w.document.createElement('div');
+          foot.className = 'afi-pdf-page-foot';
+          foot.textContent = `Hoja ${idxP + 1} de ${totalPagsPag}`;
+          p.append(foot);
+        });
+      }
+
+      if (comoPdf && typeof window.crearPdfAsistencia === 'function') {
+        await new Promise((resolve, reject) => {
+          const s = w.document.createElement('script');
+          s.src = new URL('vendor/html2canvas-1.4.1.min.js', document.baseURI).href;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error('No se pudo cargar html2canvas'));
+          w.document.head.append(s);
+        });
+
+        const hojas = [];
+        for (let i = 0; i < paginasPdf.length; i++) {
+          if (!soloEstadisticas) window.actualizarProgresoCeaPrint?.(i + 1, paginasPdf.length);
+          const canvas = await w.html2canvas(paginasPdf[i], {
+            scale: 3,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: winWidthPx
+          });
+          hojas.push({
+            imagen: canvas.toDataURL('image/png'),
+            alto: Math.min(altoMm, anchoMm * canvas.height / canvas.width)
+          });
+          canvas.width = 0; canvas.height = 0;
+        }
+
+        const pdf = await window.crearPdfAsistencia(hojas, 'portrait');
+        const blob = pdf.output('blob');
+        frame.remove();
+        window.limpiarCeaPrintFx?.();
+        if (typeof window.presentarPdfListoCEA === 'function') {
+          window.presentarPdfListoCEA(blob, nombrePdf);
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = nombrePdf;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+        return;
+      }
+
+      if (comoPdf && typeof window.html2pdf === 'function') {
+        const blob = await window.html2pdf().set({
+          margin: [10, 10, 10, 15],
+          filename: nombrePdf,
+          image: { type: 'jpeg', quality: 0.94 },
+          html2canvas: { scale: 1.5, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+        }).from(w.document.body).outputPdf('blob');
+        frame.remove();
+        window.limpiarCeaPrintFx?.();
+        if (typeof window.presentarPdfListoCEA === 'function') window.presentarPdfListoCEA(blob, nombrePdf);
+        return;
+      }
+
+      w.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), { once: true });
+      setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
+      w.focus();
+      w.print();
+    } catch (e) {
+      frame.remove();
+      window.limpiarCeaPrintFx?.();
+      window.mostrarToastLive?.('No se pudo generar el PDF de afiliación.');
+    }
   }
   window.ejecutarImpresionReporteAfiliacion = ejecutarImpresionReporteAfiliacion;
 

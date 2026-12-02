@@ -17,7 +17,11 @@
   function report(error, prefix = '') {
     if (error.code === 'OCUPADO') return;
     const message = String(error.message || error).replace(/Google\s+Sheets?/gi, 'el sistema');
-    window.alert(prefix + message);
+    if (typeof window.mostrarAlertaModal === 'function') {
+      window.mostrarAlertaModal(prefix + message, 'Aviso del Sistema', 'warning');
+    } else {
+      window.alert(prefix + message);
+    }
   }
 
   function privateKey(key) {
@@ -66,6 +70,10 @@
       if(payload.action==='guardar-boletin')window.ceaCriterios?.invalidate((payload.planillas||[]).map(p=>p.registro?.id).filter(Boolean));
       return result;
     } catch (error) {
+      if (payload.action === 'obtener-criterios-evaluacion' &&
+          (error instanceof TypeError || error.name === 'AbortError')) {
+        return window.panelLocal.lecturaLocal(payload);
+      }
       if (error.name === 'AbortError') throw Object.assign(new Error('La hoja no confirmó el guardado a tiempo. Vuelve a pulsar Guardar.'), {code: 'TIEMPO_AGOTADO'});
       throw error;
     } finally {
@@ -73,16 +81,25 @@
     }
   }
 
+  function generarUUID() {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-');
+  }
+
   function send(data) {
     const payload = JSON.parse(JSON.stringify(data));
-    payload.requestId = payload.requestId || crypto.randomUUID();
+    payload.requestId = payload.requestId || generarUUID();
     const readOnly = /^(obtener|consultar|verificar)/.test(payload.action);
     const collection = collections[payload.action];
     const id = payload.idRegistro || payload.registro && payload.registro.id;
     const guardadoNotas = ['guardar-calificaciones-registro', 'guardar-boletin', 'publicar-boletin-curso'].includes(payload.action);
     const noteAction = ['guardar-calificaciones-registro', 'cambiar-estado-calificaciones', 'cambiar-bloqueo-calificaciones'].includes(payload.action);
     const tokenEnCola = lsGet('cea_session', null)?.token || '';
-    if (tokenEnCola && payload.action !== 'login') payload.token = payload.token || tokenEnCola;
+    if (tokenEnCola && payload.action !== 'login' && !tokenEnCola.startsWith('token_provisional_')) payload.token = payload.token || tokenEnCola;
     pending++;
     const task = queue.then(async () => {
       if (collection) payload.baseVersion = revisions[collection];
@@ -100,7 +117,7 @@
           if (collection) return local;
           throw Object.assign(Error('Guardado en este dispositivo. Pendiente de sincronización.'),{code:'PENDIENTE_LOCAL'});
         }
-        if (encolable && (!navigator.onLine || await window.panelLocal.hayPendientes(lsGet('cea_session',null)).catch(()=>false))) return await diferir();
+        if (encolable && !navigator.onLine) return await diferir();
         const urgente = noteAction || payload.action === 'actualizar-matriculas';
         let result;
         let reintentoRed = false;
@@ -139,8 +156,9 @@
           report(error, 'No se pudo confirmar el guardado. ');
           error.ceaReported = true;
         }
-        if (error.code === 'SESION' && payload.token && lsGet('cea_session', null)?.token === payload.token) {
-          if (typeof adminLogout === 'function') adminLogout();
+        if (error.code === 'SESION' && payload.token && !String(payload.token).startsWith('token_provisional_') && lsGet('cea_session', null)?.token === payload.token) {
+          const sesActual = lsGet('cea_session', null)?.token || '';
+          if (!sesActual.startsWith('token_provisional_') && typeof adminLogout === 'function') adminLogout();
         }
         throw error;
       } finally {
@@ -171,6 +189,25 @@
     return String(a.areaKey) === String(b.areaKey) && String(a.nivel).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() === String(b.nivel).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() && String(a.paralelo || 'A').toUpperCase() === String(b.paralelo || 'A').toUpperCase() && String(a.gestion) === String(b.gestion) && period(a.semestre) === period(b.semestre);
   }
 
+  function _docValido(v) {
+    const s = String(v || '').trim().toUpperCase();
+    return (s && s !== '0' && s !== '-' && s !== 'N/A' && s !== 'S/N') ? s : '';
+  }
+  function _nombreNorm(est) {
+    return String(est?.nombreCompleto || [est?.paterno, est?.materno, est?.nombres].filter(Boolean).join(' ') || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+  }
+  function _mismaIdentidad(a, b) {
+    if (a.matriculaId && b.matriculaId && a.matriculaId === b.matriculaId) return true;
+    if (!sameCourse(a, b)) return false;
+    const ciA = _docValido(a.ci), ciB = _docValido(b.ci);
+    if (ciA && ciB) return ciA === ciB;
+    const rudeA = _docValido(a.rude || a.codigoRude), rudeB = _docValido(b.rude || b.codigoRude);
+    if (rudeA && rudeB) return rudeA === rudeB;
+    const nomA = _nombreNorm(a), nomB = _nombreNorm(b);
+    return Boolean(nomA && nomB && nomA === nomB);
+  }
+
   async function saveStudents(list, gestion, semestre, permanent) {
     if (!ready) throw new Error('Espera a que se cargue la nómina oficial antes de editar.');
     const previous = lsGet('cea_afiliacion_estudiantes', []);
@@ -178,7 +215,7 @@
     const all = previous.concat(trash);
     const normalized = list.map(student => {
       const next = {...student, gestion: student.gestion || String(gestion), semestre: student.semestre || semestre};
-      const old = all.find(item => (next.matriculaId && item.matriculaId === next.matriculaId) || (!next.matriculaId && sameCourse(item, next) && String(item.ci || item.rude || item.nombreCompleto) === String(next.ci || next.rude || next.nombreCompleto)));
+      const old = all.find(item => _mismaIdentidad(item, next));
       next.matriculaId = next.matriculaId || old && old.matriculaId || crypto.randomUUID();
       next.id = next.matriculaId;
       return next;
@@ -232,7 +269,7 @@
     }
   }
 
-  window.ceaPersistencia = {send, request, loaded, clearPrivate, privateKey, sameCourse, period, saveStudents, changeStudents, trasladarCurso, isPending: () => pending > 0, isReady: () => ready, report};
+  window.ceaPersistencia = {generarUUID, send, request, loaded, clearPrivate, privateKey, sameCourse, period, saveStudents, changeStudents, trasladarCurso, isPending: () => pending > 0, isReady: () => ready, report};
   window.addEventListener('unhandledrejection', event => {
     if (event.reason && event.reason.ceaReported) event.preventDefault();
   });

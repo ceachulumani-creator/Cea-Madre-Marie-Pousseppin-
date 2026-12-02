@@ -19,5 +19,5 @@
 </main>
 <script>
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ceaInstallPrompt=e;});
-  fetch('./index.html').then(r=>{if(!r.ok)throw Error();return r.text()}).then(html=>{if(!location.hash)history.replaceState(null,'','#admin');const p=window.__ceaInstallPrompt;document.open();document.write(html);document.close();if(p)window.__ceaInstallPrompt=p;}).catch(()=>document.querySelector('p').textContent='Conéctate una vez para preparar el panel en este dispositivo.');
+  fetch('./index.html', {cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.text()}).then(html=>{if(!location.hash)history.replaceState(null,'','#admin');const p=window.__ceaInstallPrompt;document.open();document.write(html);document.close();if(p)window.__ceaInstallPrompt=p;}).catch(()=>document.querySelector('p').textContent='Conéctate una vez para preparar el panel en este dispositivo.');
 </script></body></html>

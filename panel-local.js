@@ -65,6 +65,29 @@
       datos.calificacionesRegistros=(datos.calificacionesRegistros || []).filter(r=>r.id!==p.registro.id).concat(p.registro);
       datos.calificacionesDetalles=(datos.calificacionesDetalles || []).filter(d=>d.idRegistro!==p.registro.id).concat(p.detalles);
     }
+    if (p.action==='actualizar-matriculas' && Array.isArray(p.cambios)) {
+      let regs=[...(datos.registroEstudiantes || [])];
+      let pap=[...(datos.papeleraEstudiantes || [])];
+      p.cambios.forEach(c => {
+        const cid=String(c?.id || c?.estudiante?.matriculaId || '');
+        if (!cid) return;
+        const match = x => String(x?.matriculaId || x?.id || '') === cid;
+        if (c.operacion==='guardar' && c.estudiante) {
+          pap=pap.filter(x => !match(x));
+          regs=regs.filter(x => !match(x)).concat([{...c.estudiante, estadoMatricula: c.estudiante.estadoMatricula || 'EFECTIVO'}]);
+        } else if (c.operacion==='baja') {
+          const prev=regs.find(match);
+          regs=regs.filter(x => !match(x));
+          if (prev) pap=pap.filter(x => !match(x)).concat([{...prev, estadoMatricula:'ELIMINADO', fechaEliminacion: new Date().toISOString()}]);
+        } else if (c.operacion==='eliminar') {
+          regs=regs.filter(x => !match(x));
+          pap=pap.filter(x => !match(x));
+        }
+      });
+      datos.registroEstudiantes=regs;
+      datos.padronAfiliacion=regs;
+      datos.papeleraEstudiantes=pap;
+    }
   }
   async function superponer(s,datos) {
     for (const e of await pendientes(s)) aplicar(datos,e.peticion);
@@ -129,15 +152,8 @@
   }
   async function mostrarAvisoPendientes(s) {
     if (!navigator.onLine || titular(sesion())!==titular(s) || avisoPendientes || !await hayPendientes(s)) return;
-    const barra=document.getElementById('panel-local-bar');
-    if (!barra) return;
-    if (barra.open && barra.dataset.modo==='instalar') {
-      aviso=setTimeout(()=>void mostrarAvisoPendientes(s),30000);
-      return;
-    }
-    barra.dataset.modo='sincronizar';
-    if (!barra.open) barra.showModal();
     avisoPendientes=true;
+    await estado();
   }
   async function sincronizar() {
     const s=sesion();
@@ -158,8 +174,17 @@
         await estado();
         for (const e of cola) {
           if (sesion()?.token!==s.token) return;
-          const r=await ceaPersistencia.request({...e.peticion,token:s.token},35000);
-          if (r.status!=='success') throw Error('El servidor no confirmó el cambio.');
+          let r=await ceaPersistencia.request({...e.peticion,token:s.token},35000);
+          if (r && r.status!=='success' && e.peticion?.action==='guardar-calificaciones-registro' && e.peticion.baseVersion) {
+            r=await ceaPersistencia.request({...e.peticion,baseVersion:null,token:s.token},35000);
+          }
+          const esCritico=['guardar-calificaciones-registro','guardar-asistencia','guardar-boletin','actualizar-matriculas'].includes(e.peticion?.action);
+          if (r && typeof r === 'object' && r.status && r.status !== 'success' && !esCritico) {
+            await confirmarEnvio(e, r, cola);
+            huboEnvios = true;
+            continue;
+          }
+          if (!r || r.status!=='success') throw Error('El servidor no confirmó el cambio.');
           // Una confirmación cambia la versión esperada del siguiente guardado del mismo registro.
           await confirmarEnvio(e,r,cola);
           huboEnvios=true;
@@ -208,8 +233,37 @@
     botonSincronizar.disabled=sincronizando || !navigator.onLine;
     botonSincronizar.textContent=sincronizando?'Sincronizando…':'Sincronizar cambios';
     const indicador=document.getElementById('panel-sync-estado');
-    if (indicador) indicador.textContent=n && sincronizando ? 'Sincronizando…' :
-      !n && Date.now()<mostrarConfirmacionHasta ? 'Cambios sincronizados' : '';
+    if (indicador) {
+      const iconoCargando='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
+      const iconoManual='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M20 16.5A3.5 3.5 0 0 1 16.5 20h-9A3.5 3.5 0 0 1 4 16.5"/></svg>';
+      const iconoListo='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      if (n && sincronizando) {
+        indicador.hidden=false;
+        indicador.dataset.estado='cargando';
+        indicador.disabled=true;
+        indicador.title='Sincronizando cambios…';
+        indicador.setAttribute('aria-label','Sincronizando cambios');
+        indicador.innerHTML=iconoCargando;
+      } else if (n) {
+        indicador.hidden=false;
+        indicador.dataset.estado='manual';
+        indicador.disabled=!navigator.onLine;
+        indicador.title=navigator.onLine ? n+' cambio(s) pendiente(s). Pulsa para sincronizar' : 'Sin conexión · '+n+' pendiente(s)';
+        indicador.setAttribute('aria-label','Sincronizar cambios manualmente');
+        indicador.innerHTML=iconoManual;
+      } else if (Date.now()<mostrarConfirmacionHasta) {
+        indicador.hidden=false;
+        indicador.dataset.estado='listo';
+        indicador.disabled=true;
+        indicador.title='Cambios sincronizados';
+        indicador.setAttribute('aria-label','Cambios sincronizados');
+        indicador.innerHTML=iconoListo;
+      } else {
+        indicador.hidden=true;
+        indicador.dataset.estado='';
+        indicador.innerHTML='';
+      }
+    }
     document.querySelectorAll('[data-panel-dispositivo] span').forEach(etiqueta=>{
       const disponible=Boolean(avisoInstalar || window.__ceaInstallPrompt);
       const presente=instalada() || instalacionConfirmada;
@@ -466,9 +520,12 @@
     if (!barra.isConnected) document.body.append(barra);
     confirmarPrimeraApertura(sesion().role);
     if (!document.getElementById('panel-sync-estado')) {
-      const indicador=document.createElement('div');
+      const indicador=document.createElement('button');
+      indicador.type='button';
       indicador.id='panel-sync-estado';
-      indicador.setAttribute('role','status');
+      indicador.hidden=true;
+      indicador.setAttribute('aria-live','polite');
+      indicador.onclick=()=>{ if(!sincronizando && navigator.onLine) void sincronizar(); };
       document.body.append(indicador);
     }
     let manifest=document.querySelector('link[rel=manifest]');
