@@ -5756,19 +5756,19 @@ dialog[open]{position:fixed;inset:0;margin:auto!important}
 }
 
 @media screen {
-  .cen-digital-table-wrap.cen-centralizador-table-wrap {
+  .cen-digital-viewer .cen-digital-table-wrap.cen-centralizador-table-wrap {
     display: block;
     overflow-x: auto;
   }
-  .cen-digital-table.cen-centralizador-table {
+  .cen-digital-viewer .cen-digital-table.cen-centralizador-table.calif-eval-table {
     width: max-content !important;
     min-width: 0 !important;
     max-width: none !important;
     margin: 0 auto !important;
     table-layout: auto !important;
   }
-  .cen-digital-table.cen-centralizador-table th.col-sticky-name,
-  .cen-digital-table.cen-centralizador-table td.col-sticky-name {
+  .cen-digital-viewer .cen-digital-table.cen-centralizador-table.calif-eval-table th.col-sticky-name,
+  .cen-digital-viewer .cen-digital-table.cen-centralizador-table.calif-eval-table td.col-sticky-name {
     white-space: nowrap !important;
     width: auto !important;
     min-width: 0 !important;

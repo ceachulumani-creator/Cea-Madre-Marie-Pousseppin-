@@ -11248,7 +11248,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
         ${resumenNominaCalif('boletin', estadisticasNomina(datos.estudiantes, estadoFiltroBoletin, e => e.promedio))}
         <div class="cen-digital-table-wrap cen-centralizador-table-wrap">
-          <table class="cen-digital-table calif-eval-table cen-centralizador-table" style="width:auto;font-size:0.85rem;margin:0 auto">
+          <table class="cen-digital-table calif-eval-table cen-centralizador-table" style="width:max-content;min-width:0;max-width:none;font-size:0.85rem;margin:0 auto">
             <thead>
               <tr>
                 <th style="padding:6px 6px;text-align:center;width:40px;vertical-align:middle" class="col-sticky-num th-main-cat">N°</th>
