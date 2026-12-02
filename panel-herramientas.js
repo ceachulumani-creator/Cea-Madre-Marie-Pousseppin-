@@ -1127,8 +1127,8 @@
           ]
         : [
             { id: 'ser', label: 'SER (10)', count: Math.max(0, Number(pl.cSer) || 0), max: 10 },
-            { id: 'saber', label: 'SABER (40)', count: Math.max(0, Number(pl.cSaber) || 0), max: 40 },
-            { id: 'hacer', label: 'HACER (30)', count: Math.max(0, Number(pl.cHacer) || 0), max: 30 },
+            { id: 'saber', label: 'SABER (30)', count: Math.max(0, Number(pl.cSaber) || 0), max: 30 },
+            { id: 'hacer', label: 'HACER (40)', count: Math.max(0, Number(pl.cHacer) || 0), max: 40 },
             { id: 'decidir', label: 'DECIDIR (10)', count: Math.max(0, Number(pl.cDecidir) || 0), max: 10 }
           ];
 

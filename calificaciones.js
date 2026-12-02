@@ -5839,13 +5839,13 @@
               ${!puedeEditar ? 'readonly disabled' : ''} oninput="window.alCambiarNota(this, ${i}, 'ser')" />
           </td>
           <td class="td-center">
-            <input type="number" min="0" max="40" step="1" class="calif-input-nota" inputmode="numeric" enterkeyhint="next" placeholder="-" 
+            <input type="number" min="0" max="30" step="1" class="calif-input-nota" inputmode="numeric" enterkeyhint="next" placeholder="-" 
               data-col="saber" data-idx="${i}" value="${mostrarNotaCalif(d.saber, '')}" 
               onfocus="this.select()" onclick="this.select()"
               ${!puedeEditar ? 'readonly disabled' : ''} oninput="window.alCambiarNota(this, ${i}, 'saber')" />
           </td>
           <td class="td-center">
-            <input type="number" min="0" max="30" step="1" class="calif-input-nota" inputmode="numeric" enterkeyhint="next" placeholder="-" 
+            <input type="number" min="0" max="40" step="1" class="calif-input-nota" inputmode="numeric" enterkeyhint="next" placeholder="-" 
               data-col="hacer" data-idx="${i}" value="${mostrarNotaCalif(mostrarHacerCalif(d), '')}" 
               onfocus="this.select()" onclick="this.select()"
               ${!puedeEditar ? 'readonly disabled' : ''} oninput="window.alCambiarNota(this, ${i}, 'hacer')" />
