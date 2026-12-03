@@ -10105,7 +10105,7 @@ ${firmasRegistro(registro)}
       : ['Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II'];
 
     container.innerHTML = `
-      <section class="revision-notas">
+      <section class="revision-notas cen-digital-viewer cen-digital-paper">
             <template class="calif-acciones-superiores" data-barra-notas="boletin">
               <div class="calif-topbar-selects revision-notas-barra">
                 ${selectorCarreraDirector(carDef, `window.cambiarCarreraRevisionDirector(this.value);this.value=${argumentosCalif(carDef)}`)}
@@ -10141,25 +10141,25 @@ ${firmasRegistro(registro)}
               <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${datos.estudiantes.length ? '' : 'hidden'} onclick="window.abrirOpcionesPDFBoletin('${esHum ? 'area_humanistica' : 'especialidad'}', '${escapeHTML(carDef)}', '${escapeHTML(_gestionActiva)}', '${escapeHTML(_semestreActivo)}', '${escapeHTML(parDef)}')">PDF</button>
             </template>
         ${resumenNominaCalif('boletin', estadisticasNomina(datos.estudiantes, estadoFiltroBoletin, e => e.promedio))}
-        <div class="revision-notas-tabla" tabindex="0" role="region" aria-label="Tabla de calificaciones">
-          <table class="calif-revisar-table-clean${window._revisarNotasModoEdicion ? ' boletin-en-edicion' : ''}" style="width:100%;border-collapse:collapse;border:none !important;margin:0;font-size:0.85rem">
+        <div class="revision-notas-tabla cen-digital-table-wrap cen-centralizador-table-wrap" tabindex="0" role="region" aria-label="Tabla de calificaciones">
+          <table class="cen-digital-table calif-eval-table cen-centralizador-table${window._revisarNotasModoEdicion ? ' boletin-en-edicion' : ''}" data-navegacion-boletin style="width:max-content;min-width:0;max-width:none;font-size:0.85rem;margin:0 auto">
             <thead>
-              <tr style="background:#173068 !important;color:#ffffff !important;border:none !important">
-                <th style="padding:8px 8px;text-align:center;width:38px;border:none !important;background:#1d3a78;color:#ffffff;border-radius:0">N°</th>
-                <th style="padding:8px 12px;text-align:left;min-width:190px;border:none !important;background:#1d3a78;color:#ffffff;border-radius:0">APELLIDOS Y NOMBRES</th>
+              <tr>
+                <th style="padding:6px 6px;text-align:center;width:40px;vertical-align:middle" class="col-sticky-num th-main-cat">N°</th>
+                <th style="padding:6px 10px;text-align:left;vertical-align:middle" class="col-sticky-name th-main-cat">APELLIDOS Y NOMBRES</th>
                 ${(datos.modulos || []).map((m, idx) => `
-                  <th style="padding:8px 8px;text-align:center;min-width:115px;max-width:170px;border:none !important;background:#1b3670;color:#ffffff;border-radius:0;vertical-align:middle" title="${escapeHTML(m.nombre)}">
-                    <span class="revision-notas-modulo">${esHum ? 'Asignatura' : 'Módulo ' + (idx + 1)}</span>
-                    <span style="display:block;font-size:0.76rem;font-weight:800;line-height:1.25;word-break:break-word;white-space:normal">${escapeHTML(m.nombre)}</span>
+                  <th class="th-dimension" style="padding:6px 8px;text-align:center;min-width:120px;max-width:180px;vertical-align:middle" title="${escapeHTML(m.nombre)}">
+                    <span style="display:block;font-size:0.70rem;font-weight:800;letter-spacing:0.4px;color:#bfdbfe;text-transform:uppercase;margin-bottom:2px;text-align:center">${esHum ? 'Módulo ' + (m.numero || (idx + 1)) : 'Módulo ' + (idx + 1)}</span>
+                    ${(m.numero && normalizarCadena(m.nombre) === 'modulo ' + m.numero) ? '' : `<span style="display:block;font-size:0.76rem;font-weight:700;line-height:1.25;word-break:break-word;white-space:normal;color:#ffffff;text-align:center">${escapeHTML(m.nombre)}</span>`}
                   </th>
                 `).join('')}
-                <th style="padding:8px 8px;text-align:center;width:90px;border:none !important;background:#173068;color:#ffffff;border-radius:0">
+                <th style="padding:6px 6px;text-align:center;width:90px;vertical-align:middle" class="th-sub-cat">
                   ${botonPromedioBoletin(datos.estudiantes.length > 0)}
                 </th>
-                <th style="padding:8px 8px;text-align:center;width:95px;border:none !important;background:#173068;color:#ffffff;border-radius:0">
+                <th style="padding:6px 6px;text-align:center;width:95px;vertical-align:middle" class="th-sub-cat">
                   ESTADO
                 </th>
-                <th style="padding:8px 10px;text-align:center;width:125px;border:none !important;background:#173068;color:#ffffff;border-radius:0" title="Marque si el estudiante tiene sus notas subidas oficialmente">
+                <th style="padding:6px 8px;text-align:center;width:130px;vertical-align:middle" class="th-sub-cat" title="Marque si el estudiante tiene sus notas subidas oficialmente">
                   NOTAS SUBIDAS
                 </th>
               </tr>
@@ -10170,28 +10170,32 @@ ${firmasRegistro(registro)}
                 const estaSubido = obtenerEstadoSubidaEstudiante(carDef, nivDef, _gestionActiva, _semestreActivo, parDef, estKey);
                 const filaClase = estaSubido ? 'fila-subida-confirmada' : ((i % 2 === 0) ? 'fila-impar' : 'fila-par');
                 return `
-                  <tr data-fila-centralizador="${i}" class="${filaClase}">
-                    <td style="padding:8px;text-align:center;font-weight:700;color:${estaSubido ? '#86efac' : '#93c5fd'};border-radius:0">${i + 1}</td>
-                    <td style="padding:8px 12px;font-weight:800;color:${estaSubido ? '#bbf7d0' : '#f1f5f9'};border-radius:0">
-                      ${estaSubido ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#4ade80" stroke-width="3" style="display:inline-block;vertical-align:-1px;margin-right:5px"><polyline points="20 6 9 17 4 12"/></svg>' : ''}${estaSubido ? '<strong style="color:#bbf7d0;font-weight:900">' : ''}${escapeHTML(est.nombreCompleto)}${estaSubido ? '</strong>' : ''}
-                    </td>
+                  <tr data-fila-centralizador="${i}" class="${filaClase}" style="border-bottom:1px solid #1f3668;background:${i % 2 === 1 ? '#15285a' : '#0f1d3d'}">
+                    <td style="padding:6px;text-align:center;font-weight:700;color:${estaSubido ? '#86efac' : '#93c5fd'}" class="col-sticky-num">${i + 1}</td>
+                    <td style="padding:6px 10px;font-weight:700;color:${estaSubido ? '#bbf7d0' : '#f1f5f9'}" class="col-sticky-name">${escapeHTML(est.nombreCompleto)}</td>
                     ${(datos.modulos || []).map((m, mIdx) => {
                       const nVal = mostrarNotaCalif(est.notas?.[mIdx]);
+                      const numNota = nVal === '-' ? null : Number(nVal);
+                      const celdaModReprobada = numNota !== null && numNota < 51 ? 'cen-celda-reprobada' : '';
                       if (window._revisarNotasModoEdicion && (!esHum || String(m.codigo).startsWith('hum-'))) {
-                        return `<td style="padding:4px 3px;text-align:center;border-radius:0">
-                          <input type="number" min="0" max="100" class="cen-digital-nota-input" id="rev-input-${i}-${mIdx}" value="${nVal === '-' ? '' : nVal}" placeholder="-" style="width:54px;padding:4px 4px;text-align:center;font-weight:800;font-size:0.88rem;border:1.5px solid #38bdf8;border-radius:8px;background:#081229;color:#ffffff" onchange="window.alEditarNotaDesdeRevisarNotasDirector('${escapeHTML(carDef)}', '${escapeHTML(nivDef)}', '${escapeHTML(_gestionActiva)}', '${escapeHTML(_semestreActivo)}', '${escapeHTML(parDef)}', ${i}, ${mIdx}, this.value, '${escapeHTML(estKey)}')">
+                        return `<td class="${celdaModReprobada}" style="padding:4px;text-align:center">
+                          <input type="number" min="0" max="100" inputmode="numeric" enterkeyhint="next" class="cen-digital-nota-input" id="rev-input-${i}-${mIdx}" value="${nVal === '-' ? '' : nVal}" placeholder="-" style="width:58px;padding:4px 6px;text-align:center;font-weight:800;border:1.5px solid #38bdf8;border-radius:8px;background:#081229;color:#ffffff" onchange="window.alEditarNotaDesdeRevisarNotasDirector('${escapeHTML(carDef)}', '${escapeHTML(nivDef)}', '${escapeHTML(_gestionActiva)}', '${escapeHTML(_semestreActivo)}', '${escapeHTML(parDef)}', ${i}, ${mIdx}, this.value, '${escapeHTML(estKey)}')">
                         </td>`;
-                      } else {
-                        return `<td class="cen-nota-modulo" style="padding:8px 6px;text-align:center;font-weight:800;color:#f1f5f9;border-radius:0">${nVal}</td>`;
                       }
+                      return `<td class="${celdaModReprobada}" style="padding:6px 4px;text-align:center">
+                        <span class="cen-digital-nota-badge" style="color:${numNota !== null && numNota >= 51 ? '#4ade80' : (numNota === null ? '#94a3b8' : '#fca5a5')}">${nVal}</span>
+                      </td>`;
                     }).join('')}
-                    <td id="rev-prom-${i}" style="padding:8px 6px;text-align:center;font-weight:900;border-radius:0;color:#4ade80">${controlPromedioBoletin(est, i)}</td>
-                    <td id="rev-est-${i}" data-estado-boletin-fila="${i}" data-estado-boletin-vista="revision" style="padding:8px 6px;text-align:center">${controlEstadoCentralizador(est, i, 'revision')}</td>
-                    <td style="padding:8px 10px;text-align:center;border-radius:0">
-                      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
-                        <input type="checkbox" data-subida-est="${escapeHTML(estKey)}" data-subida-course="${carDef}_${nivDef}_${parDef}" ${estaSubido ? 'checked' : ''} onchange="window.conmutarNotaSubidaEstudiante(${argumentosCalif(carDef,nivDef,parDef,estKey)}, this.checked, this)" />
-                        <span id="lbl-subida-${escapeHTML(estKey)}" style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:900;padding:3px 10px;border-radius:12px;background:${estaSubido ? '#16a34a' : '#122247'};color:${estaSubido ? '#ffffff' : '#94a3b8'};border:1.2px solid ${estaSubido ? '#4ade80' : '#3558a3'};box-shadow:${estaSubido ? '0 2px 5px rgba(22,163,74,0.30)' : 'none'}">
-                          ${estaSubido ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#ffffff" stroke-width="3" style="display:inline-block;vertical-align:-1px;margin-right:2px"><polyline points="20 6 9 17 4 12"/></svg>SUBIDO' : 'PENDIENTE'}
+                    <td id="rev-prom-${i}" class="cen-td-prom ${est.promedio !== '' && est.promedio != null && Number(est.promedio) < 51 ? 'cen-celda-reprobada' : ''}" style="padding:6px;text-align:center;font-weight:800">${controlPromedioBoletin(est, i)}</td>
+                    <td id="rev-est-${i}" data-estado-boletin-fila="${i}" data-estado-boletin-vista="revision" style="padding:6px;text-align:center">${controlEstadoCentralizador(est, i, 'revision')}</td>
+                    <td style="padding:6px 8px;text-align:center">
+                      <label class="dir-subida-pill-wrap" title="${estaSubido ? 'Notas subidas al sistema — clic para cambiar' : 'Pendiente de subir — clic para marcar como subido'}">
+                        <input type="checkbox" class="dir-subida-chk-hidden" data-subida-est="${escapeHTML(estKey)}" data-subida-course="${carDef}_${nivDef}_${parDef}" ${estaSubido ? 'checked' : ''} onchange="window.conmutarNotaSubidaEstudiante(${argumentosCalif(carDef,nivDef,parDef,estKey)}, this.checked, this)" />
+                        <span id="lbl-subida-${escapeHTML(estKey)}" class="dir-subida-pill ${estaSubido ? 'is-subido' : 'is-pendiente'}">
+                          <span class="dir-subida-icon" aria-hidden="true">${estaSubido
+                            ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'
+                            : '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'}</span>
+                          <span class="dir-subida-txt">${estaSubido ? 'Subido' : 'Pendiente'}</span>
                         </span>
                       </label>
                     </td>
@@ -10199,7 +10203,7 @@ ${firmasRegistro(registro)}
                 `;
               }).join('') : `
                 <tr>
-                  <td colspan="${5 + (datos.modulos || []).length}" style="text-align:center;padding:24px;color:#94a3b8;background:#0f1d3d;border:none !important">
+                  <td colspan="${5 + (datos.modulos || []).length}" style="text-align:center;padding:28px 20px;color:#94a3b8;background:#0f1d3d;border:none !important">
                     No hay estudiantes registrados en este curso para la gestión seleccionada.
                   </td>
                 </tr>
@@ -10209,7 +10213,7 @@ ${firmasRegistro(registro)}
         </div>
       </section>
     `;
-    habilitarNavegacionBoletin(container.querySelector('.calif-revisar-table-clean'));
+    habilitarNavegacionBoletin(container.querySelector('.cen-centralizador-table'));
     const revision = container.querySelector('.revision-notas');
     if (revision) {
       datosPorVistaBoletin.set(revision, datos);
@@ -10287,8 +10291,166 @@ ${firmasRegistro(registro)}
   function contextoPublicacion(boton) {
     try { return JSON.parse(boton?.closest('.boletin-publicacion')?.dataset.publicacionContexto || 'null'); } catch(error) { return null; }
   }
-  window.publicarNotasBoletin = boton => publicarSeleccionCalificaciones(boton,contextoPublicacion(boton));
-  window.publicarNotasRegistro = boton => publicarSeleccionCalificaciones(boton,contextoPublicacion(boton));
+  function nombreAreaCarreraDirector(areaKey) {
+    const k = String(areaKey || '');
+    if (k.startsWith('hum-')) {
+      const m = (typeof MATERIAS_HUMANISTICA !== 'undefined' ? MATERIAS_HUMANISTICA : []).find(x => x.clase === k);
+      return m?.area || 'Educación Humanística';
+    }
+    const c = obtenerAreasTecnicasConfig().find(x => x.key === k) || (typeof buscarCarreraOficial === 'function' ? buscarCarreraOficial(k) : null);
+    return c?.nombre || k || 'Especialidad';
+  }
+
+  function obtenerCursosScopeDirector(scope, baseAreaKey, gestion, semestre) {
+    const areasTec = obtenerAreasTecnicasConfig();
+    const matsHum = typeof MATERIAS_HUMANISTICA !== 'undefined' ? MATERIAS_HUMANISTICA : [
+      { area: 'CIENCIAS NATURALES', clase: 'hum-cn' },
+      { area: 'MATEMÁTICA Y ESTADÍSTICA', clase: 'hum-mat' },
+      { area: 'CIENCIAS SOCIALES', clase: 'hum-cs' },
+      { area: 'LENGUAJE Y LITERATURA', clase: 'hum-len' }
+    ];
+    const cursos = [];
+    const agregarCarrera = (areaKey, nombre, esHum) => {
+      const nivs = esHum ? NIVELES_HUMANISTICA_OFICIALES.map(h => h.nivel) : NIVELES_TECNICOS_OFICIALES;
+      nivs.forEach(niv => {
+        const pars = (typeof getParalelosHabilitadosCurso === 'function' ? getParalelosHabilitadosCurso(areaKey, niv, gestion, semestre) : ['A']) || ['A'];
+        pars.forEach(p => {
+          cursos.push({ areaKey, nombre, tipo: esHum ? 'humanistica' : 'tecnica', nivel: niv, paralelo: p, gestion, semestre });
+        });
+      });
+    };
+    if (scope === 'carrera' && baseAreaKey) {
+      const esHum = String(baseAreaKey).startsWith('hum-');
+      agregarCarrera(baseAreaKey, nombreAreaCarreraDirector(baseAreaKey), esHum);
+    } else if (scope === 'todos') {
+      areasTec.forEach(c => agregarCarrera(c.key, c.nombre, false));
+      matsHum.forEach(m => agregarCarrera(m.clase, m.area, true));
+    }
+    return cursos;
+  }
+
+  async function mostrarOpcionesPublicarDirector(boton, seleccion) {
+    const areaKey = seleccion.areaKey || seleccion.carreraKey || '';
+    const nombreEsp = formatTituloMateria(nombreAreaCarreraDirector(areaKey));
+    const dialog = document.createElement('dialog');
+    dialog.className = 'criterios-dialog modal-pdf-opciones calif-dialogo-exportar';
+    dialog.setAttribute('aria-label', 'Publicar calificaciones');
+    dialog.innerHTML = `<header><h3>Publicar calificaciones</h3><button type="button" data-cancelar aria-label="Cerrar">×</button></header>
+      <p>Elige qué calificaciones deseas publicar oficialmente.</p>
+      <div class="calif-exportar-opciones">
+        <button type="button" data-pub-op="nivel"><span>Publicar este nivel</span></button>
+        <button type="button" data-pub-op="carrera"><span>Publicar todo ${escapeHTML(nombreEsp)}</span></button>
+        <button type="button" data-pub-op="todos"><span>Publicar todos</span></button>
+        <button type="button" data-pub-op="elegir"><span>Elegir carreras y niveles</span></button>
+      </div>`;
+    dialog.onclose = () => dialog.remove();
+    dialog.querySelector('[data-cancelar]').onclick = () => dialog.close();
+    dialog.querySelectorAll('[data-pub-op]').forEach(btn => btn.onclick = async () => {
+      const op = btn.dataset.pubOp;
+      dialog.close();
+      if (op === 'nivel') {
+        await publicarSeleccionCalificaciones(boton, seleccion);
+      } else if (op === 'carrera' || op === 'todos') {
+        const cursos = obtenerCursosScopeDirector(op, areaKey, seleccion.gestion, seleccion.semestre);
+        await publicarListaCursosDirector(boton, cursos, seleccion.gestion, seleccion.semestre);
+      } else if (op === 'elegir') {
+        abrirSelectorPublicarDirector(boton, seleccion);
+      }
+    });
+    document.body.append(dialog);
+    window.mostrarDialogoAcademico(dialog);
+  }
+
+  async function publicarListaCursosDirector(boton, cursos, gestion, semestre) {
+    if (!cursos.length) return mostrarToastCalif('No se encontraron cursos para publicar.', 'error');
+    const estado = estadoPublicacion(boton);
+    let ok = 0;
+    if (boton) { boton.disabled = true; boton.textContent = 'Publicando…'; }
+    try {
+      for (let i = 0; i < cursos.length; i++) {
+        const c = cursos[i];
+        if (estado) estado.textContent = `Publicando (${i + 1}/${cursos.length})…`;
+        const resp = await sincronizarCalifGoogleSheet('publicar-boletin-curso', {
+          areaKey: c.areaKey, nivel: c.nivel, paralelo: c.paralelo || 'A', gestion: String(gestion), semestre
+        }).catch(() => null);
+        if (resp?.status === 'success' && Array.isArray(resp.publicados)) {
+          const ids = new Set(resp.publicados);
+          setRegistros(getRegistros().map(r => ids.has(r.id) ? { ...r, publicadoConsulta: true, fechaPublicacion: resp.fecha } : r));
+          ok += resp.publicados.length;
+        }
+      }
+      if (estado) estado.textContent = ok > 0 ? `${ok} módulo(s) publicados` : 'Publicación completada';
+      mostrarToastCalif(`Publicación finalizada (${ok} módulos actualizados).`, 'success');
+    } finally {
+      if (boton?.isConnected) { boton.disabled = false; boton.textContent = 'Publicar'; }
+    }
+  }
+
+  function abrirSelectorPublicarDirector(boton, seleccion) {
+    const areasTec = obtenerAreasTecnicasConfig();
+    const matsHum = typeof MATERIAS_HUMANISTICA !== 'undefined' ? MATERIAS_HUMANISTICA : [
+      { area: 'CIENCIAS NATURALES', clase: 'hum-cn' },
+      { area: 'MATEMÁTICA Y ESTADÍSTICA', clase: 'hum-mat' },
+      { area: 'CIENCIAS SOCIALES', clase: 'hum-cs' },
+      { area: 'LENGUAJE Y LITERATURA', clase: 'hum-len' }
+    ];
+    const dialog = document.createElement('dialog');
+    dialog.className = 'criterios-dialog modal-pdf-opciones calif-dialogo-exportar';
+    dialog.style.maxWidth = '640px';
+    dialog.setAttribute('aria-label', 'Elegir carreras y niveles para publicar');
+    dialog.innerHTML = `<header><h3>Elegir carreras y niveles a publicar</h3><button type="button" data-cancelar aria-label="Cerrar">×</button></header>
+      <div style="display:grid;gap:12px;max-height:60dvh;overflow:auto;padding:4px 2px">
+        <div>
+          <strong style="display:block;margin-bottom:6px;color:#93c5fd;font-size:0.82rem">Carreras Técnicas</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px">
+            ${areasTec.map(c => `<label style="display:flex;align-items:center;gap:6px;font-size:0.82rem"><input type="checkbox" class="pub-sel-car" value="${escapeHTML(c.key)}" ${c.key === seleccion.areaKey ? 'checked' : ''}> ${escapeHTML(c.nombre)}</label>`).join('')}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+            ${NIVELES_TECNICOS_OFICIALES.map(n => `<label style="display:flex;align-items:center;gap:5px;font-size:0.78rem"><input type="checkbox" class="pub-sel-niv-tec" value="${escapeHTML(n)}" checked> ${escapeHTML(n)}</label>`).join('')}
+          </div>
+        </div>
+        <div>
+          <strong style="display:block;margin-bottom:6px;color:#86efac;font-size:0.82rem">Área Humanística</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px">
+            ${matsHum.map(m => `<label style="display:flex;align-items:center;gap:6px;font-size:0.82rem"><input type="checkbox" class="pub-sel-hum" value="${escapeHTML(m.clase)}" ${m.clase === seleccion.areaKey ? 'checked' : ''}> ${escapeHTML(m.area)}</label>`).join('')}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+            ${NIVELES_HUMANISTICA_OFICIALES.map(h => `<label style="display:flex;align-items:center;gap:5px;font-size:0.78rem"><input type="checkbox" class="pub-sel-niv-hum" value="${escapeHTML(h.nivel)}" checked> ${escapeHTML(h.nivel)}</label>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button type="button" class="btn-calif btn-calif-secondary" data-cancelar-btn>Cancelar</button>
+        <button type="button" class="btn-calif btn-calif-publish" data-pub-confirmar>Publicar seleccionados</button>
+      </div>`;
+    dialog.onclose = () => dialog.remove();
+    dialog.querySelector('[data-cancelar]').onclick = () => dialog.close();
+    dialog.querySelector('[data-cancelar-btn]').onclick = () => dialog.close();
+    dialog.querySelector('[data-pub-confirmar]').onclick = async () => {
+      const cars = [...dialog.querySelectorAll('.pub-sel-car:checked')].map(i => i.value);
+      const nivsTec = [...dialog.querySelectorAll('.pub-sel-niv-tec:checked')].map(i => i.value);
+      const hums = [...dialog.querySelectorAll('.pub-sel-hum:checked')].map(i => i.value);
+      const nivsHum = [...dialog.querySelectorAll('.pub-sel-niv-hum:checked')].map(i => i.value);
+      const lista = [];
+      cars.forEach(ak => nivsTec.forEach(nv => (getParalelosHabilitadosCurso(ak, nv, seleccion.gestion, seleccion.semestre) || ['A']).forEach(p => lista.push({ areaKey: ak, nivel: nv, paralelo: p }))));
+      hums.forEach(ak => nivsHum.forEach(nv => (getParalelosHabilitadosCurso(ak, nv, seleccion.gestion, seleccion.semestre) || ['A']).forEach(p => lista.push({ areaKey: ak, nivel: nv, paralelo: p }))));
+      dialog.close();
+      await publicarListaCursosDirector(boton, lista, seleccion.gestion, seleccion.semestre);
+    };
+    document.body.append(dialog);
+    window.mostrarDialogoAcademico(dialog);
+  }
+
+  window.publicarNotasBoletin = boton => {
+    const sel = contextoPublicacion(boton);
+    if (getSessionSegura().role !== 'docente') return mostrarOpcionesPublicarDirector(boton, sel);
+    return publicarSeleccionCalificaciones(boton, sel);
+  };
+  window.publicarNotasRegistro = boton => {
+    const sel = contextoPublicacion(boton);
+    if (getSessionSegura().role !== 'docente') return mostrarOpcionesPublicarDirector(boton, sel);
+    return publicarSeleccionCalificaciones(boton, sel);
+  };
   function botonPublicacionRegistro() {
     const prefijo=getSessionSegura().role==='docente'?'#docente-planilla-container':'#admin-planilla-container';
     return document.querySelector(prefijo+' [data-publicar-registro], .calif-acciones-barra-superior[data-barra-notas=registro] [data-publicar-registro]');
@@ -10406,7 +10568,7 @@ ${firmasRegistro(registro)}
     dialog.setAttribute('aria-label', titulo);
     dialog.innerHTML = `<header><h3>${titulo}</h3><button type="button" data-cancelar aria-label="Cerrar">×</button></header>
       <p>${filtrado ? 'Filtro activo · ' + etiqueta : 'Elige qué documento quieres generar.'}</p>
-      <div class="calif-exportar-opciones">${(filtrado ? botones.slice(0, 1) : botones).map(([texto], i) =>
+      <div class="calif-exportar-opciones">${(filtrado && getSessionSegura().role === 'docente' ? botones.slice(0, 1) : botones).map(([texto], i) =>
         `<button type="button" data-opcion="${i}" ${i === 1 ? 'data-cea-lote' : ''}><span>${texto}</span></button>`).join('')}</div>`;
     dialog.onclose = () => dialog.remove();
     dialog.querySelector('[data-cancelar]').onclick = () => dialog.close();
@@ -10418,14 +10580,73 @@ ${firmasRegistro(registro)}
     window.mostrarDialogoAcademico(dialog);
   }
 
-  window.imprimirOpcionesRegistro = () => mostrarOpcionesDocumentoNotas('registro', false, [
-    ['Imprimir este módulo', 'Planilla del módulo que tienes abierto.', imprimirRegistroOficial],
-    ['Imprimir todos los módulos', 'Planillas del curso y paralelo actuales.', () => imprimirRegistroOficial(false,false,true)]
-  ]);
-  window.abrirOpcionesPDFRegistro = () => mostrarOpcionesDocumentoNotas('registro', true, [
-    ['PDF de este módulo', 'Planilla del módulo que tienes abierto.', () => window.guardarDocumentoNotasPDF?.()],
-    ['PDF de todos los módulos', 'Planillas del curso y paralelo actuales.', () => window.guardarDocumentoNotasPDF?.({todosModulos:true})]
-  ]);
+  async function exportarRegistrosScopeDirector(scope, pdf = false) {
+    if (!_registroActivo) return mostrarToastCalif('Abre un registro de evaluación primero.', 'error');
+    const cursos = obtenerCursosScopeDirector(scope, _registroActivo.areaKey || _registroActivo.carreraAreaKey, _registroActivo.gestion || _gestionActiva, _registroActivo.semestre || _semestreActivo);
+    const registros = getRegistros();
+    const guardadas = getDetalles();
+    const docs = [];
+    for (const c of cursos) {
+      const mods = c.tipo === 'humanistica'
+        ? obtenerMallaOficialHumanistica(c.areaKey, c.nivel, c.gestion, c.semestre)
+        : obtenerMallaOficialTecnica(c.areaKey, c.nivel);
+      const ests = (typeof obtenerEstudiantesParaCurso === 'function' ? obtenerEstudiantesParaCurso(c.areaKey, c.nivel, c.paralelo, c.gestion, c.semestre) : []) || [];
+      if (!ests.length) continue;
+      for (const m of mods) {
+        const asig = { tipo: c.tipo, areaKey: c.areaKey, carrera: c.nombre, nivel: c.nivel, docente: _registroActivo.docente || 'Docente', moduloCodigo: m.codigo, moduloNombre: m.nombre, moduloCompleto: m.completo || `${m.codigo}: ${m.nombre}` };
+        const regEx = buscarPlanillaDelModulo(registros, asig, c.semestre, c.gestion, c.paralelo);
+        const reg = { ...asig, ...regEx, id: regEx?.id || ('LOTE-' + crypto.randomUUID()), paralelo: c.paralelo, gestion: c.gestion, semestre: c.semestre };
+        const oficiales = regEx ? detallesDePlanillaCalif(guardadas, regEx.id) : [];
+        const porMat = seleccionarDetallesPorMatricula(oficiales, reg.id, ests, c.tipo === 'tecnica');
+        const dets = ests.map((e, i) => {
+          const fila = porMat.get(e);
+          return { ...e, ser: '', saber: '', hacer: '', decidir: '', proceso: '', producto: '', autoevaluacion: '', notaFinal: '', numeral: '', observacion: '', observacionManual: '', ...fila, id: fila?.id || ('LOTE-' + reg.id + '-' + i), idRegistro: reg.id, nro: i + 1 };
+        });
+        docs.push('<section class="calif-lote-modulo" data-horizontal="false">' + generarHTMLImpresion(reg, dets) + '</section>');
+      }
+    }
+    if (!docs.length) return mostrarToastCalif('No hay registros con estudiantes para imprimir.', 'error');
+    const doc = {
+      tipo: 'registro', todosModulos: true, horizontal: false,
+      html: '<div class="calif-print-lote-modulos">' + docs.join('') + '</div>',
+      nombre: scope === 'todos' ? 'Registros_Todos_' + _gestionActiva : 'Registros_' + nombreAreaCarreraDirector(_registroActivo.areaKey),
+      cantidad: docs.length
+    };
+    if (pdf) return window.guardarDocumentoNotasPDF?.(doc);
+    return window.imprimirDocumentoCalif(doc.html, false, true);
+  }
+
+  window.imprimirOpcionesRegistro = () => {
+    if (getSessionSegura().role === 'docente') {
+      return mostrarOpcionesDocumentoNotas('registro', false, [
+        ['Imprimir este módulo', 'Planilla del módulo que tienes abierto.', imprimirRegistroOficial],
+        ['Imprimir todos los módulos', 'Planillas del curso y paralelo actuales.', () => imprimirRegistroOficial(false, false, true)]
+      ]);
+    }
+    const ak = _registroActivo?.areaKey || _registroActivo?.carreraAreaKey || '';
+    const nomEsp = formatTituloMateria(nombreAreaCarreraDirector(ak));
+    return mostrarOpcionesDocumentoNotas('registro', false, [
+      ['Imprimir este nivel', 'Planillas de los módulos de este nivel y paralelo.', () => imprimirRegistroOficial(false, false, true)],
+      ['Imprimir todo ' + nomEsp, 'Todos los niveles y paralelos de esta especialidad.', () => exportarRegistrosScopeDirector('carrera', false)],
+      ['Imprimir todos', 'Todas las carreras técnicas y materias humanísticas.', () => exportarRegistrosScopeDirector('todos', false)],
+      ['Elegir niveles', 'Configura carreras y niveles en selección de impresión.', () => irAImprimirTodosBoletines(String(ak).startsWith('hum-') ? 'area_humanistica' : 'area_tecnica', ak, _registroActivo?.gestion || _gestionActiva, _registroActivo?.semestre || _semestreActivo, _registroActivo?.paralelo || 'A')]
+    ]);
+  };
+  window.abrirOpcionesPDFRegistro = () => {
+    if (getSessionSegura().role === 'docente') {
+      return mostrarOpcionesDocumentoNotas('registro', true, [
+        ['PDF de este módulo', 'Planilla del módulo que tienes abierto.', () => window.guardarDocumentoNotasPDF?.()],
+        ['PDF de todos los módulos', 'Planillas del curso y paralelo actuales.', () => window.guardarDocumentoNotasPDF?.({ todosModulos: true })]
+      ]);
+    }
+    const ak = _registroActivo?.areaKey || _registroActivo?.carreraAreaKey || '';
+    const nomEsp = formatTituloMateria(nombreAreaCarreraDirector(ak));
+    return mostrarOpcionesDocumentoNotas('registro', true, [
+      ['PDF de este nivel', 'Planillas de los módulos de este nivel y paralelo.', () => window.guardarDocumentoNotasPDF?.({ todosModulos: true })],
+      ['PDF de todo ' + nomEsp, 'Todos los niveles y paralelos de esta especialidad.', () => exportarRegistrosScopeDirector('carrera', true)],
+      ['PDF de todos', 'Todas las carreras técnicas y materias humanísticas.', () => exportarRegistrosScopeDirector('todos', true)]
+    ]);
+  };
 
   window.limpiarEdicionBoletin = function() {
     window.ceaCriterios?.clear();
@@ -12612,11 +12833,32 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     const areasTec = obtenerAreasTecnicasConfig();
     const items = [];
 
-    if (ambito === 'especialidad' && filtroKey) {
-      const c = areasTec.find(a => a.key === filtroKey) || { key: filtroKey, nombre: filtroKey };
-      NIVELES_TECNICOS_OFICIALES.forEach(niv => {
-        items.push({ carreraKey: c.key, nivelNombre: niv, gestion: gestion, semestre: semestre });
+    if (ambito === 'todos_institucional') {
+      areasTec.forEach(c => {
+        NIVELES_TECNICOS_OFICIALES.forEach(niv => {
+          items.push({ carreraKey: c.key, nivelNombre: niv, gestion: gestion, semestre: semestre });
+        });
       });
+      const matsHum = typeof MATERIAS_HUMANISTICA !== 'undefined' ? MATERIAS_HUMANISTICA : [
+        { clase: 'hum-cn' }, { clase: 'hum-mat' }, { clase: 'hum-cs' }, { clase: 'hum-len' }
+      ];
+      matsHum.forEach(m => {
+        NIVELES_HUMANISTICA_OFICIALES.forEach(nivObj => {
+          items.push({ carreraKey: m.clase, nivelNombre: nivObj.nivel, gestion: gestion, semestre: semestre });
+        });
+      });
+    } else if (ambito === 'especialidad' && filtroKey) {
+      const esHumEsp = String(filtroKey).startsWith('hum-');
+      if (esHumEsp) {
+        NIVELES_HUMANISTICA_OFICIALES.forEach(nivObj => {
+          items.push({ carreraKey: filtroKey, nivelNombre: nivObj.nivel, gestion: gestion, semestre: semestre });
+        });
+      } else {
+        const c = areasTec.find(a => a.key === filtroKey) || { key: filtroKey, nombre: filtroKey };
+        NIVELES_TECNICOS_OFICIALES.forEach(niv => {
+          items.push({ carreraKey: c.key, nivelNombre: niv, gestion: gestion, semestre: semestre });
+        });
+      }
     } else if (ambito === 'area_tecnica') {
       areasTec.forEach(c => {
         NIVELES_TECNICOS_OFICIALES.forEach(niv => {
@@ -12716,18 +12958,27 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     }
   };
   function opcionesExportarBoletin(pdf, ambito, cKey, g, s, p) {
-    const exportar = todos => {
-      const items = obtenerColeccionBoletinesMasivos(ambito, cKey, g, s, p).filter(it => todos || it.paralelo === p);
+    const exportar = (todos, scopeAmbito = ambito, scopeKey = cKey) => {
+      const items = obtenerColeccionBoletinesMasivos(scopeAmbito, scopeKey, g, s, p).filter(it => todos || it.paralelo === p);
       if (!items.length) return mostrarToastCalif('No hay boletines para esta selección.', 'error');
       const doc = documentoLoteBoletines(items);
       if (pdf) return window.guardarDocumentoNotasPDF?.(doc);
       return window.imprimirDocumentoCalif(doc.html, false, true);
     };
+    if (getSessionSegura().role === 'docente') {
+      const botonesDoc = [
+        [pdf ? 'PDF de este nivel' : 'Imprimir este nivel', '', pdf ? descargarPDFCentralizadorOficial : imprimirCentralizadorOficial],
+        ['Todos los niveles del paralelo ' + escapeHTML(p), '', () => exportar(false)]
+      ];
+      if (!pdf) botonesDoc.push(['Elegir niveles', 'Configura el alcance antes de imprimir.', () => irAImprimirTodosBoletines(ambito, cKey, g, s, p)]);
+      return mostrarOpcionesDocumentoNotas('boletin', pdf, botonesDoc);
+    }
+    const nomEsp = formatTituloMateria(nombreAreaCarreraDirector(cKey));
     const botones = [
       [pdf ? 'PDF de este nivel' : 'Imprimir este nivel', '', pdf ? descargarPDFCentralizadorOficial : imprimirCentralizadorOficial],
-      ['Todos los niveles del paralelo ' + escapeHTML(p), '', () => exportar(false)]
+      [(pdf ? 'PDF de todo ' : 'Imprimir todo ') + escapeHTML(nomEsp), '', () => exportar(true, 'especialidad', cKey)],
+      [pdf ? 'PDF de todos' : 'Imprimir todos', '', () => exportar(true, 'todos_institucional', null)]
     ];
-    if (getSessionSegura().role !== 'docente') botones.push(['Todos los niveles y paralelos', '', () => exportar(true)]);
     if (!pdf) botones.push(['Elegir niveles', 'Configura el alcance antes de imprimir.', () => irAImprimirTodosBoletines(ambito, cKey, g, s, p)]);
     mostrarOpcionesDocumentoNotas('boletin', pdf, botones);
   }
@@ -19321,8 +19572,21 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     control.checked = Boolean(subido);
     const fila = control.closest('tr');
     fila?.classList.toggle('fila-subida-confirmada', Boolean(subido));
-    const etiqueta = control.parentElement?.querySelector('span');
-    if (etiqueta) etiqueta.textContent = subido ? 'SUBIDO' : 'PENDIENTE';
+    const pill = control.parentElement?.querySelector('.dir-subida-pill') || control.parentElement?.querySelector('span');
+    if (pill) {
+      if (pill.classList.contains('dir-subida-pill')) {
+        pill.classList.toggle('is-subido', Boolean(subido));
+        pill.classList.toggle('is-pendiente', !subido);
+        const ico = pill.querySelector('.dir-subida-icon');
+        const txt = pill.querySelector('.dir-subida-txt');
+        if (ico) ico.innerHTML = subido
+          ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+        if (txt) txt.textContent = subido ? 'Subido' : 'Pendiente';
+      } else {
+        pill.textContent = subido ? 'SUBIDO' : 'PENDIENTE';
+      }
+    }
   }
 
   async function conmutarNotaSubidaEstudiante(carreraKey, nivelNom, paralelo, keyEst, estado, control) {

@@ -1121,49 +1121,141 @@
     overflow: visible !important;
   }
   html body.admin-panel-active:not(.docente-panel-active):has(#admin-stage-topbar > [data-barra-notas="registro"]) #admin-planilla-container .calif-card .calif-table-responsive,
-  html body.admin-panel-active:not(.docente-panel-active) #admin-main-stage #admin-planilla-container .calif-card .calif-table-responsive {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-main-stage #admin-planilla-container .calif-card .calif-table-responsive,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-registro-nomina .calif-table-responsive {
     display: block !important;
     flex: none !important;
     height: auto !important;
     max-height: none !important;
     overflow-x: auto !important;
     overflow-y: visible !important;
+    overscroll-behavior-y: auto !important;
+    overscroll-behavior: auto !important;
   }
   html body.admin-panel-active:not(.docente-panel-active) #admin-main-stage #admin-calif-subtab-content .revision-notas-tabla {
     max-height: none !important;
     overflow: auto !important;
-    scrollbar-gutter: stable;
   }
 }
 @media screen {
-  #admin-panel .revision-notas {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
   }
   html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas-tabla {
     border: 1.5px solid #2b4785 !important;
-    border-radius: 14px !important;
+    border-radius: 16px !important;
     background: #0d1834 !important;
     width: fit-content !important;
     max-width: 100% !important;
     margin: 0 auto !important;
     padding: 0 !important;
     overflow: auto !important;
+    box-shadow: 0 8px 26px rgba(2, 6, 23, 0.45) !important;
   }
-  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas table.calif-revisar-table-clean {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas table.cen-digital-table {
     width: max-content !important;
-    min-width: 100% !important;
+    min-width: 0 !important;
     border-collapse: collapse !important;
+    margin: 0 !important;
+    background: #0d1834 !important;
   }
-  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas table.calif-revisar-table-clean :is(th, td) {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas table.cen-digital-table :is(th, td) {
     border-color: #243b6b !important;
   }
-  #admin-panel .revision-notas-tabla thead {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas-tabla thead {
     position: sticky;
     top: 0;
     z-index: 5;
-    background: #173068;
+    background: #173068 !important;
+  }
+  /* Estilos exactos de Boletines Docente (casillas, promedios, estado) + Notas Subidas moderno */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .boletin-estado-control {
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+    padding: 4px 8px !important;
+    color: #ffffff !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .boletin-estado-control:hover {
+    background: #10214a !important;
+    border-color: #38bdf8 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .boletin-estado-flecha {
+    color: #93c5fd !important;
+    border-top-color: #93c5fd !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel table[data-navegacion-boletin] :is(.cen-digital-nota-badge, .cen-nota-modulo),
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cen-digital-table :is(.cen-digital-nota-badge, .cen-nota-modulo) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 52px !important;
+    min-height: 36px !important;
+    padding: 4px 8px !important;
+    background: #081229 !important;
+    border: 1.5px solid #3b5fa8 !important;
+    border-radius: 9px !important;
+    font-weight: 800 !important;
+    font-size: 0.9rem !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel table[data-navegacion-boletin] :is([data-valor-promedio], .promedio-boletin-input),
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cen-digital-table td.cen-td-prom {
+    background: rgba(250, 204, 21, 0.16) !important;
+    color: #fde047 !important;
+    border-color: #eab308 !important;
+    font-weight: 900 !important;
+    border-radius: 9px;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-subida-pill-wrap {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-subida-chk-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-subida-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 12px !important;
+    border-radius: 9999px !important;
+    font-size: 0.76rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.2px !important;
+    transition: all 0.16s ease !important;
+    white-space: nowrap !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-subida-pill.is-pendiente {
+    background: #0b1633 !important;
+    border: 1.5px solid #3b5fa8 !important;
+    color: #cbd5e1 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-subida-pill.is-pendiente:hover {
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+    background: #122247 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-subida-pill.is-subido {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border: 1.5px solid #4ade80 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 10px rgba(34, 197, 94, 0.35) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-subida-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
   #admin-panel .revision-notas > [data-resumen-nomina],
   html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-registro-nomina > [data-resumen-nomina="registro"] {
@@ -1202,31 +1294,33 @@
     padding: 6px 12px !important;
     font-weight: 700 !important;
   }
-  #admin-panel .revision-notas table.calif-revisar-table-clean tbody tr > td,
-  #admin-panel .revision-notas table.calif-revisar-table-clean tbody tr.fila-subida-confirmada > td { background: #0f1d3d !important; color: #f1f5f9 !important; }
-  #admin-panel .revision-notas table.calif-revisar-table-clean tbody tr:nth-child(even) > td,
-  #admin-panel .revision-notas table.calif-revisar-table-clean tbody tr:nth-child(even).fila-subida-confirmada > td { background: #15285a !important; color: #f1f5f9 !important; }
-  #admin-panel :is(.calif-eval-table, .cen-digital-table, .calif-revisar-table-clean) tbody tr:hover > td,
-  #admin-panel :is(.calif-eval-table, .cen-digital-table, .calif-revisar-table-clean) tbody tr:focus-within > td {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas table:is(.calif-revisar-table-clean, .cen-digital-table) tbody tr > td,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas table:is(.calif-revisar-table-clean, .cen-digital-table) tbody tr.fila-subida-confirmada > td { background: #0f1d3d !important; color: #f1f5f9 !important; }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas table:is(.calif-revisar-table-clean, .cen-digital-table) tbody tr:nth-child(even) > td,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas table:is(.calif-revisar-table-clean, .cen-digital-table) tbody tr:nth-child(even).fila-subida-confirmada > td { background: #15285a !important; color: #f1f5f9 !important; }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-eval-table, .cen-digital-table, .calif-revisar-table-clean) tbody tr:hover > td,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-eval-table, .cen-digital-table, .calif-revisar-table-clean) tbody tr:focus-within > td {
     background: #1b346b !important;
     color: #ffffff !important;
   }
-  #admin-panel .revision-notas tr.fila-subida-confirmada > td:first-child,
-  #admin-panel .revision-notas tr:has(.movil-subido input:checked) > td:first-child {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas tr.fila-subida-confirmada > td:first-child,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas tr:has(.movil-subido input:checked) > td:first-child {
     box-shadow: inset 4px 0 #4ade80 !important;
   }
-  #admin-panel .revision-notas label:has(input[data-subida-est]) > span {
-    background: #122247 !important;
-    border-color: #536c97 !important;
-    color: #e2e8f0 !important;
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas label:has(input[data-subida-est]) > span.dir-subida-pill {
+    background: #0b1633 !important;
+    border: 1.5px solid #3b5fa8 !important;
+    color: #cbd5e1 !important;
   }
-  #admin-panel .revision-notas label:has(input[data-subida-est]:checked) > span {
-    background: #14532d !important;
-    border-color: #4ade80 !important;
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .revision-notas label:has(input[data-subida-est]:checked) > span.dir-subida-pill {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border: 1.5px solid #4ade80 !important;
     color: #fff !important;
+    box-shadow: 0 2px 10px rgba(34, 197, 94, 0.35) !important;
   }
-  #admin-panel :is(.calif-afiliacion-table-wrap, .lreg-table-scroll, .lreg-mobile-wrap, .ph-table-wrap, .cen-centralizador-table-wrap) {
-    overscroll-behavior-y: auto;
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-registro-nomina .calif-table-responsive, .calif-afiliacion-table-wrap, .lreg-table-scroll, .lreg-mobile-wrap, .ph-table-wrap, .cen-centralizador-table-wrap) {
+    overscroll-behavior-y: auto !important;
+    overscroll-behavior: auto !important;
   }
 }
 @media screen and (max-width: 900px) {
