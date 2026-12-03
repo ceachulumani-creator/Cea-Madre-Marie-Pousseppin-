@@ -5353,6 +5353,7 @@
 
     container.innerHTML = `
       <div class="calif-card calif-registro-nomina" style="padding:0;overflow:visible">
+        ${modo === 'director' ? '' : `
         <!-- BANNER DE CABECERA INSTITUCIONAL CON BOLETÍN Y OPCIONES A LA DERECHA -->
         <div class="calif-sheet-header-banner calif-sheet-header-banner--compact">
           <div class="calif-banner-title-col">
@@ -5421,6 +5422,7 @@
           </div>
 
         </div>
+        `}
 
           <template class="calif-acciones-superiores" data-barra-notas="registro">
             <div class="calif-topbar-selects">
@@ -13721,10 +13723,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       _afiliacionAreaSeleccionada = _afiliacionVistaArea;
       if (campo === 'area') {
         _afiliacionCarreraSeleccionada = _afiliacionVistaArea === 'humanistica' ? 'hum-humanistica' : null;
-        _afiliacionNivelSeleccionado = null;
+        _afiliacionNivelSeleccionado = _afiliacionVistaArea === 'humanistica' ? 'Aprendizajes Elementales' : null;
       } else {
         _afiliacionCarreraSeleccionada = _afiliacionVistaArea === 'humanistica' ? 'hum-humanistica' : (ctx.carrera || null);
-        _afiliacionNivelSeleccionado = ctx.nivel || null;
+        _afiliacionNivelSeleccionado = ctx.nivel || (_afiliacionVistaArea === 'humanistica' ? 'Aprendizajes Elementales' : null);
       }
       window._afiliacionCarreraSeleccionada = _afiliacionCarreraSeleccionada;
       window._afiliacionNivelSeleccionado = _afiliacionNivelSeleccionado;
@@ -16910,6 +16912,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     if (paralelosEnNivel.length === 0) paralelosEnNivel.push('A');
 
     cont.innerHTML = `
+      ${window._afiliacionModoActual === 'director' ? '' : `
       <!-- SELECTOR DE NIVELES HUMANÍSTICA DIRECTO EN PESTAÑAS -->
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#ffffff;border:1.5px solid #cbd5e1;padding:8px 12px;border-radius:10px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,0.04)">
         <span style="font-size:0.78rem;font-weight:900;color:#475569;margin-right:6px;text-transform:uppercase">Cambiar Nivel:</span>
@@ -16924,6 +16927,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
           `;
         }).join('')}
       </div>
+      `}
 
       <div class="calif-afiliacion-level-block" id="nivel-bloque-${safeNivId}" style="margin-bottom:24px">
         <div class="calif-afiliacion-level-header" style="position:sticky;top:54px;z-index:22;background:#063b17;color:#ffffff;padding:12px 18px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">

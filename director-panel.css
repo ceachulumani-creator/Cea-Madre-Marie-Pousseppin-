@@ -839,9 +839,6 @@
   html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-afiliacion-tabs {
     display: none !important;
   }
-  html body.admin-panel-active:not(.docente-panel-active) #admin-panel div[style*="grid-template-columns:repeat(auto-fit"] {
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
-  }
   html body.admin-panel-active:not(.docente-panel-active) #admin-panel div[style*="grid-template-columns:repeat(auto-fit"] > .calif-card {
     min-width: 0 !important;
   }
@@ -952,15 +949,57 @@
   html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-sheet-header-banner {
     display: none !important;
   }
-  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar:has(.calif-acciones-barra-superior:not([data-barra-notas="registro"])) .admin-topbar-context-row {
-    display: none !important;
-  }
   html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-acciones-barra-superior,
   html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-info-acciones,
   html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-topbar-selects {
     flex-wrap: wrap !important;
     max-width: 100% !important;
     overflow: visible !important;
+  }
+  /* Modo oscuro para EN EDICIÓN / PUBLICADO (.boletin-publicacion, .calif-badge-status) y botón Unificar Paralelos */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .boletin-publicacion {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    margin: 12px 16px !important;
+    padding: 16px 20px !important;
+    background: linear-gradient(135deg, #0f1f45 0%, #152b5e 100%) !important;
+    border: 1.5px solid #3558a3 !important;
+    border-left: 5px solid #16a34a !important;
+    border-radius: 16px !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .boletin-publicacion h4 {
+    margin: 0 0 4px 0 !important;
+    color: #ffffff !important;
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .boletin-publicacion p {
+    margin: 0 !important;
+    color: #cbd5e1 !important;
+    font-size: 0.84rem !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .boletin-publicacion .boletin-publicacion-estado {
+    background: #081229 !important;
+    border: 1px solid #4ade80 !important;
+    color: #86efac !important;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .btn-unificar-paralelos {
+    background: #122247 !important;
+    color: #f1f5f9 !important;
+    border: 1.5px solid #3b5fa8 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .btn-unificar-paralelos:hover {
+    background: #1e3a8a !important;
+    border-color: #60a5fa !important;
   }
   html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-preview-stage, .memb-stage, .ph-sheet-stage) {
     background: #071026 !important;
