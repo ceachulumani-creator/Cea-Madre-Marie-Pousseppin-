@@ -599,18 +599,21 @@
     gap: 14px !important;
     width: 100% !important;
     }
-  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar :is(#admin-topbar-title, #admin-topbar-subtitle, .stage-topbar-title-area) {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar :is(#admin-topbar-title, #admin-topbar-subtitle, .stage-topbar-title-area),
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar:has([data-barra-notas]) :is(#admin-topbar-title, #admin-topbar-subtitle, .stage-topbar-title-area) {
     visibility: visible !important;
     opacity: 1 !important;
     }
-  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .stage-topbar-title-area {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .stage-topbar-title-area,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar:has([data-barra-notas]) .stage-topbar-title-area {
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
     min-width: clamp(220px, 32vw, 420px) !important;
     flex: 0 1 auto !important;
     }
-  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar :is(#admin-topbar-title, #admin-topbar-subtitle) {
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar :is(#admin-topbar-title, #admin-topbar-subtitle),
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar:has([data-barra-notas]) :is(#admin-topbar-title, #admin-topbar-subtitle) {
     display: block !important;
     }
   html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-periodo {

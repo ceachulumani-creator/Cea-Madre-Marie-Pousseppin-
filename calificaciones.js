@@ -16577,7 +16577,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       let html = '';
 
       // Barra superior con botón volver (oculta en modo director porque el filtro está en la barra superior)
-      if (!esDoc && modo !== 'director' && _afiliacionCarreraSeleccionada) {
+      if (!esDoc && window._afiliacionModoActual !== 'director' && _afiliacionCarreraSeleccionada) {
         html += `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;background:#063b17;color:#ffffff;padding:12px 18px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
             <div style="display:flex;align-items:center;gap:12px">
