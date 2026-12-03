@@ -628,7 +628,7 @@
   }
 
   /* Ocultar completamente la caja interna .calif-sheet-top-summary cuando criterios está apagado y hay estudiantes (supera docente-ui-redesign.css:559) */
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has([data-barra-notas="registro"]) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-sheet-top-summary.calif-sheet-footer-summary:not(:has(.criterios-tabla-wrap, .calif-empty-roster-actions)) {
+  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"])) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-sheet-top-summary.calif-sheet-footer-summary:not(:has(.criterios-tabla-wrap, .calif-empty-roster-actions)) {
     display: none !important;
   }
 
@@ -710,21 +710,21 @@
   }
 
   /* ── 3. Contenedor de la tabla de notas: 100% estático (solo scrollea la tabla) ── */
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has([data-barra-notas="registro"]) :is(#docente-main-stage, #admin-main-stage) {
+  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"])) :is(#docente-main-stage, #admin-main-stage) {
     height: 100dvh !important;
     max-height: 100dvh !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has([data-barra-notas="registro"]) :is(#docente-stage-content, #admin-stage-body, #admin-stage-content) {
+  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"])) :is(#docente-stage-content, #admin-stage-body, #admin-stage-content) {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has([data-barra-notas="registro"]) :is(#docente-planilla-container, #admin-planilla-container) {
+  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"])) :is(#docente-planilla-container, #admin-planilla-container) {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     display: flex !important;

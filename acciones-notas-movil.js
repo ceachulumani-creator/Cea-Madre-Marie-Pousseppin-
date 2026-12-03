@@ -421,7 +421,7 @@
         celdaEstado.dataset.estadoBoletinFila = idx;
         celdaEstado.dataset.estadoBoletinVista = row.cells[prom+1].querySelector('.boletin-estado-control select') ? 'movil' : '';
         celdaEstado.innerHTML = window.estadoCentralizadorMovil(idx, celdaEstado.dataset.estadoBoletinVista === 'movil');
-        const check=row.cells[prom+2]?.querySelector('input[type=checkbox]');if(check){const label=document.createElement('label'),copia=check.cloneNode();copia.removeAttribute('onchange');copia.onchange=()=>{check.checked=copia.checked;check.dispatchEvent(new Event('change',{bubbles:true}));};label.append(copia,' Subido');tr.querySelector('.movil-subido').append(label);}
+        const check=row.cells[prom+2]?.querySelector('input[type=checkbox]');if(check){const label=document.createElement('label'),copia=check.cloneNode();copia.removeAttribute('onchange');copia.removeAttribute('data-subida-course');copia.removeAttribute('data-subida-est');copia.onchange=()=>{check.checked=copia.checked;check.dispatchEvent(new Event('change',{bubbles:true}));};label.append(copia,' Subido');tr.querySelector('.movil-subido').append(label);}
         cuerpo.append(tr);
       });
       if(!cuerpo.children.length)cuerpo.innerHTML='<tr><td colspan="'+heads.length+'">No hay estudiantes en este paralelo.</td></tr>';
@@ -452,7 +452,7 @@
     document.querySelectorAll('[data-notas-movil-ui] select').forEach(s=>{const fuente=s._fuenteNotasMovil;if(fuente?.isConnected){s.disabled=fuente.disabled;if(s.value!==fuente.value)s.value=fuente.value;}});
     if(ctx.tipo==='boletin'){
       boletinMovil(ctx);
-      [...ctx.root.children].filter(el=>el!==actual.ribbon&&el.tagName!=='TEMPLATE'&&!el.querySelector('table.cen-digital-table,table.calif-revisar-table-clean')).forEach(el=>marcar(el,'notas-movil-origen'));
+      [...ctx.root.children].filter(el=>el!==actual.ribbon&&el.tagName!=='TEMPLATE'&&!el.matches('[data-resumen-nomina], [data-filtro-vacio]')&&!el.querySelector('table.cen-digital-table,table.calif-revisar-table-clean')).forEach(el=>marcar(el,'notas-movil-origen'));
       const tabla=ctx.root.querySelector('table.cen-digital-table,table.calif-revisar-table-clean');marcar(tabla?.parentElement,'notas-movil-tabla-contenedor');tabla?.parentElement.querySelectorAll(':scope > div:not(.boletin-tabla-movil)').forEach(el=>marcar(el,'notas-movil-origen'));
     }
     window.prepararSelectoresNotasMovil?.();actualizarPie();

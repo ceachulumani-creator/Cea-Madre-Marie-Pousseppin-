@@ -570,14 +570,16 @@
       let cur = startPage();
 
       filas.forEach((f, idx) => {
-        const estH = 5.4;
+        const fw = idx % 2 === 1 ? '700' : '400';
+        cur.ctx.font = `${fw} 2.3px ${fontFam}`;
+        const nombres = [f.paterno, f.materno, f.nombres].map((valor, i) => wrapCanvas(cur.ctx, valor, colsW[i + 1] - 1.6));
+        const estH = Math.max(5.4, 1.6 + 2.7 * Math.max(...nombres.map(lineas => lineas.length)));
         if (cur.y + estH > H - 18) {
           pages.push(cur.canvas);
           cur = startPage();
         }
         const { ctx, y } = cur;
         const bg = idx % 2 === 1 ? '#eaf2fa' : '#ffffff';
-        const fw = idx % 2 === 1 ? '700' : '400';
         const genTxt = (f.genero === 'M' || f.genero === 'V' || f.genero === 'H' || f.genero === 'MASCULINO') ? 'M' : (f.genero ? 'F' : '');
         const vals = incGen
           ? [String(idx + 1), f.paterno, f.materno, f.nombres, genTxt, f.ci, f.clasif.col === 'promovido' ? f.clasif.texto : '', f.clasif.col === 'postergado' ? f.clasif.texto : '', f.clasif.col === 'observacion' ? f.clasif.texto : '']
@@ -593,9 +595,8 @@
           ctx.textBaseline = 'middle';
           if (ci >= 1 && ci <= 3) {
             ctx.textAlign = 'left';
-            const lns = wrapCanvas(ctx, val, w - 1.6).slice(0, 2);
-            if (lns.length === 1) ctx.fillText(lns[0], cx + 0.9, y + estH / 2);
-            else { ctx.font = `${fw} 1.9px ${fontFam}`; ctx.fillText(lns[0], cx + 0.9, y + estH / 2 - 1.1); ctx.fillText(lns[1], cx + 0.9, y + estH / 2 + 1.1); }
+            const lns = nombres[ci - 1];
+            lns.forEach((linea, j) => ctx.fillText(linea, cx + 0.9, y + estH / 2 + (j - (lns.length - 1) / 2) * 2.7, w - 1.6));
           } else {
             ctx.textAlign = 'center';
             ctx.fillText(val, cx + w / 2, y + estH / 2);
@@ -727,8 +728,8 @@
             <button type="button" class="btn-calif btn-calif-secondary" onclick="document.getElementById('lreg-btn-reset')?.click()" style="min-height:36px;height:36px;padding:0 14px;border-radius:9999px;font-size:0.78rem;font-weight:700;white-space:nowrap;margin-left:4px">Restablecer Automático</button>
           </div>
           <div class="calif-estado-planilla"></div>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('lreg-btn-pdf')?.click()">PDF</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('lreg-btn-print')?.click()">Imprimir</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${filas.length ? '' : 'hidden'} onclick="document.getElementById('lreg-btn-pdf')?.click()">PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" ${filas.length ? '' : 'hidden'} onclick="document.getElementById('lreg-btn-print')?.click()">Imprimir</button>
         </template>
         <div class="lreg-toolbar-card" style="padding:10px 14px" ${areas.length <= 1 ? 'hidden' : ''}>
           <div class="lreg-toolbar-top" style="margin-bottom:0">

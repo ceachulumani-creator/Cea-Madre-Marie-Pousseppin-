@@ -388,9 +388,9 @@
         // Nombre del estudiante centrado (máx 2 líneas)
         let pt = 7.3;
         let lineas = dividir(est.nombreCompleto, cardW - 2.6, pt);
-        if (lineas.length > 2) {
-          pt = 6.2;
-          lineas = dividir(est.nombreCompleto, cardW - 2.6, pt).slice(0, 2);
+        while (lineas.length * pt * 0.45 > headerH - 1.5 && pt > 1) {
+          pt -= 0.25;
+          lineas = dividir(est.nombreCompleto, cardW - 2.6, pt);
         }
         const totalTxtH = lineas.length * (pt * 0.42);
         const baseTop = cy + 1.1 + ((headerH - 1.1 - totalTxtH) / 2) + (pt * 0.34);
@@ -733,19 +733,14 @@
           let fSize = 2.65;
           ctx.font = `800 ${fSize}px ${fontFam}`;
           let lines = wrapCanvasText(ctx, est.nombreCompleto, cardW - 3);
-          if (lines.length > 2) {
-            fSize = 2.25;
+          while (lines.length * fSize * 1.18 > headerH - 1.5 && fSize > 0.5) {
+            fSize -= 0.1;
             ctx.font = `800 ${fSize}px ${fontFam}`;
-            lines = wrapCanvasText(ctx, est.nombreCompleto, cardW - 3).slice(0, 2);
+            lines = wrapCanvasText(ctx, est.nombreCompleto, cardW - 3);
           }
           const lineH = fSize * 1.18;
           const midY = cy + 1.1 + (headerH - 1.1) / 2;
-          if (lines.length === 1) {
-            ctx.fillText(lines[0], cx + cardW / 2, midY);
-          } else {
-            ctx.fillText(lines[0], cx + cardW / 2, midY - lineH / 2);
-            ctx.fillText(lines[1], cx + cardW / 2, midY + lineH / 2);
-          }
+          lines.forEach((linea, j) => ctx.fillText(linea, cx + cardW / 2, midY + (j - (lines.length - 1) / 2) * lineH, cardW - 3));
 
           // Área de foto 44 x 44 mm
           const py = cy + headerH;
@@ -918,8 +913,8 @@
             ` : ''}
           </div>
           <div class="calif-estado-planilla"></div>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="document.getElementById('mosaic-btn-pdf')?.click()">PDF</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('mosaic-btn-imprimir')?.click()">Imprimir</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${listaImprimir.length ? '' : 'hidden'} onclick="document.getElementById('mosaic-btn-pdf')?.click()">PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" ${listaImprimir.length ? '' : 'hidden'} onclick="document.getElementById('mosaic-btn-imprimir')?.click()">Imprimir</button>
         </template>
 
         <div class="mosaic-controls-card">

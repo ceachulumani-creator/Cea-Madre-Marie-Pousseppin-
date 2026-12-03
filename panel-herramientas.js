@@ -560,11 +560,11 @@
   }
 
   async function downloadSheetPdf(title, sheetHtml, landscape, useCalifPrintCss, customPageMargin) {
-    const pdfBtn = document.querySelector('#docente-stage-topbar .btn-topbar-pdf, #admin-stage-topbar .btn-topbar-pdf');
+    const pdfBtn = [...document.querySelectorAll('#docente-stage-topbar .btn-topbar-pdf, #admin-stage-topbar .btn-topbar-pdf')].find(b => b.getClientRects().length);
     window.activarCeaPrintFx?.('pdf', false, pdfBtn);
     try {
       if (typeof window.html2pdf !== 'function') {
-        printSheetHtml(title, sheetHtml, landscape, useCalifPrintCss, customPageMargin);
+        window.mostrarToastCalif?.('El generador de PDF no está disponible.', 'error');
         return;
       }
       const isPlanilla = customPageMargin === 'PLANILLA_BLANCO_MARGINS';
@@ -759,7 +759,7 @@
         </div>
         <div class="calif-estado-planilla"></div>
         ${printBtnId ? `
-        <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="window.__phDescargarPdfActual ? window.__phDescargarPdfActual() : document.getElementById('${printBtnId}')?.click()">PDF</button>
+        <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${typeof window.html2pdf === 'function' ? '' : 'hidden'} onclick="this.closest('header')?.fuenteAccionesCalif?.descargarPdf?.()">PDF</button>
         <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('${printBtnId}')?.click()">Imprimir</button>
         ` : ''}
       </template>
@@ -993,7 +993,7 @@
           <div style="margin-top:12px">${getFirmasOficialesHTML(reg, 'DOCENTE')}</div>
         </div>`;
     };
-    window.__phDescargarPdfActual = () => downloadSheetPdf('Resumen_de_Riesgo_Academico', buildRiesgoHtml(), false, true, '10mm 10mm 10mm 15mm');
+    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => downloadSheetPdf('Resumen_de_Riesgo_Academico', buildRiesgoHtml(), false, true, '10mm 10mm 10mm 15mm');
     const printBtn = container.querySelector('#ph-riesgo-print');
     if (printBtn) {
       printBtn.onclick = () => printSheetHtml('Resumen de Riesgo Académico', buildRiesgoHtml(), false, true, '10mm 10mm 10mm 15mm');
@@ -1136,7 +1136,7 @@
     if (inMot) inMot.oninput = () => { c.motivo = inMot.value; upd(); };
 
     const pBtn = container.querySelector('#ph-cit-print');
-    window.__phDescargarPdfActual = () => downloadSheetPdf('Citacion_Academica', buildSheet(), false, true, '10mm 15mm 15mm 20mm');
+    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => downloadSheetPdf('Citacion_Academica', buildSheet(), false, true, '10mm 15mm 15mm 20mm');
     if (pBtn) pBtn.onclick = () => printSheetHtml('Citación Académica', buildSheet(), false, true, '10mm 15mm 15mm 20mm');
   }
 
@@ -1371,7 +1371,7 @@
     const cAsist = container.querySelector('#ph-pb-asist');
     if (cAsist) cAsist.onchange = () => { pl.mostrarAsistencia = cAsist.checked; rerenderPreview(); };
 
-    window.__phDescargarPdfActual = () => downloadSheetPdf('Planilla_en_Blanco', buildCriteriosBlankHtml(true), true, true, 'PLANILLA_BLANCO_MARGINS');
+    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => downloadSheetPdf('Planilla_en_Blanco', buildCriteriosBlankHtml(true), true, true, 'PLANILLA_BLANCO_MARGINS');
     const pBtn = container.querySelector('#ph-pb-print');
     if (pBtn) pBtn.onclick = () => {
       printSheetHtml('Valoración del Módulo', buildCriteriosBlankHtml(true), true, true, 'PLANILLA_BLANCO_MARGINS');
@@ -1734,7 +1734,7 @@
     if (sSob) sSob.onchange = () => { as.sobranteA = sSob.value; renderAsistenciaBlanco(container, ctx); };
     if (sMod) sMod.onchange = () => { as.moduloSel = sMod.value; renderAsistenciaBlanco(container, ctx); };
 
-    window.__phDescargarPdfActual = () => downloadSheetPdf('Asistencia_en_Blanco', buildAsistenciaSectionsHtml(true), true, false, '8mm 9mm');
+    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => downloadSheetPdf('Asistencia_en_Blanco', buildAsistenciaSectionsHtml(true), true, false, '8mm 9mm');
     const pBtn = container.querySelector('#ph-as-print');
     if (pBtn) pBtn.onclick = () => {
       printSheetHtml('Registro de Asistencia en Blanco', buildAsistenciaSectionsHtml(true), true, false, '8mm 9mm');
@@ -1836,7 +1836,7 @@
 
     bindDocFilterBar(container, () => renderActaNotas(container, ctx));
     const pBtn = container.querySelector('#ph-acta-print');
-    window.__phDescargarPdfActual = () => downloadSheetPdf('Acta_de_Notas', buildSheet(), false, true, '10mm 15mm 10mm 20mm');
+    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => downloadSheetPdf('Acta_de_Notas', buildSheet(), false, true, '10mm 15mm 10mm 20mm');
     if (pBtn) pBtn.onclick = () => printSheetHtml('Acta de Notas', buildSheet(), false, true, '10mm 15mm 10mm 20mm');
   }
 
