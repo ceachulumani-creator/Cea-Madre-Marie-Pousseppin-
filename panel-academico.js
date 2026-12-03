@@ -87,14 +87,20 @@
       if (!document.body.classList.contains('public-view-active')) document.body.classList.add('public-view-active');
     }
     for (const barra of document.querySelectorAll('#admin-stage-topbar, #docente-stage-topbar')) {
-      if (barra.querySelector('.panel-ventana-controles')) continue;
+      const filaSuperior = barra.querySelector('.admin-topbar-row-1');
+      const existente = barra.querySelector('.panel-ventana-controles');
+      if (existente) {
+        if (filaSuperior && existente.parentElement !== filaSuperior) filaSuperior.append(existente);
+        continue;
+      }
       // El boton de salida de la cabecera se sustituye por controles explicitos.
       barra.querySelectorAll('button[onclick*="adminLogout"]').forEach(b => b.remove());
       const controles = document.createElement('div'); controles.className = 'panel-ventana-controles';
       controles.innerHTML = '<button type="button" class="panel-ventana-minimizar" aria-label="Minimizar panel" title="Minimizar panel sin cerrar sesión">'+icono('minimizar')+'</button><button type="button" class="panel-ventana-cerrar" aria-label="Cerrar sesión" title="Cerrar sesión">'+icono('cerrar')+'</button>';
       controles.querySelector('.panel-ventana-cerrar').onclick = () => window.adminLogout?.();
       controles.querySelector('.panel-ventana-minimizar').onclick = minimizar;
-      barra.append(controles);
+      if (filaSuperior) filaSuperior.append(controles);
+      else barra.append(controles);
     }
     for (const boton of document.querySelectorAll('.docente-sidebar-header .sidebar-close-btn')) {
       if (boton.dataset.ocultarMenuDocente) continue;

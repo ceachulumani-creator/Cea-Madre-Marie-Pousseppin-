@@ -789,6 +789,8 @@
     border-spacing: 0 !important;
     width: max-content !important;
     min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 auto !important;
     table-layout: auto !important;
     font-size: 0.82rem;
     background: var(--cn-gap) !important;
@@ -929,8 +931,8 @@
     margin-inline: auto !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table-wrap {
-    width: 100% !important;
-    max-width: 100% !important;
+    width: fit-content !important;
+    max-width: calc(100% - 12px) !important;
     max-height: max(160px, calc(100dvh - 215px)) !important;
     margin: 2px auto 10px !important;
     padding: 0 4px 4px !important;
@@ -938,7 +940,9 @@
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table.cen-digital-table {
     width: max-content !important;
-    min-width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 auto !important;
     border-spacing: 4px !important;
     border-collapse: separate !important;
     table-layout: auto !important;
@@ -964,7 +968,8 @@
     left: 44px !important;
     z-index: 7 !important;
     white-space: nowrap !important;
-    width: auto !important;
+    width: 1% !important;
+    min-width: 0 !important;
     max-width: none !important;
     box-shadow: -4px 0 0 #0a132c, 4px 0 0 #0a132c !important;
   }
@@ -1176,7 +1181,7 @@
     top: 0;
     z-index: 28;
   }
-  .calif-registro-nomina > [data-resumen-nomina="registro"] {
+  :is(.calif-registro-nomina > [data-resumen-nomina="registro"], .cen-digital-viewer [data-resumen-nomina="boletin"]) {
     width: var(--calif-ancho-resumen, 100%) !important;
     max-width: 100%;
     margin-inline: auto !important;

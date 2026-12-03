@@ -46,7 +46,8 @@
   function marcar(s, dimension) {
     s.version++; if(dimension)s.tocadas.add(dimension);
     window.registrarCambioCriteriosCalif?.();
-    s.host.querySelector('[data-estado-criterios]').textContent='Cambios pendientes. Pulsa Guardar en la cabecera para confirmarlos.';
+    const aviso = s.host.querySelector('[data-estado-criterios]');
+    if (aviso) aviso.textContent='Cambios pendientes. Pulsa Guardar en la cabecera para confirmarlos.';
   }
 function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
   if(!cantidad)return [];
@@ -248,13 +249,17 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     for(const {el,x,y} of vista.padres)if(el.isConnected){el.scrollLeft=x;el.scrollTop=y;}
   }
   function aplicarAsistenciaEnCriterios(s) {
-    if (!s?.data?.habilitado || s._asistenciaAplicada) return;
-    s._asistenciaAplicada = true;
+    if (!s?.data?.habilitado) return;
     const allSync = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_criterio_sync', {}) : null) || {};
     const reg = s.registro || {};
     const clave = [reg.areaKey, reg.nivel, reg.moduloCodigo, reg.gestion, reg.semestre, reg.paralelo || 'A'].join('|');
     const sync = allSync[clave];
     if (!sync || !sync.dimension || !Object.prototype.hasOwnProperty.call(limites(reg.tipo), sync.dimension)) return;
+    if (s._asistenciaAplicada === sync.fechaSync || !Object.keys(sync.notas || {}).length) return;
+    s._asistenciaAplicada = sync.fechaSync;
+    const claveAplicada = 'cea_asistencia_criterio_aplicada_' + reg.id;
+    const guardadas = lsGet(claveAplicada, {}) || {};
+    s.asistenciaPendiente = {clave:claveAplicada, revisiones:{}};
     let crit = s.data.criterios.find(c => c.activo && c.dimension === sync.dimension && String(c.titulo || '').trim().toLowerCase() === String(sync.titulo || 'Asistencia').trim().toLowerCase());
     if (!crit) {
       crit = { id: 'crit-asis-' + Date.now(), dimension: sync.dimension, titulo: sync.titulo || 'Asistencia', orden: s.data.criterios.length + 1, activo: true };
@@ -264,16 +269,25 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     const maxDim = limites(reg.tipo)[sync.dimension];
     let huboCambio = false;
     for (const d of s.detalles) {
-      const pct = sync.notas?.[d.matriculaId] ?? sync.notas?.[d.id];
+      const prefijo = 'DET-' + reg.id + '-';
+      const id = [d.matriculaId, String(d.id).startsWith(prefijo) ? String(d.id).slice(prefijo.length) : '', d.id, d.ci]
+        .find(k => k && Object.hasOwn(sync.notas,k));
+      if (!id) continue;
+      const revision = sync.revisiones?.[id] || sync.fechaSync;
+      if (guardadas[id] === revision) continue;
+      const pct = sync.notas[id];
       if (pct == null || pct === '') continue;
       const val = s.data.sobre100 ? Math.round(Number(pct)) : Math.round(Number(pct) * maxDim / 100);
       const k = key(d.id, crit.id);
       if (String(s.notas.get(k) ?? '') !== String(val)) {
         s.notas.set(k, val);
+        s.origenes.set(k,'automatico');
+        s.forzadas.add(key(d.id,sync.dimension));
         huboCambio = true;
       }
+      s.asistenciaPendiente.revisiones[id] = revision;
     }
-    if (huboCambio) marcar(s, sync.dimension);
+    if (huboCambio || Object.keys(s.asistenciaPendiente.revisiones).length) marcar(s, sync.dimension);
   }
   function dibujar(s) {
     if(!s.host.isConnected)return;
@@ -827,12 +841,17 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
         aplicar.push({detalleId:String(d.id),dimension:dim,baseValor:valor(d[dim])});
       }
       if(reemplazos&&!confirm(`Se reemplazarán ${reemplazos} notas de dimensiones por sus promedios completos de criterios. Las demás notas se conservarán. ¿Guardar?`))throw Error('No se aplicaron los promedios. Los cambios continúan pendientes.');
-      return {eliminados:[...s.eliminados],localVersion:s.version,baseRevision:s.data.revision,habilitado:s.data.habilitado,sobre100:s.data.sobre100,criterios:s.data.criterios,notas,aplicar};
+      return {asistenciaAplicada:s.asistenciaPendiente,eliminados:[...s.eliminados],localVersion:s.version,baseRevision:s.data.revision,habilitado:s.data.habilitado,sobre100:s.data.sobre100,criterios:s.data.criterios,notas,aplicar};
     },
     confirm(registroId,snapshot,respuesta) {
       const s=estados.get(registroId);if(!s||!snapshot)return;
       s.editables.clear();bloquearPromedios(s);
       const data=respuesta.criteriosEvaluacion;if(!data?.revision)throw Error('El servidor no confirmó el detalle de criterios. Actualiza Apps Script y vuelve a guardar.');
+      if (snapshot.asistenciaAplicada) {
+        const {clave,revisiones} = snapshot.asistenciaAplicada;
+        lsSet(clave,{...lsGet(clave,{}), ...revisiones});
+        if (s.asistenciaPendiente === snapshot.asistenciaAplicada) s.asistenciaPendiente = null;
+      }
       if((snapshot.eliminados||[]).some(id=>data.criterios.some(c=>c.id===id)||data.notas.some(n=>n.criterioId===id)))throw Error('El servidor no confirmó la eliminación. Actualiza Apps Script y vuelve a guardar.');
       for(const id of snapshot.eliminados||[])s.eliminados.delete(id);
       if(s.version!==snapshot.localVersion)for(const c of snapshot.criterios)if(!s.data.criterios.some(actual=>actual.id===c.id)&&data.criterios.some(guardado=>guardado.id===c.id))s.eliminados.add(c.id);
@@ -844,7 +863,8 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     discard(id){const carga=cargas.get(id);if(carga){carga.intencion=null;const control=carga.host.querySelector('[data-control="habilitado"]');if(control)control.checked=false;}const s=estados.get(id);if(!s)return;s.data=structuredClone(s.original);s.notas=new Map(s.data.notas.map(n=>[key(n.detalleId,n.criterioId),n.valor]));s.origenes=new Map(s.data.notas.map(n=>[key(n.detalleId,n.criterioId),n.origen||'manual']));s.editables.clear();s.version=s.confirmada=0;s.tocadas.clear();s.forzadas.clear();s.eliminados.clear();dibujar(s);},
     async printSnapshot(registro,detalles,habilitado='automatico',consultar=true){
       if(sesion().role!=='docente'||!habilitado)return '';
-      const existente=estados.get(registro.id),token=sesion().token;
+      const estado=estados.get(registro.id),token=sesion().token;
+      const existente=estado && (!estado.obsoleto || estado.version!==estado.confirmada) ? estado : null;
       const data=existente?.token===token?structuredClone(existente.data):consultar?await consultarCriterios(registro,token):{criterios:[],notas:[],resultados:[],sobre100:false};
       if(token!==sesion().token)throw Error('La sesión cambió.');
       if(habilitado==='automatico'&&!data.habilitado)return '';

@@ -257,6 +257,15 @@
     if (typeof window.obtenerDatosCentralizadorNivel !== 'function') {
       return { modulos: [], estudiantes: [] };
     }
+    const nowTs = Date.now();
+    if (!window._phFastCache || nowTs - window._phFastCache.ts > 2000) {
+      window._phFastCache = { ts: nowTs, afil: null, cent: new Map(), curso: new Map() };
+    }
+    const centCacheKey = [areaKey, nivel, gestion || '', semestre || '', paralelo || 'TODOS'].join('|');
+    if (window._phFastCache.cent.has(centCacheKey)) {
+      return window._phFastCache.cent.get(centCacheKey);
+    }
+
     const semRaw = String(semestre || getSemestre()).trim();
     const isSem2 = semRaw.includes('2') || normStr(semRaw).includes('segundo');
     const semVariants = [
@@ -266,10 +275,16 @@
       isSem2 ? '2' : '1'
     ].filter((v, i, a) => v && a.indexOf(v) === i);
 
+    const paralelosActivos = (paralelo && paralelo !== 'TODOS')
+      ? [paralelo]
+      : ((typeof window.getParalelosDisponibles === 'function')
+          ? (window.getParalelosDisponibles(areaKey, nivel, gestion, semRaw) || ['A'])
+          : ['A', 'B']);
+
     const runQuery = (semVal) => {
-      if (paralelo && paralelo !== 'TODOS') {
+      if (paralelosActivos.length === 1) {
         try {
-          const res = window.obtenerDatosCentralizadorNivel(areaKey, nivel, gestion, semVal, paralelo);
+          const res = window.obtenerDatosCentralizadorNivel(areaKey, nivel, gestion, semVal, paralelosActivos[0]);
           if (res && Array.isArray(res.estudiantes)) return res;
         } catch (e) {}
         return { modulos: [], estudiantes: [] };
@@ -277,7 +292,7 @@
       let modulos = [];
       const ests = [];
       const seen = new Set();
-      ['A', 'B', 'C', 'D'].forEach(p => {
+      paralelosActivos.forEach(p => {
         try {
           const res = window.obtenerDatosCentralizadorNivel(areaKey, nivel, gestion, semVal, p);
           if (res) {
@@ -295,15 +310,20 @@
     };
 
     let best = { modulos: [], estudiantes: [] };
-    for (const sv of semVariants) {
-      const res = runQuery(sv);
+    for (let i = 0; i < semVariants.length; i++) {
+      const res = runQuery(semVariants[i]);
       const hasGrades = (res.estudiantes || []).some(e =>
         (typeof e.promedio === 'number' && !isNaN(e.promedio)) ||
         (Array.isArray(e.notas) && e.notas.some(n => typeof n === 'number' && !isNaN(n)))
       );
-      if (hasGrades) return res;
+      if (hasGrades) {
+        window._phFastCache.cent.set(centCacheKey, res);
+        return res;
+      }
       if ((res.estudiantes || []).length > (best.estudiantes || []).length) best = res;
+      if (i === 0 && best.estudiantes.length > 0) break;
     }
+    window._phFastCache.cent.set(centCacheKey, best);
     return best;
   }
 
@@ -311,6 +331,12 @@
   function getEstudiantes(areaKey, nivel, paralelo, gestion, semestre) {
     const parArg = paralelo === 'TODOS' ? null : paralelo;
     let list = [];
+    const nowTs = Date.now();
+    if (!window._phFastCache || nowTs - window._phFastCache.ts > 2000) {
+      window._phFastCache = { ts: nowTs, afil: null, cent: new Map(), curso: new Map() };
+    }
+    const cKey = [areaKey, nivel, parArg || '', gestion || '', semestre || ''].join('|');
+    if (window._phFastCache.curso.has(cKey)) return window._phFastCache.curso.get(cKey);
     if (typeof window.obtenerEstudiantesParaCurso === 'function') {
       try {
         const res = window.obtenerEstudiantesParaCurso(areaKey, nivel, parArg, gestion, semestre);
@@ -318,7 +344,11 @@
       } catch (e) {}
     }
     if (list.length === 0) {
-      const cent = getCentralizador(areaKey, nivel, gestion, semestre, paralelo);
+      let cent = window._phFastCache.cent.get(cKey);
+      if (cent === undefined) {
+        cent = getCentralizador(areaKey, nivel, gestion, semestre, paralelo);
+        window._phFastCache.cent.set(cKey, cent || null);
+      }
       if (cent && Array.isArray(cent.estudiantes) && cent.estudiantes.length) {
         list = cent.estudiantes;
       }
@@ -327,7 +357,8 @@
       const fnAfil = window.obtenerEstudiantesAfiliacionCalif || window.obtenerEstudiantesAfiliacion;
       if (typeof fnAfil === 'function') {
         try {
-          const all = fnAfil() || [];
+          if (!window._phFastCache.afil) window._phFastCache.afil = fnAfil() || [];
+          const all = window._phFastCache.afil;
           const targetArea = normStr(areaKey);
           const targetAreaNom = normStr(getAreaLabel(areaKey));
           const targetNiv = normStr(nivel);
@@ -346,6 +377,7 @@
         } catch (e) {}
       }
     }
+    window._phFastCache?.curso?.set(cKey, list);
     return list;
   }
 

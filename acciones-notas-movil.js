@@ -236,7 +236,7 @@
     try{
       if(typeof window.html2pdf!=='function'){aviso('Selecciona Guardar como PDF en la ventana de impresión.');ctx?.tipo==='boletin'?window.imprimirCentralizadorOficial?.():window.imprimirRegistroOficial?.(true);return;}
       if((documento?.tipo || ctx?.tipo)==='registro')await window.ceaCriterios?.awaitReady(window.estadoNotasMovil?.().registro?.id);
-      const doc=documento?.todosModulos&&!documento.html?await window.documentosTodosModulosCalif(documento.modoImpresion):documento||window.documentoNotasMovil(ctx.tipo),esRegistro=doc.tipo==='registro'||(!documento&&ctx?.tipo==='registro'),ancho=doc.horizontal?263.4:199.9,anchoPixeles=Math.ceil(ancho*96/25.4);
+      const doc=documento?.todosModulos&&!documento.html?await window.documentosTodosModulosCalif(documento.modoImpresion):documento||await window.documentoNotasMovil(ctx.tipo),esRegistro=doc.tipo==='registro'||(!documento&&ctx?.tipo==='registro'),ancho=doc.horizontal?263.4:199.9,anchoPixeles=Math.ceil(ancho*96/25.4);
       aviso('Generando…'); window.activarCeaPrintFx?.('pdf', Boolean(doc.todosModulos || doc.lote));let listo;
       if(esRegistro){frame=window.crearDocumentoCalif(doc.html,doc.horizontal);listo=frame.documentoListo;}
       else{

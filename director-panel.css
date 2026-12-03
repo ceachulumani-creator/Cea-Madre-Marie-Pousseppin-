@@ -1,0 +1,995 @@
+﻿/* ==========================================================================
+   UNIFICACIÓN ESTÉTICA COMPLETA DEL PANEL DIRECTOR AL DISEÑO DOCENTE
+   (Solo pantalla — no afecta impresión ni lógica funcional)
+   ========================================================================== */
+@media screen {
+  /* Evitar parpadeo al iniciar sesión antes de montar el layout del Director */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel:not(.admin-master-initialized) {
+    background: #060d1f !important;
+    min-height: 100dvh !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel:not(.admin-master-initialized) > * {
+    visibility: hidden !important;
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-nav {
+    background: linear-gradient(180deg, #050a18 0%, #0b1633 55%, #11224d 100%) !important;
+    border-right: 3px solid #16a34a !important;
+    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.45) !important;
+    padding: 14px 10px 24px !important;
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), min-width 0.22s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s ease !important;
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-header .sidebar-close-btn {
+    background: rgba(250, 204, 21, 0.2) !important;
+    border: 1px solid #facc15 !important;
+    color: #fde047 !important;
+    border-radius: 9px !important;
+    width: 32px !important;
+    height: 32px !important;
+    transition: transform 0.14s ease, background 0.15s ease !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-header .sidebar-close-btn:hover {
+    background: #facc15 !important;
+    color: #0f172a !important;
+    transform: scale(1.06);
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-group-title {
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+    color: #86efac !important;
+    margin: 16px 8px 8px !important;
+    padding-bottom: 5px !important;
+    border-bottom: 1px solid rgba(34, 197, 94, 0.35) !important;
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-item {
+    border-radius: 12px !important;
+    padding: 11px 13px !important;
+    margin-bottom: 5px !important;
+    font-size: 0.87rem !important;
+    font-weight: 600 !important;
+    color: #e2e8f0 !important;
+    gap: 10px !important;
+    border-left: 3px solid transparent !important;
+    background: transparent !important;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-item:hover {
+    background: rgba(34, 197, 94, 0.18) !important;
+    border-left-color: #4ade80 !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-item.active {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-left: 4px solid #bbf7d0 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 16px rgba(22, 163, 74, 0.42) !important;
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-submenu {
+    background: rgba(8, 18, 41, 0.55) !important;
+    border-left: 2.5px solid #22c55e !important;
+    border-radius: 0 10px 10px 0 !important;
+    padding: 4px 6px !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.admin-sidebar-subitem, .admin-subitem-btn) {
+    color: #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 7px 10px !important;
+    font-weight: 600 !important;
+    background: transparent !important;
+    border-left: 3px solid transparent !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.admin-sidebar-subitem, .admin-subitem-btn):hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.admin-sidebar-subitem, .admin-subitem-btn).active {
+    background: rgba(22, 163, 74, 0.28) !important;
+    color: #bbf7d0 !important;
+    border-left: 3px solid #4ade80 !important;
+    font-weight: 800 !important;
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-sidebar-logout-btn {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+    border: 1.5px solid #f87171 !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35) !important;
+    }
+
+  /* Barra Superior (#admin-stage-topbar) */
+  html body.admin-panel-active:not(.docente-panel-active):not(.printing-kardex) #admin-stage-topbar {
+    background: linear-gradient(135deg, #070f24 0%, #0f1f4a 55%, #17306e 100%) !important;
+    border-bottom: 3px solid #16a34a !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4) !important;
+    color: #f8fafc !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-sidebar-toggle-btn {
+    background: #122247 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #4ade80 !important;
+    border-radius: 11px !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .stage-topbar-title {
+    color: #ffe36d !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .stage-topbar-sub {
+    color: #cbd5e1 !important;
+    }
+
+  /* Escenario Principal y Tarjetas */
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-main-stage, #admin-stage-body, #admin-stage-content, #admin-calif-subtab-content, #admin-planilla-container) {
+    background: #060d1f !important;
+    color: #f1f5f9 !important;
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box, .malla-modal) :is(
+    .calif-card,
+    .admin-section-card,
+    .admin-sub-card,
+    .calif-subtabs-bar,
+    .calif-afiliacion-container,
+    .impresion-masiva-card,
+    .impresion-masiva-config-card,
+    .impresion-masiva-levels-panel,
+    .impresion-masiva-level-chip,
+    .calif-modal-box,
+    .calif-modal-confirm-card,
+    .malla-modal-content,
+    .calif-tracking-card,
+    .admin-live-card,
+    .admin-config-card,
+    .docente-card-item
+  ) {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    border-color: #254078 !important;
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.38) !important;
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(
+    div[style*="background:#ffffff"],
+    div[style*="background: #ffffff"],
+    div[style*="background:#fff"],
+    div[style*="background: #fff"],
+    div[style*="background:#f8fafc"],
+    div[style*="background: #f8fafc"],
+    div[style*="background:#f1f5f9"],
+    div[style*="background: #f1f5f9"],
+    div[style*="background:#f0fdf4"],
+    div[style*="background: #f0fdf4"],
+    div[style*="background:#dcfce7"],
+    div[style*="background: #dcfce7"],
+    div[style*="background:#ecfdf5"],
+    div[style*="background: #ecfdf5"]
+  ):not(.calif-progreso-guardado):not(.cea-afi-modal-btn) {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    border-color: #254078 !important;
+    }
+
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(h1, h2, h3, h4, h5, label, .calif-filter-label, .calif-card-title) {
+    color: #f8fafc !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is([style*="color:#0f172a"], [style*="color: #0f172a"], [style*="color:#1e293b"], [style*="color: #1e293b"], [style*="color:#334155"], [style*="color: #334155"], [style*="color:#475569"], [style*="color: #475569"], [style*="color:#64748b"], [style*="color: #64748b"]):not(.btn-calif-print):not(.btn-calif-pdf):not(.afi-badge-seleccionados) {
+    color: #cbd5e1 !important;
+    }
+
+  /* Tarjetas de Niveles y Cursos */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-curso-card-btn {
+    background: #122247 !important;
+    border: 1.5px solid #254078 !important;
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-curso-card-btn:hover {
+    background: #182e60 !important;
+    border-color: #60a5fa !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-curso-title {
+    color: #f8fafc !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-curso-subtitle {
+    color: #93c5fd !important;
+    }
+
+  /* Inputs, Selects, Textareas */
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box, .malla-modal) :is(
+    select,
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    input[type="date"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="url"],
+    textarea,
+    .calif-filter-select,
+    .calif-filter-input
+  ):not(.calif-input-nota):not(.cen-digital-nota-input) {
+    background: #081229 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+    color-scheme: dark;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box, .malla-modal) select option {
+    background: #0d1834 !important;
+    color: #ffffff !important;
+    }
+
+  /* Botones unificados al estilo Docente */
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box) :is(.btn-calif-primary, .ph-btn-primary, .ph-btn-blue, .btn-submit) {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1px solid #60a5fa !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box) :is(.btn-calif-secondary, .btn-outline-sec, .lreg-btn-reset) {
+    background: #122247 !important;
+    border: 1px solid #3b5fa8 !important;
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box) :is(.btn-calif-finalize, .btn-calif-publish, .calif-subtab-btn.active, .calif-afiliacion-tab-btn.active, .calif-paralelo-pill.active, .pill-filtro-paralelo.active) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border: 1px solid #4ade80 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35) !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box) :is(.calif-subtab-btn:not(.active), .calif-afiliacion-tab-btn:not(.active), .calif-paralelo-pill:not(.active), .pill-filtro-paralelo:not(.active)) {
+    background: #122247 !important;
+    border: 1px solid #3558a3 !important;
+    color: #cbd5e1 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box) :is(.btn-calif-print, .btn-calif-pdf, .lreg-btn-print, .mosaic-btn-print, .memb-btn-print) {
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    border: 1px solid #fde047 !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box) :is(.btn-calif-danger, .btn-calif-borrar-todo, .btn-calif-vaciar-nomina) {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+    border: 1px solid #f87171 !important;
+    color: #ffffff !important;
+    }
+
+  /* Tablas del Director (Seguimiento, Afiliación, Docentes, Preinscripciones, Mallas) */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-tracking-table, .calif-afiliacion-table, .admin-table, .malla-table) {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-tracking-table, .calif-afiliacion-table, .admin-table, .malla-table) thead tr {
+    background: #173068 !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-tracking-table, .calif-afiliacion-table, .admin-table, .malla-table) th {
+    background: #173068 !important;
+    color: #ffffff !important;
+    border-color: #254078 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-tracking-table, .calif-afiliacion-table, .admin-table, .malla-table) tbody tr:nth-child(odd) {
+    background: #0f1d3d !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-tracking-table, .calif-afiliacion-table, .admin-table, .malla-table) tbody tr:nth-child(even) {
+    background: #15285a !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-tracking-table, .calif-afiliacion-table, .admin-table, .malla-table) tbody td {
+    color: #f1f5f9 !important;
+    border-color: #1f3668 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-afiliacion-level-header {
+    background: linear-gradient(135deg, #070f24 0%, #132652 100%) !important;
+    border: 1px solid #2b4785 !important;
+    border-bottom: 2px solid #16a34a !important;
+    }
+
+  /* ── CORRECCIONES DE CONTRASTE, FONDOS VERDES ANTIGUOS Y RESPONSIVE EN DIRECTOR ── */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel {
+    --verde: #60a5fa;
+    --verde-dark: #93c5fd;
+    --verde-light: rgba(37, 99, 235, 0.2);
+    --bg-card: #0d1834;
+    --bg-body: #060d1f;
+    --text: #f1f5f9;
+    --text-sec: #cbd5e1;
+    --border-col: #254078;
+    }
+
+  /* Corregir scroll vertical y eliminar barra horizontal innecesaria en todo el Panel del Director */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-main-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-content {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    box-sizing: border-box !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-wrap, .mosaic-preview-stage, .mosaic-sheet-outer, .lreg-sheet, .memb-wrap, .memb-stage, .cen-digital-wrap, .impresion-masiva-box) {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-wrap, .memb-wrap, .impresion-masiva-box) {
+    overflow-x: hidden !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-table-responsive, .calif-afiliacion-table-wrap, .cen-digital-table-wrap, .lreg-table-scroll, .ph-preview-wrap, .ph-sheet-wrap) {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    box-sizing: border-box !important;
+    }
+
+  /* Convertir encabezados/barras/filas verde oscuro antiguo (#063b17, #15803d, #166534, #14532d, #0c5825, #04260e) a azul-marino moderno */
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box, .malla-modal) :is(div, section, header, tr, th, thead, span, p, button, a, label):is(
+    [style*="background:#063b17"], [style*="background: #063b17"],
+    [style*="background:#15803d"], [style*="background: #15803d"],
+    [style*="background:#166534"], [style*="background: #166534"],
+    [style*="background:#14532d"], [style*="background: #14532d"],
+    [style*="background:#0c5825"], [style*="background: #0c5825"],
+    [style*="background:#04260e"], [style*="background: #04260e"],
+    [style*="background-color:#063b17"], [style*="background-color: #063b17"],
+    [style*="background-color:#15803d"], [style*="background-color: #15803d"],
+    [style*="background-color:#166534"], [style*="background-color: #166534"],
+    [style*="linear-gradient"][style*="#063b17"],
+    [style*="linear-gradient"][style*="#15803d"],
+    [style*="linear-gradient"][style*="#166534"]
+  ):not(.admin-sidebar-item.active):not(.btn-calif-publish):not(.btn-calif-finalize):not(.calif-progreso-guardado):not(.ph-sheet *):not(.calif-print-sheet *) {
+    background: linear-gradient(135deg, #0b1633 0%, #132652 60%, #1d4ed8 100%) !important;
+    border-color: #3b5fa8 !important;
+    color: #ffffff !important;
+    }
+
+  /* Convertir fondos blanco / menta pálido / gris claro / celeste pastel (#fff, #f8fafc, #f1f5f9, #f0fdf4, #dcfce7, #e0f2fe, #dbeafe, #e2e8f0, #fef9c3, etc.) */
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box, .malla-modal) :is(div, section, table, thead, tbody, tr, td, th, button, span, label, p, ul, li):is(
+    [style*="background:#fff"], [style*="background: #fff"],
+    [style*="background:#f8fafc"], [style*="background: #f8fafc"],
+    [style*="background:#f1f5f9"], [style*="background: #f1f5f9"],
+    [style*="background:#f0fdf4"], [style*="background: #f0fdf4"],
+    [style*="background:#dcfce7"], [style*="background: #dcfce7"],
+    [style*="background:#bbf7d0"], [style*="background: #bbf7d0"],
+    [style*="background:#e6f4ea"], [style*="background: #e6f4ea"],
+    [style*="background:#ecfdf5"], [style*="background: #ecfdf5"],
+    [style*="background:#d1fae5"], [style*="background: #d1fae5"],
+    [style*="background:#f0f9ff"], [style*="background: #f0f9ff"],
+    [style*="background:#e0f2fe"], [style*="background: #e0f2fe"],
+    [style*="background:#bae6fd"], [style*="background: #bae6fd"],
+    [style*="background:#dbeafe"], [style*="background: #dbeafe"],
+    [style*="background:#eff6ff"], [style*="background: #eff6ff"],
+    [style*="background:#e2e8f0"], [style*="background: #e2e8f0"],
+    [style*="background:#f3f4f6"], [style*="background: #f3f4f6"],
+    [style*="background:#e5e7eb"], [style*="background: #e5e7eb"],
+    [style*="background:#fef3c7"], [style*="background: #fef3c7"],
+    [style*="background:#fef9c3"], [style*="background: #fef9c3"],
+    [style*="background:#fdf2f8"], [style*="background: #fdf2f8"],
+    [style*="background:#fce7f3"], [style*="background: #fce7f3"],
+    [style*="background-color:#fff"], [style*="background-color: #fff"],
+    [style*="background-color:#f8fafc"], [style*="background-color: #f8fafc"],
+    [style*="background-color:#f0fdf4"], [style*="background-color: #f0fdf4"],
+    [style*="background-color:#dcfce7"], [style*="background-color: #dcfce7"],
+    [style*="background-color:#e0f2fe"], [style*="background-color: #e0f2fe"],
+    [style*="background-color:#dbeafe"], [style*="background-color: #dbeafe"],
+    [style*="background-color:#e2e8f0"], [style*="background-color: #e2e8f0"]
+  ):not(.calif-progreso-guardado):not(.cea-afi-modal-btn):not(.btn-calif-print):not(.btn-calif-pdf):not(.ph-sheet):not(.ph-sheet *):not(.calif-print-sheet):not(.calif-print-sheet *):not(#calificaciones-print-area *):not(#centralizador-print-area *) {
+    background: #122247 !important;
+    color: #f1f5f9 !important;
+    border-color: #2b4785 !important;
+    }
+
+  /* Filas alternadas .calif-fila-par / .calif-fila-impar / Área Técnica / Área Humanística / Nivel Acceso */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-fila-par, .calif-modulo-tab-btn.calif-fila-par:not(.active)) {
+    background: #15285a !important;
+    border-color: #2b4785 !important;
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-fila-impar, .calif-modulo-tab-btn:not(.active)) {
+    background: #0f1d3d !important;
+    border-color: #254078 !important;
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-modulo-tab-btn:not(.active) :is(.calif-modulo-tab-name, .calif-modulo-tab-num) {
+    color: #e2e8f0 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-modulo-tab-btn.active {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-nivel-acceso[aria-pressed="true"] {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-nivel-acceso:not([aria-pressed="true"]) {
+    background: #122247 !important;
+    border-color: #3558a3 !important;
+    color: #e2e8f0 !important;
+    }
+
+  /* Texto verde oscuro ilegible sobre fondo oscuro (#063b17, #14532d, #15803d, #166534, #0c5825, #0f5132) */
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box, .malla-modal) :is(
+    [style*="color:#063b17"], [style*="color: #063b17"],
+    [style*="color:#14532d"], [style*="color: #14532d"],
+    [style*="color:#15803d"], [style*="color: #15803d"],
+    [style*="color:#166534"], [style*="color: #166534"],
+    [style*="color:#0c5825"], [style*="color: #0c5825"],
+    [style*="color:#0f5132"], [style*="color: #0f5132"],
+    .calif-total-nivel
+  ):not(.ph-sheet *):not(.calif-print-sheet *) {
+    color: #93c5fd !important;
+    }
+
+  /* Lista de Registrados y Afiliación: insignias de género M / F con alto contraste */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-gender-pill-m, .lreg-gender-pill.m) {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border: 1px solid #60a5fa !important;
+    font-weight: 800 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-gender-pill-f, .lreg-gender-pill.f) {
+    background: #be185d !important;
+    color: #ffffff !important;
+    border: 1px solid #f472b6 !important;
+    font-weight: 800 !important;
+    }
+
+  /* Afiliación General: quitar caja blanca detrás de pestañas y asegurar espacio en columna Acción */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.calif-afiliacion-tabs, .calif-afiliacion-tabs-bar, .calif-afiliacion-subtabs) {
+    background: #0d1834 !important;
+    border-color: #254078 !important;
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-afiliacion-table td:last-child {
+    white-space: nowrap !important;
+    min-width: 110px !important;
+    }
+
+  /* Impresión Masiva (Imprimir Todos los Boletines) */
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, #modal-impresion-masiva) :is(.masivo-stage-container, .calif-office, .calif-office-card, .calif-office-print-panel, .impresion-masiva-box, .impresion-masiva-wrap, .impresion-masiva-panel, .impresion-masiva-levels-panel, .impresion-masiva-level-chip) {
+    background: #0d1834 !important;
+    color: #f1f5f9 !important;
+    border-color: #2b4785 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, #modal-impresion-masiva) .calif-office-header {
+    background: linear-gradient(135deg, #0b1633 0%, #132652 60%, #1d4ed8 100%) !important;
+    border-color: #3b5fa8 !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, #modal-impresion-masiva) .calif-office-period {
+    background: #1e3a8a !important;
+    color: #ffffff !important;
+    border: 1px solid #60a5fa !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, #modal-impresion-masiva) :is(label, span, strong, small, p, h3, h4) {
+    color: #f1f5f9 !important;
+    }
+
+  /* Preinscripciones: toggles con alto contraste */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .toggle-unificada-switch {
+    background: #122247 !important;
+    color: #f1f5f9 !important;
+    border: 1px solid #3558a3 !important;
+    border-radius: 9999px !important;
+    padding: 6px 14px !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .toggle-unificada-switch span {
+    color: #f1f5f9 !important;
+    }
+
+  /* Botones/barras celestes brillantes (#0284c7, #0369a1, #0ea5e9) -> azul institucional con alto contraste */
+  html body.admin-panel-active:not(.docente-panel-active) :is(#admin-panel, .calif-modal-box) :is(div, section, header, button, a, span):is(
+    [style*="background:#0284c7"], [style*="background: #0284c7"],
+    [style*="background:#0369a1"], [style*="background: #0369a1"],
+    [style*="background:#0ea5e9"], [style*="background: #0ea5e9"],
+    [style*="background-color:#0284c7"], [style*="background-color:#0369a1"],
+    [style*="background-color:#0ea5e9"]
+  ):not(.ph-sheet *) {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    color: #ffffff !important;
+    border-color: #60a5fa !important;
+    }
+
+  /* Topbar del Director: permitir ajuste en pantallas medianas para no recortar botón Borrar */
+  @media (max-width: 1180px) {
+    html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-acciones-barra-superior {
+      flex-wrap: wrap !important;
+      }
+    }
+
+  /* Publicar Noticias (dropzone), Cárdex, Docentes, Preinscripciones, Bloqueo e Historial */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .drag-drop-zone {
+    background: #0d1834 !important;
+    border: 2px dashed #3b82f6 !important;
+    color: #e2e8f0 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .drag-drop-zone * {
+    color: #e2e8f0 !important;
+    }
+
+  /* Horario (#admin-horario-vista, #panel-horarios-matriz, #tabla-horario-matriz-container) */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista :is(.dias-seccion-group, .dias-seccion-inactivos, .dias-seccion-header, .horario-dias-pills-wrap, .horario-dias-grid-symmetrical, .horario-dia, .horario-dia-pill, .horario-dia-row-sym, .horario-paleta-card, .horario-materia-chip, .tag-oficial, .tag-bth) {
+    background: #122247 !important;
+    border-color: #2b4785 !important;
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista :is(.dias-seccion-title, .dias-seccion-sub, .dias-empty-msg) {
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista :is(.horario-dia-pill.dia-activo, .horario-dia-row-sym.dia-activo) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #4ade80 !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista :is(.horario-dia-pill.dia-inactivo, .horario-dia-row-sym.dia-inactivo) {
+    background: #0d1834 !important;
+    border-color: #3558a3 !important;
+    color: #cbd5e1 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista :is(table, thead, tbody, tr, th, td) {
+    background: #0f1d3d !important;
+    color: #f1f5f9 !important;
+    border-color: #254078 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista thead th {
+    background: #173068 !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista tbody tr:nth-child(even) > td {
+    background: #15285a !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista :is(th, td):first-child {
+    min-width: 118px !important;
+    white-space: nowrap !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-horario-vista :is(button, .badge, .pill):not(.btn-calif-danger):not(.btn-calif-print) {
+    color: #ffffff !important;
+    }
+
+  /* Proteger hojas de impresión / vistas previas en blanco (Planilla en Blanco, Certificados, Comunicados, Citación) */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.ph-sheet, .calif-print-sheet, #calificaciones-print-area, #centralizador-print-area) {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.ph-sheet, .calif-print-sheet, #calificaciones-print-area, #centralizador-print-area) :is(.ph-sheet-meta, .ph-sheet-table th) {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.ph-sheet, .calif-print-sheet, #calificaciones-print-area, #centralizador-print-area) * {
+    color: #0f172a !important;
+    }
+
+  /* ── BARRA SUPERIOR DEL DIRECTOR EN DOS FILAS (AISLADA DEL PANEL DOCENTE) ── */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px 18px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-row-1 {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 14px !important;
+    width: 100% !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar :is(#admin-topbar-title, #admin-topbar-subtitle, .stage-topbar-title-area) {
+    visibility: visible !important;
+    opacity: 1 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .stage-topbar-title-area {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: clamp(220px, 32vw, 420px) !important;
+    flex: 0 1 auto !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar :is(#admin-topbar-title, #admin-topbar-subtitle) {
+    display: block !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-periodo {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-row-1 > .panel-ventana-controles,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar > .panel-ventana-controles {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+    margin-left: auto !important;
+    order: 99 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .panel-ventana-minimizar,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .panel-ventana-cerrar {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    transition: transform 0.14s ease, filter 0.15s ease !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .panel-ventana-minimizar:hover,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .panel-ventana-cerrar:hover {
+    transform: scale(1.06);
+    filter: brightness(1.12);
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .panel-ventana-minimizar {
+    background: #1e3a8a !important;
+    border: 1.5px solid #60a5fa !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .panel-ventana-cerrar {
+    background: #b91c1c !important;
+    border: 1.5px solid #fca5a5 !important;
+    color: #ffffff !important;
+    }
+
+  /* Membretado Institucional en modo oscuro (copiado del Panel Docente, aislado al Director) */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.memb-toolbar, .memb-stage, .mosaic-preview-stage, .ph-sheet-stage) {
+    background: #071026 !important;
+    border: 1.5px solid #26417a !important;
+    border-radius: 18px !important;
+    color: #f1f5f9 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.memb-design-group, .memb-orient-group) {
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.memb-design-btn, .memb-orient-btn) {
+    background: transparent !important;
+    color: #cbd5e1 !important;
+    border: none !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+    padding: 8px 14px !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.memb-design-btn.active, .memb-orient-btn.active) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.35) !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-paper-option, .memb-paper-btn, .mosaic-mode-btn) {
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-paper-option, .memb-paper-btn) strong {
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-paper-option, .memb-paper-btn) span {
+    color: #cbd5e1 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .memb-paper-btn svg {
+    stroke: #93c5fd !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-paper-option.active, .memb-paper-btn.active, .mosaic-mode-btn.active) {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #facc15 !important;
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-paper-option.active, .memb-paper-btn.active) :is(strong, span) {
+    color: #ffffff !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .memb-paper-btn.active svg {
+    stroke: #fde047 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .memb-switch-lbl {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 8px 14px !important;
+    background: #122247 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 999px !important;
+    color: #e2e8f0 !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.memb-btn-pdf, .memb-btn-png, .memb-btn-docx) {
+    background: #122247 !important;
+    border: 1.5px solid #3b5fa8 !important;
+    color: #f1f5f9 !important;
+    border-radius: 10px !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-context-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    padding-top: 8px !important;
+    border-top: 1px solid rgba(96, 165, 250, 0.25) !important;
+    overflow-x: auto !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-context-row[hidden] {
+    display: none !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar:has(.calif-acciones-barra-superior) .admin-topbar-context-actions {
+    display: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-acciones-barra-superior .calif-topbar-selects {
+    display: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-banner-actions {
+    display: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-context-filters,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-context-actions {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-context-actions {
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-topbar-select {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 4px 10px !important;
+    font-size: 0.79rem !important;
+    border-radius: 10px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar :is(select[hidden], button[hidden]) {
+    display: none !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-context-actions > button {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 6px 14px !important;
+    font-size: 0.79rem !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-acciones-barra-superior {
+    width: 100% !important;
+    padding-top: 8px !important;
+    border-top: 1px solid rgba(96, 165, 250, 0.25) !important;
+    }
+  @media (max-width: 900px) {
+    html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-row-1,
+    html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-context-row,
+    html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .admin-topbar-context-filters {
+      flex-wrap: wrap !important;
+      }
+    }
+
+  /* Ocultar encabezados y selectores duplicados de Gestión/Semestre dentro del contenido del Director */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .admin-calificaciones-view > div:first-child {
+    display: none !important;
+    }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(
+    .mosaic-field:has(> #mosaic-sel-gestion),
+    .mosaic-field:has(> #mosaic-sel-semestre),
+    .lreg-field:has(> #lreg-sel-gestion),
+    .lreg-field:has(> #lreg-sel-semestre),
+    .ph-field:has(> #ph-dir-gestion),
+    .ph-field:has(> #ph-dir-semestre)
+  ) {
+    display: none !important;
+    }
+
+  /* Ocultar barra flotante de edición en vivo y lápices públicos cuando el Director está entrando o dentro de su panel */
+  html body.admin-panel-active:not(.docente-panel-active) #directorLiveBar,
+  html body.admin-panel-active:not(.docente-panel-active) #fabBtnDirector,
+  html body.admin-panel-active:not(.docente-panel-active) .inline-edit-pencil-btn,
+  html body.acceso-panel-pendiente #directorLiveBar,
+  html body.acceso-panel-pendiente #fabBtnDirector,
+  html body.admin-panel-active:not(.docente-panel-active) .admin-sidebar-header .sidebar-close-btn {
+    display: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-card-header-selectable {
+    background: linear-gradient(135deg, #166534 0%, #15803d 100%) !important;
+    border-bottom: 2px solid #4ade80 !important;
+    cursor: pointer !important;
+    transition: filter 0.16s ease, transform 0.16s ease !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .dir-card-header-selectable:hover {
+    filter: brightness(1.12) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-afiliacion-tabs {
+    display: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel div[style*="grid-template-columns:repeat(auto-fit"] {
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel div[style*="grid-template-columns:repeat(auto-fit"] > .calif-card {
+    min-width: 0 !important;
+  }
+  /* Resumen y lista desplegable de Observación idénticos al panel docente */
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-sheet-footer-summary {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+    margin: 12px 16px !important;
+    padding: 14px 18px !important;
+    background: linear-gradient(135deg, #0f1d3d 0%, #142854 100%) !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stats-pills {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stat-pill {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #cbd5e1 !important;
+    padding: 4px 12px !important;
+    border-radius: 9999px !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stat-pill strong {
+    color: #ffffff !important;
+    font-size: 0.88rem !important;
+    font-weight: 800 !important;
+    margin-left: 3px;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stat-pill.pill-aprobados strong,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stat-pill.pill-aprobados small { color: #22c55e !important; }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stat-pill.pill-reprobados strong,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stat-pill.pill-reprobados small { color: #ef4444 !important; }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stat-pill.pill-pendientes strong { color: #facc15 !important; }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-stat-pill.pill-promedio strong { color: #38bdf8 !important; }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"][data-filtro-calif="todos"] {
+    box-shadow: 0 0 0 2px #e2e8f0, 0 0 12px rgba(226, 232, 240, 0.35) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"][data-filtro-calif="evaluados"] {
+    box-shadow: 0 0 0 2px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.5) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-aprobados {
+    box-shadow: 0 0 0 2px #22c55e, 0 0 14px rgba(34, 197, 94, 0.55) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-reprobados {
+    box-shadow: 0 0 0 2px #ef4444, 0 0 14px rgba(239, 68, 68, 0.55) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-resumen-fijo .calif-stat-pill[aria-pressed="true"].pill-pendientes {
+    box-shadow: 0 0 0 2px #facc15, 0 0 14px rgba(250, 204, 21, 0.55) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-obs-trigger {
+    background: #081229 !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+    padding: 5px 8px !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    min-height: 36px !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-obs-trigger:hover {
+    border-color: #38bdf8 !important;
+    background: #10214a !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-badge-obs {
+    border-radius: 7px !important;
+    padding: 3px 8px !important;
+    font-weight: 800 !important;
+    font-size: 0.74rem !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) .calif-obs-menu {
+    background: #0d1b3e !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    padding: 6px !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65) !important;
+    color: #ffffff !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) .calif-obs-menu button {
+    background: transparent !important;
+    color: #f1f5f9 !important;
+    border: none !important;
+    border-radius: 9px !important;
+    padding: 8px 12px !important;
+    font-weight: 700 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) .calif-obs-menu button:hover {
+    background: #182e60 !important;
+    color: #ffffff !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) .calif-obs-menu button[aria-pressed="true"] {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    color: #ffffff !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .calif-sheet-header-banner {
+    display: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar:has(.calif-acciones-barra-superior:not([data-barra-notas="registro"])) .admin-topbar-context-row {
+    display: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-acciones-barra-superior,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-info-acciones,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-stage-topbar .calif-topbar-selects {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel :is(.mosaic-preview-stage, .memb-stage, .ph-sheet-stage) {
+    background: #071026 !important;
+    border: 1.5px solid #26417a !important;
+    border-radius: 18px !important;
+    padding: 20px !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .mosaic-sheet {
+    background: #0d1834 !important;
+    color: #ffffff !important;
+    border: 1px solid #3558a3 !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55) !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .mosaic-sheet :is(.mosaic-sheet-centro, .mosaic-sheet-title, .mosaic-sheet-nivel, .mosaic-sheet-meta, .mosaic-sheet-page-info, .mosaic-card-name, .mosaic-sheet-footer) {
+    color: #ffffff !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .mosaic-sheet .mosaic-card {
+    background: #122247 !important;
+    border-color: #3b5fa8 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .mosaic-sheet .mosaic-card-header {
+    background: #182e60 !important;
+    border-bottom-color: #3b5fa8 !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .mosaic-sheet .mosaic-card-photo-area {
+    background: #081229 !important;
+    border-color: #60a5fa !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .mosaic-sheet .mosaic-card-4x4-label {
+    color: #93c5fd !important;
+  }
+}

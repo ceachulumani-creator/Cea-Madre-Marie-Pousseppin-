@@ -113,10 +113,10 @@
       background:#142a49 !important;color:#edf4ff !important;border-color:#38587b !important;
     }
     :is(.admin-panel-active,.docente-panel-active) .kardex-inline-fullstage .btn-submit {background:#255bbb !important;color:white !important;min-height:44px}
-    #admin-horario-vista :is(.horario-controls-bar,.horario-editor-step-card) {background:#142a49 !important;color:#edf4ff !important;border:1px solid #38587b !important;border-radius:12px;padding:12px}
+    :is(.admin-panel-active,.docente-panel-active) #admin-horario-vista :is(.horario-controls-bar,.horario-editor-step-card) {background:#142a49 !important;color:#edf4ff !important;border:1px solid #38587b !important;border-radius:12px;padding:12px}
     #admin-horario-vista #tabla-horario-matriz-container table {min-width:46rem}
     #admin-horario-vista .horario-fullwidth-wrap {max-width:100%;min-width:0}
-    #admin-horario-vista .horario-controls-bar :is(button,label) {color:#edf4ff !important;background:#20436a !important;border-color:#52739a !important}
+    :is(.admin-panel-active,.docente-panel-active) #admin-horario-vista .horario-controls-bar :is(button,label) {color:#edf4ff !important;background:#20436a !important;border-color:#52739a !important}
     .notas-movil-titulo [data-menu-notas] {display:inline-flex !important;align-items:center;gap:4px;width:auto !important;min-height:44px !important;padding:6px 10px !important}
     .notas-movil-pie[data-pendiente=true] [data-movil-pdf] {display:none !important}
     .notas-movil-pie [data-movil-guardar],.notas-movil-pie [data-movil-pdf] {background:#255bbb !important;color:white !important}
@@ -134,8 +134,8 @@
     .academico-horario-sedes {margin:0}
     #admin-horario-vista .gestor-nav-tabs {overflow:auto;flex-wrap:nowrap}
     #admin-horario-vista .gestor-nav-btn {flex-shrink:0;min-height:44px}
-    #admin-horario-vista :is(.panel-gestor-original,.gestor-tab-content,.panel-gestor-header) {background:#142a49 !important;color:#edf4ff !important;border-color:#38587b !important}
-    #admin-horario-vista .panel-gestor-original :is(h3,label) {color:#edf4ff !important}
+    :is(.admin-panel-active,.docente-panel-active) #admin-horario-vista :is(.panel-gestor-original,.gestor-tab-content,.panel-gestor-header) {background:#142a49 !important;color:#edf4ff !important;border-color:#38587b !important}
+    :is(.admin-panel-active,.docente-panel-active) #admin-horario-vista .panel-gestor-original :is(h3,label) {color:#edf4ff !important}
   }
 }
 @layer panel-academico-pantalla {
@@ -825,20 +825,18 @@
       max-width: 100% !important;
     }
 
-    /* Horarios: días en verde vibrante, números/periodos nítidos, sin doble icono de imprimir */
-    .gestor-schedule-wrap th.gestor-th-day,
-    .ttp-table th.gestor-th-day {
+    /* Horarios: días en verde vibrante, números/periodos nítidos, sin doble icono de imprimir (solo en paneles) */
+    :is(body.admin-panel-active, body.docente-panel-active) :is(.gestor-schedule-wrap, .ttp-table) th.gestor-th-day {
       background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
       color: #ffffff !important;
       border-color: #86efac !important;
     }
-    .gestor-schedule-wrap th.gestor-th-day .ttp-day-name,
-    .ttp-table th.gestor-th-day .ttp-day-name {
+    :is(body.admin-panel-active, body.docente-panel-active) :is(.gestor-schedule-wrap, .ttp-table) th.gestor-th-day .ttp-day-name {
       color: #ffffff !important;
     }
-    .gestor-schedule-wrap td .gestor-periodo-badge:not(.recreo),
-    .gestor-schedule-wrap th.gestor-th-nro,
-    .gestor-schedule-wrap th.gestor-th-horario {
+    :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap td .gestor-periodo-badge:not(.recreo),
+    :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap th.gestor-th-nro,
+    :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap th.gestor-th-horario {
       background: #182e60 !important;
       color: #ffffff !important;
       border: 1px solid #60a5fa !important;
@@ -1036,37 +1034,36 @@
     border-radius: 14px !important;
   }
 
-  /* Gestión de Horarios: Días en verde vibrante (cajas redondeadas), N°/Hora nítidos y botón Imprimir solo icono */
-  .gestor-schedule-wrap th.gestor-th-day,
-  .ttp-table th.gestor-th-day {
+  /* Gestión de Horarios: Días en verde vibrante (cajas redondeadas), N°/Hora nítidos (solo en paneles Director/Docente) */
+  :is(body.admin-panel-active, body.docente-panel-active) :is(.gestor-schedule-wrap, .ttp-table) th.gestor-th-day {
     background: transparent !important;
     border: none !important;
   }
-  .gestor-schedule-wrap th.gestor-th-day :is(.gestor-th-day-box, .ttp-day-header-box),
-  .ttp-table th.gestor-th-day .ttp-day-header-box {
+  :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap th.gestor-th-day :is(.gestor-th-day-box, .ttp-day-header-box),
+  :is(body.admin-panel-active, body.docente-panel-active) .ttp-table th.gestor-th-day .ttp-day-header-box {
     background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
     color: #ffffff !important;
     border: 1.5px solid #86efac !important;
     border-radius: 10px !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 10px rgba(22, 163, 74, 0.35) !important;
   }
-  .gestor-schedule-wrap th.gestor-th-day :is(.ttp-day-name, .gestor-th-day-box span, .ttp-day-sub) {
+  :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap th.gestor-th-day :is(.ttp-day-name, .gestor-th-day-box span, .ttp-day-sub) {
     color: #ffffff !important;
     font-weight: 900 !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
   }
-  .gestor-schedule-wrap th.gestor-th-corner,
-  .gestor-schedule-wrap th.gestor-th-nro,
-  .gestor-schedule-wrap th.gestor-th-horario {
+  :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap th.gestor-th-corner,
+  :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap th.gestor-th-nro,
+  :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap th.gestor-th-horario {
     background: #0f1f4a !important;
     color: #ffffff !important;
     border: 1px solid #3b82f6 !important;
   }
-  .gestor-schedule-wrap th.gestor-th-corner .gestor-th-corner-text {
+  :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap th.gestor-th-corner .gestor-th-corner-text {
     color: #ffffff !important;
     font-weight: 900 !important;
   }
-  .gestor-schedule-wrap td .gestor-periodo-badge:not(.recreo) {
+  :is(body.admin-panel-active, body.docente-panel-active) .gestor-schedule-wrap td .gestor-periodo-badge:not(.recreo) {
     background: #182e60 !important;
     color: #ffffff !important;
     border: 1px solid #60a5fa !important;

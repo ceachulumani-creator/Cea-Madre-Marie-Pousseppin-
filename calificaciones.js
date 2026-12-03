@@ -18,6 +18,26 @@
   }
   window.esEstudianteDeArea = esEstudianteDeArea;
 
+  function obtenerAreasHumanisticasLista() {
+    const base = (typeof MATERIAS_HUMANISTICA !== 'undefined' && Array.isArray(MATERIAS_HUMANISTICA))
+      ? MATERIAS_HUMANISTICA
+      : [
+          { area: 'CIENCIAS NATURALES', clase: 'hum-cn' },
+          { area: 'MATEMÁTICA Y ESTADÍSTICA', clase: 'hum-mat' },
+          { area: 'CIENCIAS SOCIALES', clase: 'hum-cs' },
+          { area: 'LENGUAJE Y LITERATURA', clase: 'hum-len' }
+        ];
+    return base.map(m => ({ areaKey: String(m.clase || '').trim().toLowerCase(), nombre: m.area || m.clase }));
+  }
+
+  function estaExcluidoDeAreaHumanistica(estudiante, areaKey) {
+    if (!estudiante || !Array.isArray(estudiante.areasExcluidas) || !estudiante.areasExcluidas.length) return false;
+    const k = String(areaKey || '').trim().toLowerCase();
+    if (!k || k === 'hum-humanistica' || !k.startsWith('hum-')) return false;
+    return estudiante.areasExcluidas.some(ex => String(ex || '').trim().toLowerCase() === k);
+  }
+  window.estaExcluidoDeAreaHumanistica = estaExcluidoDeAreaHumanistica;
+
 
   window._kardexModoEdicionInline = false;
   function alternarModoEdicionKardexInline(forzarEdicion) {
@@ -334,6 +354,13 @@
   let _nivelActivoDocente = null;
   let _moduloActivoDocente = null;
   let _centralizadorActivoDatos = null;
+  const datosPorVistaBoletin = new WeakMap();
+  function boletinEnPantalla() {
+    for (const vista of document.querySelectorAll('.revision-notas, .cen-digital-viewer')) {
+      if (vista.getClientRects().length && datosPorVistaBoletin.has(vista)) return datosPorVistaBoletin.get(vista);
+    }
+    return _centralizadorActivoDatos;
+  }
 
   // Estado de navegación jerárquica para la Matriz de Seguimiento del Director
   let _matrizDirectorNav = {
@@ -686,10 +713,18 @@
 
   function seleccionarCarreraAfiliacion(key) {
     _afiliacionCarreraSeleccionada = key;
+    window._afiliacionCarreraSeleccionada = key;
+    if (window._adminTopbarCtx) {
+      window._adminTopbarCtx.area = String(key || '').startsWith('hum') ? 'humanistica' : 'tecnica';
+      if (!String(key || '').startsWith('hum')) window._adminTopbarCtx.carrera = key;
+    }
     if (typeof filtrarTablaAfiliacion === 'function') {
       filtrarTablaAfiliacion();
     } else if (typeof renderSubtabAdminContenido === 'function') {
       renderSubtabAdminContenido();
+    }
+    if (typeof actualizarBarraContextualDirector === 'function') {
+      actualizarBarraContextualDirector('calificaciones', 'afiliacion');
     }
   }
 
@@ -854,7 +889,17 @@
   }
 
   // ─── 3. UTILIDADES DE ALMACENAMIENTO Y AUDITORÍA ───
+  let _cacheRegsRaw = null;
+  let _cacheRegsVal = null;
+  let _cacheDetsRaw = null;
+  let _cacheDetsVal = null;
+  const _weakDetallesPorId = new WeakMap();
+
   function getRegistros() {
+    const rawKey = (localStorage.getItem(CALIF_STORAGE_KEYS.REGISTROS) || '') + '||' + (localStorage.getItem('cea_calif_registros') || '');
+    if (_cacheRegsVal && _cacheRegsRaw === rawKey) {
+      return _cacheRegsVal.slice();
+    }
     let regs = (typeof lsGet === 'function')
       ? lsGet(CALIF_STORAGE_KEYS.REGISTROS, null)
       : JSON.parse(localStorage.getItem(CALIF_STORAGE_KEYS.REGISTROS) || 'null');
@@ -885,8 +930,9 @@
         modificado = true;
       }
       if (r.tipo === 'humanistica' && r.escalaHumanistica !== '30-40') {
-        const yaEs3040 = Array.isArray(r.criterios) && r.criterios.some(c => c.id === 'saber' && Number(c.max) === 30) && r.criterios.some(c => c.id === 'hacer' && Number(c.max) === 40);
-        if (!yaEs3040 && r.id) regsMigrarHum.add(String(r.id));
+        const escalaAnterior = Array.isArray(r.criterios) && r.criterios.some(c => c?.id === 'saber' && Number(c.max) === 40) &&
+          r.criterios.some(c => c?.id === 'hacer' && Number(c.max) === 30);
+        if (escalaAnterior && r.id) regsMigrarHum.add(String(r.id));
         r.criterios = CRITERIOS_HUMANISTICA_DEFAULT;
         r.escalaHumanistica = '30-40';
         modificado = true;
@@ -923,7 +969,7 @@
     if (modificado) {
       setRegistros(regs);
     }
-    return regs.map(registro=>{
+    const resultado = regs.map(registro=>{
       registro={...registro,bloqueado:false,estadoBloqueo:'DESBLOQUEADO'};
       const area=registro.areaKey||registro.carreraAreaKey,humanistica=registro.tipo==='humanistica';
       const numero=humanistica?numeroModuloHumanisticoCalif(registro):((numeroModuloRegistroCalif(registro)-1)%5)+1;
@@ -932,9 +978,14 @@
       const modulo=modulos[numero-1];if(!modulo)return registro;
       return {...registro,moduloNumero:numero,moduloCodigo:modulo.codigo,moduloNombre:modulo.nombre,modulo:modulo.completo,...(humanistica?{nivel:nivelHumanisticoOficialCalif(registro.nivel),criterios:CRITERIOS_HUMANISTICA_DEFAULT}:{})};
     });
+    _cacheRegsRaw = (localStorage.getItem(CALIF_STORAGE_KEYS.REGISTROS) || '') + '||' + (localStorage.getItem('cea_calif_registros') || '');
+    _cacheRegsVal = resultado;
+    return resultado.slice();
   }
 
   function setRegistros(regs) {
+    _cacheRegsRaw = null;
+    _cacheRegsVal = null;
     if (typeof lsSet === 'function') {
       lsSet(CALIF_STORAGE_KEYS.REGISTROS, regs);
       lsSet('cea_calif_registros', regs);
@@ -947,6 +998,10 @@
 
 
   function getDetalles() {
+    const rawKey = (localStorage.getItem(CALIF_STORAGE_KEYS.DETALLES) || '') + '||' + (localStorage.getItem('cea_calif_detalles') || '');
+    if (_cacheDetsVal && _cacheDetsRaw === rawKey) {
+      return _cacheDetsVal;
+    }
     let dets = (typeof lsGet === 'function')
       ? lsGet(CALIF_STORAGE_KEYS.DETALLES, null)
       : JSON.parse(localStorage.getItem(CALIF_STORAGE_KEYS.DETALLES) || 'null');
@@ -961,10 +1016,14 @@
       }
     }
     for(const d of dets)for(const campo of ['ser','saber','hacer','decidir','proceso','producto','autoevaluacion','notaFinal','numeral'])if(d[campo]!==''&&d[campo]!=null&&Number.isFinite(Number(d[campo])))d[campo]=Math.round(Number(d[campo]));
+    _cacheDetsRaw = rawKey;
+    _cacheDetsVal = dets;
     return dets;
   }
 
   function setDetalles(dets) {
+    _cacheDetsRaw = null;
+    _cacheDetsVal = null;
     if (typeof lsSet === 'function') {
       lsSet(CALIF_STORAGE_KEYS.DETALLES, dets);
       lsSet('cea_calif_detalles', dets);
@@ -978,7 +1037,20 @@
   function detallesDePlanillaCalif(detalles, id) {
     const normalizarId = valor => normalizarCadena(valor).replace(/[^a-z0-9]/g, '');
     const clave = normalizarId(id);
-    return detalles.filter(fila => fila.idRegistro && normalizarId(fila.idRegistro) === clave);
+    if (!Array.isArray(detalles) || detalles.length === 0) return [];
+    let mapa = _weakDetallesPorId.get(detalles);
+    if (!mapa) {
+      mapa = new Map();
+      for (const fila of detalles) {
+        if (!fila || !fila.idRegistro) continue;
+        const k = normalizarId(fila.idRegistro);
+        let arr = mapa.get(k);
+        if (!arr) { arr = []; mapa.set(k, arr); }
+        arr.push(fila);
+      }
+      _weakDetallesPorId.set(detalles, mapa);
+    }
+    return (mapa.get(clave) || []).slice();
   }
 
 
@@ -1180,7 +1252,10 @@
 
   function numeroModuloHumanisticoCalif(registro) {
     if([1,2].includes(Number(registro.moduloNumero)))return Number(registro.moduloNumero);
-    return /-M2\b/i.test(String(registro.moduloCodigo || '')) || /-HUM[A-Z0-9]*M2-\d{4}-S[12]-P/i.test(String(registro.id || '')) ? 2 : 1;
+    if (/-HUM[A-Z0-9]*M2-\d{4}-S[12]-P/i.test(String(registro.id || ''))) return 2;
+    return [registro.moduloCodigo, String(registro.modulo || '').split(':')[0]].some(valor =>
+      /-M2$/i.test(String(valor || '').trim()) || numeroModuloCalif(valor) === 2
+    ) ? 2 : 1;
   }
 
   function editorNombreModuloHumanistica(modulo) {
@@ -1957,16 +2032,19 @@
       actualizarFiltroNomina(tipo);
     };
     actualizarFiltroNomina(tipo);
+    if (tipo === 'boletin') ajustarAnchoResumenRegistro('boletin');
   }
 
-  function ajustarAnchoResumenRegistro() {
-    const vista = filtrosNominaCalif.registro;
+  function ajustarAnchoResumenRegistro(tipo = 'registro') {
+    const vista = filtrosNominaCalif[tipo];
+    if (!vista) return;
     vista.observadorAncho?.disconnect();
-    const resumen = vista.raiz?.querySelector('[data-resumen-nomina="registro"]');
+    const resumen = vista.raiz?.querySelector(`[data-resumen-nomina="${tipo}"]`);
     if (!resumen) return;
-    const planillas = [...vista.raiz.querySelectorAll(
-      '.calif-table-responsive:has(> #tabla-eval-principal), .criterios-tabla-wrap, .calif-mobile-grades .movil-planilla-scroll'
-    )];
+    const selector = tipo === 'boletin'
+      ? '.cen-centralizador-table-wrap, .boletin-tabla-movil .movil-planilla-scroll'
+      : '.calif-table-responsive:has(> #tabla-eval-principal), .criterios-tabla-wrap, .calif-mobile-grades .movil-planilla-scroll';
+    const planillas = [...vista.raiz.querySelectorAll(selector)];
     const ajustar = () => {
       const ancho = planillas.find(planilla => planilla.offsetWidth)?.getBoundingClientRect().width;
       if (ancho) resumen.style.setProperty('--calif-ancho-resumen', ancho + 'px');
@@ -2004,7 +2082,11 @@
       estadoFiltroRegistro(d, _registroActivo.tipo === 'tecnica'), filtrosNominaCalif.registro.valor));
   }
 
-  function datosParaExportarBoletin(datos = _centralizadorActivoDatos, filtro = filtrosNominaCalif.boletin.valor) {
+  function datosParaExportarBoletin(datos = boletinEnPantalla(), filtro) {
+    if (filtro === undefined) {
+      const {raiz,valor} = filtrosNominaCalif.boletin;
+      filtro = raiz?.isConnected && raiz.getClientRects().length && datosPorVistaBoletin.get(raiz) === datos ? valor : 'todos';
+    }
     const estudiantes = datos.estudiantes.filter(e => coincideFiltroNomina(estadoFiltroBoletin(e), filtro));
     return {...datos, estudiantes, estadisticas: estadisticasNomina(estudiantes, estadoFiltroBoletin, e => e.promedio)};
   }
@@ -4338,59 +4420,54 @@
   function renderVistaGestionParalelosDirector(container) {
     const areasTec = (typeof obtenerAreasTecnicasConfig === 'function') ? obtenerAreasTecnicasConfig() : [];
     const matsHum = (typeof MATERIAS_HUMANISTICA !== 'undefined') ? MATERIAS_HUMANISTICA : [];
+    const areaActiva = (window._adminTopbarCtx?.area === 'humanistica') ? 'humanistica' : 'tecnica';
 
     container.innerHTML = `
-      <div class="calif-card" style="padding:22px;border-top:3.5px solid var(--verde);margin-bottom:20px;box-shadow:0 4px 16px rgba(0,0,0,0.06)">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #e2e8f0">
+      <div class="calif-card" style="padding:22px;border-top:3.5px solid #2563eb;margin-bottom:20px;box-shadow:0 8px 24px rgba(2,6,23,0.38)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1.5px solid #254078">
           <div>
-            <h3 style="margin:0;color:var(--verde-dark);font-size:1.24rem;display:flex;align-items:center;gap:10px;font-weight:900">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Gestión y Creación de Paralelos Institucionales
+            <h3 style="margin:0;color:#f8fafc;font-size:1.18rem;display:flex;align-items:center;gap:10px;font-weight:900">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#60a5fa" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              ${areaActiva === 'humanistica' ? 'Área Humanística — Materias y Paralelos Habilitados' : 'Área Técnica — Carreras y Paralelos Habilitados'}
             </h3>
-            <p style="margin:4px 0 0 0;font-size:0.85rem;color:var(--text-sec)">
-              Supervisa y habilita cursos paralelos (A, B, C...) para las áreas Técnica y Humanística en la Gestión ${escapeHTML(_gestionActiva)}.
+            <p style="margin:4px 0 0 0;font-size:0.84rem;color:#cbd5e1">
+              Gestiona y habilita paralelos (A, B, C...) para la Gestión ${escapeHTML(_gestionActiva)}.
             </p>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <button type="button" class="btn-calif btn-calif-publish" style="padding:8px 16px;font-size:0.84rem;font-weight:800;background:#063b17;color:#ffffff;border:none" onclick="window.abrirModalCrearParalelo(null, null, 'director')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-              <span>+ Crear Paralelo Técnica</span>
-            </button>
-            <button type="button" class="btn-calif btn-calif-publish" style="padding:8px 16px;font-size:0.84rem;font-weight:800;background:#063b17;color:#ffffff;border:none" onclick="window.abrirModalCrearParalelo('hum-cn', 'Aprendizajes Elementales', 'director')">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-              <span>+ Crear Paralelo Humanística</span>
-            </button>
+            ${areaActiva === 'humanistica' ? `
+              <button type="button" class="btn-calif btn-calif-publish" style="padding:8px 16px;font-size:0.84rem;font-weight:800" onclick="window.abrirModalCrearParalelo('hum-cn', 'Aprendizajes Elementales', 'director')">
+                <span>+ Crear Paralelo Humanística</span>
+              </button>
+            ` : `
+              <button type="button" class="btn-calif btn-calif-publish" style="padding:8px 16px;font-size:0.84rem;font-weight:800" onclick="window.abrirModalCrearParalelo(null, null, 'director')">
+                <span>+ Crear Paralelo Técnica</span>
+              </button>
+            `}
           </div>
         </div>
 
-        <h4 style="margin:16px 0 12px 0;color:#063b17;font-size:1.02rem;font-weight:900;display:flex;align-items:center;gap:8px">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          Área Técnica — Carreras y Paralelos Habilitados
-        </h4>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin-bottom:28px">
+        ${areaActiva === 'tecnica' ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px">
           ${areasTec.map(c => `
-            <div style="background:#ffffff;border:1.5px solid #063b17;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(6,59,23,0.06)">
-              <!-- ENCABEZADO DESTACADO DE LA CARRERA TÉCNICA -->
-              <div style="background:#063b17;color:#ffffff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+            <div style="background:#0d1834;border:1.5px solid #2b4785;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(2,6,23,0.35)">
+              <div style="background:linear-gradient(135deg,#0b1633 0%,#132652 60%,#1d4ed8 100%);color:#ffffff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
                 <div style="display:flex;align-items:center;gap:10px">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                  <strong style="font-size:0.96rem;color:#ffffff;font-weight:900">${escapeHTML(c.nombre)}</strong>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#93c5fd" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  <strong style="font-size:0.95rem;color:#ffffff;font-weight:800">${escapeHTML(c.nombre)}</strong>
                 </div>
-                <button type="button" class="btn-calif btn-calif-secondary" style="padding:3px 9px;font-size:0.72rem;background:#ffffff;color:#063b17;border:none;font-weight:800;border-radius:6px" onclick="window.abrirModalCrearParalelo('${escapeHTML(c.key)}', 'Técnico Básico', 'director')" title="Agregar paralelo">+ Paralelo</button>
+                <button type="button" class="btn-calif btn-calif-primary" style="padding:4px 10px;min-height:30px;font-size:0.74rem;font-weight:800;border-radius:8px" onclick="window.abrirModalCrearParalelo('${escapeHTML(c.key)}', 'Técnico Básico', 'director')" title="Agregar paralelo">+ Paralelo</button>
               </div>
-
-              <!-- NIVELES Y PARALELOS CON FILAS ESTILO CEBRA -->
-              <div style="padding:14px;display:flex;flex-direction:column;gap:8px">
+              <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
                 ${NIVELES_TECNICOS_OFICIALES.map((niv, nIdx) => {
                   const paras = getParalelosDisponibles(c.key, niv, _gestionActiva);
-                  const bgFila = (nIdx % 2 === 1) ? '#f0fdf4' : '#ffffff';
-                  const borderFila = (nIdx % 2 === 1) ? '#86efac' : '#cbd5e1';
+                  const bgFila = (nIdx % 2 === 1) ? '#15285a' : '#0f1d3d';
                   return `
-                    <div style="display:flex;justify-content:space-between;align-items:center;background:${bgFila};border:1.5px solid ${borderFila};border-radius:8px;padding:8px 12px">
-                      <span style="font-size:0.84rem;font-weight:800;color:#0f172a">${escapeHTML(niv)}</span>
-                      <div style="display:flex;gap:6px;align-items:center">
-                        ${paras.map(p => `<span style="font-size:0.75rem;font-weight:900;background:#dcfce7;color:#15803d;border:1.2px solid #16a34a;padding:2px 8px;border-radius:6px">Paralelo ${p}</span>`).join('')}
-                        <button type="button" class="btn-calif btn-calif-secondary" style="padding:2px 8px;font-size:0.72rem;font-weight:800" onclick="window.abrirModalCrearParalelo('${escapeHTML(c.key)}', '${escapeHTML(niv)}', 'director')" title="Agregar paralelo a ${escapeHTML(niv)}">+</button>
+                    <div style="display:flex;justify-content:space-between;align-items:center;background:${bgFila};border:1px solid #254078;border-radius:9px;padding:8px 12px">
+                      <span style="font-size:0.84rem;font-weight:700;color:#f1f5f9">${escapeHTML(niv)}</span>
+                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                        ${paras.map(p => `<span style="font-size:0.74rem;font-weight:800;background:#1e3a8a;color:#ffffff;border:1px solid #60a5fa;padding:3px 9px;border-radius:9999px">Paralelo ${p}</span>`).join('')}
+                        <button type="button" class="btn-calif btn-calif-secondary" style="padding:2px 9px;min-height:28px;font-size:0.76rem;font-weight:800;border-radius:8px" onclick="window.abrirModalCrearParalelo('${escapeHTML(c.key)}', '${escapeHTML(niv)}', 'director')" title="Agregar paralelo a ${escapeHTML(niv)}">+</button>
                       </div>
                     </div>
                   `;
@@ -4399,35 +4476,30 @@
             </div>
           `).join('')}
         </div>
-
-        <h4 style="margin:20px 0 12px 0;color:#063b17;font-size:1.02rem;font-weight:900;display:flex;align-items:center;gap:8px">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <h4 style="margin:26px 0 12px 0;color:#93c5fd;font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:8px">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#4ade80" stroke-width="2.3"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           Área Humanística — Materias y Paralelos Habilitados
         </h4>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px">
           ${matsHum.map(m => `
-            <div style="background:#ffffff;border:1.5px solid #063b17;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(6,59,23,0.06)">
-              <!-- ENCABEZADO DESTACADO DE MATERIA HUMANÍSTICA -->
-              <div style="background:#063b17;color:#ffffff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+            <div style="background:#0d1834;border:1.5px solid #2b4785;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(2,6,23,0.35)">
+              <div style="background:linear-gradient(135deg,#0b1633 0%,#132652 60%,#1d4ed8 100%);color:#ffffff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
                 <div style="display:flex;align-items:center;gap:10px">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                  <strong style="font-size:0.96rem;color:#ffffff;font-weight:900">${escapeHTML(m.area)}</strong>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#93c5fd" stroke-width="2.3"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  <strong style="font-size:0.95rem;color:#ffffff;font-weight:800">${escapeHTML(m.area)}</strong>
                 </div>
-                <button type="button" class="btn-calif btn-calif-secondary" style="padding:3px 9px;font-size:0.72rem;background:#ffffff;color:#063b17;border:none;font-weight:800;border-radius:6px" onclick="window.abrirModalCrearParalelo('${escapeHTML(m.clase)}', 'Aprendizajes Elementales', 'director')" title="Agregar paralelo">+ Paralelo</button>
+                <button type="button" class="btn-calif btn-calif-primary" style="padding:4px 10px;min-height:30px;font-size:0.74rem;font-weight:800;border-radius:8px" onclick="window.abrirModalCrearParalelo('${escapeHTML(m.clase)}', 'Aprendizajes Elementales', 'director')" title="Agregar paralelo">+ Paralelo</button>
               </div>
-
-              <!-- NIVELES Y PARALELOS HUMANÍSTICA CON FILAS ESTILO CEBRA -->
-              <div style="padding:14px;display:flex;flex-direction:column;gap:8px">
+              <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
                 ${NIVELES_HUMANISTICA_OFICIALES.map((nObj, nIdx) => {
                   const paras = getParalelosDisponibles(m.clase, nObj.nivel, _gestionActiva);
-                  const bgFila = (nIdx % 2 === 1) ? '#f0fdf4' : '#ffffff';
-                  const borderFila = (nIdx % 2 === 1) ? '#86efac' : '#cbd5e1';
+                  const bgFila = (nIdx % 2 === 1) ? '#15285a' : '#0f1d3d';
                   return `
-                    <div style="display:flex;justify-content:space-between;align-items:center;background:${bgFila};border:1.5px solid ${borderFila};border-radius:8px;padding:8px 12px">
-                      <span style="font-size:0.84rem;font-weight:800;color:#0f172a">${escapeHTML(nObj.nivel)}</span>
-                      <div style="display:flex;gap:6px;align-items:center">
-                        ${paras.map(p => `<span style="font-size:0.75rem;font-weight:900;background:#f0fdf4;color:#15803d;border:1.2px solid #16a34a;padding:2px 8px;border-radius:6px">Paralelo ${p}</span>`).join('')}
-                        <button type="button" class="btn-calif btn-calif-secondary" style="padding:2px 8px;font-size:0.72rem;font-weight:800" onclick="window.abrirModalCrearParalelo('${escapeHTML(m.clase)}', '${escapeHTML(nObj.nivel)}', 'director')" title="Agregar paralelo a ${escapeHTML(nObj.nivel)}">+</button>
+                    <div style="display:flex;justify-content:space-between;align-items:center;background:${bgFila};border:1px solid #254078;border-radius:9px;padding:8px 12px">
+                      <span style="font-size:0.84rem;font-weight:700;color:#f1f5f9">${escapeHTML(nObj.nivel)}</span>
+                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                        ${paras.map(p => `<span style="font-size:0.74rem;font-weight:800;background:#1e3a8a;color:#ffffff;border:1px solid #60a5fa;padding:3px 9px;border-radius:9999px">Paralelo ${p}</span>`).join('')}
+                        <button type="button" class="btn-calif btn-calif-secondary" style="padding:2px 9px;min-height:28px;font-size:0.76rem;font-weight:800;border-radius:8px" onclick="window.abrirModalCrearParalelo('${escapeHTML(m.clase)}', '${escapeHTML(nObj.nivel)}', 'director')" title="Agregar paralelo a ${escapeHTML(nObj.nivel)}">+</button>
                       </div>
                     </div>
                   `;
@@ -4435,7 +4507,35 @@
               </div>
             </div>
           `).join('')}
-        </div>
+        </div>` : `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px">
+          ${matsHum.map(m => `
+            <div style="background:#0d1834;border:1.5px solid #2b4785;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(2,6,23,0.35)">
+              <div style="background:linear-gradient(135deg,#0b1633 0%,#132652 60%,#1d4ed8 100%);color:#ffffff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#93c5fd" stroke-width="2.3"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  <strong style="font-size:0.95rem;color:#ffffff;font-weight:800">${escapeHTML(m.area)}</strong>
+                </div>
+                <button type="button" class="btn-calif btn-calif-primary" style="padding:4px 10px;min-height:30px;font-size:0.74rem;font-weight:800;border-radius:8px" onclick="window.abrirModalCrearParalelo('${escapeHTML(m.clase)}', 'Aprendizajes Elementales', 'director')" title="Agregar paralelo">+ Paralelo</button>
+              </div>
+              <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+                ${NIVELES_HUMANISTICA_OFICIALES.map((nObj, nIdx) => {
+                  const paras = getParalelosDisponibles(m.clase, nObj.nivel, _gestionActiva);
+                  const bgFila = (nIdx % 2 === 1) ? '#15285a' : '#0f1d3d';
+                  return `
+                    <div style="display:flex;justify-content:space-between;align-items:center;background:${bgFila};border:1px solid #254078;border-radius:9px;padding:8px 12px">
+                      <span style="font-size:0.84rem;font-weight:700;color:#f1f5f9">${escapeHTML(nObj.nivel)}</span>
+                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                        ${paras.map(p => `<span style="font-size:0.74rem;font-weight:800;background:#1e3a8a;color:#ffffff;border:1px solid #60a5fa;padding:3px 9px;border-radius:9999px">Paralelo ${p}</span>`).join('')}
+                        <button type="button" class="btn-calif btn-calif-secondary" style="padding:2px 9px;min-height:28px;font-size:0.76rem;font-weight:800;border-radius:8px" onclick="window.abrirModalCrearParalelo('${escapeHTML(m.clase)}', '${escapeHTML(nObj.nivel)}', 'director')" title="Agregar paralelo a ${escapeHTML(nObj.nivel)}">+</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>`}
       </div>
     `;
   }
@@ -5181,6 +5281,30 @@
     detalles.sort(compararParticipantesCalif);
     _registroActivo = window._registroActivo = registro;
     _detallesActivos = window._detallesActivos = detalles;
+
+    if (modo === 'director') {
+      const topTitle = document.getElementById('admin-topbar-title');
+      const topSubtitle = document.getElementById('admin-topbar-subtitle');
+      const esHumReg = registro.tipo === 'humanistica';
+      if (topTitle) {
+        topTitle.textContent = esHumReg
+          ? 'REGISTRO DE EVALUACIONES — HUMANÍSTICA'
+          : 'REGISTRO DE EVALUACIONES — TÉCNICA TECNOLÓGICA';
+      }
+      if (topSubtitle) {
+        topSubtitle.textContent = [registro.carrera, registro.nivel, registro.moduloNombre].filter(Boolean).join(' · ');
+      }
+      if (window._adminTopbarCtx) {
+        window._adminTopbarCtx.area = esHumReg ? 'humanistica' : 'tecnica';
+        window._adminTopbarCtx.carrera = registro.carreraAreaKey || registro.areaKey || window._adminTopbarCtx.carrera;
+        window._adminTopbarCtx.nivel = registro.nivel || window._adminTopbarCtx.nivel;
+        window._adminTopbarCtx.paralelo = registro.paralelo || 'A';
+        window._adminTopbarCtx.modulo = registro.moduloCodigo || window._adminTopbarCtx.modulo;
+      }
+      if (typeof actualizarBarraContextualDirector === 'function') {
+        actualizarBarraContextualDirector('calificaciones', esHumReg ? 'humanistica' : 'tecnica');
+      }
+    }
 
     // Al abrir la planilla, ocultar temporalmente la vista de subtab / lista para ocupar el 100% del escenario
     if (modo === 'director') {
@@ -6128,6 +6252,7 @@
       barra.fuenteAccionesCalif = fuente;
       barra.querySelector('.calif-acciones-barra-superior')?.remove();
       if (!fuente) continue;
+      if (modo === 'admin' && fuente.dataset.barraNotas === 'afiliacion') continue;
       const acciones = document.createElement('div');
       acciones.className = 'calif-acciones-barra-superior';
       acciones.append(fuente.content.cloneNode(true));
@@ -6238,7 +6363,14 @@
     if (e.target.matches?.('.criterios-panel [data-control="habilitado"]')) actualizarAccionesSuperioresCalif();
   });
 
-  _obsAccionesTopbarCalif = new MutationObserver(actualizarAccionesSuperioresCalif);
+  let _rafObsAccionesTopbar = 0;
+  _obsAccionesTopbarCalif = new MutationObserver(() => {
+    if (_rafObsAccionesTopbar) return;
+    _rafObsAccionesTopbar = requestAnimationFrame(() => {
+      _rafObsAccionesTopbar = 0;
+      actualizarAccionesSuperioresCalif();
+    });
+  });
   _obsAccionesTopbarCalif.observe(document.documentElement, {
     subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden']
   });
@@ -7539,9 +7671,19 @@ ${firmasRegistro(registro)}
     }
 
     if(todos){void window.documentosTodosModulosCalif(modoImpresion).then(doc=>window.imprimirDocumentoCalif(doc.html,doc.horizontal)).catch(error=>alert(error.message));return;}
-    const detalles = detallesParaExportarRegistro();
-    const criteriosImpresion=window.ceaCriterios?.print(_registroActivo,detalles);
-    window.imprimirDocumentoCalif(criteriosImpresion || generarHTMLImpresion(_registroActivo,detalles),!!criteriosImpresion);
+    return documentoRegistroParaImprimir().then(doc => window.imprimirDocumentoCalif(doc.html,doc.horizontal))
+      .catch(error => mostrarProgresoGuardadoCalif(_registroActivo,'error',0,error.message));
+  }
+
+  async function documentoRegistroParaImprimir() {
+    const registro = _registroActivo;
+    if (!registro || !_detallesActivos) throw Error('Abre un registro para imprimir sus notas.');
+    await window.ceaCriterios?.awaitReady(registro.id);
+    if (registro !== _registroActivo) throw Error('El curso cambió mientras se preparaba la impresión.');
+    const detalles = structuredClone(detallesParaExportarRegistro());
+    const criterios = await window.ceaCriterios?.printSnapshot(registro,detalles);
+    return {tipo:'registro', html:criterios || generarHTMLImpresion(registro,detalles), horizontal:!!criterios,
+      nombre:'Registro_'+registro.carrera+'_'+registro.nivel+'_'+registro.modulo+'_'+registro.gestion+'_Paralelo_'+registro.paralelo};
   }
 
   function descargarPDFOficial() { imprimirRegistroOficial(); }
@@ -7555,9 +7697,12 @@ ${firmasRegistro(registro)}
     const porId = id && matriculas.find(est => normalizarId(est.matriculaId) === id);
     if (porId) return porId;
     for (const campo of ['ci', 'rude']) {
-      const documento = normalizarId(detalle[campo]);
+      const documento = _docIdentidadValidoCalif(detalle[campo]);
       if (!documento) continue;
-      const coincidencias = matriculas.filter(est => normalizarId(est[campo]) === documento);
+      const otro = campo === 'ci' ? 'rude' : 'ci';
+      const coincidencias = matriculas.filter(est => _docIdentidadValidoCalif(est[campo]) === documento &&
+        !(_docIdentidadValidoCalif(est[otro]) && _docIdentidadValidoCalif(detalle[otro]) &&
+          _docIdentidadValidoCalif(est[otro]) !== _docIdentidadValidoCalif(detalle[otro])));
       if (coincidencias.length === 1) return coincidencias[0];
     }
     const nombre = normalizarCadena(detalle.nombreCompleto || detalle.nombre ||
@@ -7567,8 +7712,8 @@ ${firmasRegistro(registro)}
       [est.paterno, est.materno, est.nombres].filter(Boolean).join(' ')) === nombre);
     if (coincidencias.length !== 1) return null;
     const [est] = coincidencias;
-    return ['ci', 'rude'].some(campo => est[campo] && detalle[campo] &&
-      normalizarId(est[campo]) !== normalizarId(detalle[campo])) ? null : est;
+    return ['ci', 'rude'].some(campo => _docIdentidadValidoCalif(est[campo]) && _docIdentidadValidoCalif(detalle[campo]) &&
+      _docIdentidadValidoCalif(est[campo]) !== _docIdentidadValidoCalif(detalle[campo])) ? null : est;
   }
 
   function seleccionarDetallesPorMatricula(detalles, idRegistro, matriculas, esTecnica) {
@@ -7666,6 +7811,7 @@ ${firmasRegistro(registro)}
         materno: mat,
         nombres: nom,
         nombreCompleto: nomComp,
+        areasExcluidas: Array.isArray(d.areasExcluidas) ? d.areasExcluidas : [],
         modulosIncompletos: new Array(modulos.length).fill(false),
         notas: new Array(modulos.length).fill(null)
       };
@@ -7699,6 +7845,7 @@ ${firmasRegistro(registro)}
       });
 
       for (const [est, detalle] of seleccionarDetallesPorMatricula(detallesMod, idBuscado, estudiantes, esTecnica)) {
+        if (!esTecnica && estaExcluidoDeAreaHumanistica(est, mod.areaKey || mod.codigo)) continue;
         est.notas[modIdx] = notaBoletinCalif(detalle, esTecnica);
         est.modulosIncompletos[modIdx] = resultadoModuloCalif(detalle, esTecnica) === 'RETIRADO';
       }
@@ -8065,7 +8212,7 @@ ${firmasRegistro(registro)}
     };
   }
 
-  function imprimirCentralizadorOficial(datos = _centralizadorActivoDatos) {
+  function imprimirCentralizadorOficial(datos = boletinEnPantalla()) {
     if (!datos) {
       alert('No se han cargado datos del boletín centralizador.');
       return;
@@ -8074,7 +8221,7 @@ ${firmasRegistro(registro)}
     return window.imprimirDocumentoCalif(documento.html, false, true);
   }
 
-  function descargarPDFCentralizadorOficial(datos = _centralizadorActivoDatos) {
+  function descargarPDFCentralizadorOficial(datos = boletinEnPantalla()) {
     if (!datos) return imprimirCentralizadorOficial();
     if (!window.guardarDocumentoNotasPDF) return imprimirCentralizadorOficial(datos);
     return window.guardarDocumentoNotasPDF(documentoCentralizador(datosParaExportarBoletin(datos)));
@@ -8427,8 +8574,8 @@ ${firmasRegistro(registro)}
               const estsCar = obtenerEstudiantesParaCurso(c.key, null, null);
               return `
                 <div class="calif-card" style="padding:0;overflow:hidden;border:1.5px solid #cbd5e1;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,0.05);display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s,box-shadow 0.2s">
-                  <!-- ENCABEZADO DE LA TARJETA DE CARRERA (RELLENO COMPLETO VERDE INSTITUCIONAL) -->
-                  <div style="background:#063b17;color:#ffffff;padding:16px 18px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(6,59,23,0.18)">
+                  <!-- ENCABEZADO DE LA TARJETA DE CARRERA (SELECCIONABLE) -->
+                  <div class="dir-card-header-selectable" onclick="window.seleccionarCarreraTecnicaDirector('${escapeHTML(c.key)}')" title="Clic para ver niveles y módulos de ${escapeHTML(c.nombre)}" style="background:#063b17;color:#ffffff;padding:16px 18px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(6,59,23,0.18);cursor:pointer">
                     <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
                       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="2.3"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                     </div>
@@ -8573,8 +8720,8 @@ ${firmasRegistro(registro)}
 
             return `
               <div id="nivel-tecnico-${normalizarNivelCanonica(niv)}" tabindex="-1" class="calif-card" style="padding:0;overflow:hidden;border:2px solid #cbd5e1;background:#ffffff;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,0.06);display:flex;flex-direction:column;justify-content:space-between">
-                <!-- CABECERA DEL NIVEL (RELLENO COMPLETO VERDE INSTITUCIONAL) -->
-                <div style="background:#063b17;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+                <!-- CABECERA DEL NIVEL (SELECCIONABLE) -->
+                <div class="dir-card-header-selectable" onclick="if(window._adminTopbarCtx){window._adminTopbarCtx.area='tecnica';window._adminTopbarCtx.carrera='${escapeHTML(carObj.key)}';window._adminTopbarCtx.nivel='${escapeHTML(niv)}';}if(typeof actualizarBarraContextualDirector==='function')actualizarBarraContextualDirector('calificaciones','tecnica');" title="Clic para seleccionar ${escapeHTML(niv)}" style="background:#063b17;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
                   <div>
                     <h4 style="margin:0;color:#ffffff;font-size:1.10rem;font-weight:900">${escapeHTML(niv)}</h4>
                   </div>
@@ -8698,9 +8845,9 @@ ${firmasRegistro(registro)}
               const totalEstMateria = nivelesContados.reduce((acc, item) => acc + item.count, 0);
 
               return `
-                <div class="calif-card" style="padding:0;overflow:hidden;border:1.5px solid #cbd5e1;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,0.05);display:flex;flex-direction:column;justify-content:space-between">
-                  <!-- ENCABEZADO DE LA MATERIA (RELLENO COMPLETO VERDE INSTITUCIONAL) -->
-                  <div style="background:#063b17;color:#ffffff;padding:16px 18px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(6,59,23,0.18)">
+                <div class="calif-card" style="padding:0;min-width:0;overflow:hidden;border:1.5px solid #cbd5e1;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,0.05);display:flex;flex-direction:column;justify-content:space-between">
+                  <!-- ENCABEZADO DE LA MATERIA (SELECCIONABLE) -->
+                  <div class="dir-card-header-selectable" onclick="window.seleccionarMateriaHumanisticaDirector('${escapeHTML(m.clase)}')" title="Clic para ver niveles y módulos de ${escapeHTML(m.area)}" style="background:#063b17;color:#ffffff;padding:16px 18px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(6,59,23,0.18);cursor:pointer">
                     <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
                       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="2.3"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                     </div>
@@ -8842,9 +8989,9 @@ ${firmasRegistro(registro)}
             const rowBorder = isGreenRow ? '#86efac' : '#94a3b8';
 
             return `
-              <div id="nivel-humanistico-${normalizarNivelCanonica(niv)}" tabindex="-1" class="calif-card" style="padding:0;overflow:hidden;border:2px solid #063b17;background:#ffffff;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,0.06);display:flex;flex-direction:column;justify-content:space-between">
-                <!-- CABECERA DEL NIVEL (RELLENO COMPLETO VERDE INSTITUCIONAL) -->
-                <div style="background:#063b17;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+              <div id="nivel-humanistico-${normalizarNivelCanonica(niv)}" tabindex="-1" class="calif-card" style="padding:0;min-width:0;overflow:hidden;border:2px solid #063b17;background:#ffffff;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,0.06);display:flex;flex-direction:column;justify-content:space-between">
+                <!-- CABECERA DEL NIVEL (SELECCIONABLE) -->
+                <div class="dir-card-header-selectable" onclick="if(window._adminTopbarCtx){window._adminTopbarCtx.area='humanistica';window._adminTopbarCtx.carrera='${escapeHTML(matObj.clase)}';window._adminTopbarCtx.nivel='${escapeHTML(niv)}';}if(typeof actualizarBarraContextualDirector==='function')actualizarBarraContextualDirector('calificaciones','humanistica');" title="Clic para seleccionar ${escapeHTML(niv)}" style="background:#063b17;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
                   <div>
                     <h4 style="margin:0;color:#ffffff;font-size:1.10rem;font-weight:900">${escapeHTML(niv)}</h4>
                     <span style="font-size:0.75rem;color:rgba(255,255,255,0.85);font-weight:700">${escapeHTML(nivObj.curso)} • Paralelo "${escapeHTML(par)}"</span>
@@ -8856,11 +9003,29 @@ ${firmasRegistro(registro)}
 
                 <div style="padding:14px 18px;flex:1;background:#ffffff">
                   <div style="margin-bottom:10px">
-                    <span style="font-size:0.74rem;font-weight:800;color:#64748b;text-transform:uppercase;display:block;margin-bottom:6px">Asignatura Curricular Oficial:</span>
-                    <div onclick="window.abrirPlanillaModuloDirector('${escapeHTML(matObj.clase)}', '${escapeHTML(niv)}', '${escapeHTML(matObj.clase)}', '${escapeHTML(matObj.area)}', '${escapeHTML(par)}', 'humanistica')" title="Clic para llenar o ver notas de la Asignatura" style="cursor:pointer;font-size:0.80rem;background:${rowBg};border:1.8px solid ${rowBorder};border-radius:8px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,0.02);transition:transform 0.15s,box-shadow 0.15s">
-                      <div style="display:flex;align-items:center;gap:8px">
-                        <span style="font-weight:900;color:#063b17;font-size:0.72rem;background:${isGreenRow ? '#dcfce7' : '#e2e8f0'};padding:2px 6px;border-radius:4px">ASIGNATURA</span>
-                        <strong style="color:#0f172a">${escapeHTML(matObj.area)}</strong>
+                    <span style="font-size:0.74rem;font-weight:800;color:#64748b;text-transform:uppercase;display:block;margin-bottom:6px">Módulos Curriculares Oficiales:</span>
+                    <div style="display:flex;flex-direction:column;gap:6px">
+                      ${((typeof obtenerMallaOficialHumanistica === 'function' ? obtenerMallaOficialHumanistica(matObj.clase, niv, _gestionActiva, _semestreActivo) : []) || []).map((mod, mIdx) => {
+                        const modEst = (typeof obtenerEstadoNotasModulo === 'function')
+                          ? obtenerEstadoNotasModulo(matObj.clase, niv, par, mod.codigo, mod.nombre)
+                          : estMod;
+                        const modBg = (mIdx % 2 === 1) ? '#bbf7d0' : '#ffffff';
+                        const modBorder = (mIdx % 2 === 1) ? '#86efac' : '#94a3b8';
+                        return `
+                          <div onclick="window.abrirPlanillaModuloDirector('${escapeHTML(matObj.clase)}', '${escapeHTML(niv)}', '${escapeHTML(mod.codigo)}', '${escapeHTML(mod.nombre)}', '${escapeHTML(par)}', 'humanistica')" title="Clic para llenar o ver notas del Módulo ${mIdx + 1}" style="cursor:pointer;font-size:0.80rem;background:${modBg};border:1.8px solid ${modBorder};border-radius:8px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,0.02);transition:transform 0.15s,box-shadow 0.15s">
+                            <div style="display:flex;align-items:center;gap:8px;flex:1;overflow:hidden">
+                              <span style="font-weight:900;color:#063b17;font-size:0.72rem;background:${mIdx % 2 === 1 ? '#dcfce7' : '#e2e8f0'};padding:2px 6px;border-radius:4px;white-space:nowrap">MOD ${mIdx + 1}</span>
+                              <strong style="color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHTML(mod.nombre)}</strong>
+                            </div>
+                            <span style="background:${modEst.bg};color:${modEst.color};border:1px solid ${modEst.border};padding:2px 7px;border-radius:12px;font-size:0.70rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;flex-shrink:0">
+                              ${modEst.svg}
+                              <span>${escapeHTML(modEst.label)}</span>
+                            </span>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
                       </div>
                       <span style="background:${estMod.bg};color:${estMod.color};border:1px solid ${estMod.border};padding:2px 7px;border-radius:12px;font-size:0.70rem;font-weight:800;display:inline-flex;align-items:center;gap:4px">
                         ${estMod.svg}
@@ -8913,9 +9078,9 @@ ${firmasRegistro(registro)}
       b.classList.toggle('active', tabVal === _subtabAdminCalif);
     });
 
-    if (_subtabAdminCalif === 'resumen' || _subtabAdminCalif === 'stats' || _subtabAdminCalif === 'seguimiento') {
-      _subtabAdminCalif = 'registros';
-      window._subtabAdminCalif = 'registros';
+    if (!_subtabAdminCalif || _subtabAdminCalif === 'calificaciones' || _subtabAdminCalif === 'resumen' || _subtabAdminCalif === 'stats' || _subtabAdminCalif === 'seguimiento') {
+      _subtabAdminCalif = 'tecnica';
+      window._subtabAdminCalif = 'tecnica';
     }
     if (_subtabAdminCalif === 'centralizador') {
       _subtabAdminCalif = 'revisar_notas';
@@ -9045,6 +9210,10 @@ ${firmasRegistro(registro)}
       renderVistaBloqueosDirector(subContainer);
     } else if (_subtabAdminCalif === 'stats' || _subtabAdminCalif === 'reportes') {
       renderVistaReportesDirector(subContainer);
+    }
+
+    if (typeof actualizarBarraContextualDirector === 'function') {
+      actualizarBarraContextualDirector('calificaciones', _subtabAdminCalif);
     }
   }
 
@@ -10004,6 +10173,8 @@ ${firmasRegistro(registro)}
       </section>
     `;
     habilitarNavegacionBoletin(container.querySelector('.calif-revisar-table-clean'));
+    const revision = container.querySelector('.revision-notas');
+    if (revision) datosPorVistaBoletin.set(revision, datos);
   }
   window.renderVistaRevisarNotas = renderVistaRevisarNotas;
 
@@ -10102,10 +10273,7 @@ ${firmasRegistro(registro)}
       if(!_centralizadorActivoDatos)throw Error('Abre un boletín para guardar su PDF.');
       return documentoCentralizador(datosParaExportarBoletin());
     }
-    if(!_registroActivo || !_detallesActivos)throw Error('Abre un registro para guardar su PDF.');
-    const detalles = detallesParaExportarRegistro();
-    const criterios=window.ceaCriterios?.print(_registroActivo,detalles);
-    return {tipo:'registro',html:criterios || generarHTMLImpresion(_registroActivo,detalles),horizontal:!!criterios,nombre:'Registro_'+_registroActivo.carrera+'_'+_registroActivo.nivel+'_'+_registroActivo.modulo+'_'+_registroActivo.gestion+'_Paralelo_'+_registroActivo.paralelo};
+    return documentoRegistroParaImprimir();
   };
   window.contextoModulosNotas=function(numero,registrosOficiales){
     if(!_registroActivo)throw Error('Abre primero un registro de evaluación.');
@@ -10169,14 +10337,19 @@ ${firmasRegistro(registro)}
     const area=base.areaKey||base.carreraAreaKey,tecnica=base.tipo==='tecnica';
     const modulos=tecnica?obtenerMallaOficialTecnica(area,base.nivel):obtenerMallaOficialHumanistica(area,base.nivel,base.gestion,base.semestre);
     const registros=getRegistros(),guardadas=getDetalles(),documentos=[];
-    const identidad=d=>String(d.ci||d.rude||d.nombreCompleto||[d.paterno,d.materno,d.nombres].filter(Boolean).join(' ')).trim().toUpperCase();
     for(const modulo of modulos){
       if(token!==getSessionSegura().token)throw Error('La sesión cambió.');
       const asig={tipo:base.tipo,areaKey:area,carrera:base.carrera,nivel:base.nivel,docente:base.docente,moduloCodigo:modulo.codigo,moduloNombre:modulo.nombre,moduloCompleto:modulo.completo||modulo.codigo+': '+modulo.nombre};
       const actual=String(base.moduloCodigo)===String(modulo.codigo),existente=actual?base:buscarPlanillaDelModulo(registros,asig,base.semestre,base.gestion,base.paralelo);
       const registro={...base,...existente,id:existente?.id||'PDF-'+crypto.randomUUID(),moduloCodigo:asig.moduloCodigo,moduloNombre:asig.moduloNombre,modulo:asig.moduloCompleto};
       const oficiales=actual||existente?.id===base.id?estudiantes:existente?detallesDePlanillaCalif(guardadas,existente.id):[];
-      const detalles=estudiantes.map((d,i)=>{const encontrado=oficiales.find(f=>identidad(f)===identidad(d));return {...d,ser:'',saber:'',hacer:'',decidir:'',proceso:'',producto:'',autoevaluacion:'',notaFinal:'',observacion:'',observacionManual:'',...encontrado,id:encontrado?.id||'PDF-'+registro.id+'-'+i,idRegistro:registro.id,nro:i+1};});
+      const porMatricula = seleccionarDetallesPorMatricula(oficiales, registro.id, estudiantes, tecnica);
+      const detalles = actual ? estudiantes : estudiantes.map((d,i) => {
+        const fila = porMatricula.get(d);
+        return {...d, ser:'', saber:'', hacer:'', decidir:'', proceso:'', producto:'', autoevaluacion:'',
+          notaFinal:'', numeral:'', observacion:'', observacionManual:'', ...fila,
+          id:fila?.id || 'PDF-'+registro.id+'-'+i, idRegistro:registro.id, nro:i+1};
+      });
       const criterios=modoImpresion==='sin'? '':await window.ceaCriterios.printSnapshot(registro,detalles,modoImpresion==='con'?true:'automatico',Boolean(existente));
       documentos.push('<section class="calif-lote-modulo" data-horizontal="'+Boolean(criterios)+'">'+(criterios||generarHTMLImpresion(registro,detalles))+'</section>');
     }
@@ -10351,6 +10524,15 @@ ${firmasRegistro(registro)}
     const fechas = new Map(confirmadas.map(p => [p.id, p.fechaModificacion]));
     setRegistros(getRegistros().map(registro => ids.has(registro.id)
       ? {...registro, fechaModificacion: fechas.get(registro.id) || new Date().toISOString()} : registro));
+    const activa = confirmadas.find(p => p.id === _registroActivo?.id);
+    if (activa && _detallesActivos && !hayNotasPendientes(_registroActivo) && !window.ceaCriterios?.pending()) {
+      const porMatricula = seleccionarDetallesPorMatricula(activa.detalles, activa.id, _detallesActivos, _registroActivo.tipo === 'tecnica');
+      const porId = new Map(activa.detalles.map(d => [String(d.id), d]));
+      for (const d of _detallesActivos) {
+        const confirmada = porId.get(String(d.id)) || porMatricula.get(d);
+        if (confirmada) Object.assign(d, confirmada);
+      }
+    }
     for (const id of ids) {
       for (const [clave, cambio] of pendientesPorRegistro.get(id) || []) {
         if (notasBoletinPendientes.get(clave) === cambio) notasBoletinPendientes.delete(clave);
@@ -11329,7 +11511,9 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       </div>
     `;
 
-    vincularFiltroNomina('boletin', targetEl.querySelector('.cen-digital-viewer'), JSON.stringify([cKey, nNom, g, s, p]));
+    const visor = targetEl.querySelector('.cen-digital-viewer');
+    datosPorVistaBoletin.set(visor, datos);
+    vincularFiltroNomina('boletin', visor, JSON.stringify([cKey, nNom, g, s, p]));
     habilitarNavegacionBoletin(targetEl.querySelector('.cen-digital-table'));
     if (!targetEl._fichaBolListener) {
       targetEl._fichaBolListener = true;
@@ -11363,8 +11547,11 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       }
     }
 
-    const datos = _centralizadorActivoDatos;
+    const datos = boletinEnPantalla();
     if (!datos || !datos.estudiantes || !datos.estudiantes[estIndex]) return;
+    if (datos.carreraKey !== cKey || datos.nivelNombre !== nNom || String(datos.gestion) !== String(g) ||
+        datos.paralelo !== p || ceaPersistencia.period(datos.semestre) !== ceaPersistencia.period(s)) return;
+    _centralizadorActivoDatos = datos;
 
     if (String(datos.estudiantes[estIndex].notas[mIdx] ?? '') === String(nuevoValor === '' ? '' : val)) return true;
     diferir = diferir || notasBoletinPendientes.size > 0 || guardandoNotasBoletin;
@@ -11539,8 +11726,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   }
 
   function prepararNotaBoletin(cKey, nNom, g, s, p, mIdx, estKey, notaFinal) {
-    const datos = _centralizadorActivoDatos;
+    const datos = boletinEnPantalla();
     if (!datos?.modulos?.[mIdx]) throw new Error('No se encontró el módulo del boletín.');
+    if (datos.carreraKey !== cKey || datos.nivelNombre !== nNom || String(datos.gestion) !== String(g) ||
+        datos.paralelo !== p || ceaPersistencia.period(datos.semestre) !== ceaPersistencia.period(s)) throw Error('Vuelve al curso editado para guardar sus notas.');
     const mod = datos.modulos[mIdx];
 
     const esTecnica = !String(mod.areaKey || cKey).startsWith('hum-');
@@ -12720,12 +12909,22 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       window.navegarAdminGlobal('calificaciones', 'humanistica');
       _areaHumanisticaSelMateria = carreraKey;
       window._areaHumanisticaSelMateria = carreraKey;
+      if (window._adminTopbarCtx) {
+        window._adminTopbarCtx.area = 'humanistica';
+        window._adminTopbarCtx.carrera = carreraKey;
+      }
       renderSubtabAdminContenido();
+      actualizarBarraContextualDirector('calificaciones', 'humanistica');
     } else {
       window.navegarAdminGlobal('calificaciones', 'tecnica');
       _areaTecnicaSelCarrera = carreraKey;
       window._areaTecnicaSelCarrera = carreraKey;
+      if (window._adminTopbarCtx) {
+        window._adminTopbarCtx.area = 'tecnica';
+        window._adminTopbarCtx.carrera = carreraKey;
+      }
       renderSubtabAdminContenido();
+      actualizarBarraContextualDirector('calificaciones', 'tecnica');
     }
   }
 
@@ -12816,9 +13015,6 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
               <span style="font-size:0.68rem;color:#86efac;font-weight:700">PANEL DEL DIRECTOR</span>
             </div>
           </div>
-          <button type="button" class="sidebar-close-btn" onclick="if(typeof adminLogout==='function') adminLogout();" title="Salir del Panel del Director / Cerrar Sesión" style="background:rgba(255,255,255,0.15);border:none;color:#ffffff;border-radius:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
         </div>
 
         <!-- GESTIÓN ACADÉMICA / CALIFICACIONES -->
@@ -13046,16 +13242,41 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
     window.adminSidebarHTML = () => sidebarHTML;
 
-    // Armar la Barra Superior (TopBar) del Escenario de Trabajo
+    // Armar la Barra Superior (TopBar) del Escenario de Trabajo en 2 filas (Título+Periodo / Filtros+Acciones)
+    const gestionesTop = getGestionesDisponibles();
+    const semestresTop = ['Primer Semestre', 'Segundo Semestre'];
     const topBarHTML = `
       <header class="admin-stage-topbar" id="admin-stage-topbar">
-        <div class="stage-topbar-title-area">
-          <button type="button" class="sidebar-toggle-btn" onclick="window.toggleAdminSidebar()" title="Alternar panel lateral" style="background:#f1f5f9;color:#0f172a;border-color:#cbd5e1">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          </button>
-          <div>
-            <h2 class="stage-topbar-title" id="admin-topbar-title">CENTRO DE GESTIÓN INSTITUCIONAL</h2>
-            <p class="stage-topbar-sub" id="admin-topbar-subtitle">Supervisión general, mallas curriculares y calificaciones oficiales</p>
+        <div class="admin-topbar-row-1">
+          <div class="stage-topbar-title-area">
+            <div>
+              <h2 class="stage-topbar-title" id="admin-topbar-title">ÁREA TÉCNICA — REGISTROS DE EVALUACIÓN</h2>
+              <p class="stage-topbar-sub" id="admin-topbar-subtitle">Supervisión general, mallas curriculares y calificaciones oficiales</p>
+            </div>
+          </div>
+          <div class="admin-topbar-periodo">
+            <select id="admin-topbar-gestion" class="calif-filter-select calif-topbar-select" aria-label="Gestión" onchange="window.alCambiarPeriodoTopbarDirector(this.value, null)">
+              ${gestionesTop.map(g => `<option value="${escapeHTML(g)}" ${String(g) === String(_gestionActiva) ? 'selected' : ''}>Gestión ${escapeHTML(g)}</option>`).join('')}
+            </select>
+            <select id="admin-topbar-semestre" class="calif-filter-select calif-topbar-select" aria-label="Semestre" onchange="window.alCambiarPeriodoTopbarDirector(null, this.value)">
+              ${semestresTop.map(s => `<option value="${escapeHTML(s)}" ${s === _semestreActivo ? 'selected' : ''}>${escapeHTML(s)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="admin-topbar-context-row" id="admin-topbar-context-row" hidden>
+          <div class="admin-topbar-context-filters">
+            <select id="admin-topbar-area" class="calif-filter-select calif-topbar-select" aria-label="Área" onchange="window.alCambiarFiltroTopbarDirector('area', this.value)">
+              <option value="tecnica">Área Técnica</option>
+              <option value="humanistica">Área Humanística</option>
+            </select>
+            <select id="admin-topbar-carrera" class="calif-filter-select calif-topbar-select" aria-label="Especialidad o Materia" onchange="window.alCambiarFiltroTopbarDirector('carrera', this.value)"></select>
+            <select id="admin-topbar-nivel" class="calif-filter-select calif-topbar-select" aria-label="Nivel o Curso" onchange="window.alCambiarFiltroTopbarDirector('nivel', this.value)"></select>
+            <select id="admin-topbar-paralelo" class="calif-filter-select calif-topbar-select" aria-label="Paralelo" onchange="window.alCambiarFiltroTopbarDirector('paralelo', this.value)"></select>
+            <select id="admin-topbar-modulo" class="calif-filter-select calif-topbar-select" aria-label="Módulo" onchange="window.alCambiarFiltroTopbarDirector('modulo', this.value)" hidden></select>
+          </div>
+          <div class="admin-topbar-context-actions">
+            <button type="button" id="admin-topbar-btn-pdf" class="btn-calif btn-calif-pdf btn-topbar-pdf" onclick="window.ejecutarAccionTopbarDirector('pdf')" title="Descargar PDF" hidden>PDF</button>
+            <button type="button" id="admin-topbar-btn-imprimir" class="btn-calif btn-calif-print btn-topbar-imprimir" onclick="window.ejecutarAccionTopbarDirector('imprimir')" title="Imprimir" hidden>${SVG_ICONS.PRINT} Imprimir</button>
           </div>
         </div>
       </header>
@@ -13102,9 +13323,9 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     // Inicializar calificaciones en tab 8
     renderAdminCalificaciones();
 
-    // Navegar a la pestaña guardada o por defecto a 'calificaciones'
+    // Navegar a la pestaña guardada o por defecto a Área Técnica (nunca vacío)
     const saved = (typeof lsGet === 'function') ? lsGet('cea_active_admin_subtab', 'calificaciones') : 'calificaciones';
-    if (saved === 'calificaciones') {
+    if (!saved || saved === 'calificaciones' || saved === 'registros' || saved === 'resumen') {
       window.navegarAdminGlobal('calificaciones', 'tecnica');
     } else {
       window.navegarAdminGlobal(saved);
@@ -13282,7 +13503,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       if (el) el.style.display = 'block';
       if (typeof lsSet === 'function') lsSet('cea_active_admin_subtab', 'calificaciones');
 
-      const targetTab = subseccion || seccion;
+      let targetTab = subseccion || seccion;
+      if (!targetTab || targetTab === 'calificaciones' || targetTab === 'registros' || targetTab === 'resumen') {
+        targetTab = 'tecnica';
+      }
       if (targetTab === 'tecnica') {
         _areaTecnicaSelCarrera = null;
         window._areaTecnicaSelCarrera = null;
@@ -13335,7 +13559,206 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       if (topSubtitle) topSubtitle.textContent = 'Supervisión oficial de calificaciones, actas y centralizadores';
     }
     window.ceaMotion?.animateView?.(document.getElementById('admin-stage-body'));
+    actualizarBarraContextualDirector(seccion, subseccion);
   }
+
+  window._adminTopbarCtx = window._adminTopbarCtx || {
+    seccion: 'calificaciones', subseccion: 'tecnica', area: 'tecnica',
+    carrera: '', nivel: '', paralelo: 'A', modulo: ''
+  };
+
+  function actualizarBarraContextualDirector(seccion = null, subseccion = null) {
+    const row = document.getElementById('admin-topbar-context-row');
+    const selGes = document.getElementById('admin-topbar-gestion');
+    const selSem = document.getElementById('admin-topbar-semestre');
+    if (selGes) {
+      const gestiones = getGestionesDisponibles();
+      selGes.innerHTML = gestiones.map(g => `<option value="${escapeHTML(g)}" ${String(g) === String(_gestionActiva) ? 'selected' : ''}>Gestión ${escapeHTML(g)}</option>`).join('');
+    }
+    if (selSem) selSem.value = _semestreActivo;
+    if (!row) return;
+
+    const ctx = window._adminTopbarCtx;
+    if (seccion) ctx.seccion = seccion;
+    if (subseccion !== null) ctx.subseccion = subseccion;
+    const tab = ctx.subseccion || ctx.seccion;
+    const mostrarEn = new Set([
+      'tecnica', 'humanistica', 'afiliacion', 'mosaico_fotos', 'lista_registrados', 'membretado',
+      'dir_avance_docente', 'dir_estadisticas_carrera', 'dir_entrega_docs', 'dir_certificados',
+      'dir_comunicados', 'dir_riesgo_academico', 'dir_citacion_participante', 'dir_planilla_blanco',
+      'dir_asistencia_blanco', 'dir_acta_notas', 'revisar_notas', 'impresion_masiva', 'paralelos',
+      'centralizador', 'seguimiento', 'registros', 'control_subidas', 'reportes', 'calificaciones'
+    ]);
+    const visible = mostrarEn.has(tab);
+    row.hidden = !visible;
+    if (!visible) return;
+
+    if (tab === 'humanistica') ctx.area = 'humanistica';
+    else if (tab === 'tecnica') ctx.area = 'tecnica';
+
+    const selTecActiva = _areaTecnicaSelCarrera || window._areaTecnicaSelCarrera || null;
+    const selHumActiva = _areaHumanisticaSelMateria || window._areaHumanisticaSelMateria || null;
+    const selAfiActiva = _afiliacionCarreraSeleccionada || window._afiliacionCarreraSeleccionada || null;
+    if (tab === 'tecnica' && selTecActiva) ctx.carrera = selTecActiva;
+    else if (tab === 'humanistica' && selHumActiva) ctx.carrera = selHumActiva;
+    else if (tab === 'afiliacion' && selAfiActiva && selAfiActiva !== 'hum-humanistica') ctx.carrera = selAfiActiva;
+
+    const selArea = document.getElementById('admin-topbar-area');
+    const selCar = document.getElementById('admin-topbar-carrera');
+    const selNiv = document.getElementById('admin-topbar-nivel');
+    const selPar = document.getElementById('admin-topbar-paralelo');
+    const selMod = document.getElementById('admin-topbar-modulo');
+    if (!selArea || !selCar || !selNiv || !selPar || !selMod) return;
+
+    selArea.value = ctx.area === 'humanistica' ? 'humanistica' : 'tecnica';
+    const esHum = selArea.value === 'humanistica';
+    const listaCar = esHum
+      ? obtenerAreasHumanisticasLista().map(m => ({ key: m.areaKey, nombre: m.nombre }))
+      : obtenerAreasTecnicasConfig().map(c => ({ key: c.key, nombre: c.nombre }));
+    if (!listaCar.some(c => c.key === ctx.carrera)) ctx.carrera = listaCar[0]?.key || '';
+    selCar.innerHTML = listaCar.map(c => `<option value="${escapeHTML(c.key)}" ${c.key === ctx.carrera ? 'selected' : ''}>${escapeHTML(c.nombre)}</option>`).join('');
+
+    const listaNiv = esHum
+      ? NIVELES_HUMANISTICA_OFICIALES.map(h => h.nivel)
+      : (typeof NIVELES_TECNICOS_OFICIALES !== 'undefined' ? NIVELES_TECNICOS_OFICIALES : ['Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II']);
+    if (!listaNiv.includes(ctx.nivel)) ctx.nivel = listaNiv[0] || '';
+    selNiv.innerHTML = listaNiv.map(n => `<option value="${escapeHTML(n)}" ${n === ctx.nivel ? 'selected' : ''}>${escapeHTML(n)}</option>`).join('');
+
+    const paralelos = (typeof getParalelosDisponibles === 'function')
+      ? (getParalelosDisponibles(ctx.carrera, ctx.nivel, _gestionActiva, _semestreActivo) || ['A'])
+      : ['A'];
+    if (!paralelos.includes(ctx.paralelo)) ctx.paralelo = paralelos[0] || 'A';
+    selPar.innerHTML = paralelos.map(p => `<option value="${escapeHTML(p)}" ${p === ctx.paralelo ? 'selected' : ''}>Paralelo "${escapeHTML(p)}"</option>`).join('');
+
+    const mods = esHum
+      ? obtenerMallaOficialHumanistica(ctx.carrera, ctx.nivel, _gestionActiva, _semestreActivo)
+      : obtenerMallaOficialTecnica(ctx.carrera, ctx.nivel);
+    if (Array.isArray(mods) && mods.length) {
+      if (!mods.some(m => String(m.codigo) === String(ctx.modulo))) ctx.modulo = mods[0].codigo || '';
+      selMod.innerHTML = mods.map((m, idx) => `<option value="${escapeHTML(m.codigo)}" ${String(m.codigo) === String(ctx.modulo) ? 'selected' : ''}>Mód. ${m.numero || (idx + 1)}: ${escapeHTML(m.nombre)}</option>`).join('');
+    }
+
+    // Visibilidad inteligente según la vista activa
+    const enHubTec = tab === 'tecnica' && !selTecActiva;
+    const enHubHum = tab === 'humanistica' && !selHumActiva;
+    const esParalelos = tab === 'paralelos';
+    const sinModulos = new Set(['afiliacion', 'membretado', 'dir_estadisticas_carrera', 'dir_entrega_docs', 'dir_certificados', 'dir_comunicados', 'dir_riesgo_academico', 'dir_citacion_participante', 'dir_asistencia_blanco', 'impresion_masiva', 'paralelos', 'revisar_notas', 'centralizador']);
+    selCar.hidden = esParalelos;
+    selNiv.hidden = enHubTec || enHubHum || esParalelos;
+    selPar.hidden = enHubTec || enHubHum || esParalelos;
+    selMod.hidden = enHubTec || enHubHum || esParalelos || sinModulos.has(tab) || !(Array.isArray(mods) && mods.length);
+
+    // Detectar de forma inteligente si la vista actual tiene botones de PDF / Imprimir
+    const enHubAfi = tab === 'afiliacion' && !selAfiActiva;
+    const sinImpresion = new Set(['tecnica', 'humanistica', 'paralelos', 'bloqueos', 'semestres', 'gestiones', 'auditoria']);
+    const actualizarBotonesImpresion = () => {
+      const stage = document.getElementById('admin-stage-body');
+      const btnPdf = document.getElementById('admin-topbar-btn-pdf');
+      const btnImp = document.getElementById('admin-topbar-btn-imprimir');
+      if (!btnPdf || !btnImp) return;
+      if (sinImpresion.has(tab) || enHubAfi) {
+        btnPdf.hidden = true;
+        btnImp.hidden = true;
+        return;
+      }
+      const visibles = stage ? [...stage.querySelectorAll('button')].filter(b => b.offsetParent !== null && !b.closest('#admin-stage-topbar')) : [];
+      btnPdf.hidden = !visibles.some(b => /pdf/i.test(b.className + ' ' + (b.getAttribute('onclick') || '') + ' ' + (b.textContent || '')));
+      btnImp.hidden = !visibles.some(b => /imprimir|print/i.test(b.className + ' ' + (b.getAttribute('onclick') || '') + ' ' + (b.textContent || '')) && !/pdf/i.test(b.className + ' ' + (b.textContent || '')));
+    };
+    actualizarBotonesImpresion();
+    setTimeout(actualizarBotonesImpresion, 80);
+  }
+
+  window.alCambiarPeriodoTopbarDirector = function(nuevaGestion, nuevoSemestre) {
+    if (!guardarAntesDeCambiarPlanilla()) {
+      actualizarBarraContextualDirector();
+      return;
+    }
+    if (nuevaGestion) _gestionActiva = nuevaGestion;
+    if (nuevoSemestre) _semestreActivo = nuevoSemestre;
+    for (const [id, val] of [['mosaic-sel-gestion', _gestionActiva], ['lreg-sel-gestion', _gestionActiva], ['ph-dir-gestion', _gestionActiva], ['mosaic-sel-semestre', _semestreActivo], ['lreg-sel-semestre', _semestreActivo], ['ph-dir-semestre', _semestreActivo]]) {
+      const el = document.getElementById(id);
+      if (el && val && [...el.options].some(o => o.value === String(val))) {
+        el.value = String(val);
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    const ctx = window._adminTopbarCtx;
+    navegarAdminGlobal(ctx.seccion || 'calificaciones', ctx.subseccion || null);
+  };
+
+  window.alCambiarFiltroTopbarDirector = function(campo, valor) {
+    const ctx = window._adminTopbarCtx;
+    ctx[campo] = valor;
+    if (campo === 'area') {
+      ctx.carrera = '';
+      ctx.nivel = '';
+      ctx.modulo = '';
+    } else if (campo === 'carrera' || campo === 'nivel') {
+      ctx.modulo = '';
+    }
+    actualizarBarraContextualDirector();
+
+    const tab = ctx.subseccion || ctx.seccion;
+    const stage = document.getElementById('admin-stage-body');
+    if (tab === 'paralelos') {
+      const subCont = document.getElementById('admin-calif-subtab-content');
+      if (subCont && typeof renderVistaGestionParalelosDirector === 'function') {
+        renderVistaGestionParalelosDirector(subCont);
+      }
+      return;
+    }
+    if (tab === 'tecnica' || tab === 'humanistica') {
+      if (campo === 'area') {
+        navegarAdminGlobal('calificaciones', valor);
+      } else if (ctx.carrera && typeof abrirCarreraDirector === 'function') {
+        abrirCarreraDirector(ctx.carrera);
+      }
+      return;
+    }
+    if (tab === 'afiliacion') {
+      _afiliacionVistaArea = ctx.area === 'humanistica' ? 'humanistica' : 'tecnica';
+      _afiliacionAreaSeleccionada = _afiliacionVistaArea;
+      if (campo === 'area') {
+        _afiliacionCarreraSeleccionada = _afiliacionVistaArea === 'humanistica' ? 'hum-humanistica' : null;
+        _afiliacionNivelSeleccionado = null;
+      } else {
+        _afiliacionCarreraSeleccionada = _afiliacionVistaArea === 'humanistica' ? 'hum-humanistica' : (ctx.carrera || null);
+        _afiliacionNivelSeleccionado = ctx.nivel || null;
+      }
+      window._afiliacionCarreraSeleccionada = _afiliacionCarreraSeleccionada;
+      window._afiliacionNivelSeleccionado = _afiliacionNivelSeleccionado;
+      if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
+      actualizarBarraContextualDirector('calificaciones', 'afiliacion');
+      return;
+    }
+    if (stage) {
+      const mapaSelects = {
+        area: stage.querySelector('select[id*="area"], select[aria-label*="Área"]'),
+        carrera: stage.querySelector('select[id*="carrera"], select[id*="especialidad"], select[aria-label*="Carrera"]'),
+        nivel: stage.querySelector('select[id*="nivel"], select[aria-label*="Nivel"]'),
+        paralelo: stage.querySelector('select[id*="paralelo"], select[aria-label*="Paralelo"]'),
+        modulo: stage.querySelector('select[id*="modulo"], select[aria-label*="Módulo"]')
+      };
+      const targetSel = mapaSelects[campo];
+      if (targetSel && [...targetSel.options].some(o => o.value === valor)) {
+        targetSel.value = valor;
+        targetSel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  };
+
+  window.ejecutarAccionTopbarDirector = function(tipo) {
+    const stage = document.getElementById('admin-stage-body');
+    if (!stage) return window.print();
+    const candidatos = [...stage.querySelectorAll('button')].filter(b => b.offsetParent !== null && !b.closest('#admin-stage-topbar'));
+    const patron = tipo === 'pdf'
+      ? /pdf/i
+      : /imprimir|print/i;
+    const btn = candidatos.find(b => patron.test(b.className + ' ' + (b.getAttribute('onclick') || '') + ' ' + (b.textContent || '')));
+    if (btn) btn.click();
+    else window.print();
+  };
 
 
   window.renderAdminCalificaciones = renderAdminCalificaciones;
@@ -13530,7 +13953,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       ['aplicad', 'Aprendizajes Aplicados'],
       ['avanzad', 'Aprendizajes Avanzados'],
       ['elemental', 'Aprendizajes Elementales']
-    ].find(([clave]) => new RegExp('(?:^|aprendizajes?\\s+)' + clave).test(h))?.[1] ||
+    ].find(([clave]) => new RegExp('\\b' + clave).test(h))?.[1] ||
       (/aprendizajes?\s+basic[oa]s?\b/.test(h) ? 'Aprendizajes Elementales' : '');
     let areaKey = '';
     let carreraNombre = '';
@@ -13789,16 +14212,26 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   }
   window.actualizarBadgesPapeleraUI = actualizarBadgesPapeleraUI;
 
+  let _cacheAfilRaw = null;
+  let _cacheAfilVal = null;
+
   function obtenerEstudiantesAfiliacion() {
     try {
+      const rawAfil = localStorage.getItem('cea_afiliacion_estudiantes') || '';
+      if (_cacheAfilVal && _cacheAfilRaw === rawAfil) {
+        return _cacheAfilVal.slice();
+      }
       const guardados = (typeof lsGet === 'function') 
         ? lsGet('cea_afiliacion_estudiantes', null)
-        : JSON.parse(localStorage.getItem('cea_afiliacion_estudiantes') || 'null');
+        : JSON.parse(rawAfil || 'null');
 
       if (Array.isArray(guardados)) {
-        return guardados.filter(e => e.estadoMatricula !== 'ELIMINADO').map(estudiante =>
+        const res = guardados.filter(e => e.estadoMatricula !== 'ELIMINADO').map(estudiante =>
           String(estudiante.areaKey || '').startsWith('hum-')
             ? {...estudiante, nivel: nivelHumanisticoOficialCalif(estudiante.nivel)} : estudiante);
+        _cacheAfilRaw = rawAfil;
+        _cacheAfilVal = res;
+        return res.slice();
       }
     } catch(err) {
       console.warn('Error leyendo cea_afiliacion_estudiantes:', err);
@@ -14449,10 +14882,124 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
   }
   window.ejecutarRestablecerCursoOficialIndividual = ejecutarRestablecerCursoOficialIndividual;
 
+  async function actualizarExclusionAreaHumanistica(idEst, areaKey, excluir = true) {
+    const todos = obtenerEstudiantesAfiliacion();
+    const est = todos.find(e => String(e.matriculaId || e.ci || e.rude || e.nombreCompleto) === String(idEst));
+    if (!est) return false;
+    const areaNorm = String(areaKey || '').trim().toLowerCase();
+    if (!areaNorm || areaNorm === 'hum-humanistica' || !areaNorm.startsWith('hum-')) return false;
+    const set = new Set((est.areasExcluidas || []).map(a => String(a || '').trim().toLowerCase()).filter(Boolean));
+    if (excluir) set.add(areaNorm);
+    else set.delete(areaNorm);
+    const actualizado = { ...est, areasExcluidas: [...set] };
+    await ceaPersistencia.changeStudents([{
+      id: est.matriculaId,
+      version: est.version,
+      operacion: 'guardar',
+      estudiante: actualizado
+    }]);
+    if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
+    return true;
+  }
+  window.actualizarExclusionAreaHumanistica = actualizarExclusionAreaHumanistica;
+
+  function abrirModalEliminarHumanistica(est, idEst) {
+    const materias = obtenerAreasHumanisticasLista();
+    const excluidas = new Set((est.areasExcluidas || []).map(a => String(a || '').toLowerCase()));
+    const disponibles = materias.filter(m => !excluidas.has(m.areaKey));
+    const modalId = 'modal-eliminar-hum-area';
+    document.getElementById(modalId)?.remove();
+    const modal = document.createElement('div');
+    modal.id = modalId;
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);z-index:100090;display:flex;align-items:center;justify-content:center;padding:16px';
+    modal.innerHTML = `
+      <div style="background:#0f172a;color:#f8fafc;border:1.5px solid #334155;border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.5);font-family:'Lexend',sans-serif">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0;font-size:1.02rem;font-weight:900;color:#ffffff">Eliminar estudiante (Humanística)</h3>
+          <button type="button" onclick="document.getElementById('${modalId}')?.remove()" style="background:rgba(255,255,255,0.1);border:none;color:#ffffff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:900">&times;</button>
+        </div>
+        <p style="margin:0 0 14px;font-size:0.84rem;color:#cbd5e1;line-height:1.45">
+          Participante: <strong style="color:#ffffff">${escapeHTML(est.nombreCompleto)}</strong><br>
+          Elige si deseas quitarlo solo de una materia (conservando las demás áreas y sus notas) o moverlo a la Papelera de todas las materias.
+        </p>
+        ${disponibles.length ? `
+          <div style="background:#1e293b;border:1px solid #3b82f6;border-radius:10px;padding:12px;margin-bottom:12px">
+            <label for="sel-excluir-hum-materia" style="display:block;font-size:0.78rem;font-weight:800;color:#93c5fd;margin-bottom:6px">1. Eliminar solo de una materia en específico:</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="sel-excluir-hum-materia" style="flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#ffffff;font-weight:700;font-size:0.82rem">
+                ${disponibles.map(m => `<option value="${escapeHTML(m.areaKey)}">${escapeHTML(m.nombre)}</option>`).join('')}
+              </select>
+              <button type="button" id="btn-confirmar-excluir-hum" style="padding:8px 14px;border-radius:8px;border:none;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;font-weight:800;font-size:0.82rem;cursor:pointer">Quitar de esta materia</button>
+            </div>
+          </div>
+        ` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #334155">
+          <button type="button" id="btn-confirmar-eliminar-todas-hum" style="padding:9px 14px;border-radius:8px;border:1px solid #f87171;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#ffffff;font-weight:800;font-size:0.82rem;cursor:pointer">2. Eliminar de todas las materias</button>
+          <button type="button" onclick="document.getElementById('${modalId}')?.remove()" style="padding:9px 14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:700;font-size:0.82rem;cursor:pointer">Cancelar</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const btnMateria = document.getElementById('btn-confirmar-excluir-hum');
+    if (btnMateria) {
+      btnMateria.onclick = async () => {
+        const sel = document.getElementById('sel-excluir-hum-materia');
+        const areaElegida = sel?.value;
+        if (!areaElegida) return;
+        modal.remove();
+        await actualizarExclusionAreaHumanistica(idEst, areaElegida, true);
+        mostrarModalAlertaModerno({
+          titulo: 'Estudiante quitado de la materia',
+          mensaje: `${est.nombreCompleto} ya no aparecerá en esa materia. Sus demás áreas y notas permanecen intactas.`
+        });
+      };
+    }
+    document.getElementById('btn-confirmar-eliminar-todas-hum').onclick = async () => {
+      modal.remove();
+      const movido = await moverEstudianteAPapelera(idEst, 'Eliminado manualmente de todas las materias');
+      if (!movido) return;
+      if (typeof filtrarTablaAfiliacion === 'function') filtrarTablaAfiliacion();
+      mostrarModalAlertaModerno({
+        titulo: 'Estudiante en Papelera',
+        mensaje: 'El estudiante ha sido movido a la Papelera de Recuperación (disponible por 7 días).'
+      });
+    };
+  }
+
   function quitarEstudianteDeAfiliacion(idEst) {
     const todos = obtenerEstudiantesAfiliacion();
     const est = todos.find(e => String(e.matriculaId || e.ci || e.rude || e.nombreCompleto) === String(idEst));
     const nom = est ? est.nombreCompleto : 'este estudiante';
+    const esHum = est && String(est.areaKey || '').startsWith('hum-');
+    const sesion = (typeof getSessionSegura === 'function') ? getSessionSegura() : {};
+    const docArea = String(sesion.areaKey || window._docAreaKeyActiva || '').trim().toLowerCase();
+
+    if (esHum && sesion.role === 'docente' && docArea.startsWith('hum-') && docArea !== 'hum-humanistica') {
+      const matNom = (obtenerAreasHumanisticasLista().find(m => m.areaKey === docArea)?.nombre) || docArea;
+      mostrarModalConfirmacionModerno({
+        titulo: 'Quitar de tu materia',
+        mensaje: `¿Deseas quitar a "${nom}" de ${matNom}?`,
+        subtexto: 'Solo dejará de aparecer en tu materia (Asistencia y Llenar Notas). No afectará a las demás materias ni se perderán notas ya registradas.',
+        textoConfirmar: 'Sí, quitar de mi materia',
+        textoCancelar: 'Cancelar',
+        esPeligroso: true,
+        onConfirmar: async function() {
+          const ok = await actualizarExclusionAreaHumanistica(idEst, docArea, true);
+          if (ok) {
+            mostrarModalAlertaModerno({
+              titulo: 'Quitado de ' + matNom,
+              mensaje: `"${nom}" fue quitado únicamente de ${matNom}. Las demás materias siguen normales.`
+            });
+          }
+        }
+      });
+      return;
+    }
+
+    if (esHum && (sesion.role === 'director' || sesion.role === 'admin')) {
+      abrirModalEliminarHumanistica(est, idEst);
+      return;
+    }
 
     mostrarModalConfirmacionModerno({
       titulo: '¿Mover a la Papelera de Recuperación?',
@@ -14695,13 +15242,37 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       const claveNom = String(n.nombreCompleto || '').trim().toUpperCase();
 
       let idx = -1;
-      if (claveCI && claveCI !== '0') {
+      if (String(n.areaKey).startsWith('hum-')) {
+        const ci = _docIdentidadValidoCalif(n.ci), rude = _docIdentidadValidoCalif(n.rude);
+        const coincidencias = actuales.filter(a => String(a.areaKey).startsWith('hum-') &&
+          coincidePeriodoMatricula(a,n.gestion,n.semestre) && (
+            (ci && ci === _docIdentidadValidoCalif(a.ci)) || (rude && rude === _docIdentidadValidoCalif(a.rude)) ||
+            (claveNom && (!ci || !_docIdentidadValidoCalif(a.ci)) && (!rude || !_docIdentidadValidoCalif(a.rude)) &&
+             normalizarNivelCanonica(a.nivel) === normalizarNivelCanonica(n.nivel) &&
+             String(a.paralelo || 'A').trim().toUpperCase() === String(n.paralelo || 'A').trim().toUpperCase() &&
+             normalizarCadena(a.nombreCompleto) === normalizarCadena(claveNom))));
+        if (coincidencias.length) {
+          const [a] = coincidencias;
+          const mismoNombre = normalizarCadena(a.nombreCompleto).replace(/\s+/g,' ') === normalizarCadena(n.nombreCompleto).replace(/\s+/g,' ');
+          if (coincidencias.length > 1 || (!mismoNombre && !(ci && rude && ci === _docIdentidadValidoCalif(a.ci) && rude === _docIdentidadValidoCalif(a.rude))) ||
+              normalizarNivelCanonica(a.nivel) !== normalizarNivelCanonica(n.nivel) ||
+              String(a.paralelo || 'A').trim().toUpperCase() !== String(n.paralelo || 'A').trim().toUpperCase() ||
+              (ci && _docIdentidadValidoCalif(a.ci) && ci !== _docIdentidadValidoCalif(a.ci)) ||
+              (rude && _docIdentidadValidoCalif(a.rude) && rude !== _docIdentidadValidoCalif(a.rude))) {
+            throw Error('Revisa la matrícula de ' + n.nombreCompleto + '. En el Excel figura en ' + n.nivel + ' ' + n.paralelo +
+              ' y ya figura en ' + coincidencias.map(e => e.nivel + ' ' + e.paralelo).join(', ') + '. Verifica los documentos y el curso en Afiliación.');
+          }
+          idx = actuales.indexOf(a);
+          n.ci = ci || a.ci;
+          n.rude = rude || a.rude;
+        }
+      } else if (claveCI && claveCI !== '0') {
         idx = actuales.findIndex(a => ceaPersistencia.sameCourse(a, n) && String(a.ci).trim() === claveCI);
       }
-      if (idx === -1 && claveRUDE && claveRUDE !== '0') {
+      if (!String(n.areaKey).startsWith('hum-') && idx === -1 && claveRUDE && claveRUDE !== '0') {
         idx = actuales.findIndex(a => ceaPersistencia.sameCourse(a, n) && String(a.rude).trim() === claveRUDE);
       }
-      if (idx === -1 && claveNom) {
+      if (!String(n.areaKey).startsWith('hum-') && idx === -1 && claveNom) {
         idx = actuales.findIndex(a => ceaPersistencia.sameCourse(a, n) && String(a.nombreCompleto || '').trim().toUpperCase() === claveNom && (!claveCI || !a.ci) && (!claveRUDE || !a.rude));
       }
 
@@ -14832,7 +15403,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       }
 
       const matchPar = pNorm === null || String(a.paralelo || 'A').trim().toUpperCase() === pNorm;
-      return matchArea && (!nivel || matchNiv) && matchPar && coincidePeriodoMatricula(a, gestion, semestre);
+      return matchArea && (!nivel || matchNiv) && matchPar && coincidePeriodoMatricula(a, gestion, semestre) && !estaExcluidoDeAreaHumanistica(a, areaKey);
     });
   }
   window.obtenerEstudiantesParaCurso = obtenerEstudiantesParaCurso;
@@ -16003,8 +16574,8 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
       let html = '';
 
-      // Barra superior con botón volver (solo si Director seleccionó carrera)
-      if (!esDoc && _afiliacionCarreraSeleccionada) {
+      // Barra superior con botón volver (oculta en modo director porque el filtro está en la barra superior)
+      if (!esDoc && modo !== 'director' && _afiliacionCarreraSeleccionada) {
         html += `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;background:#063b17;color:#ffffff;padding:12px 18px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
             <div style="display:flex;align-items:center;gap:12px">
@@ -16250,6 +16821,16 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     const nivelesHumanistica = NIVELES_HUMANISTICA_OFICIALES;
 
     const estsHum = filtrados.filter(e => e.areaKey && (e.areaKey.startsWith('hum-') || (e.carreraNombre && e.carreraNombre.toLowerCase().includes('human'))));
+    const matriculasPorDocumento = new Map();
+    for (const e of todos.filter(e => e.areaKey?.startsWith('hum-'))) {
+      for (const campo of ['ci','rude']) {
+        const valor = _docIdentidadValidoCalif(e[campo]);
+        if (!valor) continue;
+        const clave = campo + ':' + valor;
+        if (!matriculasPorDocumento.has(clave)) matriculasPorDocumento.set(clave,[]);
+        matriculasPorDocumento.get(clave).push(e);
+      }
+    }
 
     // Si no hay nivel seleccionado y no hay texto: Mostrar tarjetas de niveles humanísticos
     if (!_afiliacionNivelSeleccionado && !texto) {
@@ -16329,27 +16910,6 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     if (paralelosEnNivel.length === 0) paralelosEnNivel.push('A');
 
     cont.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding:10px 14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <button type="button" class="btn-calif btn-calif-secondary" onclick="window.volverNivelesAfiliacion()" style="font-weight:800;padding:6px 14px;background:#ffffff;color:#15803d;border:1.5px solid #15803d;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);display:inline-flex;align-items:center;gap:6px">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Ver Tarjetas de Niveles</span>
-          </button>
-        </div>
-
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          ${nivAct ? `
-            <button type="button" class="btn-unificar-paralelos" onclick="window.abrirModalUnificarParalelos('hum-humanistica', '${escapeHTML(nivAct)}', 'Educación Secundaria Humanística')" title="Unificar todos los estudiantes de este nivel en un solo paralelo">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-              <span>⚡ Unificar Paralelos</span>
-            </button>
-          ` : ''}
-          <span style="background:#dcfce7;color:#15803d;font-weight:900;padding:4px 12px;border-radius:12px;font-size:0.80rem">
-            ${estsMostrar.length} Estudiantes Registrados
-          </span>
-        </div>
-      </div>
-
       <!-- SELECTOR DE NIVELES HUMANÍSTICA DIRECTO EN PESTAÑAS -->
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#ffffff;border:1.5px solid #cbd5e1;padding:8px 12px;border-radius:10px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,0.04)">
         <span style="font-size:0.78rem;font-weight:900;color:#475569;margin-right:6px;text-transform:uppercase">Cambiar Nivel:</span>
@@ -16365,14 +16925,34 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
         }).join('')}
       </div>
 
-      ${nivAct && estsMostrar.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${botonesTrasladoCursoAfiliacion('hum-humanistica', nivAct)}</div>` : ''}
-      <div id="nivel-bloque-${safeNivId}">
-        <div class="calif-afiliacion-paralelos" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" aria-label="Filtrar por paralelo">
-          <button type="button" class="pill-filtro-paralelo" data-pill-safe="${safeNivId}" data-par="TODOS" onclick="window.filtrarPorParaleloNivel('${safeNivId}', 'TODOS')">Todos (${estsMostrar.length})</button>
-          ${paralelosEnNivel.map(paralelo => `<button type="button" class="pill-filtro-paralelo" data-pill-safe="${safeNivId}" data-par="${escapeHTML(paralelo)}" onclick="window.filtrarPorParaleloNivel('${safeNivId}', '${escapeHTML(paralelo)}')">Paralelo ${escapeHTML(paralelo)} (${estsMostrar.filter(est => String(est.paralelo || 'A').toUpperCase() === paralelo).length})</button>`).join('')}
+      <div class="calif-afiliacion-level-block" id="nivel-bloque-${safeNivId}" style="margin-bottom:24px">
+        <div class="calif-afiliacion-level-header" style="position:sticky;top:54px;z-index:22;background:#063b17;color:#ffffff;padding:12px 18px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong style="color:#ffffff;font-size:0.98rem">${escapeHTML(nivAct || 'Educación Secundaria Humanística')}</strong>
+            <span style="font-size:0.80rem;color:#cbd5e1">Turno ${escapeHTML(estsMostrar[0]?.turno || 'MAÑANA')}</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="background:rgba(255,255,255,0.22);color:#ffffff;font-weight:900;padding:4px 12px;border-radius:9999px;font-size:0.78rem">
+              ${estsMostrar.length} Estudiantes
+            </span>
+            ${nivAct ? `
+              <button type="button" class="btn-unificar-paralelos" onclick="window.abrirModalUnificarParalelos('hum-humanistica', '${escapeHTML(nivAct)}', 'Educación Secundaria Humanística')" title="Unificar Paralelos" aria-label="Unificar Paralelos" style="width:36px;height:36px;min-width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+              </button>
+            ` : ''}
+            ${nivAct && estsMostrar.length ? botonesTrasladoCursoAfiliacion('hum-humanistica', nivAct) : ''}
+            ${nivAct ? `
+              <button type="button" class="btn-calif" onclick="window.solicitarEliminarCursoConRecuperacion('hum-humanistica', '${escapeHTML(nivAct)}', '${escapeHTML(estsMostrar[0]?.paralelo || 'A')}', 'Educación Secundaria Humanística')" title="Eliminar curso" style="min-height:36px;height:36px;background:linear-gradient(135deg,#dc2626,#b91c1c);border:1px solid #f87171;color:#ffffff;cursor:pointer;padding:0 14px;display:inline-flex;align-items:center;gap:6px;border-radius:9999px;font-family:'Lexend',sans-serif;font-size:0.78rem;font-weight:800;white-space:nowrap">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ffffff" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                <span style="color:#ffffff">Eliminar Curso</span>
+              </button>
+            ` : ''}
+          </div>
         </div>
+
         <!-- BARRA FLOTANTE DE ACCIONES POR LOTE HUMANÍSTICA -->
-        <div id="barra-lote-${safeNivId}" class="barra-acciones-lote-paralelos" style="display:none;background:linear-gradient(135deg,#13254b 0%,#0f172a 100%);color:#ffffff;padding:10px 16px;border-bottom:1.5px solid #2b4785;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-radius:12px 12px 0 0;font-family:'Lexend',sans-serif">
+        <div id="barra-lote-${safeNivId}" class="barra-acciones-lote-paralelos" style="display:none;background:linear-gradient(135deg,#13254b 0%,#0f172a 100%);color:#ffffff;padding:10px 16px;border-bottom:1.5px solid #2b4785;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:'Lexend',sans-serif">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <span class="afi-badge-seleccionados" style="background:linear-gradient(135deg,#facc15,#f97316);color:#0f172a;border:1.5px solid #fde047;font-weight:900;padding:4px 13px;border-radius:9999px;font-size:0.78rem;box-shadow:0 2px 8px rgba(249,115,22,0.35)">
               <strong id="badge-lote-count-${safeNivId}">0</strong> seleccionados
@@ -16396,10 +16976,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
           </div>
         </div>
 
-        <div class="calif-afiliacion-table-wrap" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:0 0 10px 10px;box-shadow:0 3px 10px rgba(0,0,0,0.05);overflow:auto;max-height:calc(100vh - 245px)">
+        <div class="calif-afiliacion-table-wrap" style="background:#ffffff;border:1.5px solid #cbd5e1;border-top:none;border-radius:0 0 10px 10px;box-shadow:0 3px 10px rgba(0,0,0,0.05);overflow:auto;max-height:calc(100vh - 245px)">
           <table class="calif-afiliacion-table" style="width:auto;margin:0 auto;border-collapse:collapse;font-size:0.83rem">
             <thead style="position:sticky;top:0;z-index:10">
-              <tr style="background:#15803d;color:#ffffff;border-bottom:2px solid #0f5132">
+              <tr style="background:#063b17;color:#ffffff;border-bottom:2px solid #04240e">
                 <th style="width:36px;text-align:center;padding:10px 4px">
                   <input type="checkbox" id="check-master-${safeNivId}" title="Seleccionar todos" onchange="window.conmutarTodosParaleloLote(this, '${safeNivId}')" style="cursor:pointer;accent-color:#86efac;width:15px;height:15px">
                 </th>
@@ -16419,18 +16999,28 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
               ${estsMostrar.map((e, idx) => {
                 const feObj = (typeof descomponerFechaYEdad === 'function') ? descomponerFechaYEdad(e.fechaNacimiento) : { fecha: (e.fechaNacimiento || '-'), edad: '-' };
                 const ePar = (e.paralelo || 'A').toUpperCase();
-                const eIdSafe = escapeHTML(String(e.id || e.ci || e.rude || ('hum_idx_' + idx)));
+                const eIdSafe = escapeHTML(String(e.matriculaId || e.id || e.ci || e.rude || ('hum_idx_' + idx)));
+                const otrasMatriculas = new Set(['ci','rude'].flatMap(c => matriculasPorDocumento.get(c + ':' + _docIdentidadValidoCalif(e[c])) || []));
+                otrasMatriculas.delete(e);
+                const avisoDuplicado = otrasMatriculas.size ? '<small style="display:block;color:#92400e">Documento repetido. Otra matrícula en ' +
+                  [...otrasMatriculas].map(a => escapeHTML(a.nivel + ', paralelo ' + (a.paralelo || 'A'))).join(' / ') + '.</small>' : '';
+                const areasHumLista = obtenerAreasHumanisticasLista();
+                const excluidasEst = Array.isArray(e.areasExcluidas) ? e.areasExcluidas.filter(Boolean) : [];
+                const avisoExcluidas = excluidasEst.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">' + excluidasEst.map(ak => {
+                  const nomMat = areasHumLista.find(m => m.areaKey === String(ak).toLowerCase())?.nombre || ak;
+                  return `<button type="button" onclick="event.stopPropagation(); window.actualizarExclusionAreaHumanistica('${eIdSafe}', '${escapeHTML(ak)}', false)" title="Clic para restaurar en ${escapeHTML(nomMat)}" style="font-size:0.68rem;font-weight:800;padding:1px 7px;border-radius:9999px;border:1px solid #f59e0b;background:#fef3c7;color:#92400e;cursor:pointer">Sin ${escapeHTML(nomMat)} &times;</button>`;
+                }).join('') + '</div>' : '';
                 return `
                 <tr class="fila-estudiante-afiliacion" data-paralelo="${escapeHTML(ePar)}" style="border-bottom:1px solid #cbd5e1;${idx % 2 === 1 ? 'background:#f1f5f9;' : 'background:#ffffff;'}">
                   <td style="text-align:center;padding:8px 4px">
-                    <input type="checkbox" class="check-est-paralelo" data-id="${eIdSafe}" onchange="window.actualizarBarraAccionesLoteAfiliacion('${safeNivId}')" style="cursor:pointer;accent-color:#15803d;width:15px;height:15px">
+                    <input type="checkbox" class="check-est-paralelo" data-id="${eIdSafe}" onchange="window.actualizarBarraAccionesLoteAfiliacion('${safeNivId}')" style="cursor:pointer;accent-color:#063b17;width:15px;height:15px">
                   </td>
                   <td style="text-align:center;font-weight:800;color:#64748b;padding:9px 6px">${idx + 1}</td>
-                  <td style="font-weight:800;color:#0f172a;padding:9px 10px">${escapeHTML(e.nombreCompleto)}</td>
+                  <td style="font-weight:800;color:#0f172a;padding:9px 10px">${escapeHTML(e.nombreCompleto)}${avisoDuplicado}${avisoExcluidas}</td>
                   <td style="text-align:center;font-size:0.84rem;font-weight:700;color:#1e293b;padding:9px 6px">${escapeHTML(e.ci || '-')}</td>
                   <td style="text-align:center;font-size:0.84rem;font-weight:700;color:#0369a1;padding:9px 6px">${escapeHTML(e.rude || '-')}</td>
                   <td style="text-align:center;font-size:0.84rem;font-weight:700;color:#334155;padding:9px 6px">${escapeHTML(feObj.fecha)}</td>
-                  <td style="text-align:center;font-size:0.84rem;font-weight:800;color:#15803d;padding:9px 6px">${escapeHTML(feObj.edad)}</td>
+                  <td style="text-align:center;font-size:0.84rem;font-weight:800;color:#063b17;padding:9px 6px">${escapeHTML(feObj.edad)}</td>
                   <td style="text-align:center;padding:9px 6px">
                     <span class="${e.genero === 'F' ? 'calif-gender-pill-f' : 'calif-gender-pill-m'}">${escapeHTML(e.genero || 'F')}</span>
                   </td>
@@ -16441,20 +17031,26 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
                       <option value="__NUEVO__">+ Otro...</option>
                     </select>
                   </td>
-                  <td style="text-align:center;font-size:0.78rem;font-weight:800;color:#15803d;padding:9px 6px">${escapeHTML(e.turno || 'MAÑANA')}</td>
-                  <td style="text-align:center;padding:9px 6px">
-                    <button type="button" onclick="event.stopPropagation(); window.quitarEstudianteDeAfiliacion('${escapeHTML(e.matriculaId || e.ci || e.rude || e.nombreCompleto)}')" title="Quitar de afiliación" style="background:none;border:none;color:#ef4444;cursor:pointer;padding:4px">
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                    </button>
+                  <td style="text-align:center;font-size:0.78rem;font-weight:800;color:#063b17;padding:9px 6px">${escapeHTML(e.turno || 'MAÑANA')}</td>
+                  <td style="text-align:center;padding:9px 6px;vertical-align:middle">
+                    <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
+                      <button type="button" class="btn-afi-card-edit" onclick="event.stopPropagation(); window.abrirModalEditarEstudianteAfiliacion('${eIdSafe}')" title="Editar nombre y datos del estudiante">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        <span>Editar</span>
+                      </button>
+                      <button type="button" class="btn-afi-card-del" onclick="event.stopPropagation(); window.quitarEstudianteDeAfiliacion('${escapeHTML(e.matriculaId || e.ci || e.rude || e.nombreCompleto)}')" title="Quitar estudiante de afiliación y mover a papelera">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      </button>
+                    </div>
                   </td>
                 </tr>
                 `;
               }).join('')}
             </tbody>
             <tfoot>
-              <tr style="background:#15803d;color:#ffffff;font-weight:900">
-                <td colspan="11" style="padding:10px 14px;text-align:left;color:#ffffff;font-size:0.86rem">
-                  Total Estudiantes: <strong>${estsMostrar.length} alumnos</strong> (${estsMostrar.filter(e => e.genero === 'M').length} Varones, ${estsMostrar.filter(e => e.genero === 'F').length} Mujeres)
+              <tr style="background:#0f172a;color:#f8fafc;font-weight:800;border-top:2px solid #334155">
+                <td colspan="11" style="padding:11px 16px;text-align:left;color:#f8fafc;font-size:0.86rem">
+                  Total Nivel ${escapeHTML(nivAct || 'Humanística')}: <strong style="color:#38bdf8">${estsMostrar.length} estudiantes registrados</strong> (${estsMostrar.filter(e => e.genero === 'M').length} Varones, ${estsMostrar.filter(e => e.genero === 'F').length} Mujeres) &bull; Paralelos activos: <strong style="color:#93c5fd">${paralelosEnNivel.map(p => '"' + p + '"').join(', ')}</strong>
                 </td>
               </tr>
             </tfoot>
@@ -16982,7 +17578,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
       let turno = 'TARDE';
       let headerCarrera = '';
-      const descripcionesCurso = [];
+      let descripcionCurso = '';
       let paralelo = 'A';
       let colNombreIdx = 1;
       let encabezadoDetectado = false;
@@ -17007,9 +17603,12 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
         const rowNonEmpty = row.map(c => String(c || '').trim()).filter(Boolean);
         const firstCell = (rowNonEmpty[0] || '').toUpperCase();
-        if (!encabezadoDetectado && !/^\d+$/.test(firstCell) &&
-            /aprendizaje|educacion.*(?:primaria|secundaria|adult)|tecnic[oa]|agropecuaria|secretariado|gastronomia|textil|confeccion|belleza|sistemas? informatic/.test(normalizarCadena(rowStr))) {
-          descripcionesCurso.push(rowStr);
+        if (rowNonEmpty.length === 1 && /aprendizaje|elementales|avanzados|aplicados|complementarios|especializados|tecnic[oa]|agropecuaria|secretariado|gastronomia|textil|belleza|sistemas? informatic/.test(normalizarCadena(firstCell))) {
+          descripcionCurso = rowStr;
+          headerCarrera = '';
+          encabezadoDetectado = false;
+          paralelo = firstCell.match(/\bPARALELO\s+([A-Z0-9]+)\b/)?.[1] || matchSheetPar?.[1].toUpperCase() || 'A';
+          continue;
         }
         if (firstCell === 'MAÑANA' || firstCell === 'TARDE' || firstCell === 'NOCHE') {
           turno = firstCell;
@@ -17025,6 +17624,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
         if (row.some(celda => /^(?:apellidos y nombres|nombres?(?: completos?)?|estudiantes?|participantes?)$/i.test(String(celda).trim()))) {
           encabezadoDetectado = true;
+          colRudeIdx = colFechaNacIdx = colCiIdx = colGeneroIdx = colParaleloIdx = colCarreraIdx = colNivelIdx = -1;
           row.forEach((cell, idx) => {
             const cellNorm = String(cell || '').toLowerCase().trim();
             if (cellNorm.includes('nombre') || cellNorm.includes('estudiante') || cellNorm.includes('participante')) colNombreIdx = idx;
@@ -17043,7 +17643,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
         if (/^\d+$/.test(c0) || encabezadoDetectado) {
           const num = /^\d+$/.test(c0) && colNombreIdx !== 0 ? parseInt(c0, 10) : ests.length + 1;
           const nom = String(row[colNombreIdx] || (encabezadoDetectado ? '' : row[1]) || '').trim();
-          if (!nom || nom.toLowerCase().includes('nombres') || nom.toLowerCase().includes('total')) continue;
+          if (!nom || /^(?:total|listado|departamento|turno|gesti[oó]n|periodo|nombres?)\b/i.test(firstCell) || /^total\b/i.test(nom)) continue;
 
           let rude = colRudeIdx !== -1 ? String(row[colRudeIdx] || '').trim() : '';
           let fechaNac = colFechaNacIdx !== -1 ? String(row[colFechaNacIdx] || '').trim() : '';
@@ -17056,9 +17656,10 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
             for (let c = 2; c < row.length; c++) {
               const val = String(row[c] || '').trim();
               if (!val) continue;
-              if (!rude && /^\d{10,20}[A-Za-z0-9]*$/.test(val)) rude = val;
+              if ([colCiIdx,colRudeIdx,colNivelIdx,colParaleloIdx,colNombreIdx].includes(c)) continue;
+              if (colRudeIdx < 0 && !rude && /^\d{10,20}[A-Za-z0-9]*$/.test(val)) rude = val;
               else if (!fechaNac && /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(val)) fechaNac = val;
-              else if (!ci && /^\d{4,10}$/.test(val)) ci = val;
+              else if (colCiIdx < 0 && !ci && /^\d{4,10}$/.test(val)) ci = val;
               else if (!genero && /^[MFmf]$/.test(val)) genero = val.toUpperCase();
             }
           }
@@ -17079,21 +17680,23 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
             fechaNacimiento: fechaNac,
             genero: genero || 'F',
             paralelo: estParalelo || paralelo,
-            carreraExcel: String(row[colCarreraIdx] || '').trim(),
-            nivelExcel: String(row[colNivelIdx] || '').trim()
+            descripcion: String(row[colNivelIdx] || '').trim()
+              ? [row[colCarreraIdx] || headerCarrera || descripcionCurso || sheetName, row[colNivelIdx]].filter(Boolean).reverse().join(' | ')
+              : [row[colCarreraIdx], headerCarrera || descripcionCurso || sheetName].filter(Boolean).join(' | '),
+            turnoFila: turno
           });
         }
       }
 
       if (ests.length) {
         const grupos = new Map();
-        for (const {carreraExcel, nivelExcel, ...estudiante} of ests) {
-          const encabezado = [headerCarrera, ...descripcionesCurso].filter(Boolean).join(' ') || sheetName;
-          const descripcion = [carreraExcel || encabezado, nivelExcel || (carreraExcel ? encabezado : '')].filter(Boolean).join(' ');
-          if (!grupos.has(descripcion)) grupos.set(descripcion, []);
-          grupos.get(descripcion).push(estudiante);
+        for (const {descripcion, turnoFila, ...estudiante} of ests) {
+          const clave = JSON.stringify([descripcion, turnoFila]);
+          if (!grupos.has(clave)) grupos.set(clave, []);
+          grupos.get(clave).push(estudiante);
         }
-        for (const [descripcion, estudiantes] of grupos) {
+        for (const [clave, estudiantes] of grupos) {
+          const [descripcion, turnoGrupo] = JSON.parse(clave);
           const normalizada = normalizarCadena(descripcion);
           const reconoceArea = /agropecuaria|secretariado|textil|confeccion|belleza|gastronomia|sistema|informatic|humanistic|educacion|aprendizaje|epja|elemental|avanzad|aplicad|complementari|especializad/.test(normalizada);
           const reconoceNivel = /basic[oa]|auxiliar|medio|elemental|avanzad|aplicad|complementari|especializad/.test(normalizada);
@@ -17106,11 +17709,15 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
             continue;
           }
           const clas = clasificarCursoNomina(descripcion);
+          const nivelExplicito = descripcion.split(' | ')[0];
+          if (/elemental|avanzad|aplicad|complementari|especializad/i.test(nivelExplicito)) {
+            Object.assign(clas, clasificarCursoNomina(nivelExplicito));
+          }
           cursosDetectados.push({
             id: clas.areaKey + '_' + numHojaReal + '_' + cursosDetectados.length,
             hoja: sheetName || ('Hoja ' + numHojaReal),
             continuacion: '',
-            turno, header: descripcion,
+            turno: turnoGrupo, header: descripcion,
             areaKey: clas.areaKey, carreraNombre: clas.carreraNombre, nivel: clas.nivel,
             sinDestino: !reconoceArea || !reconoceNivel,
             paralelo, estudiantes

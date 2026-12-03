@@ -653,6 +653,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   }
 
   let alumnos = [], marcas = {}, originales = {}, historial = {}, contexto, ocupado = true, revision = 0;
+  let historialListo = false;
   const cuenta = lsGet('cea_session', null)?.token;
   activarCuenta(cuenta);
 
@@ -1561,6 +1562,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   }
 
   function publicarPorcentajesParaCriterios(fechasAll, dias) {
+    if (!historialListo || ocupado || cambios().length) return;
     const cfg = leerPeriodoAsis();
     const cur = cursos[modulo.value];
     if (!cur) return;
@@ -1572,9 +1574,15 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const notas = {};
       for (const a of alumnos) {
         const tot = estados.map(([letra]) => fechasAll.filter(d => (dias[d] && dias[d][a.id]) === letra).length);
-        notas[a.id] = calcularPorcentajeAsis(tot, fechasAll.length);
+        if (tot.some(Boolean)) notas[a.id] = calcularPorcentajeAsis(tot, fechasAll.length);
       }
-      allSync[clave] = { dimension: cfg.criterioDim, titulo: cfg.criterioTitulo, notas, fechaSync: Date.now() };
+      const anterior = allSync[clave];
+      const mismoCriterio = anterior?.dimension === cfg.criterioDim && anterior?.titulo === cfg.criterioTitulo;
+      if (mismoCriterio && JSON.stringify(anterior.notas) === JSON.stringify(notas)) return;
+      const fechaSync = Math.max(Date.now(), Number(anterior?.fechaSync || 0) + 1);
+      const revisiones = Object.fromEntries(Object.entries(notas).map(([id, pct]) => [id,
+        mismoCriterio && anterior.notas?.[id] === pct ? anterior.revisiones?.[id] || anterior.fechaSync : fechaSync]));
+      allSync[clave] = { dimension: cfg.criterioDim, titulo: cfg.criterioTitulo, notas, revisiones, fechaSync };
     }
     if (typeof window.lsSet === 'function') window.lsSet('cea_asistencia_criterio_sync', allSync);
     else localStorage.setItem('cea_asistencia_criterio_sync', JSON.stringify(allSync));
@@ -1854,6 +1862,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   async function cargar() {
     const turno = ++revision, a = cursos[modulo.value];
+    historialListo = false;
     ocupado = true;
     alumnos = [];
     marcas = {};
@@ -1890,6 +1899,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         if (turno !== revision || !root.isConnected || cuenta !== cuentaCache) return;
         historial = registros;
       }
+      historialListo = true;
       originales = historial[fecha.value] || {};
       const borradorActual = borradores.get(claveBorrador());
       marcas = { ...originales };

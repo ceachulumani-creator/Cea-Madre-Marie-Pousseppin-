@@ -20317,17 +20317,18 @@ function renderLapicesDirectosDirector() {
   const esComision = Boolean(session && (esDirectorReal || (esDocente && (session.comision === true || String(session.comision).toUpperCase() === 'SI'))));
   const tieneSesion = Boolean(session && (esDirectorReal || esDocente));
   const puedeEditarHorarios = esComision;
+  const enPanelOAcceso = document.body.classList.contains('admin-panel-active') || document.body.classList.contains('acceso-panel-pendiente');
 
   // Mostrar u ocultar botón flotante derecho y barra de navegación según la sesión
   const fabDir = document.getElementById('fabBtnDirector');
   if (fabDir) {
-    fabDir.style.display = esDirectorReal ? 'flex' : 'none';
+    fabDir.style.display = (esDirectorReal && !enPanelOAcceso) ? 'flex' : 'none';
   }
 
   const liveBar = document.getElementById('directorLiveBar');
   if (liveBar) {
-    liveBar.style.display = esDirectorReal ? 'block' : 'none';
-    if (esDirectorReal) {
+    liveBar.style.display = (esDirectorReal && !enPanelOAcceso) ? 'block' : 'none';
+    if (esDirectorReal && !enPanelOAcceso) {
       liveBar.classList.remove('minimizada');
     }
   }
@@ -21100,8 +21101,12 @@ async function adminLogin(event) {
     };
     lsSet('cea_session', nuevaSesion);
 
-    estadoLapicesDirectosVisibles = true;
+    estadoLapicesDirectosVisibles = false;
     window.modoEdicionHorarioActivo = role === 'director';
+    const liveBarLogin = document.getElementById('directorLiveBar');
+    if (liveBarLogin) liveBarLogin.style.display = 'none';
+    const fabDirLogin = document.getElementById('fabBtnDirector');
+    if (fabDirLogin) fabDirLogin.style.display = 'none';
     mostrarClaveAcceso(false);
     if (acceso.data && typeof acceso.data === 'object') {
       if (!activarVistaPanelInstitucional(nuevaSesion, true)) return;
@@ -21393,7 +21398,11 @@ async function mostrarPanelAdmin() {
 
   if (typeof window.navegarAdminGlobal === 'function') {
     const savedTab = (typeof lsGet === 'function') ? lsGet('cea_active_admin_subtab', 'calificaciones') : 'calificaciones';
-    window.navegarAdminGlobal(savedTab);
+    if (!savedTab || savedTab === 'calificaciones' || savedTab === 'registros' || savedTab === 'resumen') {
+      window.navegarAdminGlobal('calificaciones', 'tecnica');
+    } else {
+      window.navegarAdminGlobal(savedTab);
+    }
   } else {
     const savedTab = lsGet('cea_active_admin_subtab', 'carreras');
     await switchAdminSubTab(savedTab);

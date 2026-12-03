@@ -664,15 +664,18 @@ function leerDatosCEA(auth, precargarCriterios = false) {
 
     // 20. Calificaciones: Registros y Detalles (Sincronización Bidireccional Total)
     const califRegistrosList = [];
+    const registrosHumanisticaEscalaAnterior = new Set();
     const sheetCR = ss.getSheetByName("Calificaciones_Registros");
     if (sheetCR && sheetCR.getLastRow() > 1) {
       const dCR = sheetCR.getDataRange().getValues();
       for (let i = 1; i < dCR.length; i++) {
         const idR = String(dCR[i][0] || '').trim();
         if (idR) {
-          let crit = [];
-          try { crit = JSON.parse(dCR[i][14] || '[]'); } catch(eC) {}
-          if (String(dCR[i][1]) === 'humanistica') crit = criteriosHumanisticaCEA();
+          let crit = leerCriteriosPlanillaCEA(dCR[i][14]);
+          if (String(dCR[i][1]) === 'humanistica') {
+            if (usaEscalaHumanisticaAnteriorCEA(crit)) registrosHumanisticaEscalaAnterior.add(idR);
+            crit = criteriosHumanisticaCEA();
+          }
           const numeroFijo=posicionFilaModuloCEA(dCR[i],dCR[0]);
           const nivelesMalla=mallasObj[dCR[i][2]]||{},mallaActual=Object.entries(nivelesMalla).find(([n])=>nivelNotasCEA(n)===nivelNotasCEA(dCR[i][4]))?.[1]||[];
           const etiqueta=mallaActual.find(m=>Number(m[2])===numeroFijo);
@@ -742,26 +745,9 @@ function leerDatosCEA(auth, precargarCriterios = false) {
     }
 
     // 21. Control de Subida de Centralizadores
-    const regsHumAntigua = new Set();
-    califRegistrosList.forEach(reg => {
-      if (reg.tipo === 'humanistica') {
-        const yaEs3040 = Array.isArray(reg.criterios) && reg.criterios.some(c => c.id === 'saber' && Number(c.max) === 30) && reg.criterios.some(c => c.id === 'hacer' && Number(c.max) === 40);
-        if (!yaEs3040) {
-          regsHumAntigua.add(reg.id);
-          reg.criterios = criteriosHumanisticaCEA();
-        }
-      }
-    });
     const tiposRegistro = new Map(califRegistrosList.map(registro => [registro.id, registro.tipo]));
     califDetallesList.forEach(detalle => {
-      if (regsHumAntigua.has(detalle.idRegistro)) {
-        if (detalle.saber !== '' && detalle.saber != null && Number.isFinite(Number(detalle.saber))) {
-          detalle.saber = Math.min(30, Math.max(0, Math.round(Number(detalle.saber) * 30 / 40)));
-        }
-        if (detalle.hacer !== '' && detalle.hacer != null && Number.isFinite(Number(detalle.hacer))) {
-          detalle.hacer = Math.min(40, Math.max(0, Math.round(Number(detalle.hacer) * 40 / 30)));
-        }
-      }
+      if (registrosHumanisticaEscalaAnterior.has(detalle.idRegistro)) convertirEscalaHumanisticaAnteriorCEA(detalle);
       recalcularDetalleLeidoCEA(detalle, tiposRegistro.get(detalle.idRegistro) || 'tecnica');
     });
 
@@ -4041,9 +4027,11 @@ function ejecutarPostCEA(e) {
     }
     let criteriosPreparados = null;
     if (data.action === 'guardar-calificaciones-registro') {
+      const nominaEnviada = data.detalles;
       prepararNotasCEA(ss, data, auth);
       if (data.criteriosEvaluacion) {
         criteriosPreparados = prepararCriteriosEvaluacionCEA(ss, data, auth);
+        data.detalles = nominaEnviada;
         prepararNotasCEA(ss, data, auth);
       }
     }
@@ -4386,14 +4374,25 @@ function combinarCambiosNotasCEA(ss, data) {
       semestre: actual[7], gestion: actual[8], paralelo: actual[9], fecha: actual[10],
       estado: estado === 'BORRADOR' ? 'EN EDICION' : estado
     });
-    try {
-      reg.criterios = JSON.parse(actual[14] || '[]');
-    } catch (error) {
-      // Los registros antiguos pueden contener criterios en texto.
-    }
+    reg.criterios = leerCriteriosPlanillaCEA(actual[14]);
     data.detalles = hojaDetalles ? hojaDetalles.getDataRange().getValues().slice(1)
       .filter(row => String(row[1]) === id)
       .map(row => Object.fromEntries(campos.map((campo, i) => [campo, !row[19] && i >= 8 && i <= 14 && String(row[i]) === '0' ? '' : row[i]]))) : [];
+    // Los cambios del navegador ya se expresan en la escala vigente.
+    if (reg.tipo === 'humanistica' && usaEscalaHumanisticaAnteriorCEA(reg.criterios)) {
+      data.detalles.forEach(convertirEscalaHumanisticaAnteriorCEA);
+    }
+    // Un criterio puede ser la primera nota de una matrícula recién importada.
+    if (reg.tipo === 'humanistica' && data.criteriosEvaluacion) {
+      const evaluados = new Set((data.criteriosEvaluacion.notas || []).map(n => String(n.detalleId)));
+      const existentes = new Set(data.detalles.map(d => String(d.id)));
+      for (const d of detallesEnviados) {
+        if (!evaluados.has(String(d.id)) || existentes.has(String(d.id)) || !matriculaDeDetalleCEA(d,id)) continue;
+        const {paterno,materno,nombres,ci,rude,nro} = d;
+        data.detalles.push({id:d.id,idRegistro:id,matriculaId:matriculaDeDetalleCEA(d,id),paterno,materno,nombres,ci,rude,nro});
+        existentes.add(String(d.id));
+      }
+    }
   }
   const permitidos = reg.tipo === 'tecnica'
     ? ['ser', 'saber', 'decidir', 'proceso', 'producto', 'autoevaluacion']
@@ -4401,23 +4400,32 @@ function combinarCambiosNotasCEA(ss, data) {
   permitidos.push('observacionManual', 'estadoParticipante');
   for (const cambio of data.cambiosNotas) {
     exigirCEA(cambio && permitidos.includes(cambio.campo), 'El campo de calificación no es válido.');
-    const coincideIdentidad = item => {
-      if (cambio.ci) return String(item.ci || '').trim() === String(cambio.ci).trim();
-      if (cambio.rude) return String(item.rude || '').trim() === String(cambio.rude).trim();
-      return cambio.id && String(item.id) === String(cambio.id);
+    const mismoId = item => cambio.id && String(item.id) === String(cambio.id);
+    const documento = valor => {
+      const texto = String(valor || '').trim().toUpperCase();
+      return ['0','-','N/A','S/N'].includes(texto) ? '' : texto;
     };
-    const coincidencias = data.detalles.filter(coincideIdentidad);
-    let detalle = coincidencias.find(item => String(item.id) === String(cambio.id));
+    const ci = documento(cambio.ci), rude = documento(cambio.rude);
+    const coincideIdentidad = item => {
+      const otroCI = documento(item.ci), otroRUDE = documento(item.rude);
+      if ((ci && otroCI && ci !== otroCI) || (rude && otroRUDE && rude !== otroRUDE)) return false;
+      return Boolean((ci && ci === otroCI) || (rude && rude === otroRUDE));
+    };
+    const enviado = detallesEnviados.find(mismoId);
+    const matriculaId = enviado && matriculaDeDetalleCEA(enviado, id);
+    let detalle = data.detalles.find(mismoId);
+    const coincidencias = detalle ? [] : data.detalles.filter(item => {
+      const otra = matriculaDeDetalleCEA(item,id);
+      return matriculaId && otra ? matriculaId === otra : coincideIdentidad(item);
+    });
     if (!detalle && coincidencias.length === 1) detalle = coincidencias[0];
     if (!detalle && !coincidencias.length && actual) {
-      const enviado = detallesEnviados.find(coincideIdentidad);
       if (!matriculas) matriculas = leerMatriculasCEA(ss);
       const afiliados = enviado ? matriculas.filter(est => {
         const area = areaCanonicaCEA(reg.areaKey);
         const areaEstudiante = areaCanonicaCEA(est.areaKey);
         const mismaArea = areaEstudiante === area || (reg.tipo === 'humanistica' && areaEstudiante === 'hum-humanistica');
-        const identidad = cambio.ci || cambio.rude ? coincideIdentidad(est)
-          : enviado.matriculaId && String(enviado.matriculaId) === est.matriculaId;
+        const identidad = matriculaId ? matriculaId === est.matriculaId : coincideIdentidad(est);
         return identidad && mismaArea && String(est.estadoMatricula).trim().toUpperCase() !== 'ELIMINADO' &&
           String(est.gestion).trim() === String(reg.gestion).trim() &&
           /2|segundo/i.test(est.semestre) === /2|segundo/i.test(reg.semestre) &&
@@ -4437,7 +4445,15 @@ function combinarCambiosNotasCEA(ss, data) {
     }
     exigirCEA(detalle, 'No se pudo identificar al estudiante en la nómina oficial de esta planilla.', 'NOMINA');
     detalle[cambio.campo] = cambio.valor;
+    cambio.id = detalle.id;
   }
+}
+
+function matriculaDeDetalleCEA(detalle, idRegistro) {
+  const prefijo = 'DET-' + idRegistro + '-';
+  const idDetalle = String(detalle.id || '');
+  const sufijo = idDetalle.startsWith(prefijo) ? idDetalle.slice(prefijo.length) : '';
+  return String(detalle.matriculaId || (/^(?:MAT-|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$)/i.test(sufijo) ? sufijo : ''));
 }
 
 function moduloPlanillaSistemasCEA(area, nivel, id, modulo, codigo) {
@@ -4504,7 +4520,7 @@ function posicionConsultaNotasCEA(registro) {
   const normalizar = valor => String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const claveId = String(registro.id || '').match(/-(?:m[oó]?dulo|mod)([ivx]+|\d+)-\d{4}-s[12]-p/i)?.[1];
   if (registro.tipo === 'humanistica') {
-    if (/-HUM[A-Z0-9]*M2-\d{4}-S[12]-P/i.test(registro.id) || /MODULO\s*2/i.test(normalizar(registro.modulo))) return 2;
+    return posicionModuloHumanisticoCEA(registro.id, registro.moduloCodigo, registro.modulo);
   }
   const numero = numeroModuloSistemasCEA(claveId) || numeroModuloSistemasCEA(String(registro.modulo || '').split(':')[0]);
   if (numero) return registro.tipo === 'humanistica' ? Math.min(2, numero) : ((numero - 1) % 5) + 1;
@@ -4537,6 +4553,29 @@ function mallaSistemasCEA(modulos, nivel) {
 function criteriosHumanisticaCEA() {
   return Object.entries({ser: 10, saber: 30, hacer: 40, decidir: 10, autoevaluacion: 10}).map(([id, max]) =>
     ({id, nombre: id.toUpperCase(), max, categoria: id === 'autoevaluacion' ? 'Autoevaluación' : 'Heteroevaluación'}));
+}
+
+function leerCriteriosPlanillaCEA(valor) {
+  try {
+    const criterios = JSON.parse(valor || '[]');
+    return Array.isArray(criterios) ? criterios : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function usaEscalaHumanisticaAnteriorCEA(criterios) {
+  return criterios.some(c => c?.id === 'saber' && Number(c.max) === 40) &&
+    criterios.some(c => c?.id === 'hacer' && Number(c.max) === 30);
+}
+
+function convertirEscalaHumanisticaAnteriorCEA(detalle) {
+  for (const [campo, origen, destino] of [['saber', 40, 30], ['hacer', 30, 40]]) {
+    const valor = detalle[campo];
+    if (valor !== '' && valor != null && Number.isFinite(Number(valor))) {
+      detalle[campo] = Math.min(destino, Math.max(0, Math.round(Number(valor) * destino / origen)));
+    }
+  }
 }
 
 function resultadoAutomaticoModuloCEA(detalle, campos) {
@@ -4576,18 +4615,19 @@ function prepararNotasCEA(ss, data, auth) {
   if(anterior){
     exigirCEA(areaCanonicaCEA(reg.areaKey)===areaCanonicaCEA(anterior[2])&&nivelNotasCEA(reg.nivel)===nivelNotasCEA(anterior[4])&&String(reg.gestion)===String(anterior[8])&&/2|segundo/i.test(reg.semestre)===/2|segundo/i.test(anterior[7])&&String(reg.paralelo||'A')===String(anterior[9]||'A'),'Para trasladar notas usa Cambiar notas de módulo.','NOMINA');
     const codigoPedido=numeroModuloSistemasCEA(reg.moduloCodigo)||numeroModuloSistemasCEA(String(reg.modulo||'').split(':')[0]);
-    const numeroPedido=Number(reg.moduloNumero)||(reg.tipo==='humanistica'?(String(reg.moduloCodigo||'').endsWith('-M2')?2:1):codigoPedido?((codigoPedido-1)%5)+1:0);
+    const numeroPedido=Number(reg.moduloNumero)||(reg.tipo==='humanistica'?posicionModuloHumanisticoCEA(reg.id,reg.moduloCodigo,reg.modulo):codigoPedido?((codigoPedido-1)%5)+1:0);
     if(numeroAnterior&&numeroPedido)exigirCEA(numeroPedido===numeroAnterior,'Este registro fue trasladado. Recarga las notas antes de guardar.','IDENTIDAD_MODULO');
     if(numeroAnterior&&reg.moduloNumero)exigirCEA(Number(reg.moduloNumero)===numeroAnterior,'Este módulo cambió de ubicación. Recarga las notas antes de editar.','IDENTIDAD_MODULO');
   }
-  reg.moduloNumero=numeroAnterior||Number(reg.moduloNumero)||posicionFilaModuloCEA([reg.id,reg.tipo,reg.areaKey,reg.carrera,reg.nivel,reg.modulo],[]);
+  reg.moduloNumero=numeroAnterior||Number(reg.moduloNumero)||posicionFilaModuloCEA(
+    [reg.id,reg.tipo,reg.areaKey,reg.carrera,reg.nivel,reg.modulo,reg.moduloCodigo],
+    ['ID_Registro','Tipo','AreaKey','Carrera','Nivel','Modulo','ModuloCodigoFijo']
+  );
   exigirCEA(reg.id && reg.areaKey && reg.nivel && reg.gestion && reg.semestre && reg.paralelo, 'Faltan datos del curso de la planilla.');
   exigirCEA(Array.isArray(data.detalles), 'Falta la lista de calificaciones.');
   const matriculasVigentes = leerMatriculasCEA(ss);
   for (const detalle of data.detalles) {
-    const prefijo = 'DET-' + reg.id + '-';
-    const idDetalle = String(detalle.id || '');
-    const matriculaId = detalle.matriculaId || (idDetalle.startsWith(prefijo) && idDetalle.slice(prefijo.length).startsWith('MAT-') ? idDetalle.slice(prefijo.length) : '');
+    const matriculaId = matriculaDeDetalleCEA(detalle, reg.id);
     if (!matriculaId) continue;
     exigirCEA(matriculasVigentes.some(est => est.matriculaId === matriculaId && est.estadoMatricula !== 'ELIMINADO' &&
       String(est.gestion).trim() === String(reg.gestion).trim() &&
@@ -4622,8 +4662,10 @@ function prepararNotasCEA(ss, data, auth) {
     if (technical) detail.hacer = detail.proceso === '' && detail.producto === '' ? '' : Number(detail.proceso || 0) + Number(detail.producto || 0);
     const total = fields.reduce((sum, key) => sum + Number(detail[key] || 0), 0);
     exigirCEA(Number.isFinite(total), 'Hay calificaciones inválidas.');
-    const redondeado = Math.round(total);
-    detail.notaFinal = redondeado;
+    const cambioDimension = data.cambiosNotas?.some(c => String(c.id) === String(detail.id) && fields.includes(c.campo));
+    const conservarFinal = !technical && !cambioDimension && fields.every(c => detail[c] === '') &&
+      Number(detail.notaFinal) > 0 && Number(detail.notaFinal) <= 100;
+    detail.notaFinal = Math.round(conservarFinal ? Number(detail.notaFinal) : total);
     exigirCEA(!detail.estadoParticipante || ['EFECTIVO', 'ABANDONO', 'RETIRADO'].includes(detail.estadoParticipante), 'Estado no valido.');
     const manual = detail.observacionManual;
     exigirCEA(!manual || ['D', 'AUTOMATICO', 'EFECTIVO', 'RETIRADO', 'ABANDONO', 'NO EVALUADO', 'NO INCORPORADO', 'POSTERGADO', 'PROMOVIDO', 'PROMOVIDO EXCELENTE'].includes(manual), 'Observación no válida.');
@@ -4902,7 +4944,11 @@ function leerMatriculasCEA(ss, incluirPapelera = true) {
     const matched = Object.keys(careers).find(key => name.includes(key));
     const area = String(row[20] || (String(row[3]).toUpperCase().includes('HUMAN') ? 'hum-humanistica' : careers[matched] || career));
     const id = String(row[19] || 'MAT-' + hashCEA([row.slice(1, 14), index]));
-    return {id: id, matriculaId: id, num: row[0], gestion: String(row[1] || new Date().getFullYear()), semestre: String(row[2] || 'Segundo Semestre'), rama: String(row[3] || ''), carreraNombre: career, areaKey: areaCanonicaCEA(area), nivel: String(row[5] || ''), paralelo: String(row[6] || 'A').toUpperCase(), turno: String(row[7] || ''), ci: String(row[8] || ''), rude: String(row[9] || ''), paterno: String(row[10] || ''), materno: String(row[11] || ''), nombres: String(row[12] || ''), nombreCompleto: String(row[13] || ''), genero: String(row[14] || ''), fechaNacimiento: String(row[15] || ''), celular: String(row[16] || ''), telefono: String(row[16] || ''), estadoMatricula: String(row[17] || 'EFECTIVO'), fechaActualizacion: String(row[18] || ''), fechaEliminacion: String(row[21] || ''), motivoEliminacion: String(row[22] || ''), version: hashCEA(row)};
+    const excluidas = (() => {
+      try { const p = JSON.parse(String(row[23] || '[]')); return Array.isArray(p) ? p.map(a => areaCanonicaCEA(a)).filter(Boolean) : []; }
+      catch (e) { return String(row[23] || '').split(',').map(s => areaCanonicaCEA(s)).filter(Boolean); }
+    })();
+    return {id: id, matriculaId: id, num: row[0], gestion: String(row[1] || new Date().getFullYear()), semestre: String(row[2] || 'Segundo Semestre'), rama: String(row[3] || ''), carreraNombre: career, areaKey: areaCanonicaCEA(area), nivel: String(row[5] || ''), paralelo: String(row[6] || 'A').toUpperCase(), turno: String(row[7] || ''), ci: String(row[8] || ''), rude: String(row[9] || ''), paterno: String(row[10] || ''), materno: String(row[11] || ''), nombres: String(row[12] || ''), nombreCompleto: String(row[13] || ''), genero: String(row[14] || ''), fechaNacimiento: String(row[15] || ''), celular: String(row[16] || ''), telefono: String(row[16] || ''), estadoMatricula: String(row[17] || 'EFECTIVO'), fechaActualizacion: String(row[18] || ''), fechaEliminacion: String(row[21] || ''), motivoEliminacion: String(row[22] || ''), areasExcluidas: excluidas, version: hashCEA(row)};
   });
   activas.forEach(est => { if (est.areaKey.startsWith('hum-')) est.nivel = nivelHumanisticoOficialCEA(est.nivel); });
   if (!incluirPapelera) return activas;
@@ -4930,18 +4976,21 @@ function guardarPapeleraMatriculasCEA(ss, matriculas) {
 }
 
 function filaMatriculaCEA(est, numero) {
+  const excluidas = Array.isArray(est.areasExcluidas) && est.areasExcluidas.length
+    ? JSON.stringify([...new Set(est.areasExcluidas.map(a => areaCanonicaCEA(a)).filter(Boolean))])
+    : '';
   return [
     numero, String(est.gestion), String(est.semestre), est.rama || '', est.carreraNombre || '',
     est.nivel || '', est.paralelo || 'A', est.turno || '', String(est.ci || ''), String(est.rude || ''),
     est.paterno || '', est.materno || '', est.nombres || '', est.nombreCompleto || '', est.genero || '',
     est.fechaNacimiento || '', est.celular || est.telefono || '', est.estadoMatricula || 'EFECTIVO',
     est.fechaActualizacion || '', est.matriculaId || est.id, est.areaKey || '', est.fechaEliminacion || '',
-    est.motivoEliminacion || ''
+    est.motivoEliminacion || '', excluidas
   ];
 }
 
 function guardarMatriculasCEA(ss, list) {
-  const headers = ['N°', 'GESTION', 'SEMESTRE', 'AREA / RAMA', 'CARRERA / ESPECIALIDAD', 'NIVEL / CURSO', 'PARALELO', 'TURNO', 'DOCUMENTO (CI)', 'CODIGO RUDE', 'APELLIDO PATERNO', 'APELLIDO MATERNO', 'NOMBRES', 'NOMBRE COMPLETO', 'GÉNERO', 'FECHA DE NACIMIENTO', 'CELULAR / CONTACTO', 'ESTADO MATRICULA', 'FECHA ACTUALIZACION', 'ID_Matricula', 'AreaKey', 'FechaEliminacion', 'MotivoEliminacion'];
+  const headers = ['N°', 'GESTION', 'SEMESTRE', 'AREA / RAMA', 'CARRERA / ESPECIALIDAD', 'NIVEL / CURSO', 'PARALELO', 'TURNO', 'DOCUMENTO (CI)', 'CODIGO RUDE', 'APELLIDO PATERNO', 'APELLIDO MATERNO', 'NOMBRES', 'NOMBRE COMPLETO', 'GÉNERO', 'FECHA DE NACIMIENTO', 'CELULAR / CONTACTO', 'ESTADO MATRICULA', 'FECHA ACTUALIZACION', 'ID_Matricula', 'AreaKey', 'FechaEliminacion', 'MotivoEliminacion', 'AreasExcluidas'];
   const rows = list.filter(est => est.estadoMatricula !== 'ELIMINADO').map((est, index) => filaMatriculaCEA(est, index + 1));
   const sheet = ss.getSheetByName('Registro_Estudiantes') || ss.getSheetByName('Registro de Estudiantes');
   escribirTablaCEA(ss, sheet ? sheet.getName() : 'Registro_Estudiantes', [headers].concat(rows));
@@ -5125,6 +5174,17 @@ function actualizarMatriculasCEA(ss, data, auth) {
       exigirCEA(next && permisoAreaCEA(auth, next.areaKey, true), 'El destino pertenece a otra área.', 'PERMISO');
       exigirCEA(next.gestion && next.semestre && next.nivel && next.paralelo && next.areaKey && (next.nombreCompleto || next.nombres), 'Completa nombre, carrera, nivel, gestión, semestre y paralelo.');
       const guardada = {...old, ...next, id: id, matriculaId: id, estadoMatricula: next.estadoMatricula === 'ELIMINADO' ? 'ELIMINADO' : next.estadoMatricula || 'EFECTIVO', fechaActualizacion: new Date().toISOString()};
+      if (areaCanonicaCEA(guardada.areaKey).startsWith('hum-') && guardada.estadoMatricula !== 'ELIMINADO' &&
+          (!old || old.estadoMatricula === 'ELIMINADO' || old.nivel !== guardada.nivel || old.paralelo !== guardada.paralelo ||
+           old.ci !== guardada.ci || old.rude !== guardada.rude || old.gestion !== guardada.gestion || old.semestre !== guardada.semestre)) {
+        const documento = v => String(v || '').trim().toUpperCase();
+        const repetida = [...byId.values()].find(a => a.matriculaId !== id && a.estadoMatricula !== 'ELIMINADO' &&
+          areaCanonicaCEA(a.areaKey).startsWith('hum-') && String(a.gestion) === String(guardada.gestion) &&
+          /2|segundo/i.test(a.semestre) === /2|segundo/i.test(guardada.semestre) &&
+          ['ci','rude'].some(c => !['','0','-','N/A','S/N'].includes(documento(guardada[c])) && documento(a[c]) === documento(guardada[c])));
+        exigirCEA(!repetida, guardada.nombreCompleto + ' ya tiene una matrícula en ' + (repetida?.nivel || '') +
+          ', paralelo ' + (repetida?.paralelo || '') + '. Revisa el registro en Afiliación.', 'MATRICULA_DUPLICADA');
+      }
       if (old?.estadoMatricula === 'ELIMINADO' && guardada.estadoMatricula !== 'ELIMINADO') {
         if (old.calificacionesPapelera) restauradas.push(old.calificacionesPapelera);
         delete guardada.calificacionesPapelera;
@@ -5303,11 +5363,18 @@ function migrarPapeleraCEA(ss) {
 
 
 // El número de módulo identifica la planilla; su nombre es solo una etiqueta editable.
+function posicionModuloHumanisticoCEA(id, codigo, modulo) {
+  if (/-HUM[A-Z0-9]*M2-\d{4}-S[12]-P/i.test(String(id || ''))) return 2;
+  return [codigo, String(modulo || '').split(':')[0]].some(valor =>
+    /-M2$/i.test(String(valor || '').trim()) || numeroModuloSistemasCEA(valor) === 2
+  ) ? 2 : 1;
+}
+
 function posicionFilaModuloCEA(fila,cabecera) {
   const fijo=Number(fila[cabecera.indexOf('ModuloNumero')]);
   if(Number.isInteger(fijo)&&fijo>=1&&fijo<=(fila[1]==='humanistica'?2:5))return fijo;
   const id=String(fila[0]||'');
-  if(fila[1]==='humanistica')return /-HUM[A-Z0-9]*M2-\d{4}-S[12]-P/i.test(id)||/-M2$/i.test(String(fila[cabecera.indexOf('ModuloCodigoFijo')]||''))?2:1;
+  if(fila[1]==='humanistica')return posicionModuloHumanisticoCEA(id,fila[cabecera.indexOf('ModuloCodigoFijo')],fila[5]);
   const clave=id.match(/-(?:m[oó]?dulo|mod)([ivx]+|\d+)-\d{4}-s[12]-p/i)?.[1];
   const numero=numeroModuloSistemasCEA(clave)||numeroModuloSistemasCEA(fila[cabecera.indexOf('ModuloCodigoFijo')])||numeroModuloSistemasCEA(String(fila[5]||'').split(':')[0]);
   return numero?((numero-1)%5)+1:null;
