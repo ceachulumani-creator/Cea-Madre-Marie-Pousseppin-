@@ -49,8 +49,22 @@
       actual?.ribbon.remove();document.querySelector('.notas-movil-menu')?.close();
       const ribbon=document.createElement('div');ribbon.className='notas-movil-ribbon';ribbon.dataset.notasMovilUi='true';
       ribbon.innerHTML='<div class="notas-movil-titulo"><span>'+(ctx.tipo==='boletin'?'':'Registro de evaluación')+'</span><button type="button" data-menu-notas aria-label="Abrir acciones del '+(ctx.tipo==='boletin'?'boletín':'registro')+'" aria-haspopup="dialog">'+icono+'<span>Opciones</span></button></div><div class="notas-movil-selectores"></div><div class="notas-movil-criterios"></div><div class="notas-movil-filtros" role="group" aria-label="Filtros de participantes"></div>';
-      const titulo = ribbon.querySelector('.notas-movil-titulo > span');
-      titulo.textContent = ctx.tipo === 'boletin' ? 'Boletín centralizador' : 'Llenar notas';
+      ribbon.dataset.vistaNotas = ctx.tipo;
+      const titulo = ribbon.querySelector('.notas-movil-titulo');
+      titulo.querySelector('span').textContent = 'Boletín centralizador';
+      if (ctx.tipo === 'registro') {
+        titulo.querySelector('span').remove();
+        ribbon.querySelector('.notas-movil-criterios').append(titulo.lastElementChild);
+        titulo.remove();
+      }
+      const pdfBtn = document.createElement('button');
+      pdfBtn.type = 'button';
+      pdfBtn.className = 'cea-notas-pdf';
+      pdfBtn.setAttribute('aria-label','Descargar PDF');
+      pdfBtn.title = 'Descargar PDF';
+      pdfBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg>';
+      pdfBtn.onclick = opcionesPDF;
+      ribbon.querySelector('.notas-movil-criterios').append(pdfBtn);
       const selects=ribbon.querySelector('.notas-movil-selectores');
       if (f.nivel) {
         const campo = copiarSelect(f.nivel,'Nivel','nivel');
@@ -67,7 +81,7 @@
     if(f.criterios){
       const sobre=ctx.root.querySelector('.criterios-panel [data-control="sobre100"]');
       if(!slot.querySelector('[data-movil-criterios]')){
-        slot.innerHTML='<label><input type="checkbox" role="switch" data-movil-criterios> Evaluar con criterios</label>';
+        slot.insertAdjacentHTML('afterbegin','<label><input type="checkbox" role="switch" data-movil-criterios> Evaluar con criterios</label>');
       }
       const input=slot.querySelector('[data-movil-criterios]');
       input.checked=f.criterios.checked;input.disabled=f.criterios.disabled;
@@ -78,7 +92,7 @@
           lblSobre=document.createElement('label');
           lblSobre.className='notas-movil-sobre100';
           lblSobre.innerHTML='<input type="checkbox" role="switch" data-movil-sobre100> Sobre 100';
-          slot.append(lblSobre);
+          slot.querySelector('[data-movil-criterios]').closest('label').after(lblSobre);
         }
         const inSobre=lblSobre.querySelector('input');
         inSobre.checked=sobre.checked;inSobre.disabled=sobre.disabled;
@@ -86,25 +100,25 @@
       }else{
         lblSobre?.remove();
       }
-    }else slot.replaceChildren();
+    }else slot.querySelectorAll('label').forEach(label => label.remove());
     const fSlot=actual.ribbon.querySelector('.notas-movil-filtros');
     if(fSlot){
       const resumen=ctx.tipo==='registro'?window.obtenerResumenMovilCalif?.():null;
       if(!resumen){
         fSlot.replaceChildren();
       }else{
-        const chips=[
-          ['inscritos-toggle', `${resumen.evaluados}/${resumen.totalInscritos}`, 'total', 'pendientes', resumen.totalInscritos === 0],
-          ['aprobados', `Promovidos ${resumen.aprobados}`, 'P', 'aprobados', resumen.aprobados === 0],
-          ['reprobados', `Postergados ${resumen.reprobados}`, 'F', 'reprobados', resumen.reprobados === 0],
-          ['pendientes', `Pendientes ${resumen.pendientes}`, 'A', 'pendientes', resumen.pendientes === 0],
-          ['evaluados', `Evaluados ${resumen.evaluados}`, 'L', 'evaluados', resumen.evaluados === 0]
+        const chips = [
+          ['inscritos-toggle', 'Estudiantes', `${resumen.evaluados}/${resumen.totalInscritos}`, 'total', 'pendientes', 'M4 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m8 4a4 4 0 0 1 3 4v2'],
+          ['aprobados', 'Promovidos', resumen.aprobados, 'P', 'aprobados', 'm5 12 4 4L19 6'],
+          ['reprobados', 'Postergados', resumen.reprobados, 'F', 'reprobados', 'M6 6l12 12M18 6 6 18'],
+          ['pendientes', 'Pendientes', resumen.pendientes, 'A', 'pendientes', 'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0'],
+          ['evaluados', 'Evaluados', resumen.evaluados, 'L', 'evaluados', 'M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5']
         ];
-        const html=chips.map(([id,texto,color,filtro,cero])=>{
+        const html=chips.map(([id,texto,valor,color,filtro,trazo])=>{
           const activo=(id==='inscritos-toggle')
             ? (resumen.filtro==='pendientes' && actual._chipOrigen==='inscritos-toggle')
             : (resumen.filtro===filtro && actual._chipOrigen!== 'inscritos-toggle');
-          return `<button type="button" class="notas-movil-chip" data-color="${color}" data-zero="${cero}" data-movil-chip="${id}" data-filtro="${filtro}" aria-pressed="${activo}">${texto}</button>`;
+          return `<button type="button" class="notas-movil-chip" data-color="${color}" data-zero="${valor===0 || valor==='0/0'}" data-movil-chip="${id}" data-filtro="${filtro}" aria-pressed="${activo}" aria-label="${texto}: ${valor}" title="${texto}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trazo}"/></svg><strong>${valor}</strong></button>`;
         }).join('');
         if(fSlot._ultimoHtml!==html){
           fSlot._ultimoHtml=html;
@@ -350,9 +364,8 @@
       pie=document.createElement('div');
       pie.className='notas-movil-pie';
       pie.dataset.notasMovilUi='true';
-      pie.innerHTML='<p role="status" aria-live="polite"></p><div><button type="button" data-movil-pdf>Guardar PDF</button><button type="button" data-movil-cancelar hidden>Cancelar</button><button type="button" data-movil-guardar hidden>Guardar</button></div>';
+      pie.innerHTML='<div class="as-dock-info"><span class="as-dock-dot" aria-hidden="true"></span><strong class="as-dock-count" role="status" aria-live="polite"></strong></div><div class="as-dock-btns"><button type="button" class="as-discard-btn" data-movil-cancelar hidden>Descartar</button><button type="button" class="guardar" data-movil-guardar hidden><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Guardar</span></button></div>';
       actual.ribbon.parentElement.parentElement.insertBefore(pie,document.getElementById('cea-nav-movil'));
-      pie.querySelector('[data-movil-pdf]').onclick=opcionesPDF;
       pie.querySelector('[data-movil-guardar]').onclick=()=>guardar();
       pie.querySelector('[data-movil-cancelar]').onclick=()=>{
         window.cancelarCambiosNotasCalif(actual.tipo, document.body.classList.contains('docente-panel-active') ? 'docente' : 'admin');
@@ -367,21 +380,22 @@
     const e=estado(), save=pie.querySelector('[data-movil-guardar]'), cancelar=pie.querySelector('[data-movil-cancelar]');
     save.hidden=cancelar.hidden=!e.pendiente && !e.guardando;
     save.disabled=cancelar.disabled=e.guardando || exportando;
-    save.textContent=e.guardando?'Guardando…':'Guardar';
+    save.querySelector('span').textContent=e.guardando?'Guardando…':'Guardar';
     save.setAttribute('aria-busy',String(e.guardando));
     pie.dataset.pendiente=String(!!e.pendiente);
-    pie.querySelector('[data-movil-pdf]').disabled=e.guardando || exportando;
+    actual.ribbon.querySelector('.cea-notas-pdf').disabled=e.guardando || exportando;
     if(e.pendiente&&!pie._pendiente&&!e.guardando&&!exportando)aviso('Cambios sin guardar');
     if(!e.pendiente&&!e.guardando&&pie.querySelector('[role=status]').textContent==='Cambios sin guardar')aviso('');
     pie._pendiente=e.pendiente;
     const viewport=window.visualViewport,desfase=viewport?Math.max(0,innerHeight-viewport.height-viewport.offsetTop):0;
     const teclado = tecladoNotasAbierto(viewport);
-    if (pie.hidden !== teclado) pie.hidden = teclado;
+    const ocultarPie = teclado || (!e.pendiente && !e.guardando);
+    if (pie.hidden !== ocultarPie) pie.hidden = ocultarPie;
     document.body.classList.toggle('notas-movil-teclado', teclado);
     document.documentElement.style.setProperty('--notas-movil-pie',Math.ceil(teclado ? Math.max(0, innerHeight - viewport.height) : pie.getBoundingClientRect().height + (document.getElementById('cea-nav-movil')?.offsetHeight || 0) + desfase)+'px');
     const tabla = [...actual.root.querySelectorAll('.boletin-tabla-movil,.movil-planilla-scroll,.criterios-tabla-wrap')].find(visible);
     if (tabla) {
-      const limite = teclado ? (viewport?.height ?? innerHeight) + (viewport?.offsetTop || 0) : pie.getBoundingClientRect().top;
+      const limite = teclado ? (viewport?.height ?? innerHeight) + (viewport?.offsetTop || 0) : (pie.hidden ? document.getElementById('cea-nav-movil') : pie)?.getBoundingClientRect().top || innerHeight;
       document.documentElement.style.setProperty('--cea-alto-tabla',Math.max(100,Math.floor(limite-tabla.getBoundingClientRect().top-4))+'px');
     }
     const header = actual.ribbon.parentElement;

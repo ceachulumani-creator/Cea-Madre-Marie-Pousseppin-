@@ -6517,8 +6517,12 @@
     panel.innerHTML='<div class="movil-planilla-scroll" tabindex="0" aria-label="Registro móvil"><table class="movil-planilla" aria-label="Registro de evaluación móvil"><thead><tr><th class="movil-numero">N°</th><th class="movil-nombre">Estudiantes</th>'+campos.map(c=>'<th class="movil-dimension"><span>'+labels[c.key]+' ('+c.max+')</span></th>').join('')+'<th class="movil-observacion">Observación</th><th class="movil-final"><span>Nota final</span></th></tr></thead><tbody></tbody></table></div>';
     const tbody=panel.querySelector('tbody'),pares=[];
     rows.forEach((row,idx)=>{
-      const nombre=[...row.querySelectorAll('.td-text')].map(c=>c.textContent.trim()).filter(Boolean).join(' '),tr=document.createElement('tr');tr.dataset.movilFila=row.dataset.filaRegistro;
-      tr.innerHTML='<td class="movil-numero">'+(idx+1)+'</td><td class="movil-nombre" title="'+escapeHTML(nombre)+'"><span>'+escapeHTML(nombre)+'</span></td>'+campos.map(c=>'<td class="movil-dimension"><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+labels[c.key])+ '" placeholder="–"></td>').join('')+'<td class="movil-observacion"></td><td class="movil-final"><span class="movil-nota-final"></span></td>';
+      const [paterno, materno, nombres] = [...row.querySelectorAll('.td-text')].map(c => c.textContent.trim());
+      const apellidos = [paterno,materno].filter(Boolean).join(' ');
+      const nombre = [nombres,apellidos].filter(Boolean).join(' ');
+      const tr = document.createElement('tr');
+      tr.dataset.movilFila = row.dataset.filaRegistro;
+      tr.innerHTML='<td class="movil-numero"><button type="button" aria-label="Ver calificaciones de '+escapeHTML(nombre)+'">'+(idx+1)+'</button></td><td class="movil-nombre" title="'+escapeHTML(nombre)+'"><strong>'+escapeHTML(nombres || apellidos)+'</strong>'+(nombres && apellidos ? '<small>'+escapeHTML(apellidos)+'</small>' : '')+'</td>'+campos.map(c=>'<td class="movil-dimension" data-etiqueta="'+labels[c.key]+'"><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+labels[c.key])+ '" placeholder="–"></td>').join('')+'<td class="movil-observacion"></td><td class="movil-final"><span class="movil-nota-final"></span></td>';
       const notas=[...tr.querySelectorAll('.movil-nota')];
       notas.forEach(input=>{
         const original=row.querySelector('.calif-input-nota[data-col="'+input.dataset.campo+'"]');pares.push({input,original});
