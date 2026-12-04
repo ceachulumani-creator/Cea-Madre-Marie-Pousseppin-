@@ -158,9 +158,9 @@
     cancelMorph(btn);
     const rect = btn.getBoundingClientRect();
     if (rect.width) lastSaveRect = rect;
-    const ancho = Math.max(104, rect.width);
+    const ancho = Math.max(96, rect.width);
     btn.style.setProperty('--cea-save-width', ancho + 'px');
-    btn.style.setProperty('--cea-save-end', ancho + 'px');
+    btn.style.setProperty('--cea-save-end', Math.max(88, Math.round(ancho * 0.78)) + 'px');
     btn.classList.remove('cea-save-retry');
     btn.classList.add('cea-save-wait');
     nombrar(btn, 'Guardando…');

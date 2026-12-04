@@ -318,9 +318,9 @@
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock button svg { width: 13px; height: 13px }
 
-  /* ── Lupa / Buscador sin lupa interna, borde invisible y con X blanca centrada ── */
+  /* ── Lupa / Buscador con borde sutil de pastilla e interior sin bordes ── */
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box {
-    border: 1px solid transparent !important;
+    border: 1px solid #3b5fa8 !important;
     border-radius: 999px !important;
     background: #081229 !important;
     box-shadow: none !important;
@@ -328,7 +328,7 @@
     overflow: hidden !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box:focus-within {
-    border-color: transparent !important;
+    border-color: #3b5fa8 !important;
     box-shadow: none !important;
     outline: none !important;
   }
@@ -454,12 +454,22 @@
     font-size: 0.74rem !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active {
-    background: rgba(15, 29, 64, 0.85) !important;
-    border: 2px solid #22c55e !important;
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+    background: #16a34a !important;
+    border: 1.5px solid #4ade80 !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.4) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7) !important;
   }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active .as-mod-tag,
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active .as-mod-rest,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active i {
-    color: #4ade80 !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+  }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis dialog.as-student-sheet {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-hist-list {
     height: 220px !important;

@@ -694,8 +694,12 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         modulo.add(opt);
       }
     });
-    if (recordado && inicial) modulo.value = String(cursos.indexOf(inicial));
-    if (typeof aplicarModuloAutomaticoAsis === 'function') aplicarModuloAutomaticoAsis(fecha.value || fechaHoy);
+    if (recordado && inicial) {
+      modulo.value = String(cursos.indexOf(inicial));
+      recordado = null;
+    } else if (typeof aplicarModuloAutomaticoAsis === 'function') {
+      aplicarModuloAutomaticoAsis(fecha.value || fechaHoy);
+    }
     aplicarTextoCortoModulo();
     opciones();
   }
