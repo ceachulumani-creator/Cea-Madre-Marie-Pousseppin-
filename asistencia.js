@@ -3141,15 +3141,20 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     w.document.close();
     try {
       if (descargar) {
+        studentSheet?.classList.add('as-generating');
         window.actualizarProgresoCeaPrint?.(1, 1);
         const hojas = await prepararHojasAsistencia(w.document, 'portrait');
         const pdf = await crearPdfAsistencia(hojas, 'portrait');
         const blob = pdf.output('blob');
-        const nombreArchivo = ['Asistencia', est.nombre, modInfo.moduloNombre || '', gestion].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
+        const numMod = numeroModulo(modInfo, Math.max(0, Number(modulo.value) || 0));
+        const modLimpio = nombreSinPrefijoModulo(modInfo.moduloNombre || '');
+        const modEtiqueta = modLimpio ? `Mod ${numMod} - ${modLimpio}` : `Mod ${numMod}`;
+        const nombreArchivo = ['Asistencia', est.nombre, modEtiqueta, gestion].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
+        const resumenWhatsApp = `Reporte de Asistencia\nParticipante: ${est.nombre}\n${modInfo.nivel ? `Nivel: ${modInfo.nivel}\n` : ''}Módulo: ${modEtiqueta}\nAsistencia: ${pct}% (${diasTrab}/${fechas.length} días)\nPresentes: ${totales[0]} · Atrasos: ${totales[1]} · Faltas: ${totales[2]} · Licencias: ${totales[3]}`;
         frame.remove();
         window.limpiarCeaPrintFx?.();
         if (typeof window.presentarPdfListoCEA === 'function') {
-          window.presentarPdfListoCEA(blob, nombreArchivo);
+          window.presentarPdfListoCEA(blob, nombreArchivo, { titulo: `Asistencia - ${est.nombre}`, texto: resumenWhatsApp });
         } else {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a'); a.href = url; a.download = nombreArchivo;
@@ -3167,6 +3172,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       frame.remove();
       el('.as-status-row small').textContent = 'No se pudo generar el reporte del estudiante. ' + (error.message || '');
     } finally {
+      studentSheet?.classList.remove('as-generating');
       exportando = false;
       window.limpiarCeaPrintFx?.();
     }
@@ -3320,6 +3326,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     if (!pantallaMovil.matches) searchClear.hidden = !filtroBusqueda;
     aplicarFiltrosDOM();
   };
+  searchInput.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      searchInput.blur();
+    }
+  });
+  searchInput.addEventListener('search', () => { searchInput.blur(); });
   searchClear.onclick = () => {
     searchInput.value = '';
     filtroBusqueda = '';

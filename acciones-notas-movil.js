@@ -1,4 +1,4 @@
-/* Acciones del registro y del boletin en pantallas pequenas. */
+﻿/* Acciones del registro y del boletin en pantallas pequenas. */
 (function(){
   'use strict';
   let actual=null,pendiente=false,ocupado=false,exportando=false;
@@ -285,20 +285,36 @@
   }
   window.guardarDocumentoNotasPDF=pdf;
   window.presentarPdfListoCEA=presentarPDF;
-  function presentarPDF(blob,nombre){
+  function presentarPDF(blob,nombre,metaCompartir){
     const url=URL.createObjectURL(blob),d=document.createElement('dialog');
     d.className='criterios-dialog notas-movil-pdf-listo calif-dialogo-exportar';d.dataset.notasMovilUi='true';
     d.setAttribute('aria-label','PDF listo');
     d.innerHTML=`
       <header><h3>PDF listo</h3><button type="button" data-cerrar aria-label="Cerrar">×</button></header>
       <p data-archivo>${esc(nombre)}</p>
-      <div class="calif-exportar-archivo">
+      <div class="calif-exportar-archivo" style="display:flex;flex-direction:column;gap:8px">
         <a href="${url}" target="_blank" rel="noopener" data-archivo-listo class="btn-abrir-pdf-listo">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h2"/></svg>
           <span>Abrir PDF</span>
         </a>
+        ${movil()?`<button type="button" data-compartir-wa style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid #4ade80;background:#16a34a;color:#ffffff;font-weight:800;font-size:13.5px;cursor:pointer"><span>Compartir por WhatsApp</span></button>`:''}
       </div>
     `;
+    const btnWa=d.querySelector('[data-compartir-wa]');
+    if(btnWa){
+      btnWa.onclick=async()=>{
+        const texto=(metaCompartir?.texto)||`Documento: ${nombre}`;
+        const titulo=(metaCompartir?.titulo)||nombre;
+        try{
+          const archivo=new File([blob],nombre,{type:'application/pdf'});
+          if(navigator.canShare?.({files:[archivo]})){
+            await navigator.share({files:[archivo],title:titulo,text:texto});
+            return;
+          }
+        }catch(e){if(e?.name==='AbortError')return;}
+        window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank','noopener');
+      };
+    }
     const autoLink = document.createElement('a');
     autoLink.href = url;
     autoLink.download = nombre;

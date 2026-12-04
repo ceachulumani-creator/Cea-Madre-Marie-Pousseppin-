@@ -2569,10 +2569,11 @@
 }
 .as-confirm-close svg { width: 15px; height: 15px; stroke: #ffffff; }
 .as-confirm-dialog p { margin: 0 0 16px; font-size: 0.84rem; line-height: 1.45; color: #cbd5e1; }
-.as-confirm-actions { display: flex; justify-content: center; gap: 10px; }
+.as-confirm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .as-confirm-cancel, .as-confirm-ok {
+  width: 100%;
   min-height: 36px;
-  padding: 7px 18px;
+  padding: 7px 12px;
   border-radius: 9999px;
   font-weight: 800;
   font-size: 0.80rem;
@@ -3399,20 +3400,28 @@
 
   .asis .as-search-box {
     display: none;
-    flex: 1 1 0;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none !important;
     min-width: 0;
     align-items: center;
-    gap: 6px;
-    padding: 0 8px 0 10px;
+    gap: 8px;
+    padding: 0 6px 0 12px;
     border-radius: 999px;
     background: var(--as-input);
     border: 1.5px solid #3b82f6;
+    box-shadow: none !important;
+    outline: none !important;
     height: 38px;
+  }
+  .asis .as-search-box:focus-within {
+    border-color: #60a5fa !important;
+    box-shadow: none !important;
+    outline: none !important;
   }
 
   .asis.as-show-search .as-date-bar .as-date-nav,
-  .asis.as-show-search .as-date-bar .as-mob-search,
-  .asis.as-show-search .as-date-bar .mob-print {
+  .asis.as-show-search .as-date-bar .as-mobile-actions {
     display: none !important;
   }
 
@@ -3438,6 +3447,7 @@
 
   .asis .as-search-input:focus,
   .asis .as-search-input:focus-visible {
+    border: 0 !important;
     outline: none !important;
     box-shadow: none !important;
   }
@@ -3447,21 +3457,24 @@
   }
 
   .asis .as-search-clear {
-    width: 24px !important;
-    height: 24px !important;
-    min-width: 24px !important;
-    min-height: 24px !important;
+    position: static !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
     padding: 0 !important;
     border-radius: 50% !important;
     background: #dc2626 !important;
-    border: 1px solid #f87171 !important;
+    border: 1.5px solid #f87171 !important;
     color: #ffffff !important;
-    font-size: 16px !important;
-    font-weight: 800 !important;
+    font-size: 18px !important;
+    font-weight: 900 !important;
     line-height: 1 !important;
-    display: grid !important;
-    place-items: center !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     flex: none !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
   }
 
   /* Contadores en gris cuando se despliega Marcar todos (.abierto) */
@@ -3628,25 +3641,18 @@
     margin-top: 1px;
   }
 
-  /* Ventana emergente del estudiante más compacta en móvil */
-  .asis .as-sheet-head {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 6px;
-    padding-bottom: 8px;
-  }
-  .asis .as-sheet-head-actions {
-    align-self: flex-end;
+  /* Ventana emergente del estudiante en móvil: diseño clásico con iniciales, sin imprimir, filtros opacos al seleccionar, filas con borde por par/impar */
+  .asis .as-sheet-print {
+    display: none !important;
   }
   .asis .as-sheet-avatar {
-    display: none !important;
+    width: 36px;
+    height: 36px;
+    font-size: 0.82rem;
   }
   .asis .as-sheet-name {
     font-size: 12.5px !important;
     line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .asis .as-sheet-stat {
     padding: 5px 4px !important;
@@ -3659,11 +3665,12 @@
   .asis .as-sheet-stat strong {
     font-size: 0.92rem;
   }
+  :is(body #docente-panel, body #admin-panel) .asis .as-sheet-stats:has(.is-selected) .as-sheet-stat:not(.is-selected),
   .asis .as-sheet-stats:has(.is-selected) .as-sheet-stat:not(.is-selected) {
     background: #1e293b !important;
     border-color: #475569 !important;
     color: #94a3b8 !important;
-    opacity: 0.55;
+    opacity: 0.5 !important;
   }
   .asis .as-sheet-day-bold {
     font-weight: 900;
@@ -3671,13 +3678,14 @@
     text-shadow: 0 2px 5px rgba(0, 0, 0, 0.78);
   }
   .asis .as-sheet-hist-row:nth-child(odd) {
-    background: rgba(59, 130, 246, 0.14);
     border-width: 1px;
   }
   .asis .as-sheet-hist-row:nth-child(even) {
-    background: rgba(8, 18, 41, 0.75);
     border-width: 2px;
-    border-color: rgba(96, 165, 250, 0.45);
+  }
+  .asis dialog.as-student-sheet.as-generating {
+    filter: brightness(0.45);
+    pointer-events: none;
   }
 
   /* Selector moderno desplegable en móvil */
@@ -3717,20 +3725,23 @@
     color: #ffffff;
   }
   .asis .as-select-close {
-    width: 28px !important;
-    height: 28px !important;
-    min-width: 28px !important;
-    min-height: 28px !important;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
     padding: 0 !important;
-    border-radius: 50%;
-    border: 1.5px solid #f87171 !important;
+    border-radius: 50% !important;
+    border: 1.5px solid #fca5a5 !important;
     background: #dc2626 !important;
     color: #ffffff !important;
-    font-size: 18px !important;
+    font-size: 19px !important;
     font-weight: 900 !important;
     line-height: 1 !important;
-    display: grid;
-    place-items: center;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
   }
   .asis .as-mod-tag {
     font-weight: 800;
@@ -3777,30 +3788,30 @@
     flex: none;
   }
 
-  /* Tinte dinámico por estado en tarjeta, número y botones inactivos (pares borde más grueso y color intenso, impares claramente más claro) */
-  .asis .alumno[data-estado="P"] { background: color-mix(in srgb, #16a34a 36%, #09132c); border-width: 2px; border-color: rgba(74, 222, 128, 0.72); }
-  .asis .alumno:nth-child(odd)[data-estado="P"] { background: color-mix(in srgb, #4ade80 28%, #2d4670); border-width: 1px; border-color: rgba(187, 247, 208, 0.55); }
+  /* Tinte dinámico por estado en tarjeta, número y botones inactivos (pares oscuro intenso, impares claramente más claro) */
+  .asis .alumno[data-estado="P"] { background: #0d2b1d !important; border: 2px solid #22c55e !important; }
+  .asis .alumno:nth-child(odd)[data-estado="P"] { background: #1d5237 !important; border: 1px solid #86efac !important; }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="P"] .as-card-num,
   .asis .alumno[data-estado="P"] .as-card-num { background: #16a34a !important; border-color: #4ade80 !important; color: #ffffff !important; }
   .asis .alumno:nth-child(odd)[data-estado="P"] .as-card-num { background: #4ade80 !important; border-color: #bbf7d0 !important; color: #052e16 !important; }
   .asis .alumno[data-estado="P"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(74, 222, 128, 0.35); color: #86efac; background: rgba(22, 163, 74, 0.08); }
 
-  .asis .alumno[data-estado="A"] { background: color-mix(in srgb, #d97706 36%, #09132c); border-width: 2px; border-color: rgba(251, 191, 36, 0.72); }
-  .asis .alumno:nth-child(odd)[data-estado="A"] { background: color-mix(in srgb, #fbbf24 28%, #2d4670); border-width: 1px; border-color: rgba(254, 240, 138, 0.55); }
+  .asis .alumno[data-estado="A"] { background: #2e1f09 !important; border: 2px solid #f59e0b !important; }
+  .asis .alumno:nth-child(odd)[data-estado="A"] { background: #593d12 !important; border: 1px solid #fde68a !important; }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="A"] .as-card-num,
   .asis .alumno[data-estado="A"] .as-card-num { background: #d97706 !important; border-color: #fbbf24 !important; color: #ffffff !important; }
   .asis .alumno:nth-child(odd)[data-estado="A"] .as-card-num { background: #fbbf24 !important; border-color: #fef08a !important; color: #451a03 !important; }
   .asis .alumno[data-estado="A"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(251, 191, 36, 0.35); color: #fde68a; background: rgba(245, 158, 11, 0.08); }
 
-  .asis .alumno[data-estado="F"] { background: color-mix(in srgb, #dc2626 36%, #09132c); border-width: 2px; border-color: rgba(248, 113, 113, 0.72); }
-  .asis .alumno:nth-child(odd)[data-estado="F"] { background: color-mix(in srgb, #f87171 28%, #2d4670); border-width: 1px; border-color: rgba(254, 202, 202, 0.55); }
+  .asis .alumno[data-estado="F"] { background: #2e1014 !important; border: 2px solid #ef4444 !important; }
+  .asis .alumno:nth-child(odd)[data-estado="F"] { background: #5c1e26 !important; border: 1px solid #fca5a5 !important; }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="F"] .as-card-num,
   .asis .alumno[data-estado="F"] .as-card-num { background: #dc2626 !important; border-color: #f87171 !important; color: #ffffff !important; }
   .asis .alumno:nth-child(odd)[data-estado="F"] .as-card-num { background: #f87171 !important; border-color: #fecaca !important; color: #450a0a !important; }
   .asis .alumno[data-estado="F"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
 
-  .asis .alumno[data-estado="L"] { background: color-mix(in srgb, #0284c7 36%, #09132c); border-width: 2px; border-color: rgba(56, 189, 248, 0.72); }
-  .asis .alumno:nth-child(odd)[data-estado="L"] { background: color-mix(in srgb, #38bdf8 28%, #2d4670); border-width: 1px; border-color: rgba(186, 230, 253, 0.55); }
+  .asis .alumno[data-estado="L"] { background: #0c2538 !important; border: 2px solid #0ea5e9 !important; }
+  .asis .alumno:nth-child(odd)[data-estado="L"] { background: #18486b !important; border: 1px solid #7dd3fc !important; }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="L"] .as-card-num,
   .asis .alumno[data-estado="L"] .as-card-num { background: #0284c7 !important; border-color: #38bdf8 !important; color: #ffffff !important; }
   .asis .alumno:nth-child(odd)[data-estado="L"] .as-card-num { background: #38bdf8 !important; border-color: #bae6fd !important; color: #082f49 !important; }
