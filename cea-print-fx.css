@@ -264,7 +264,7 @@
       content: 'Guardando…' !important;
       position: absolute !important; inset: 0 !important;
       display: grid !important; place-items: center; color: white !important;
-      font: 600 .82rem/1 "Lexend", sans-serif !important; background: transparent !important;
+      font: inherit !important; background: transparent !important;
     }
     .cea-save-retry::after { content: 'Reintentar' !important; }
     .cea-save-morph.cea-save-check-ready {

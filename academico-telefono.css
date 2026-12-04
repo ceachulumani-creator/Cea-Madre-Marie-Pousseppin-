@@ -318,19 +318,16 @@
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock button svg { width: 13px; height: 13px }
 
-  /* ── Lupa / Buscador con borde sutil de pastilla e interior sin bordes ── */
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box {
-    border: 1px solid #3b5fa8 !important;
+  /* ── Lupa / Buscador con borde celeste invisible e interior sin bordes ── */
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box,
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box:focus-within {
+    border: 0 !important;
+    border-color: transparent !important;
     border-radius: 999px !important;
     background: #081229 !important;
     box-shadow: none !important;
     outline: none !important;
     overflow: hidden !important;
-  }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box:focus-within {
-    border-color: #3b5fa8 !important;
-    box-shadow: none !important;
-    outline: none !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box > svg {
     display: none !important;
@@ -483,7 +480,11 @@
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar.cea-save-wait::after,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar.cea-save-retry::after {
-    font: inherit !important;
+    font-family: inherit !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    letter-spacing: inherit !important;
     padding-inline: 8px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
