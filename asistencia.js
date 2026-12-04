@@ -402,7 +402,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
             <button type="button" class="as-seg-btn" data-set-vista="matriz" aria-pressed="${vistaDesktop === 'matriz'}">${svg('matriz')}<span>Matriz</span></button>
             <button type="button" class="as-seg-btn" data-set-vista="lista" aria-pressed="${vistaDesktop === 'lista'}">${svg('tarjetas')}<span>Lista rápida</span></button>
           </div>
-          <button type="button" class="as-icon-btn as-density-btn" title="Alternar densidad de filas" aria-pressed="${densidad === 'compacta'}">${svg('densidad')}<span>${densidad === 'compacta' ? 'Compacta' : 'Cómoda'}</span></button>
+          <div class="as-view-switch" role="group" aria-label="Densidad de asistencia">
+            <button type="button" class="as-seg-btn" data-set-densidad="compacta" aria-pressed="${densidad === 'compacta'}">Compacta</button>
+            <button type="button" class="as-seg-btn" data-set-densidad="comoda" aria-pressed="${densidad === 'comoda'}">Cómoda</button>
+          </div>
         </div>
         <div class="as-hscroll-nav" aria-label="Navegar fechas">
           <button type="button" class="as-hscroll-btn as-hscroll-left" title="Ver fechas anteriores" aria-label="Desplazar a fechas anteriores">${svg('chevL')}</button>
@@ -1819,7 +1822,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const tabla = document.createElement('table');
     tabla.className = 'as-matriz-desktop';
     const columnas = document.createElement('colgroup');
-    const anchoNumero = 44, anchoFecha = 72, anchoActiva = 164, anchoResumen = 80;
+    const compacta = densidad === 'compacta';
+    const anchoNumero = 44, anchoFecha = compacta ? 68 : 56, anchoActiva = 164, anchoResumen = compacta ? 80 : 64;
     const anchoNombreMinimo = 154;
     const medidas = [anchoNumero, anchoNombreMinimo,
       ...fechas.map(d => d === fecha.value ? anchoActiva : anchoFecha), ...Array(6).fill(anchoResumen)];
@@ -1868,7 +1872,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const numeroCelda = titulo(numeros, numero);
       numeroCelda.dataset.dia = String(diaNum);
       if (esPrimera) numeroCelda.classList.add('inicio-semana');
-      const th = titulo(diasSemana, d === fecha.value ? nombreDia : nombreDia.slice(0, 3));
+      const th = titulo(diasSemana, nombreDia);
       th.title = nombreDia;
       th.dataset.dia = String(diaNum);
       th.className = 'dia-semana' + (esPrimera ? ' inicio-semana' : '') + (diaNum === 3 ? ' dia-miercoles' : '') + (diaNum >= 4 && diaNum <= 6 ? ' dia-jue-sab' : '');
@@ -1959,8 +1963,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       btnNumDesk.onclick = ev => { ev.stopPropagation(); abrirDetalleEstudiante(a); };
       cNum.append(btnNumDesk);
       const cNom = fila.insertCell();
-      cNom.innerHTML = `<div class="as-td-nombre"><span></span></div>`;
-      cNom.querySelector('span:last-child').textContent = a.nombre;
+      cNom.innerHTML = '<div class="as-td-nombre"><span class="as-nom-ape"></span><span class="as-nom-pri"></span></div>';
+      cNom.querySelector('.as-nom-ape').textContent = a.nombres ? a.apellidos : '';
+      cNom.querySelector('.as-nom-pri').textContent = a.nombres || a.nombre;
 
       metaFechas.forEach(({ d, diaNum, primera: esPrimera }) => {
         const celda = fila.insertCell(), valor = (dias[d] && dias[d][a.id]) || '';
@@ -2003,9 +2008,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const pct = pctNum + '%';
       [...totales, diasTrab, pct].forEach((val, idx) => {
         const td = fila.insertCell();
+        td.classList.add('as-td-resumen');
         td.textContent = val;
         if (idx === 5) {
-          td.className = 'as-td-pct' + (fechasAll.length > 0 && pctNum < 51 ? ' is-reprobado-pct' : '');
+          td.className = 'as-td-resumen as-td-pct' + (fechasAll.length > 0 && pctNum < 51 ? ' is-reprobado-pct' : '');
           td.title = 'Mantén presionado 5 s para editar porcentaje';
           vincularHold(td, 5000, () => abrirEditorPorcentaje(a, fechasAll));
         }
@@ -3385,15 +3391,20 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     };
   });
 
-  const densityBtn = el('.as-density-btn');
-  densityBtn.onclick = () => {
-    densidad = densidad === 'compacta' ? 'comoda' : 'compacta';
-    localStorage.setItem('cea_asis_densidad', densidad);
-    root.dataset.densidad = densidad;
-    if (vistaDesktop === 'matriz' && !pantallaMovil.matches) { pintarMatriz(); aplicarFiltrosDOM(); }
-    densityBtn.setAttribute('aria-pressed', String(densidad === 'compacta'));
-    densityBtn.querySelector('span').textContent = densidad === 'compacta' ? 'Compacta' : 'Cómoda';
-  };
+  const botonesDensidad = root.querySelectorAll('[data-set-densidad]');
+  botonesDensidad.forEach(boton => {
+    boton.onclick = () => {
+      if (densidad === boton.dataset.setDensidad) return;
+      densidad = boton.dataset.setDensidad;
+      localStorage.setItem('cea_asis_densidad', densidad);
+      root.dataset.densidad = densidad;
+      if (vistaDesktop === 'matriz' && !pantallaMovil.matches) {
+        pintarMatriz();
+        aplicarFiltrosDOM();
+      }
+      botonesDensidad.forEach(opcion => opcion.setAttribute('aria-pressed', String(opcion === boton)));
+    };
+  });
 
   el('.as-discard-btn').onclick = async ev => {
     if (ocupado || !cambios().length) return;
