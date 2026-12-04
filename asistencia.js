@@ -375,7 +375,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         <input type="hidden">
         <button type="button" class="pdf" hidden aria-hidden="true"></button>
         <div class="as-mobile-actions">
-          <button type="button" class="as-mob-circle as-mob-stats" aria-label="Ver progreso y resumen" aria-expanded="false" title="Progreso">${svg('stats')}</button>
           <button type="button" class="as-mob-circle as-mob-search" aria-label="Buscar estudiante" aria-expanded="false" title="Buscar">${svg('buscar')}</button>
           <button type="button" class="as-mob-circle imprimir mob-print btn-liquido" aria-label="Guardar PDF" title="Guardar PDF">${svg('pdf')}</button>
           <button type="button" class="as-mob-circle alternar" aria-label="Acciones para toda la lista" aria-expanded="false" title="Marcar todos">${svg('lista')}</button>
@@ -650,16 +649,43 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   if (inicial) nivel.value = inicial.nivel;
 
   const tieneMultiplesAreas = new Set(cursos.map(a => a.areaKey)).size > 1;
+  function etiquetaCortaModulo(curso, pos) {
+    const src = `${curso.moduloCodigo || ''} ${curso.moduloNombre || ''}`;
+    const m = src.match(/(?:m[oó]d(?:ulo)?\.?\s*|M)(\d+)/i);
+    return `Mod ${m ? m[1] : pos + 1}`;
+  }
+  function aplicarTextoCortoModulo() {
+    for (const opt of modulo.options) {
+      if (opt.dataset.fullText) opt.textContent = opt.dataset.fullText;
+    }
+    const sel = modulo.selectedOptions?.[0];
+    if (sel?.dataset.shortText) sel.textContent = sel.dataset.shortText;
+  }
+  function mostrarTextoCompletoModulo() {
+    for (const opt of modulo.options) {
+      if (opt.dataset.fullText) opt.textContent = opt.dataset.fullText;
+    }
+  }
+  modulo.addEventListener('pointerdown', mostrarTextoCompletoModulo);
+  modulo.addEventListener('focus', mostrarTextoCompletoModulo);
+  modulo.addEventListener('blur', aplicarTextoCortoModulo);
+  modulo.addEventListener('change', aplicarTextoCortoModulo);
+
   function elegirNivel() {
     modulo.replaceChildren();
+    let posNivel = 0;
     cursos.forEach((a, i) => {
       if (a.nivel === nivel.value) {
-        const etiquetaMod = tieneMultiplesAreas && a.carrera ? `${a.carrera} — ${a.moduloNombre}` : a.moduloNombre;
-        modulo.add(new Option(etiquetaMod, i));
+        const fullText = tieneMultiplesAreas && a.carrera ? `${a.carrera} — ${a.moduloNombre}` : a.moduloNombre;
+        const opt = new Option(fullText, i);
+        opt.dataset.fullText = fullText;
+        opt.dataset.shortText = etiquetaCortaModulo(a, posNivel++);
+        modulo.add(opt);
       }
     });
     if (recordado && inicial) modulo.value = String(cursos.indexOf(inicial));
     if (typeof aplicarModuloAutomaticoAsis === 'function') aplicarModuloAutomaticoAsis(fecha.value || fechaHoy);
+    aplicarTextoCortoModulo();
     opciones();
   }
 
@@ -3312,7 +3338,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       tPar.onchange = () => { paralelo.value = tPar.value; paralelo.dispatchEvent(new Event('change')); };
     }
     if (tMod) {
-      tMod.innerHTML = modulo.innerHTML;
+      tMod.innerHTML = [...modulo.options].map(o => `<option value="${o.value}" ${o.selected ? 'selected' : ''}>${o.dataset.fullText || o.textContent}</option>`).join('');
       tMod.value = modulo.value;
       tMod.onchange = () => { modulo.value = tMod.value; modulo.dispatchEvent(new Event('change')); };
     }
