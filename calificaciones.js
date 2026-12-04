@@ -2400,23 +2400,20 @@
     if (typeof window !== 'undefined' && window.innerWidth <= 900 && typeof toggleAcademicSidebarMobile === 'function') {
       toggleAcademicSidebarMobile(true);
     }
-    renderContenidoDocenteStage(tabName);
-    if (abrirPrimerCurso && tabName === 'subir_notas') {
-      const area = window._docTabActiva;
-      const cursos = window._docAsignaciones?.[area] || [];
-      const docente = obtenerDocenteLogueado();
-      const primero = cursos.find(c => c.areaKey === docente?.areaKey) || cursos[0];
-      if (primero) {
-        const paralelos = getParalelosDisponibles(primero.areaKey, primero.nivel, _gestionActiva, _semestreActivo);
-        window.abrirModuloEvaluacionDocente(primero.areaKey, primero.nivel, paralelos[0] || 'A',
-          primero.moduloCodigo, primero.moduloNombre, primero.moduloCompleto);
-      }
+    const cursos = abrirPrimerCurso && tabName === 'subir_notas' ? window._docAsignaciones?.[window._docTabActiva] : null;
+    const areaDocente = cursos?.length ? obtenerDocenteLogueado()?.areaKey : null;
+    const primero = cursos?.find(c => c.areaKey === areaDocente) || cursos?.[0];
+    renderContenidoDocenteStage(tabName, Boolean(primero));
+    if (primero) {
+      const paralelos = getParalelosDisponibles(primero.areaKey, primero.nivel, _gestionActiva, _semestreActivo);
+      window.abrirModuloEvaluacionDocente(primero.areaKey, primero.nivel, paralelos[0] || 'A',
+        primero.moduloCodigo, primero.moduloNombre, primero.moduloCompleto);
     }
     window.ceaMotion?.animateView?.(document.getElementById('docente-stage-content'));
   }
 
   window.renderContenidoDocenteStage = renderContenidoDocenteStage;
-  function renderContenidoDocenteStage(tabName) {
+  function renderContenidoDocenteStage(tabName, aperturaDirecta = false) {
     const stage = document.getElementById('docente-stage-content');
     if (!stage) return;
     stage.style.display = 'block';
@@ -3307,7 +3304,7 @@
       <div id="docente-planilla-container" style="display:none;margin-top:16px"></div>
     `;
 
-    renderCursosDocenteSimplificado(tabActiva);
+    if (!aperturaDirecta) renderCursosDocenteSimplificado(tabActiva);
 
   }
   function renderCursosDocenteSimplificado(tabTipo) {
@@ -8274,7 +8271,7 @@ ${firmasRegistro(registro)}
       ['registro', 'Notas', 'EDIT'], ['boletin', 'Boletines', 'BOOK'], ['menu', 'Más', 'FOLDER']
     ];
     return '<nav class="cea-tabs-telefono" aria-label="Navegación académica">' + destinos.map(([id, titulo, icono]) =>
-      `<button type="button" ${vista === id ? 'aria-current="page"' : ''} onclick="window.irASeccionMovilCEA('${id}')">${getSvgIcon(icono)}<span>${titulo}</span></button>`
+      `<button type="button" ${vista === id ? 'aria-current="page"' : ''} data-destino="${id}" onclick="window.irASeccionMovilCEA('${id}')">${getSvgIcon(icono)}<span>${titulo}</span></button>`
     ).join('') + '</nav>';
   }
   window.navegacionAcademicaMovil = navegacionAcademicaMovil;
@@ -8282,7 +8279,7 @@ ${firmasRegistro(registro)}
     if (destino === 'menu') return abrirAcademicMobileDrawer();
     if (!retomandoNavegacionCalif && hayEdicionSinGuardarCalif()) return pedirSalidaEdicionCalif(() => window.irASeccionMovilCEA(destino));
     if (document.body.classList.contains('admin-panel-active')) {
-      const tab = {inicio:'inicio_movil', registro:'tecnica', boletin:'revisar_notas'}[destino];
+      const tab = {inicio:'inicio_movil', asistencia:'asistencia', registro:'tecnica', boletin:'revisar_notas'}[destino];
       if (tab) navegarAdminGlobal('calificaciones', tab);
     } else {
       const tab = {inicio:'inicio', asistencia:'asistencia', registro:'subir_notas', boletin:'centralizador'}[destino];
@@ -8297,7 +8294,7 @@ ${firmasRegistro(registro)}
   });
 
   function renderInicioDirectorMovil(container) {
-    const accesos = [['tecnica','Área técnica','CLIPBOARD'], ['humanistica','Área humanística','BOOK'],
+    const accesos = [['asistencia','Asistencia','CLOCK'], ['tecnica','Área técnica','CLIPBOARD'], ['humanistica','Área humanística','BOOK'],
       ['revisar_notas','Boletines','DOC'], ['afiliacion','Afiliación general','USER']];
     const registros = getRegistros().filter(r => coincidePeriodoMatricula(r));
     const afiliados = obtenerEstudiantesAfiliacion().filter(e => coincidePeriodoMatricula(e));
@@ -9257,6 +9254,12 @@ ${firmasRegistro(registro)}
       }
     } else if (_subtabAdminCalif === 'inicio_movil') {
       renderInicioDirectorMovil(subContainer);
+    } else if (_subtabAdminCalif === 'asistencia') {
+      const dirNom = document.getElementById('display-director-nombre')?.textContent || 'Dirección';
+      const asignacionesDir = obtenerAsignacionesDocente({ role: 'director', areaKey: 'todos', name: dirNom });
+      const cursosDir = [...asignacionesDir.tecnica, ...asignacionesDir.humanistica.flatMap(a =>
+        obtenerMallaOficialHumanistica(a.areaKey, a.nivel).map(m => ({ ...a, moduloCodigo: m.codigo, moduloNombre: m.nombre })))];
+      window.mostrarAsistencia?.(subContainer, cursosDir, _gestionActiva, _semestreActivo, cabeceraRegistro, firmasRegistro);
     } else if (_subtabAdminCalif === 'revisar_notas') {
       renderVistaRevisarNotas(subContainer);
     } else if (_subtabAdminCalif === 'gestiones') {
@@ -13398,6 +13401,11 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
           <span class="sidebar-text">Boletines</span>
         </button>
 
+        <button type="button" class="admin-sidebar-item" data-section="calificaciones" data-sub="asistencia" onclick="window.navegarAdminGlobal('calificaciones', 'asistencia')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4m8-4v4M4 9h16m-12 5 3 3 5-6"/></svg>
+          <span class="sidebar-text">Asistencia</span>
+        </button>
+
         <button type="button" class="admin-sidebar-item" data-section="calificaciones" data-sub="afiliacion" onclick="window.navegarAdminGlobal('calificaciones', 'afiliacion')">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
           <span class="sidebar-text">Afiliación General</span>
@@ -13871,6 +13879,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
         'stats': 'RESUMEN INSTITUCIONAL Y ESTADÍSTICAS',
         'tecnica': 'ÁREA TÉCNICA — REGISTROS DE EVALUACIÓN',
         'humanistica': 'ÁREA HUMANÍSTICA — REGISTROS DE EVALUACIÓN',
+        'asistencia': 'ASISTENCIA — TODAS LAS CARRERAS Y ÁREAS',
         'afiliacion': 'AFILIACIÓN GENERAL Y PADRÓN INSTITUCIONAL DE ESTUDIANTES',
         'mosaico_fotos': 'MOSAICO DE FOTOGRAFÍAS 4×4 CM PARA CERTIFICADOS',
         'lista_registrados': 'LISTA DE ESTUDIANTES REGISTRADOS — PRESENTACIÓN DE DOCUMENTOS',
@@ -19859,7 +19868,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
     const sSem = _semestreActivo || 'Segundo Semestre';
     const sGes = _gestionActiva || '2026';
-    const { registro, detalles } = await obtenerOCrearRegistro(asigSeleccionada, sSem, sGes, paralelo || 'A');
+    const { registro, detalles } = obtenerOCrearRegistro(asigSeleccionada, sSem, sGes, paralelo || 'A');
     renderPlanillaEvaluacion(registro, detalles, 'docente');
     window.ceaMotion?.animateView?.(planSlot);
   };

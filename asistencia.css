@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    REGISTRO DE ASISTENCIA — REDISEÑO INTEGRAL DESDE CERO
    CEA Madre Marie Pousseppin · Desktop & Mobile Native UX
    ========================================================= */
@@ -280,27 +280,27 @@
 
 /* Ocultar .as-header, .filtros, .as-date-bar y .as-summary-panel en escritorio si el topbar docente está activo */
 @media (min-width: 901px) {
-  body.docente-panel-active #docente-panel .asis .as-header,
-  body.docente-panel-active #docente-panel .asis .filtros,
-  body.docente-panel-active #docente-panel .asis .as-date-bar,
-  body.docente-panel-active #docente-panel .asis .as-summary-panel {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-header,
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros,
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-date-bar,
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-summary-panel {
     display: none;
   }
 }
 
 /* Elementos del topbar docente alineados a la izquierda */
-body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) {
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar):has(.asis-top-fecha) {
   justify-content: flex-start !important;
 }
 
-body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .calif-acciones-barra-superior {
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar):has(.asis-top-fecha) .calif-acciones-barra-superior {
   flex: 1 1 100% !important;
   justify-content: flex-start !important;
   flex-wrap: wrap !important;
   gap: 8px 10px !important;
 }
 
-body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .calif-info-acciones {
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar):has(.asis-top-fecha) .calif-info-acciones {
   flex: 1 1 auto !important;
   justify-content: flex-start !important;
   flex-wrap: wrap !important;
@@ -308,13 +308,13 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-
   margin-right: 0 !important;
 }
 
-body.docente-panel-active.docente-logged-in #docente-stage-topbar .calif-topbar-selects {
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .calif-topbar-selects {
   flex: 0 1 auto !important;
   min-width: 0 !important;
   gap: 7px !important;
 }
 
-body.docente-panel-active.docente-logged-in #docente-stage-topbar .calif-topbar-select {
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .calif-topbar-select {
   width: auto !important;
   min-width: 118px !important;
   max-width: 210px !important;
@@ -328,7 +328,7 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .calif-topbar-
   text-overflow: ellipsis !important;
 }
 
-body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .btn-calif.btn-topbar-imprimir {
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar):has(.asis-top-fecha) .btn-calif.btn-topbar-imprimir {
   background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
   border-color: #38bdf8 !important;
   color: #ffffff !important;
@@ -337,7 +337,7 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-
   box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35) !important;
 }
 
-body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .btn-calif.btn-topbar-pdf {
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar):has(.asis-top-fecha) .btn-calif.btn-topbar-pdf {
   background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
   border-color: #fbbf24 !important;
   color: #0f172a !important;
@@ -347,10 +347,10 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-
   box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35) !important;
 }
 
-body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-top-fecha,
-body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-top-conteos,
-body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-imprimir,
-body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pdf {
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .asis-top-fecha,
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .asis-top-conteos,
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .btn-topbar-imprimir,
+:is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .btn-topbar-pdf {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
 }
@@ -364,14 +364,14 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   transform: translate3d(0, 4.5px, 0) scale(0.962) !important;
 }
 
-#docente-stage-topbar .asis-top-fecha-group {
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-fecha-group {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   flex: 0 0 auto;
 }
 
-#docente-stage-topbar .asis-top-add-dia {
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-add-dia {
   width: 34px !important;
   height: 34px !important;
   min-width: 0 !important;
@@ -391,7 +391,7 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
 }
 
-#docente-stage-topbar .asis-top-fecha.pastilla-asistencia,
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-fecha.pastilla-asistencia,
 .asis .fecha-larga.pastilla-asistencia {
   position: relative;
   overflow: hidden;
@@ -405,7 +405,7 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   transition: border-color 220ms ease;
 }
 
-#docente-stage-topbar .asis-top-fecha.pastilla-asistencia {
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-fecha.pastilla-asistencia {
   display: inline-flex;
   align-items: center;
   width: 242px !important;
@@ -418,7 +418,7 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   white-space: nowrap;
 }
 @media (max-width: 600px) {
-  #docente-stage-topbar .asis-top-fecha.pastilla-asistencia {
+  :is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-fecha.pastilla-asistencia {
     max-width: calc(100vw - 104px) !important;
     min-width: 0 !important;
   }
@@ -501,18 +501,18 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   100% { transform: translate(var(--drift, 8px), calc(-1 * var(--rise, 46px))) scale(1.15); opacity: 0; }
 }
 
-#docente-stage-topbar .asis-top-fecha.is-full,
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-fecha.is-full,
 .asis .fecha-larga.is-full {
   border-color: #10b981 !important;
 }
 
-#docente-stage-topbar .asis-top-fecha svg {
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-fecha svg {
   width: 14px;
   height: 14px;
   flex: none;
 }
 
-#docente-stage-topbar .asis-top-hoy {
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-hoy {
   padding: 1px 6px;
   border-radius: 999px;
   background: #ffffff;
@@ -523,13 +523,13 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   font-weight: 900;
 }
 
-#docente-stage-topbar .asis-top-conteos {
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-conteos {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-#docente-stage-topbar .asis-tc-chip {
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-tc-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -547,16 +547,16 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   box-shadow: 0 3px 8px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
-#docente-stage-topbar .asis-tc-chip svg {
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-tc-chip svg {
   width: 13px;
   height: 13px;
 }
 
-#docente-stage-topbar .asis-tc-chip[data-color="P"] { background: #16a34a; color: #fff; border-color: #4ade80; }
-#docente-stage-topbar .asis-tc-chip[data-color="A"] { background: #d97706; color: #fff; border-color: #fbbf24; }
-#docente-stage-topbar .asis-tc-chip[data-color="F"] { background: #dc2626; color: #fff; border-color: #f87171; }
-#docente-stage-topbar .asis-tc-chip[data-color="L"] { background: #0284c7; color: #fff; border-color: #38bdf8; }
-#docente-stage-topbar .asis-tc-chip[data-color="total"] { background: #1e293b; color: #fff; border-color: #475569; }
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-tc-chip[data-color="P"] { background: #16a34a; color: #fff; border-color: #4ade80; }
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-tc-chip[data-color="A"] { background: #d97706; color: #fff; border-color: #fbbf24; }
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-tc-chip[data-color="F"] { background: #dc2626; color: #fff; border-color: #f87171; }
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-tc-chip[data-color="L"] { background: #0284c7; color: #fff; border-color: #38bdf8; }
+:is(#docente-stage-topbar, #admin-stage-topbar) .asis-tc-chip[data-color="total"] { background: #1e293b; color: #fff; border-color: #475569; }
 
 /* ── 3. NAVEGACIÓN DE FECHA ── */
 .asis .as-date-bar {
@@ -1878,7 +1878,7 @@ body.docente-panel-active.docente-logged-in #docente-stage-topbar .btn-topbar-pd
   color: #93c5fd;
 }
 
-body #docente-panel .asis .calendario header .as-cal-close,
+:is(body #docente-panel, body #admin-panel) .asis .calendario header .as-cal-close,
 .asis .calendario header .as-cal-close {
   border: none !important;
   color: #ffffff !important;
@@ -1912,9 +1912,9 @@ body #docente-panel .asis .calendario header .as-cal-close,
   box-shadow: none !important;
 }
 
-body #docente-panel .asis .calendario nav .as-cal-nav,
+:is(body #docente-panel, body #admin-panel) .asis .calendario nav .as-cal-nav,
 .asis .calendario nav .as-cal-nav,
-body #docente-panel .asis .calendario nav .as-cal-nav:is(:hover,:focus,:focus-visible,:active),
+:is(body #docente-panel, body #admin-panel) .asis .calendario nav .as-cal-nav:is(:hover,:focus,:focus-visible,:active),
 .asis .calendario nav .as-cal-nav:is(:hover,:focus,:focus-visible,:active) {
   width: 32px !important;
   height: 32px !important;
@@ -1990,7 +1990,7 @@ body #docente-panel .asis .calendario nav .as-cal-nav:is(:hover,:focus,:focus-vi
   background: rgba(250, 204, 21, 0.12);
 }
 
-body #docente-panel .asis .dias button.is-hoy:not([aria-pressed="true"]),
+:is(body #docente-panel, body #admin-panel) .asis .dias button.is-hoy:not([aria-pressed="true"]),
 .asis .dias button.is-hoy:not([aria-pressed="true"]) {
   background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
   border-color: #38bdf8 !important;
@@ -1998,7 +1998,7 @@ body #docente-panel .asis .dias button.is-hoy:not([aria-pressed="true"]),
   box-shadow: 0 3px 10px rgba(2, 132, 199, 0.38) !important;
 }
 
-body #docente-panel .asis .dias button[aria-pressed="true"],
+:is(body #docente-panel, body #admin-panel) .asis .dias button[aria-pressed="true"],
 .asis .dias button[aria-pressed="true"] {
   background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
   color: #ffffff !important;
@@ -2069,7 +2069,7 @@ body #docente-panel .asis .dias button[aria-pressed="true"],
   cursor: pointer;
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
-body #docente-panel .asis dialog.as-periodo-dialog .as-cal-dia-chip[aria-pressed="true"],
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-dialog .as-cal-dia-chip[aria-pressed="true"],
 .asis dialog.as-periodo-dialog .as-cal-dia-chip[aria-pressed="true"] {
   background: #16a34a !important;
   border-color: #86efac !important;
@@ -2077,7 +2077,7 @@ body #docente-panel .asis dialog.as-periodo-dialog .as-cal-dia-chip[aria-pressed
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55) !important;
   box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35) !important;
 }
-body #docente-panel .asis dialog.as-periodo-dialog,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-dialog,
 .asis dialog.as-periodo-dialog {
   width: min(740px, 95vw) !important;
   max-width: 95vw !important;
@@ -2101,7 +2101,7 @@ body #docente-panel .asis dialog.as-periodo-dialog,
 }
 .as-periodo-head h3 { margin: 0; font-size: 1.08rem; font-weight: 800; color: #ffffff; }
 .as-periodo-head p { margin: 3px 0 0; font-size: 0.78rem; color: #cbd5e1; }
-body #docente-panel .asis dialog.as-periodo-dialog .as-periodo-close,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-dialog .as-periodo-close,
 .asis dialog.as-periodo-dialog .as-periodo-close {
   width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important;
   flex: 0 0 36px !important; padding: 0 !important;
@@ -2275,8 +2275,8 @@ body #docente-panel .asis dialog.as-periodo-dialog .as-periodo-close,
   cursor: pointer;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
-body #docente-panel .asis dialog.as-periodo-dialog .as-periodo-btn-sec,
-body #docente-panel .asis dialog.as-periodo-dialog .as-periodo-btn-pri,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-dialog .as-periodo-btn-sec,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-dialog .as-periodo-btn-pri,
 .as-periodo-btn-sec,
 .as-periodo-btn-pri {
   min-height: 38px !important;
@@ -2288,14 +2288,14 @@ body #docente-panel .asis dialog.as-periodo-dialog .as-periodo-btn-pri,
   color: #ffffff !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
 }
-body #docente-panel .asis dialog.as-periodo-dialog .as-periodo-btn-sec,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-dialog .as-periodo-btn-sec,
 .as-periodo-btn-sec {
   background: #16a34a !important;
   border: 1.5px solid #86efac !important;
   color: #ffffff !important;
   box-shadow: 0 4px 12px rgba(22, 163, 74, 0.38) !important;
 }
-body #docente-panel .asis dialog.as-periodo-dialog .as-periodo-btn-pri,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-dialog .as-periodo-btn-pri,
 .as-periodo-btn-pri {
   display: inline-flex !important;
   align-items: center !important;
@@ -2341,7 +2341,7 @@ body #docente-panel .asis dialog.as-periodo-dialog .as-periodo-btn-pri,
 .as-periodo-btn-del-cal { background: #1e3a8a; border: 1px solid #60a5fa; color: #e0f2fe; }
 .as-periodo-btn-danger { background: #b91c1c; border: 1px solid #fca5a5; color: #ffffff; }
 .as-periodo-btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
-body #docente-panel .asis dialog.as-periodo-cal-dialog,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog,
 .asis dialog.as-periodo-cal-dialog {
   width: min(410px, 94vw) !important;
   max-width: 94vw !important;
@@ -2359,7 +2359,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog,
   gap: 10px;
 }
 .as-pcal-head strong { font-size: 0.98rem; font-weight: 800; color: #ffffff; }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-close,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-pcal-close,
 .asis dialog.as-periodo-cal-dialog .as-pcal-close {
   width: 34px !important;
   height: 34px !important;
@@ -2388,8 +2388,8 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-close,
   background: var(--as-input) !important;
 }
 .as-pcal-nav strong { font-size: 0.92rem; font-weight: 800; color: #ffffff; text-transform: capitalize; white-space: nowrap; }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-arrow,
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-arrow:is(:hover,:focus,:focus-visible,:active),
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-pcal-arrow,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-pcal-arrow:is(:hover,:focus,:focus-visible,:active),
 .as-pcal-arrow {
   width: 32px !important;
   height: 32px !important;
@@ -2448,7 +2448,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-arrow:is(:hover,
 }
 .as-del-dia-btn.is-hab::after { background: #4ade80; }
 .as-del-dia-btn.is-reg::after { background: #facc15; }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-hoy-cal:not(.is-activo):not(.is-sel),
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-hoy-cal:not(.is-activo):not(.is-sel),
 .as-del-dia-btn.is-hoy-cal:not(.is-activo):not(.is-sel) {
   background: #0284c7 !important;
   border-color: #7dd3fc !important;
@@ -2458,7 +2458,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-hoy-ca
 }
 .as-pcal-num { font-size: 0.96rem; font-weight: 900; color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
 .as-pcal-hoy-tag { font-size: 0.54rem; font-weight: 900; letter-spacing: 0.4px; color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); margin-top: 1px; }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-activo:not(.is-sel),
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-activo:not(.is-sel),
 .as-del-dia-btn.is-activo:not(.is-sel) {
   background: #16a34a !important;
   border-color: #86efac !important;
@@ -2467,7 +2467,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-activo
   outline: 2px solid #86efac;
   outline-offset: 1px;
 }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-activo-fin:not(.is-sel),
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-activo-fin:not(.is-sel),
 .as-del-dia-btn.is-activo-fin:not(.is-sel) {
   background: #ea580c !important;
   border-color: #fdba74 !important;
@@ -2476,7 +2476,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-activo
   outline: 2px solid #fdba74;
   outline-offset: 1px;
 }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-sel,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-sel,
 .as-del-dia-btn.is-sel {
   background: #dc2626 !important;
   border-color: #fca5a5 !important;
@@ -2496,7 +2496,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-del-dia-btn.is-sel,
   text-align: center;
 }
 .as-pcal-foot[hidden] { display: none !important; }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-pick-btn,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-pcal-pick-btn,
 .as-pcal-pick-btn {
   min-height: 36px !important;
   padding: 7px 22px !important;
@@ -2510,7 +2510,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-pick-btn,
   box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4) !important;
   cursor: pointer !important;
 }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-pick-btn.is-fin,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-pcal-pick-btn.is-fin,
 .as-pcal-pick-btn.is-fin {
   border-color: #fdba74 !important;
   background: #ea580c !important;
@@ -2518,7 +2518,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-pick-btn.is-fin,
   box-shadow: 0 4px 12px rgba(234, 88, 12, 0.45) !important;
 }
 .as-pcal-pick-btn[hidden], .as-pcal-del-btn[hidden] { display: none !important; }
-body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-del-btn,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-periodo-cal-dialog .as-pcal-del-btn,
 .as-pcal-del-btn {
   min-height: 36px !important;
   padding: 7px 20px !important;
@@ -2533,7 +2533,7 @@ body #docente-panel .asis dialog.as-periodo-cal-dialog .as-pcal-del-btn,
   cursor: pointer !important;
 }
 .as-pcal-del-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none !important; }
-body #docente-panel .asis dialog.as-confirm-dialog,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-confirm-dialog,
 .asis dialog.as-confirm-dialog {
   width: min(440px, 92vw) !important;
   padding: 20px 22px !important;
@@ -2551,7 +2551,7 @@ body #docente-panel .asis dialog.as-confirm-dialog,
   margin-bottom: 10px;
 }
 .as-confirm-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: #ffffff; }
-body #docente-panel .asis dialog.as-confirm-dialog .as-confirm-close,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-confirm-dialog .as-confirm-close,
 .asis dialog.as-confirm-dialog .as-confirm-close {
   width: 32px !important;
   height: 32px !important;
@@ -2581,7 +2581,7 @@ body #docente-panel .asis dialog.as-confirm-dialog .as-confirm-close,
 }
 .as-confirm-cancel { background: #1e293b; border: 1.5px solid #475569; color: #e2e8f0; }
 .as-confirm-cancel[hidden] { display: none !important; }
-body #docente-panel .asis dialog.as-confirm-dialog .as-confirm-ok,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-confirm-dialog .as-confirm-ok,
 .as-confirm-ok { background: #dc2626 !important; border: 1.5px solid #fca5a5 !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.42) !important; }
 .as-periodo-pesos-box {
   display: flex;
@@ -2657,7 +2657,7 @@ body #docente-panel .asis dialog.as-confirm-dialog .as-confirm-ok,
   font-weight: 700;
   color: #cbd5e1;
 }
-body #docente-panel .asis dialog.as-pct-edit-dialog,
+:is(body #docente-panel, body #admin-panel) .asis dialog.as-pct-edit-dialog,
 .asis dialog.as-pct-edit-dialog {
   width: min(380px, 92vw) !important;
   padding: 20px 22px !important;
@@ -2839,7 +2839,7 @@ body #docente-panel .asis dialog.as-pct-edit-dialog,
   color: var(--as-soft);
 }
 
-body #docente-panel .asis .as-sheet-close,
+:is(body #docente-panel, body #admin-panel) .asis .as-sheet-close,
 .asis .as-sheet-close {
   width: 34px !important;
   height: 34px !important;
@@ -2958,10 +2958,10 @@ body #docente-panel .asis .as-sheet-close,
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-body #docente-panel .asis .as-sheet-stat[data-color="P"] { background: #16a34a !important; color: #ffffff !important; border-color: #4ade80 !important; }
-body #docente-panel .asis .as-sheet-stat[data-color="A"] { background: #d97706 !important; color: #ffffff !important; border-color: #fbbf24 !important; }
-body #docente-panel .asis .as-sheet-stat[data-color="F"] { background: #dc2626 !important; color: #ffffff !important; border-color: #f87171 !important; }
-body #docente-panel .asis .as-sheet-stat[data-color="L"] { background: #0284c7 !important; color: #ffffff !important; border-color: #38bdf8 !important; }
+:is(body #docente-panel, body #admin-panel) .asis .as-sheet-stat[data-color="P"] { background: #16a34a !important; color: #ffffff !important; border-color: #4ade80 !important; }
+:is(body #docente-panel, body #admin-panel) .asis .as-sheet-stat[data-color="A"] { background: #d97706 !important; color: #ffffff !important; border-color: #fbbf24 !important; }
+:is(body #docente-panel, body #admin-panel) .asis .as-sheet-stat[data-color="F"] { background: #dc2626 !important; color: #ffffff !important; border-color: #f87171 !important; }
+:is(body #docente-panel, body #admin-panel) .asis .as-sheet-stat[data-color="L"] { background: #0284c7 !important; color: #ffffff !important; border-color: #38bdf8 !important; }
 
 .asis .as-sheet-stat span {
   font-size: 0.68rem;
@@ -3065,8 +3065,8 @@ body #docente-panel .asis .as-sheet-stat[data-color="L"] { background: #0284c7 !
   font-size: 0.84rem;
 }
 
-body #docente-panel .asis dialog.calendario .aceptar,
-body #docente-panel .asis .calendario .aceptar,
+:is(body #docente-panel, body #admin-panel) .asis dialog.calendario .aceptar,
+:is(body #docente-panel, body #admin-panel) .asis .calendario .aceptar,
 .asis .calendario .aceptar {
   width: 100%;
   min-height: 44px;
@@ -3112,19 +3112,19 @@ body #docente-panel .asis .calendario .aceptar,
 
 /* ── 11. EXPERIENCIA MÓVIL NATIVA (320px - 900px) ── */
 @media (max-width: 900px) {
-  #docente-stage-content:has(.asis) {
+  :is(#docente-stage-content, #admin-stage-body):has(.asis) {
     padding: 4px 4px 0 !important;
     max-width: 100% !important;
     overflow-x: clip !important;
   }
 
   /* Ocultar en móvil Gestión, Semestre, Seguridad, Guardar/Imprimir/PDF del topbar superior */
-  body.docente-panel-active:has(.asis) #docente-stage-topbar > :not(:first-child),
-  body.docente-panel-active:has(.asis) #docente-stage-topbar .panel-ventana-controles {
+  :is(body.docente-panel-active:has(.asis) #docente-stage-topbar, body.admin-panel-active:has(.asis) #admin-stage-topbar) > :not(:first-child),
+  :is(body.docente-panel-active:has(.asis) #docente-stage-topbar, body.admin-panel-active:has(.asis) #admin-stage-topbar) .panel-ventana-controles {
     display: none !important;
   }
 
-  body.docente-panel-active:has(.asis) #docente-stage-topbar {
+  :is(body.docente-panel-active:has(.asis) #docente-stage-topbar, body.admin-panel-active:has(.asis) #admin-stage-topbar) {
     padding: 8px 12px !important;
   }
 
@@ -3546,22 +3546,22 @@ body #docente-panel .asis .calendario .aceptar,
 
   /* Tinte dinámico por estado en tarjeta, número y botones inactivos */
   .asis .alumno[data-estado="P"] { background: rgba(22, 163, 74, 0.14); border-color: rgba(74, 222, 128, 0.45); }
-  body #docente-panel .asis .alumno[data-estado="P"] .as-card-num,
+  :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="P"] .as-card-num,
   .asis .alumno[data-estado="P"] .as-card-num { background: #16a34a !important; border-color: #4ade80 !important; color: #ffffff !important; }
   .asis .alumno[data-estado="P"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(74, 222, 128, 0.35); color: #86efac; background: rgba(22, 163, 74, 0.08); }
 
   .asis .alumno[data-estado="A"] { background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.45); }
-  body #docente-panel .asis .alumno[data-estado="A"] .as-card-num,
+  :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="A"] .as-card-num,
   .asis .alumno[data-estado="A"] .as-card-num { background: #d97706 !important; border-color: #fbbf24 !important; color: #ffffff !important; }
   .asis .alumno[data-estado="A"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(251, 191, 36, 0.35); color: #fde68a; background: rgba(245, 158, 11, 0.08); }
 
   .asis .alumno[data-estado="F"] { background: rgba(239, 68, 68, 0.14); border-color: rgba(248, 113, 113, 0.45); }
-  body #docente-panel .asis .alumno[data-estado="F"] .as-card-num,
+  :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="F"] .as-card-num,
   .asis .alumno[data-estado="F"] .as-card-num { background: #dc2626 !important; border-color: #f87171 !important; color: #ffffff !important; }
   .asis .alumno[data-estado="F"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
 
   .asis .alumno[data-estado="L"] { background: rgba(14, 165, 233, 0.14); border-color: rgba(56, 189, 248, 0.45); }
-  body #docente-panel .asis .alumno[data-estado="L"] .as-card-num,
+  :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="L"] .as-card-num,
   .asis .alumno[data-estado="L"] .as-card-num { background: #0284c7 !important; border-color: #38bdf8 !important; color: #ffffff !important; }
   .asis .alumno[data-estado="L"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; background: rgba(14, 165, 233, 0.08); }
 
@@ -4044,7 +4044,7 @@ body #docente-panel .asis .calendario .aceptar,
    Mantiene intacto el diseño de asistencia y el modo celular (<= 900px).
    ========================================================= */
 @media (min-width: 901px) {
-  body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .calif-topbar-select {
+  :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar):has(.asis-top-fecha) .calif-topbar-select {
     min-width: 100px !important;
     max-width: 180px !important;
     height: 34px !important;
@@ -4054,8 +4054,8 @@ body #docente-panel .asis .calendario .aceptar,
     line-height: 1.15 !important;
   }
 
-  body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .btn-calif.btn-topbar-imprimir,
-  body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .btn-calif.btn-topbar-pdf {
+  :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar):has(.asis-top-fecha) .btn-calif.btn-topbar-imprimir,
+  :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar):has(.asis-top-fecha) .btn-calif.btn-topbar-pdf {
     height: 34px !important;
     min-height: 34px !important;
     padding: 6px 12px !important;
@@ -4063,7 +4063,7 @@ body #docente-panel .asis .calendario .aceptar,
     line-height: 1.1 !important;
   }
 
-  body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-top-add-dia {
+  :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .asis-top-add-dia {
     width: 24px !important;
     height: 24px !important;
     min-width: 24px !important;
@@ -4071,19 +4071,19 @@ body #docente-panel .asis .calendario .aceptar,
     font-size: 14px !important;
   }
 
-  body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-top-fecha.pastilla-asistencia {
+  :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .asis-top-fecha.pastilla-asistencia {
     min-height: 34px !important;
     padding: 4px 10px !important;
     font-size: 12px !important;
     line-height: 1.15 !important;
   }
 
-  body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-top-hoy {
+  :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .asis-top-hoy {
     font-size: 10px !important;
     padding: 2px 6px !important;
   }
 
-  body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-tc-chip {
+  :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar, body.admin-panel-active #admin-stage-topbar) .asis-tc-chip {
     height: 30px !important;
     min-height: 30px !important;
     padding: 0 8px !important;
@@ -4091,47 +4091,47 @@ body #docente-panel .asis .calendario .aceptar,
     line-height: 1.1 !important;
   }
 
-  body.docente-panel-active #docente-panel .asis.as-shell {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis.as-shell {
     padding: 10px 14px;
     gap: 10px;
   }
 
-  body.docente-panel-active #docente-panel .asis table {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis table {
     font-size: 13px;
     line-height: 1.25;
     border-spacing: 3px 3px;
   }
 
-  body.docente-panel-active #docente-panel .asis th,
-  body.docente-panel-active #docente-panel .asis td {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis th,
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis td {
     padding: 4px 6px;
     border-radius: 8px;
   }
 
-  body.docente-panel-active #docente-panel .asis thead th {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis thead th {
     font-size: 11px;
   }
 
-  body.docente-panel-active #docente-panel .asis .as-td-nombre,
-  body.docente-panel-active #docente-panel .asis .as-td-nombre span {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-td-nombre,
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-td-nombre span {
     font-size: 12px;
     line-height: 1.3;
   }
 
-  body.docente-panel-active #docente-panel .asis .as-card-num,
-  body.docente-panel-active #docente-panel .asis .as-row-avatar {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-card-num,
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-row-avatar {
     width: 24px;
     height: 24px;
     min-width: 24px;
     font-size: 11px;
   }
 
-  body.docente-panel-active #docente-panel .asis .marcas-dia {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .marcas-dia {
     gap: 3px;
     padding: 3px;
   }
 
-  body.docente-panel-active #docente-panel .asis .marcas-dia button {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .marcas-dia button {
     width: 24px;
     height: 24px;
     min-width: 24px;
@@ -4139,12 +4139,12 @@ body #docente-panel .asis .calendario .aceptar,
     font-size: 11px;
   }
 
-  body.docente-panel-active #docente-panel .asis .lote-titulo {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lote-titulo {
     font-size: 11px;
   }
 
-  body.docente-panel-active #docente-panel .asis .lote button,
-  body.docente-panel-active #docente-panel .asis .as-save-dock button {
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lote button,
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock button {
     height: 34px;
     min-height: 34px;
     padding: 6px 12px;

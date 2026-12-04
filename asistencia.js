@@ -88,7 +88,9 @@ function desplazarIso(iso, delta) {
   return d.toISOString().slice(0, 10);
 }
 
+let limpiarDisposicionAsistencia;
 window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRegistro, firmasRegistro) {
+  limpiarDisposicionAsistencia?.();
   const estados = [
     ['P', 'Presente', 'Presentes'],
     ['A', 'Atraso', 'Atrasos'],
@@ -153,13 +155,18 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     document.body.append(clipSvg);
   }
 
+  const panelActivo = stage.closest('#admin-panel, #docente-panel') || document.getElementById('docente-panel');
+  const topbarId = panelActivo?.id === 'admin-panel' ? 'admin-stage-topbar' : 'docente-stage-topbar';
+  const getTopbar = () => document.getElementById(topbarId);
+
   let fluidActual = 0, fluidObjetivo = 0, fluidFase = 5.75, fluidImpulso = 0;
+  const pantallaMovil = matchMedia('(max-width:900px)');
   let fluidRaf = 0, fluidLastTs = 0;
 
   function lanzarBurbujasPill(cantidad) {
     if (fluidObjetivo <= 0.02) return;
     const pills = [
-      document.querySelector('#docente-stage-topbar .asis-top-fecha.pastilla-asistencia'),
+      getTopbar()?.querySelector('.asis-top-fecha.pastilla-asistencia'),
       root?.querySelector('.fecha-larga.pastilla-asistencia')
     ].filter(b => b && b.offsetWidth > 0);
     const maxFill = Math.max(8, Math.min(96, fluidObjetivo * 96));
@@ -218,7 +225,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const dt = fluidLastTs ? Math.min(0.05, Math.max(0.001, (ts - fluidLastTs) / 1000)) : 0.016;
     fluidLastTs = ts;
     const visiblePill = [
-      document.querySelector('#docente-stage-topbar .asis-top-fecha.pastilla-asistencia'),
+      getTopbar()?.querySelector('.asis-top-fecha.pastilla-asistencia'),
       root?.querySelector('.fecha-larga.pastilla-asistencia')
     ].find(b => b && b.offsetWidth > 0);
     const wReal = visiblePill?.offsetWidth || 260;
@@ -257,7 +264,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         rutaBack.setAttribute('d', dB + 'L 0,1 Z');
       }
     }
-    fluidRaf = requestAnimationFrame(animarFluido);
+    fluidRaf = pantallaMovil.matches ? 0 : requestAnimationFrame(animarFluido);
   }
 
   stage.innerHTML = `
@@ -269,7 +276,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         <select class="calif-filter-select calif-topbar-select asis-top-modulo" aria-label="Módulo"></select>
       </div>
       <div class="asis-top-fecha-group">
-        <button type="button" class="asis-top-fecha pastilla-asistencia" onclick="document.querySelector('#docente-panel .asis .fecha-larga')?.click()" title="Cambiar fecha de asistencia">
+        <button type="button" class="asis-top-fecha pastilla-asistencia" onclick="document.querySelector('.asis .fecha-larga')?.click()" title="Cambiar fecha de asistencia">
           <span class="capa-texto">
             ${svg('calendario')}
             <span class="asis-top-fecha-txt"></span>
@@ -297,11 +304,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
             </span>
           </span>
         </button>
-        <button type="button" class="asis-top-add-dia btn-liquido" onclick="document.querySelector('#docente-panel .asis .as-btn-periodo-trigger')?.click()" title="Configurar inicio, fin, días y módulos" aria-label="Configurar fechas y módulos">+</button>
+        <button type="button" class="asis-top-add-dia btn-liquido" onclick="document.querySelector('.asis .as-btn-periodo-trigger')?.click()" title="Configurar inicio, fin, días y módulos" aria-label="Configurar fechas y módulos">+</button>
       </div>
       <div class="asis-top-conteos" aria-label="Resumen rápido"></div>
-      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('#docente-panel .asis .as-btn-print-trigger')?.click()">Imprimir</button>
-      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('#docente-panel .asis .dia .pdf')?.click()">PDF</button>
+      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('.asis .as-btn-print-trigger')?.click()">Imprimir</button>
+      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('.asis .dia .pdf')?.click()">PDF</button>
     </template>
 
     <header class="as-header">
@@ -642,10 +649,14 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   const inicial = recordado && cursos.find(a => a.nivel === recordado.nivel && a.areaKey === recordado.areaKey && a.moduloCodigo === recordado.modulo);
   if (inicial) nivel.value = inicial.nivel;
 
+  const tieneMultiplesAreas = new Set(cursos.map(a => a.areaKey)).size > 1;
   function elegirNivel() {
     modulo.replaceChildren();
     cursos.forEach((a, i) => {
-      if (a.nivel === nivel.value) modulo.add(new Option(a.moduloNombre, i));
+      if (a.nivel === nivel.value) {
+        const etiquetaMod = tieneMultiplesAreas && a.carrera ? `${a.carrera} — ${a.moduloNombre}` : a.moduloNombre;
+        modulo.add(new Option(etiquetaMod, i));
+      }
     });
     if (recordado && inicial) modulo.value = String(cursos.indexOf(inicial));
     if (typeof aplicarModuloAutomaticoAsis === 'function') aplicarModuloAutomaticoAsis(fecha.value || fechaHoy);
@@ -915,11 +926,16 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       window.gsap.fromTo(dock, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: 'power3.out', overwrite: 'auto' });
     }
 
-    const topGuardar = document.querySelector('#docente-stage-topbar .btn-topbar-guardar');
+    const topGuardar = getTopbar()?.querySelector('.btn-topbar-guardar');
     if (topGuardar) topGuardar.disabled = !pendiente || ocupado;
 
     const pctActual = alumnos.length ? pctMarcado : 0;
     actualizarFluidoObjetivo(pctActual);
+    if (pantallaMovil.matches) {
+      if (fluidRaf) cancelAnimationFrame(fluidRaf);
+      fluidRaf = fluidLastTs = 0;
+      fluidActual = fluidObjetivo;
+    }
     if (!fluidRaf) animarFluido();
 
     const fechaBtnMob = el('.fecha-larga');
@@ -942,7 +958,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       tplTop.content.querySelectorAll('.asis-top-fecha-txt').forEach(n => { n.textContent = fMobTxt; });
       tplTop.content.querySelectorAll('.asis-top-hoy').forEach(n => { n.hidden = !esHoy; });
     }
-    const topbar = document.getElementById('docente-stage-topbar');
+    const topbar = getTopbar();
     if (topbar) {
       const topFechaBtn = topbar.querySelector('.asis-top-fecha');
       const topConteos = topbar.querySelector('.asis-top-conteos');
@@ -955,7 +971,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       topbar.querySelectorAll('.asis-top-hoy').forEach(n => { n.hidden = !esHoy; });
       if (!txtNodos.length) {
         requestAnimationFrame(() => {
-          const tb = document.getElementById('docente-stage-topbar');
+          const tb = getTopbar();
           if (!tb) return;
           tb.querySelectorAll('.asis-top-fecha-txt').forEach(n => { n.textContent = fechaTop(); });
           tb.querySelectorAll('.asis-top-hoy').forEach(n => { n.hidden = fecha.value !== fechaHoy; });
@@ -1248,9 +1264,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   }
 
   function dispararAgua(btn) {
-    if (!btn || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
+    if (!btn || window.innerWidth <= 900 || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
     if (superficieAgua) superficieAgua.style.filter = 'none';
-    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar') ? document.getElementById('docente-panel') : root) || root;
+    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar, #admin-stage-topbar') ? (panelActivo || root) : root) || root;
 
     btn.classList.remove('sumergido');
     void btn.offsetWidth;
@@ -1368,7 +1384,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     aplicarFiltrosDOM();
     actualizarControles();
 
-    if (!reduceMotion() && window.gsap && alumnos.length) {
+    if (!pantallaMovil.matches && !reduceMotion() && window.gsap && alumnos.length) {
       const targets = vistaDesktop === 'lista' || window.innerWidth <= 900
         ? lista.querySelectorAll('.alumno:not([hidden])')
         : root.querySelectorAll('.matriz tbody tr:not([hidden])');
@@ -1657,6 +1673,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const fechas = fecha.value
       ? [fecha.value, ...fechasFiltradas.filter(d => d !== fecha.value)]
       : fechasFiltradas;
+
+    // El teléfono muestra tarjetas. La sincronización sigue usando el historial completo.
+    if (pantallaMovil.matches) {
+      publicarPorcentajesParaCriterios(fechasAll, dias);
+      consumirAsistenciaDesdeNotas(fechasAll);
+      return;
+    }
 
     const medidor = document.createElement('canvas').getContext('2d');
     medidor.font = '700 13.5px Lexend, Inter, system-ui, sans-serif';
@@ -2873,9 +2896,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   }
 
   function dispararAgua(btn) {
-    if (!btn || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
+    if (!btn || window.innerWidth <= 900 || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
     if (superficieAgua) superficieAgua.style.filter = 'none';
-    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar') ? document.getElementById('docente-panel') : root) || root;
+    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar, #admin-stage-topbar') ? (panelActivo || root) : root) || root;
 
     btn.classList.remove('sumergido');
     void btn.offsetWidth;
@@ -3272,7 +3295,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   function sincronizarSelectsTopbarAsis() {
     window.refrescarTopbarCalif?.();
-    const topbar = document.getElementById('docente-stage-topbar');
+    const topbar = getTopbar();
     if (!topbar) return;
     const tNiv = topbar.querySelector('.asis-top-nivel');
     const tPar = topbar.querySelector('.asis-top-paralelo');
@@ -3298,6 +3321,18 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   vigilar(nivel, () => { elegirNivel(); sincronizarSelectsTopbarAsis(); });
   vigilar(modulo, () => { opciones(); sincronizarSelectsTopbarAsis(); });
   vigilar(paralelo, () => { cargar(); sincronizarSelectsTopbarAsis(); });
+
+  function cambiarDisposicion() {
+    if (!root.isConnected) {
+      limpiarDisposicionAsistencia?.();
+      return;
+    }
+    pintarMatriz();
+    aplicarFiltrosDOM();
+    actualizarControles();
+  }
+  pantallaMovil.addEventListener('change', cambiarDisposicion);
+  limpiarDisposicionAsistencia = () => pantallaMovil.removeEventListener('change', cambiarDisposicion);
 
   elegirNivel();
   setTimeout(() => { sincronizarSelectsTopbarAsis(); actualizarControles(); }, 0);
@@ -3386,9 +3421,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   }
 
   function dispararAgua(btn) {
-    if (!btn || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
+    if (!btn || window.innerWidth <= 900 || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
     if (superficieAgua) superficieAgua.style.filter = 'none';
-    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar') ? document.getElementById('docente-panel') : root) || root;
+    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar, #admin-stage-topbar') ? (panelActivo || root) : root) || root;
 
     btn.classList.remove('sumergido');
     void btn.offsetWidth;
@@ -3419,7 +3454,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     if (btn && !btn.disabled) dispararAgua(btn);
   }, { capture: true, passive: true });
 
-  if (!reduceMotion() && window.gsap) {
+  if (!pantallaMovil.matches && !reduceMotion() && window.gsap) {
     window.gsap.fromTo(root, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
 };
