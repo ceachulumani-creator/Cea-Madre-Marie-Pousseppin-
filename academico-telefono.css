@@ -424,6 +424,16 @@
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno:nth-child(odd)[data-estado="F"] { background: #6e242e !important; border: 1px solid #fca5a5 !important; }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno[data-estado="L"] { background: #0c2538 !important; border: 2px solid #0ea5e9 !important; }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno:nth-child(odd)[data-estado="L"] { background: #1c537a !important; border: 1px solid #7dd3fc !important; }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno[data-estado]:not([data-estado=""]) .as-card-actions button:not([aria-pressed="true"]) {
+    background: rgba(30, 41, 59, 0.72) !important;
+    border-color: rgba(100, 116, 139, 0.42) !important;
+    color: #94a3b8 !important;
+    opacity: 0.58 !important;
+  }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno[data-estado]:not([data-estado=""]) .as-card-num {
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
 
   /* ── Botón X rojo redondo perfecto centrado (igual a Descartar) en todas las ventanas emergentes ── */
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-close,
