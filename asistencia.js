@@ -304,7 +304,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
             </span>
           </span>
         </button>
-        <button type="button" class="asis-top-add-dia btn-liquido" onclick="document.querySelector('.asis .as-btn-periodo-trigger')?.click()" title="Configurar inicio, fin, días y módulos" aria-label="Configurar fechas y módulos">+</button>
+        <button type="button" class="asis-top-add-dia btn-liquido" onclick="document.querySelector('.asis .as-btn-periodo-trigger')?.click()" title="Configurar inicio, fin, días y módulos" aria-label="Configurar fechas y módulos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
       </div>
       <div class="asis-top-conteos" aria-label="Resumen rápido"></div>
       <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('.asis .as-btn-print-trigger')?.click()">Imprimir</button>
@@ -1822,11 +1822,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const tabla = document.createElement('table');
     tabla.className = 'as-matriz-desktop';
     const columnas = document.createElement('colgroup');
-    const compacta = densidad === 'compacta';
-    const anchoNumero = 44, anchoFecha = compacta ? 68 : 56, anchoActiva = 164, anchoResumen = compacta ? 80 : 64;
+    const anchoNumero = 44, anchoFecha = 30, anchoActiva = 164, anchoResumen = 34, anchoPorcentaje = 50;
     const anchoNombreMinimo = 154;
     const medidas = [anchoNumero, anchoNombreMinimo,
-      ...fechas.map(d => d === fecha.value ? anchoActiva : anchoFecha), ...Array(6).fill(anchoResumen)];
+      ...fechas.map(d => d === fecha.value ? anchoActiva : anchoFecha), ...Array(5).fill(anchoResumen), anchoPorcentaje];
     const cols = medidas.map(ancho => {
       const col = document.createElement('col');
       col.style.width = ancho + 'px';
@@ -1896,7 +1895,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     });
     const thAsistGlobal = titulo(segunda, '', 1, 3);
     thAsistGlobal.className = 'as-resumen-th as-resumen-global-th';
-    thAsistGlobal.innerHTML = `<div class="as-th-g-wrap"><span class="as-th-g-lbl">% Asistencia</span><span class="as-th-g-pills"><b class="as-th-g-dias">${fechasAll.length}d</b><b class="as-th-g-pct">${pctGlobal}%</b></span></div>`;
+    thAsistGlobal.innerHTML = `<div class="as-th-g-wrap"><span class="as-th-g-lbl">% Asistencia</span><span class="as-th-g-pills"><b class="as-th-g-dias">${fechasAll.length} ${fechasAll.length === 1 ? 'día' : 'días'}</b><b class="as-th-g-pct">${pctGlobal}%</b></span></div>`;
     let edicionColumnaPct = false;
     let toquesPctHeader = 0;
     let timerToquesPct = 0;

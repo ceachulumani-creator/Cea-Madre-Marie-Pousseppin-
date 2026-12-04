@@ -1,4 +1,4 @@
-﻿const CACHE="cea-panel-shell-147";
+﻿const CACHE="cea-panel-shell-148";
 const assets=[
   "index.html",
   "academico-telefono.css?v=25",
@@ -73,7 +73,7 @@ const assets=[
   "print-preinscripciones.js?v=2026.245"
 ];
 
-const nucleo=["index.html","panel.html","panel-192.png","panel-512.png","panel.webmanifest","panel-docente.webmanifest?v=2","panel-director.webmanifest?v=2","panel-local.css?v=12","panel-local.js?v=16"];
+const nucleo=["index.html","asistencia.css?v=34","asistencia.js?v=53","panel.html","panel-192.png","panel-512.png","panel.webmanifest","panel-docente.webmanifest?v=2","panel-director.webmanifest?v=2","panel-local.css?v=12","panel-local.js?v=16"];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(CACHE)
     .then(c=>Promise.allSettled(nucleo.map(url=>c.add(new Request(new URL(url,self.location.href),{cache:'reload'})))))

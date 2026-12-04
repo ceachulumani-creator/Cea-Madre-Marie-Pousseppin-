@@ -4453,15 +4453,22 @@
 }
 
 @media screen and (min-width: 901px) {
-  .asis[data-densidad="comoda"] .as-matriz-desktop thead :is(.dia-semana:not(.fecha-activa),.as-resumen-th) {
+  .asis .as-matriz-desktop thead :is(.dia-semana:not(.fecha-activa),.as-resumen-th) {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    height: 102px;
+    height: 118px;
     white-space: nowrap;
   }
-  .asis .as-matriz-desktop thead th.dia-semana { text-transform: lowercase }
+  html body :is(#docente-panel,#admin-panel) .asis .as-matriz-desktop thead :is(th.mes,th.dia-semana,tr:nth-child(2) th) {
+    font-size: 13px !important;
+    font-family: inherit;
+    text-transform: capitalize;
+  }
+  .asis .as-matriz-desktop thead th.mes { min-height: 26px }
+  .asis .as-matriz-desktop thead tr:nth-child(2) th { padding-inline: 2px }
+  .asis .as-matriz-desktop thead .as-th-g-pills { gap: 4px }
+  .asis .as-matriz-desktop tbody .marca-historica { padding-inline: 2px }
   .asis .as-matriz-desktop thead .as-resumen-th,
-  .asis .as-matriz-desktop thead .as-resumen-th :is(.as-th-g-dias,.as-th-g-pct),
   .asis .as-matriz-desktop tbody td.as-td-resumen {
     color: var(--as-text) !important;
     background: var(--as-superficie-resumen, #0d1834) !important;
@@ -4517,9 +4524,15 @@
     max-width: 36px !important;
     border-radius: 50% !important;
   }
-  html :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar,body.admin-panel-active #admin-stage-topbar) .asis-top-conteos .asis-tc-chip[data-color]:not([data-color="total"]) {
-    background: #122247 !important;
-    color: #cbd5e1 !important;
-    border-color: #3558a3 !important;
+  html :is(body.docente-panel-active.docente-logged-in #docente-stage-topbar,body.admin-panel-active #admin-stage-topbar) .asis-top-add-dia > svg {
+    display: block; width: 22px; height: 22px; margin: 0;
+  }
+}
+
+@media screen and (max-width: 900px) and (hover: hover) and (pointer: fine) {
+  html :is(body.docente-panel-active #docente-panel,body.admin-panel-active #admin-panel) .asis .as-card-actions button[data-letra]:hover:not(:disabled) {
+    background: #475569 !important;
+    border-color: #64748b !important;
+    color: #f1f5f9 !important;
   }
 }
