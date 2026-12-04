@@ -649,10 +649,16 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   if (inicial) nivel.value = inicial.nivel;
 
   const tieneMultiplesAreas = new Set(cursos.map(a => a.areaKey)).size > 1;
-  function etiquetaCortaModulo(curso, pos) {
+  function numeroModulo(curso, pos) {
     const src = `${curso.moduloCodigo || ''} ${curso.moduloNombre || ''}`;
     const m = src.match(/(?:m[oó]d(?:ulo)?\.?\s*|M)(\d+)/i);
-    return `Mod ${m ? m[1] : pos + 1}`;
+    return m ? m[1] : String(pos + 1);
+  }
+  function etiquetaCortaModulo(curso, pos) {
+    return `Mod ${numeroModulo(curso, pos)}`;
+  }
+  function nombreSinPrefijoModulo(nombre) {
+    return String(nombre || '').replace(/^(?:m[oó]d(?:ulo)?\.?\s*\d+\s*[-–—:.\s]*)/i, '').trim() || String(nombre || '');
   }
   function aplicarTextoCortoModulo() {
     for (const opt of modulo.options) {
@@ -676,7 +682,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     let posNivel = 0;
     cursos.forEach((a, i) => {
       if (a.nivel === nivel.value) {
-        const fullText = tieneMultiplesAreas && a.carrera ? `${a.carrera} — ${a.moduloNombre}` : a.moduloNombre;
+        const numMod = numeroModulo(a, posNivel);
+        const modLimpio = nombreSinPrefijoModulo(a.moduloNombre);
+        const fullText = tieneMultiplesAreas && a.carrera
+          ? `${a.carrera} · Mod ${numMod} ${modLimpio}`
+          : `Mod ${numMod} ${modLimpio}`;
         const opt = new Option(fullText, i);
         opt.dataset.fullText = fullText;
         opt.dataset.shortText = etiquetaCortaModulo(a, posNivel++);
@@ -688,6 +698,60 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     aplicarTextoCortoModulo();
     opciones();
   }
+
+  let selectDialog = null;
+  function abrirSelectorModerno(selectEl, titulo) {
+    if (!selectEl?.options?.length) return;
+    if (!selectDialog) {
+      selectDialog = document.createElement('dialog');
+      selectDialog.className = 'as-select-dialog';
+      selectDialog.innerHTML = `
+        <div class="as-select-head">
+          <h3></h3>
+          <button type="button" class="as-select-close" aria-label="Cerrar">×</button>
+        </div>
+        <div class="as-select-list"></div>`;
+      selectDialog.querySelector('.as-select-close').onclick = () => selectDialog.close();
+      selectDialog.onclick = ev => { if (ev.target === selectDialog) selectDialog.close(); };
+      root.appendChild(selectDialog);
+    }
+    selectDialog.querySelector('h3').textContent = titulo;
+    const listEl = selectDialog.querySelector('.as-select-list');
+    listEl.replaceChildren();
+    [...selectEl.options].forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'as-select-opt';
+      const activo = opt.value === selectEl.value;
+      if (activo) btn.classList.add('is-active');
+      const label = opt.dataset.fullText || opt.textContent;
+      btn.innerHTML = `<span></span>${activo ? '<i>✓</i>' : ''}`;
+      btn.querySelector('span').textContent = label;
+      btn.onclick = () => {
+        selectEl.value = opt.value;
+        selectEl.dispatchEvent(new Event('change'));
+        selectDialog.close();
+      };
+      listEl.appendChild(btn);
+    });
+    selectDialog.showModal();
+  }
+  [
+    [nivel, 'Seleccionar nivel'],
+    [paralelo, 'Seleccionar paralelo'],
+    [modulo, 'Seleccionar módulo']
+  ].forEach(([sel, titulo]) => {
+    sel.addEventListener('mousedown', ev => {
+      if (!pantallaMovil.matches || sel.disabled) return;
+      ev.preventDefault();
+      abrirSelectorModerno(sel, titulo);
+    });
+    sel.addEventListener('touchstart', ev => {
+      if (!pantallaMovil.matches || sel.disabled) return;
+      ev.preventDefault();
+      abrirSelectorModerno(sel, titulo);
+    }, { passive: false });
+  });
 
   let alumnos = [], marcas = {}, originales = {}, historial = {}, contexto, ocupado = true, revision = 0;
   let historialListo = false;
@@ -3212,15 +3276,19 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   const searchClear = el('.as-search-clear');
   searchInput.oninput = () => {
     filtroBusqueda = searchInput.value.trim();
-    searchClear.hidden = !filtroBusqueda;
+    if (!pantallaMovil.matches) searchClear.hidden = !filtroBusqueda;
     aplicarFiltrosDOM();
   };
   searchClear.onclick = () => {
     searchInput.value = '';
     filtroBusqueda = '';
-    searchClear.hidden = true;
     aplicarFiltrosDOM();
-    searchInput.focus();
+    if (pantallaMovil.matches && root.classList.contains('as-show-search')) {
+      cerrarBusquedaMovil();
+    } else {
+      searchClear.hidden = true;
+      searchInput.focus();
+    }
   };
 
   root.querySelectorAll('[data-set-vista]').forEach(btn => {
@@ -3317,12 +3385,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       searchBoxEl.addEventListener(evName, reiniciarTimerBusqueda);
     }
   }
-  if (mobSearchBtn) {
+    if (mobSearchBtn) {
     mobSearchBtn.onclick = () => {
       const open = !root.classList.contains('as-show-search');
       if (open) {
         if (searchBoxEl && dateBarEl) dateBarEl.insertBefore(searchBoxEl, dateBarEl.querySelector('.as-mobile-actions'));
         root.classList.add('as-show-search');
+        searchClear.hidden = false;
         mobSearchBtn.setAttribute('aria-expanded', 'true');
         reiniciarTimerBusqueda();
         setTimeout(() => searchInput.focus(), 60);

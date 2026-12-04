@@ -140,7 +140,9 @@
   }
   #cea-nav-movil button:focus-visible { outline: 2px solid #8ec9ff; outline-offset: -2px }
   #cea-nav-movil button:active { background: rgba(37, 99, 235, 0.22) }
-  body.notas-movil-teclado #cea-nav-movil { display: none }
+  body.notas-movil-teclado #cea-nav-movil,
+  body:has(.asis.as-show-search) #cea-nav-movil,
+  body:has(.asis .as-search-input:focus) #cea-nav-movil { display: none !important }
   body.docente-panel-active:not(.movil-grados-activos) #docente-stage-content { padding-bottom: var(--cea-nav-alto) !important }
   body.docente-panel-active .asis.as-shell { height: calc(100dvh - 64px - var(--cea-nav-alto)) }
   body.docente-panel-active .asis .as-save-dock { bottom: calc(6px + var(--cea-nav-alto)) }
