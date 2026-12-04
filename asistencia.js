@@ -1822,7 +1822,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const tabla = document.createElement('table');
     tabla.className = 'as-matriz-desktop';
     const columnas = document.createElement('colgroup');
-    const anchoNumero = 44, anchoFecha = 30, anchoActiva = 208, anchoResumen = 34, anchoPorcentaje = 50;
+    const compacta = densidad === 'compacta';
+    const anchoNumero = 44, anchoFecha = compacta ? 36 : 30;
+    const anchoActiva = compacta ? 164 : 176;
+    const anchoResumen = 34, anchoPorcentaje = compacta ? 82 : 50;
     const anchoNombreMinimo = 154;
     const medidas = [anchoNumero, anchoNombreMinimo,
       ...fechas.map(d => d === fecha.value ? anchoActiva : anchoFecha), ...Array(5).fill(anchoResumen), anchoPorcentaje];
@@ -1853,7 +1856,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       ? Math.round((sumaTrab / (alumnos.length * fechasAll.length)) * 100)
       : 0;
 
-    const numeros = head.insertRow(), diasSemana = head.insertRow();
+    const primerDetalle = head.insertRow(), segundoDetalle = head.insertRow();
+    const numeros = compacta ? segundoDetalle : primerDetalle;
+    const diasSemana = compacta ? primerDetalle : segundoDetalle;
     let mesAnterior, grupo;
     const metaFechas = fechasRegistro(fechas, 0, fechas.length);
     metaFechas.forEach(({ d, diaNum, mes, nombreMes, nombreMesLargo, numero, nombreDia, primera: esPrimera }) => {
@@ -1871,7 +1876,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const numeroCelda = titulo(numeros, numero);
       numeroCelda.dataset.dia = String(diaNum);
       if (esPrimera) numeroCelda.classList.add('inicio-semana');
-      const th = titulo(diasSemana, nombreDia);
+      const th = titulo(diasSemana, compacta && d !== fecha.value ? nombreDia.slice(0, 3) : nombreDia);
       th.title = nombreDia;
       th.dataset.dia = String(diaNum);
       th.className = 'dia-semana' + (esPrimera ? ' inicio-semana' : '') + (diaNum === 3 ? ' dia-miercoles' : '') + (diaNum >= 4 && diaNum <= 6 ? ' dia-jue-sab' : '');
@@ -1889,8 +1894,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       th.onkeydown = e => { if (e.key === 'Enter') editar(); };
     });
 
-    [...estados.map(e => e[2]), 'Días trab.'].forEach(v => {
-      const th = titulo(segunda, v, 1, 3);
+    [...estados.map(([letra, , plural]) => [letra, plural]), ['Días', 'Días trab.']].forEach(([corto, largo]) => {
+      const th = titulo(segunda, compacta ? corto : largo, 1, 3);
+      th.title = largo;
       th.className = 'as-resumen-th';
     });
     const thAsistGlobal = titulo(segunda, '', 1, 3);
@@ -1962,6 +1968,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       btnNumDesk.onclick = ev => { ev.stopPropagation(); abrirDetalleEstudiante(a); };
       cNum.append(btnNumDesk);
       const cNom = fila.insertCell();
+      if (compacta) cNom.title = a.nombre;
       cNom.innerHTML = '<div class="as-td-nombre"><span class="as-nom-ape"></span><span class="as-nom-pri"></span></div>';
       cNom.querySelector('.as-nom-ape').textContent = a.nombres ? a.apellidos : '';
       cNom.querySelector('.as-nom-pri').textContent = a.nombres || a.nombre;
@@ -2020,7 +2027,14 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     consumirAsistenciaDesdeNotas(fechasAll);
 
     matriz.replaceChildren(tabla);
-    const ajustarColumnas = () => {
+    const fijarAnchos = () => {
+      cols[1].style.width = medidas[1] + 'px';
+      matriz.style.setProperty('--as-nombre-col-w', medidas[1] + 'px');
+      tabla.style.setProperty('--as-matriz-ancho', medidas.reduce((total, medida) => total + medida, 0) + 'px');
+    };
+    if (compacta) medidas[1] = 228;
+    fijarAnchos();
+    const ajustarAnchoNombre = () => {
       if (!tabla.isConnected || !matriz.getClientRects().length) return;
       const etiqueta = tabla.querySelector('.as-td-nombre span');
       const estilo = etiqueta && getComputedStyle(etiqueta);
@@ -2028,12 +2042,12 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       if (estilo) medidor.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
       const ancho = alumnos.reduce((maximo, alumno) => Math.max(maximo, medidor.measureText(alumno.nombre).width), 0);
       medidas[1] = Math.max(anchoNombreMinimo, Math.ceil(ancho) + 28);
-      cols[1].style.width = medidas[1] + 'px';
-      matriz.style.setProperty('--as-nombre-col-w', medidas[1] + 'px');
-      tabla.style.setProperty('--as-matriz-ancho', medidas.reduce((total, medida) => total + medida, 0) + 4 * (medidas.length + 1) + 'px');
+      fijarAnchos();
     };
-    ajustarColumnas();
-    if (document.fonts?.status === 'loading') void document.fonts.ready.then(ajustarColumnas);
+    if (!compacta) {
+      ajustarAnchoNombre();
+      if (document.fonts?.status === 'loading') void document.fonts.ready.then(ajustarAnchoNombre);
+    }
     matriz.scrollLeft = 0;
   }
 
