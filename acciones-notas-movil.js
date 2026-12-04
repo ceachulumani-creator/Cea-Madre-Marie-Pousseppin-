@@ -54,7 +54,6 @@
       titulo.querySelector('span').textContent = 'Boletín centralizador';
       if (ctx.tipo === 'registro') {
         titulo.querySelector('span').remove();
-        ribbon.querySelector('.notas-movil-criterios').append(titulo.lastElementChild);
         titulo.remove();
       }
       const pdfBtn = document.createElement('button');
@@ -62,7 +61,7 @@
       pdfBtn.className = 'cea-notas-pdf';
       pdfBtn.setAttribute('aria-label','Descargar PDF');
       pdfBtn.title = 'Descargar PDF';
-      pdfBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg>';
+      pdfBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 18v-6m-3 3 3 3 3-3"/></svg>';
       pdfBtn.onclick = opcionesPDF;
       ribbon.querySelector('.notas-movil-criterios').append(pdfBtn);
       const selects=ribbon.querySelector('.notas-movil-selectores');
@@ -74,8 +73,19 @@
       if(f.paralelo)selects.append(copiarSelect(f.paralelo,'Paralelo','paralelo'));
       else if(ctx.tipo==='registro' && f.paralelos.length)selects.append(listaBotones(f.paralelos,'Paralelo','paralelo',window.estadoNotasMovil?.().registro?.paralelo));
       if(ctx.tipo==='registro'&&f.modulos.length)selects.append(listaBotones(f.modulos,'Módulo','modulo',window.estadoNotasMovil?.().registro?.moduloCodigo));
+      if (ctx.tipo === 'registro') selects.querySelectorAll('select').forEach(select => {
+        select.dataset.nativo = 'true';
+        const abrir = ev => {
+          if (select.disabled || !window.abrirSelectorAcademicoMovil) return;
+          ev.preventDefault();
+          window.abrirSelectorAcademicoMovil(ribbon, select, 'Seleccionar ' + select.dataset.movilSelector, select.dataset.movilSelector === 'modulo');
+        };
+        select.addEventListener('mousedown', abrir);
+        select.addEventListener('touchstart', abrir, {passive:false});
+      });
       header.append(ribbon);actual={...ctx,ribbon,nivel:f.nivel,tabla:null};
-      ribbon.querySelector('[data-menu-notas]').onclick=abrirMenu;
+      const menu = ribbon.querySelector('[data-menu-notas]');
+      if (menu) menu.onclick=abrirMenu;
     }
     const slot=actual.ribbon.querySelector('.notas-movil-criterios');
     if(f.criterios){
@@ -362,9 +372,9 @@
     let pie=document.querySelector('.notas-movil-pie');
     if (!pie) {
       pie=document.createElement('div');
-      pie.className='notas-movil-pie';
+      pie.className='notas-movil-pie as-save-dock';
       pie.dataset.notasMovilUi='true';
-      pie.innerHTML='<div class="as-dock-info"><span class="as-dock-dot" aria-hidden="true"></span><strong class="as-dock-count" role="status" aria-live="polite"></strong></div><div class="as-dock-btns"><button type="button" class="as-discard-btn" data-movil-cancelar hidden>Descartar</button><button type="button" class="guardar" data-movil-guardar hidden><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Guardar</span></button></div>';
+      pie.innerHTML='<div class="as-dock-info"><span class="as-dock-dot" aria-hidden="true"></span><strong class="as-dock-count" role="status" aria-live="polite"></strong></div><div class="as-dock-btns"><button type="button" class="as-discard-btn" data-movil-cancelar hidden>Descartar</button><button type="button" class="guardar" data-movil-guardar hidden><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></svg><span>Guardar</span></button></div>';
       actual.ribbon.parentElement.parentElement.insertBefore(pie,document.getElementById('cea-nav-movil'));
       pie.querySelector('[data-movil-guardar]').onclick=()=>guardar();
       pie.querySelector('[data-movil-cancelar]').onclick=()=>{

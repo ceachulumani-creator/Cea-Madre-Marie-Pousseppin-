@@ -253,7 +253,8 @@
   html body.docente-panel-active #docente-panel .calif-mobile-grades .movil-nombre > span { font-size: 11px }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis.as-shell { padding: 4px 6px 6px; gap: 5px }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sticky-head { padding-block: 2px; gap: 5px }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros {
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros,
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=registro] .notas-movil-selectores {
     grid-template-columns: minmax(0,1.2fr) minmax(0,0.62fr) minmax(0,1.18fr);
     padding: 5px 7px; gap: 6px;
     background: linear-gradient(180deg, rgba(17, 34, 77, 0.92), rgba(11, 22, 51, 0.95));
@@ -262,21 +263,24 @@
     box-shadow: 0 4px 14px rgba(2, 6, 23, 0.32);
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis.as-single-paralelo .filtros { grid-template-columns: repeat(2,minmax(0,1fr)) }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros label { gap: 2px }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros label,
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=registro] .notas-movil-selectores label { gap: 2px }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros label span {
     font-size: 10px !important; line-height: 1.15; font-weight: 700; letter-spacing: 0.04em; color: #93c5fd; text-transform: uppercase;
   }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros select {
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros select,
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=registro] .notas-movil-selectores select {
     appearance: none; -webkit-appearance: none;
     font-size: 12px !important; font-weight: 700; min-height: 36px !important; height: 36px !important;
     padding: 2px 24px 2px 9px !important;
     border-radius: 10px !important;
     border: 1px solid rgba(96, 165, 250, 0.45) !important;
     color: #f8fafc !important;
-    background: linear-gradient(180deg, #132554 0%, #0b1633 100%) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2393c5fd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 7px center / 13px 13px !important;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2393c5fd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 7px center / 13px 13px, linear-gradient(180deg, #132554, #0b1633) !important;
     box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.14), 0 2px 6px rgba(2, 6, 23, 0.28);
   }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros select option {
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros select option,
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=registro] .notas-movil-selectores select option {
     background: #0d1b3e; color: #f1f5f9; font-size: 13px; padding: 8px;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .conteos { gap: 4px }
@@ -447,7 +451,7 @@
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-close svg {
     stroke: #ffffff !important;
   }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis dialog.as-select-dialog .as-select-close {
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) :is(.asis,.notas-movil-ribbon) dialog.as-select-dialog .as-select-close {
     width: 30px !important;
     height: 30px !important;
     min-width: 30px !important;
@@ -462,7 +466,7 @@
     place-items: center !important;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5) !important;
   }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis dialog.as-select-dialog .as-select-close svg,
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) :is(.asis,.notas-movil-ribbon) dialog.as-select-dialog .as-select-close svg,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-close svg {
     width: 15px !important;
     height: 15px !important;
@@ -499,16 +503,16 @@
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-pct-card small {
     font-size: 0.74rem !important;
   }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active {
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) :is(.asis,.notas-movil-ribbon) .as-select-opt.is-active {
     background: #16a34a !important;
     border: 1.5px solid #4ade80 !important;
     color: #ffffff !important;
     box-shadow: 0 3px 10px rgba(22, 163, 74, 0.4) !important;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7) !important;
   }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active .as-mod-tag,
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active .as-mod-rest,
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active i {
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) :is(.asis,.notas-movil-ribbon) .as-select-opt.is-active .as-mod-tag,
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) :is(.asis,.notas-movil-ribbon) .as-select-opt.is-active .as-mod-rest,
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) :is(.asis,.notas-movil-ribbon) .as-select-opt.is-active i {
     color: #ffffff !important;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
   }
@@ -587,25 +591,6 @@
   #cea-nav-movil { display: none !important }
 }
 @media screen and (max-width: 900px) {
-  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-selectores {
-    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px;
-    padding: 5px 6px; background: #0d1834; border: 1px solid #254078; border-radius: 12px;
-  }
-  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=boletin] .notas-movil-selectores {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-selectores label {
-    gap: 2px; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #93c5fd; text-transform: uppercase;
-  }
-  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-selectores :is(select,.selector-notas-boton) {
-    height: 36px !important; min-height: 36px !important; padding: 2px 8px !important;
-    font-size: 12px !important; text-transform: none; border-radius: 10px;
-    background: linear-gradient(180deg,#132554,#0b1633) !important; color: #f8fafc !important;
-    border: 1px solid #436498 !important;
-  }
-  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-selectores option {
-    background: #0d1b3e; color: #f1f5f9;
-  }
   html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-filtros:not(:empty) {
     display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; padding: 0;
   }
@@ -614,10 +599,10 @@
     gap: 3px; padding: 2px 4px; border-radius: 999px; font-size: 11px; color: #fff; box-shadow: none;
   }
   .notas-movil-chip svg { width: 12px; height: 12px; flex: 0 0 12px }
-  html body.movil-grados-activos .notas-movil-chip[data-color=P] { background: #15803d; border-color: #4ade80 }
-  html body.movil-grados-activos .notas-movil-chip[data-color=F] { background: #b91c1c; border-color: #f87171 }
-  html body.movil-grados-activos .notas-movil-chip[data-color=A] { background: #975007; border-color: #fbbf24 }
-  html body.movil-grados-activos .notas-movil-chip[data-color=L] { background: #1d4ed8; border-color: #60a5fa }
+  html body.movil-grados-activos .notas-movil-chip[data-color=P] { background: #16a34a; border-color: #4ade80 }
+  html body.movil-grados-activos .notas-movil-chip[data-color=F] { background: #dc2626; border-color: #f87171 }
+  html body.movil-grados-activos .notas-movil-chip[data-color=A] { background: #d97706; border-color: #fbbf24 }
+  html body.movil-grados-activos .notas-movil-chip[data-color=L] { background: #0284c7; border-color: #38bdf8 }
   html body.movil-grados-activos .notas-movil-chip[aria-pressed=true] { outline: 2px solid #fff; outline-offset: -3px }
   html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-criterios { gap: 5px; flex-wrap: wrap }
   html body.movil-grados-activos .notas-movil-criterios label { font-size: 11px; gap: 4px }
@@ -630,7 +615,7 @@
   html body.movil-grados-activos .notas-movil-criterios [data-menu-notas] { margin-inline-start: auto }
   .notas-movil-criterios [data-menu-notas] svg { width: 15px; height: 15px }
   .notas-movil-criterios [data-menu-notas] span { display: none }
-  html body.movil-grados-activos .notas-movil-criterios .cea-notas-pdf { background: #b91c1c; border-color: #f87171 }
+  html body.movil-grados-activos .notas-movil-criterios .cea-notas-pdf { background: #dc2626; border-color: #f87171 }
   html body.movil-grados-activos .notas-movil-pie:not([hidden]) {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px;
     padding: 5px 7px; border: 1px solid #4ade80; border-radius: 10px; background: #0d1834;
@@ -648,16 +633,17 @@
     display: block; width: 100% !important;
   }
   .calif-mobile-grades .movil-planilla thead { display: none }
-  .calif-mobile-grades .movil-planilla tbody { display: grid; gap: 6px; padding: 4px }
+  .calif-mobile-grades .movil-planilla tbody { display: flex; flex-direction: column; gap: 6px; padding: 4px }
   html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .movil-planilla tr:not([hidden]) {
-    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center;
-    gap: 5px 7px; padding: 7px 8px; border: 1px solid #254078; border-radius: 12px; background: #0d1834;
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center; flex: 0 0 auto;
+    gap: 5px 7px; padding: 7px 8px; border: 1px solid #254078; border-radius: 13px; background: #0d1834;
+    height: auto !important; min-height: 0 !important;
   }
   html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .movil-planilla td {
     position: static !important; min-width: 0 !important; width: auto !important; max-width: none !important;
     background: transparent !important; box-shadow: none !important; height: auto !important; padding: 0 !important;
   }
-  .calif-mobile-grades .movil-numero { grid-area: 1/1; justify-self: start; z-index: auto }
+  .calif-mobile-grades .movil-numero { grid-area: 1/1; justify-self: start; z-index: 1 }
   .calif-mobile-grades .movil-numero button {
     min-width: 28px; height: 26px; padding: 0 4px; border: 1px solid #436498; border-radius: 8px;
     background: #142a49; color: #dbeafe; font-size: 11px; font-weight: 750;
@@ -676,7 +662,7 @@
   html body.movil-grados-activos dialog.calif-student-sheet {
     position: fixed !important; inset: auto 0 0 !important; margin: 0 !important;
     width: 100% !important; max-width: none !important; max-height: 85dvh;
-    border-radius: 16px 16px 0 0; background: #0d1834;
+    border-radius: 24px 24px 0 0; background: linear-gradient(180deg,#101f44,#071026);
   }
 }
 @media screen and (max-width: 900px) {
@@ -692,4 +678,56 @@
     padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
     border: 1px solid #436498; border-radius: 16px 16px 0 0; background: #0d1834; color: #eef5ff;
   }
+}
+@media screen and (max-width:900px) {
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=registro] .notas-movil-selectores label {
+    color: #93c5fd; font: 700 10px/1.15 system-ui; letter-spacing: .04em; text-transform: uppercase;
+  }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-chip[data-color=total] {
+    background: #1e293b; border-color: #475569;
+  }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-chip[data-color] { opacity: 1 }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-chip[aria-pressed=true] {
+    outline: 2px solid #facc15; outline-offset: -2px; transform: none;
+  }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-filtros:has([aria-pressed=true]) .notas-movil-chip[aria-pressed=false] {
+    background: #1e293b !important; border-color: #475569 !important; color: #cbd5e1 !important;
+  }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-criterios input[role=switch] {
+    appearance: none !important; box-sizing: border-box; width: 36px !important; height: 20px !important;
+    min-height: 20px !important; padding: 0 !important; border: 1px solid #4ade80 !important;
+    border-radius: 999px !important; background: #172f2a !important; position: relative;
+  }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-criterios input[role=switch]:checked { background: #16a34a !important }
+  .notas-movil-criterios input[role=switch]::after {
+    width: 14px; height: 14px; top: 2px; left: 2px; background: #fff;
+  }
+  .notas-movil-criterios input[role=switch]:checked::after { transform: translateX(16px) }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-criterios .cea-notas-pdf {
+    margin-inline-start: auto; width: 38px !important; height: 28px !important; flex-basis: 38px;
+    border-radius: 999px !important; background: #dc2626 !important; border-color: #f87171 !important; color: #fff;
+  }
+  html body.movil-grados-activos .notas-movil-pie.as-save-dock:not([hidden]) {
+    background: rgba(13,24,52,.96); border: 1.5px solid #4ade80; backdrop-filter: blur(10px);
+  }
+  html body.movil-grados-activos .notas-movil-pie.as-save-dock button {
+    min-width: 0; height: 34px; padding: 3px 8px; line-height: 1.1;
+  }
+  html body.movil-grados-activos .notas-movil-pie.as-save-dock .as-discard-btn {
+    background: #475569 !important; border-color: #64748b !important; color: #fff !important;
+  }
+  html body.movil-grados-activos .notas-movil-pie.as-save-dock .guardar {
+    background: linear-gradient(135deg,#22c55e,#15803d) !important; border-color: #4ade80 !important; color: #fff;
+  }
+  html body.movil-grados-activos dialog.calif-student-sheet[open] {
+    box-sizing: border-box; max-height: 86dvh; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+    border: 1px solid #3b5fa8; border-bottom: 0; border-radius: 24px 24px 0 0;
+    background: linear-gradient(180deg,#101f44,#071026); color: #f1f5f9;
+  }
+  html body.movil-grados-activos dialog.calif-student-sheet .as-sheet-head {
+    gap: 10px; padding-bottom: 12px; border-bottom-color: #254078;
+  }
+  html body.movil-grados-activos dialog.calif-student-sheet .as-sheet-avatar { width: 44px; height: 44px; font-size: .95rem }
+  html body.movil-grados-activos dialog.calif-student-sheet .as-sheet-name { font-size: 1rem; font-weight: 800 }
+  html body.movil-grados-activos dialog.calif-student-sheet .as-sheet-sub { font-size: .76rem }
 }

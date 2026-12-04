@@ -88,6 +88,57 @@ function desplazarIso(iso, delta) {
   return d.toISOString().slice(0, 10);
 }
 
+window.abrirSelectorAcademicoMovil = function(root, selectEl, titulo, esModulo = false) {
+    if (!selectEl?.options?.length) return;
+    let selectDialog = root.querySelector(':scope > dialog.as-select-dialog');
+    if (!selectDialog) {
+      selectDialog = document.createElement('dialog');
+      selectDialog.className = 'as-select-dialog';
+      selectDialog.innerHTML = `
+        <div class="as-select-head">
+          <h3></h3>
+          <button type="button" class="as-select-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="as-select-list"></div>`;
+      selectDialog.querySelector('.as-select-close').onclick = () => selectDialog.close();
+      selectDialog.onclick = ev => { if (ev.target === selectDialog) selectDialog.close(); };
+      root.appendChild(selectDialog);
+    }
+    selectDialog.querySelector('h3').textContent = titulo;
+    const listEl = selectDialog.querySelector('.as-select-list');
+    listEl.replaceChildren();
+    [...selectEl.options].forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = opt.disabled;
+      btn.className = 'as-select-opt';
+      const activo = opt.value === selectEl.value;
+      if (activo) btn.classList.add('is-active');
+      const label = opt.dataset.fullText || opt.textContent;
+      if (esModulo) {
+        const mMod = label.match(/^(.*?Mod\s+\d+)\s+(.+)$/i);
+        if (mMod) {
+          btn.innerHTML = `<span class="as-select-lbl"><strong class="as-mod-tag"></strong> <span class="as-mod-rest"></span></span>${activo ? '<i>✓</i>' : ''}`;
+          btn.querySelector('.as-mod-tag').textContent = mMod[1];
+          btn.querySelector('.as-mod-rest').textContent = mMod[2];
+        } else {
+          btn.innerHTML = `<span></span>${activo ? '<i>✓</i>' : ''}`;
+          btn.querySelector('span').textContent = label;
+        }
+      } else {
+        btn.innerHTML = `<span></span>${activo ? '<i>✓</i>' : ''}`;
+        btn.querySelector('span').textContent = label;
+      }
+      btn.onclick = () => {
+        selectEl.value = opt.value;
+        selectEl.dispatchEvent(new Event('change', {bubbles:true}));
+        selectDialog.close();
+      };
+      listEl.appendChild(btn);
+    });
+    selectDialog.showModal();
+  };
+
 let limpiarDisposicionAsistencia;
 window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRegistro, firmasRegistro) {
   limpiarDisposicionAsistencia?.();
@@ -704,55 +755,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     opciones();
   }
 
-  let selectDialog = null;
-  function abrirSelectorModerno(selectEl, titulo) {
-    if (!selectEl?.options?.length) return;
-    if (!selectDialog) {
-      selectDialog = document.createElement('dialog');
-      selectDialog.className = 'as-select-dialog';
-      selectDialog.innerHTML = `
-        <div class="as-select-head">
-          <h3></h3>
-          <button type="button" class="as-select-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-        </div>
-        <div class="as-select-list"></div>`;
-      selectDialog.querySelector('.as-select-close').onclick = () => selectDialog.close();
-      selectDialog.onclick = ev => { if (ev.target === selectDialog) selectDialog.close(); };
-      root.appendChild(selectDialog);
-    }
-    selectDialog.querySelector('h3').textContent = titulo;
-    const listEl = selectDialog.querySelector('.as-select-list');
-    listEl.replaceChildren();
-    [...selectEl.options].forEach(opt => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'as-select-opt';
-      const activo = opt.value === selectEl.value;
-      if (activo) btn.classList.add('is-active');
-      const label = opt.dataset.fullText || opt.textContent;
-      if (selectEl === modulo) {
-        const mMod = label.match(/^(.*?Mod\s+\d+)\s+(.+)$/i);
-        if (mMod) {
-          btn.innerHTML = `<span class="as-select-lbl"><strong class="as-mod-tag"></strong> <span class="as-mod-rest"></span></span>${activo ? '<i>✓</i>' : ''}`;
-          btn.querySelector('.as-mod-tag').textContent = mMod[1];
-          btn.querySelector('.as-mod-rest').textContent = mMod[2];
-        } else {
-          btn.innerHTML = `<span></span>${activo ? '<i>✓</i>' : ''}`;
-          btn.querySelector('span').textContent = label;
-        }
-      } else {
-        btn.innerHTML = `<span></span>${activo ? '<i>✓</i>' : ''}`;
-        btn.querySelector('span').textContent = label;
-      }
-      btn.onclick = () => {
-        selectEl.value = opt.value;
-        selectEl.dispatchEvent(new Event('change'));
-        selectDialog.close();
-      };
-      listEl.appendChild(btn);
-    });
-    selectDialog.showModal();
-  }
   [
     [nivel, 'Seleccionar nivel'],
     [paralelo, 'Seleccionar paralelo'],
@@ -761,12 +763,12 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     sel.addEventListener('mousedown', ev => {
       if (!pantallaMovil.matches || sel.disabled) return;
       ev.preventDefault();
-      abrirSelectorModerno(sel, titulo);
+      window.abrirSelectorAcademicoMovil(root, sel, titulo, sel === modulo);
     });
     sel.addEventListener('touchstart', ev => {
       if (!pantallaMovil.matches || sel.disabled) return;
       ev.preventDefault();
-      abrirSelectorModerno(sel, titulo);
+      window.abrirSelectorAcademicoMovil(root, sel, titulo, sel === modulo);
     }, { passive: false });
   });
 
