@@ -318,11 +318,10 @@
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock button svg { width: 13px; height: 13px }
 
-  /* ── Lupa / Buscador con borde celeste invisible e interior sin bordes ── */
+  /* ── Lupa / Buscador: mantener borde sutil de pastilla, eliminar borde celeste grueso de foco ── */
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box:focus-within {
-    border: 0 !important;
-    border-color: transparent !important;
+    border: 1px solid #3b5fa8 !important;
     border-radius: 999px !important;
     background: #081229 !important;
     box-shadow: none !important;
@@ -332,10 +331,14 @@
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box > svg {
     display: none !important;
   }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-input,
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-input:focus,
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-input:focus-visible {
+  html body.docente-panel-active.docente-logged-in #docente-panel .asis .as-search-input,
+  html body.docente-panel-active.docente-logged-in #docente-panel .asis .as-search-input:focus,
+  html body.docente-panel-active.docente-logged-in #docente-panel .asis .as-search-input:focus-visible,
+  html body.admin-panel-active #admin-panel .asis .as-search-input,
+  html body.admin-panel-active #admin-panel .asis .as-search-input:focus,
+  html body.admin-panel-active #admin-panel .asis .as-search-input:focus-visible {
     border: 0 !important;
+    border-color: transparent !important;
     border-radius: 999px !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -474,6 +477,14 @@
     max-height: 220px !important;
     align-content: start !important;
   }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar > * {
+    transition: opacity 220ms ease, transform 220ms ease;
+  }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar.cea-save-wait > * {
+    visibility: visible !important;
+    opacity: 0 !important;
+    transform: scale(0.86);
+  }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar.cea-save-wait,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar.cea-save-retry {
     overflow: hidden !important;
@@ -489,6 +500,11 @@
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    animation: ceaGuardandoFade 240ms ease both;
+  }
+  @keyframes ceaGuardandoFade {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-stat span,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-stat strong {
