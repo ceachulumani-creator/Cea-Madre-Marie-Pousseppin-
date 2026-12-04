@@ -318,9 +318,9 @@
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock button svg { width: 13px; height: 13px }
 
-  /* ── Lupa / Buscador sin doble borde ni cuadrado celeste, texto más pequeño ── */
+  /* ── Lupa / Buscador sin lupa interna, sin doble borde y con X blanca centrada ── */
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box {
-    border: 1.5px solid #3b82f6 !important;
+    border: 1px solid #3b5fa8 !important;
     border-radius: 999px !important;
     background: #081229 !important;
     box-shadow: none !important;
@@ -328,9 +328,12 @@
     overflow: hidden !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box:focus-within {
-    border-color: #60a5fa !important;
+    border-color: #3b5fa8 !important;
     box-shadow: none !important;
     outline: none !important;
+  }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box > svg {
+    display: none !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-input,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-input:focus,
@@ -342,12 +345,17 @@
     outline: 0 !important;
     min-height: 32px !important;
     height: 32px !important;
-    padding: 0 !important;
+    padding: 0 4px !important;
     font-size: 12.5px !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-clear svg {
+    position: static !important;
+    left: auto !important;
     width: 15px !important;
     height: 15px !important;
+    stroke: #ffffff !important;
+    color: #ffffff !important;
+    display: block !important;
   }
 
   /* ── Conteos principales opacos cuando hay un filtro activo (igual que al desplegar Todos) ── */
@@ -367,7 +375,7 @@
     font-size: 12.5px; font-weight: 800; color: #ffffff !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-nom-ape {
-    font-size: 10.5px; font-weight: 600; color: #94a3b8 !important;
+    font-size: 10.5px; font-weight: 600; color: #cbd5e1 !important; opacity: 0.78;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno:nth-child(odd) {
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
@@ -445,8 +453,18 @@
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-pct-card small {
     font-size: 0.74rem !important;
   }
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-stats:has(.is-selected) .as-sheet-stat[data-color]:not(.is-selected),
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-stats:has(.is-selected) .as-sheet-stat:not(.is-selected) {
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-select-opt.is-active {
+    background: rgba(15, 29, 64, 0.85) !important;
+    border: 2px solid #38bdf8 !important;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+  }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-stat span,
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-stat strong {
+    color: #ffffff !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.78) !important;
+  }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-counts-grid.has-filtro .as-sheet-stat[data-color]:not(.is-selected),
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-counts-grid:has(.is-selected) .as-sheet-stat:not(.is-selected) {
     background: #1e293b !important;
     border-color: #475569 !important;
     color: #94a3b8 !important;

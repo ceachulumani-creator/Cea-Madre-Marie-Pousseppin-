@@ -1248,7 +1248,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
           </button>
         </div>
         ${modsPickerHtml}${mesPickerHtml}
-        <div class="as-sheet-counts-grid">
+        <div class="as-sheet-counts-grid ${sheetEstado !== 'TODOS' ? 'has-filtro' : ''}">
           <button type="button" class="as-sheet-stat ${sheetEstado === 'P' ? 'is-selected' : ''}" data-color="P" data-sheet-est="P"><span>Presentes</span><strong>${totales[0]}</strong></button>
           <button type="button" class="as-sheet-stat ${sheetEstado === 'A' ? 'is-selected' : ''}" data-color="A" data-sheet-est="A"><span>Atrasos</span><strong>${totales[1]}</strong></button>
           <button type="button" class="as-sheet-stat ${sheetEstado === 'F' ? 'is-selected' : ''}" data-color="F" data-sheet-est="F"><span>Faltas</span><strong>${totales[2]}</strong></button>
