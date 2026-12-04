@@ -3700,7 +3700,7 @@
   }
 
   /* Selector moderno desplegable en móvil */
-  :is(.asis,.notas-movil-ribbon) dialog.as-select-dialog {
+  .asis dialog.as-select-dialog {
     width: min(420px, calc(100vw - 24px));
     max-height: 76dvh;
     margin: auto;
@@ -3714,14 +3714,14 @@
     flex-direction: column;
     gap: 10px;
   }
-  :is(.asis,.notas-movil-ribbon) dialog.as-select-dialog:not([open]) {
+  .asis dialog.as-select-dialog:not([open]) {
     display: none;
   }
-  :is(.asis,.notas-movil-ribbon) dialog.as-select-dialog::backdrop {
+  .asis dialog.as-select-dialog::backdrop {
     background: rgba(2, 6, 23, 0.72);
     backdrop-filter: blur(4px);
   }
-  :is(.asis,.notas-movil-ribbon) .as-select-head {
+  .asis .as-select-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3729,13 +3729,13 @@
     padding-bottom: 8px;
     border-bottom: 1px solid rgba(59, 95, 168, 0.45);
   }
-  :is(.asis,.notas-movil-ribbon) .as-select-head h3 {
+  .asis .as-select-head h3 {
     margin: 0;
     font-size: 0.92rem;
     font-weight: 800;
     color: #ffffff;
   }
-  :is(.asis,.notas-movil-ribbon) .as-select-close {
+  .asis .as-select-close {
     width: 30px !important;
     height: 30px !important;
     min-width: 30px !important;
@@ -3762,7 +3762,7 @@
     font-weight: 400;
     color: #e2e8f0;
   }
-  :is(.asis,.notas-movil-ribbon) .as-select-list {
+  .asis .as-select-list {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -3770,7 +3770,7 @@
     max-height: 58dvh;
     padding-right: 2px;
   }
-  :is(.asis,.notas-movil-ribbon) .as-select-opt {
+  .asis .as-select-opt {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3786,13 +3786,13 @@
     font-weight: 650;
     line-height: 1.3;
   }
-  :is(.asis,.notas-movil-ribbon) .as-select-opt.is-active {
+  .asis .as-select-opt.is-active {
     background: linear-gradient(135deg, rgba(37, 99, 235, 0.45), rgba(14, 165, 233, 0.3));
     border-color: #60a5fa;
     color: #ffffff;
     font-weight: 800;
   }
-  :is(.asis,.notas-movil-ribbon) .as-select-opt i {
+  .asis .as-select-opt i {
     font-style: normal;
     color: #38bdf8;
     font-weight: 900;

@@ -42,6 +42,36 @@
     if(!botones.length){select.add(new Option(valor||'Sin opciones disponibles',''));select.disabled=true;}
     label.append(select);return label;
   }
+  function abrirSelectorNotas(ribbon, select) {
+    if (!select.options.length) return;
+    let dialogo = ribbon.querySelector('.as-select-dialog');
+    if (!dialogo) {
+      dialogo = document.createElement('dialog');
+      dialogo.className = 'as-select-dialog';
+      dialogo.innerHTML = '<div class="as-select-head"><h3></h3><button type="button" class="as-select-close" aria-label="Cerrar">×</button></div><div class="as-select-list"></div>';
+      dialogo.querySelector('button').onclick = () => dialogo.close();
+      dialogo.onclick = ev => { if (ev.target === dialogo) dialogo.close(); };
+      ribbon.append(dialogo);
+    }
+    dialogo.querySelector('h3').textContent = 'Seleccionar ' + select.closest('label').firstChild.textContent.toLowerCase();
+    const lista = dialogo.querySelector('.as-select-list');
+    lista.replaceChildren();
+    for (const opcion of select.options) {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'as-select-opt';
+      boton.textContent = opcion.textContent;
+      boton.disabled = opcion.disabled;
+      if (opcion.selected) boton.classList.add('is-active');
+      boton.onclick = () => {
+        dialogo.close();
+        select.value = opcion.value;
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+      };
+      lista.append(boton);
+    }
+    if (!dialogo.open) dialogo.showModal();
+  }
   function barra(ctx){
     const header=document.getElementById(document.body.classList.contains('docente-panel-active')?'docente-stage-topbar':'admin-stage-topbar');if(!header)return;
     const f=fuentes(ctx);
@@ -76,9 +106,9 @@
       if (ctx.tipo === 'registro') selects.querySelectorAll('select').forEach(select => {
         select.dataset.nativo = 'true';
         const abrir = ev => {
-          if (select.disabled || !window.abrirSelectorAcademicoMovil) return;
+          if (select.disabled) return;
           ev.preventDefault();
-          window.abrirSelectorAcademicoMovil(ribbon, select, 'Seleccionar ' + select.dataset.movilSelector, select.dataset.movilSelector === 'modulo');
+          abrirSelectorNotas(ribbon, select);
         };
         select.addEventListener('mousedown', abrir);
         select.addEventListener('touchstart', abrir, {passive:false});
