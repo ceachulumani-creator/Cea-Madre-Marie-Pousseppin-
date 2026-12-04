@@ -1,4 +1,4 @@
-const CACHE="cea-panel-shell-122";
+const CACHE="cea-panel-shell-123";
 const assets=[
   "index.html",
   "academico-telefono.css?v=7",
@@ -34,7 +34,7 @@ const assets=[
   "firma-docente.js?v=74.49",
   "asistencia.css?v=28",
   "asistencia-pdf.js?v=18",
-  "asistencia.js?v=45",
+  "asistencia.js?v=46",
   "calificaciones.js?v=75.36",
   "calificaciones-impresion.css?v=74.05",
   "criterios-evaluacion.js?v=74.18",

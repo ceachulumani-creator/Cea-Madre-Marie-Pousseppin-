@@ -682,14 +682,15 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     let posNivel = 0;
     cursos.forEach((a, i) => {
       if (a.nivel === nivel.value) {
-        const numMod = numeroModulo(a, posNivel);
+        const numMod = String(posNivel + 1);
         const modLimpio = nombreSinPrefijoModulo(a.moduloNombre);
         const fullText = tieneMultiplesAreas && a.carrera
           ? `${a.carrera} · Mod ${numMod} ${modLimpio}`
           : `Mod ${numMod} ${modLimpio}`;
         const opt = new Option(fullText, i);
         opt.dataset.fullText = fullText;
-        opt.dataset.shortText = etiquetaCortaModulo(a, posNivel++);
+        opt.dataset.shortText = `Mod ${numMod}`;
+        posNivel++;
         modulo.add(opt);
       }
     });
@@ -3146,10 +3147,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         const hojas = await prepararHojasAsistencia(w.document, 'portrait');
         const pdf = await crearPdfAsistencia(hojas, 'portrait');
         const blob = pdf.output('blob');
-        const numMod = numeroModulo(modInfo, Math.max(0, Number(modulo.value) || 0));
+        const modsDelNivel = cursos.filter(c => c.nivel === (modInfo.nivel || nivel.value));
+        const posEnNivel = modsDelNivel.findIndex(c => c.moduloCodigo === modInfo.moduloCodigo && c.areaKey === modInfo.areaKey);
+        const numModNivel = posEnNivel >= 0 ? String(posEnNivel + 1) : '1';
         const modLimpio = nombreSinPrefijoModulo(modInfo.moduloNombre || '');
-        const modEtiqueta = modLimpio ? `Mod ${numMod} - ${modLimpio}` : `Mod ${numMod}`;
-        const nombreArchivo = ['Asistencia', est.nombre, modEtiqueta, gestion].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
+        const modEtiqueta = modLimpio ? `Mod ${numModNivel} - ${modLimpio}` : `Mod ${numModNivel}`;
+        const nivelArchivo = modInfo.nivel || nivel.value || '';
+        const nombreArchivo = ['Asistencia', est.nombre, nivelArchivo, modEtiqueta, gestion].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
         const resumenWhatsApp = `Reporte de Asistencia\nParticipante: ${est.nombre}\n${modInfo.nivel ? `Nivel: ${modInfo.nivel}\n` : ''}Módulo: ${modEtiqueta}\nAsistencia: ${pct}% (${diasTrab}/${fechas.length} días)\nPresentes: ${totales[0]} · Atrasos: ${totales[1]} · Faltas: ${totales[2]} · Licencias: ${totales[3]}`;
         frame.remove();
         window.limpiarCeaPrintFx?.();
