@@ -223,3 +223,70 @@
   html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-resumen-telefono h3 { background: #233e60 }
   html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-resumen-telefono dd { background: #233e60; color: #edf4ff }
 }
+@media screen and (max-width:900px) {
+  /* La barra inferior ya da acceso a Más en las vistas docentes. */
+  html body.docente-panel-active #docente-panel #docente-main-stage:has(> #cea-nav-movil):has(#docente-stage-content :is(.asis,.cea-inicio-docente)) > #docente-stage-topbar:not(:has(.notas-movil-ribbon)) {
+    display: none !important;
+  }
+  html body.docente-panel-active #docente-panel #docente-main-stage:has(> #cea-nav-movil) > #docente-stage-topbar:has(.notas-movil-ribbon) > :not(.notas-movil-ribbon) {
+    display: none !important;
+  }
+  html body.docente-panel-active #docente-panel #docente-stage-topbar .notas-movil-titulo { min-height: 36px; padding-inline: 4px }
+  html body.docente-panel-active #docente-panel #docente-stage-topbar .notas-movil-selectores { gap: 5px; padding-inline: 4px }
+  html body.docente-panel-active #docente-panel #docente-stage-topbar .notas-movil-selectores label { font-size: 10px }
+  html body.docente-panel-active #docente-panel #docente-stage-topbar .notas-movil-selectores :is(select,.selector-notas-boton) { height: 36px !important; font-size: 13px !important }
+  html body.docente-panel-active #docente-panel #docente-stage-topbar .notas-movil-chip { height: 26px; min-height: 26px; font-size: 10px }
+  .cea-inicio-docente { padding: 12px }
+  .cea-inicio-docente h2 { font-size: 18px }
+  .cea-inicio-docente p { font-size: 13px; margin-bottom: 12px }
+  .cea-inicio-docente .cea-accesos-telefono button { min-height: 64px; padding: 9px 10px; gap: 5px; font-size: 13px }
+  .cea-inicio-docente .cea-cursos-inicio button { font-size: 12px }
+  html body.docente-panel-active #docente-panel .boletin-tabla-movil tbody .movil-nombre span { font-size: 13px }
+  html body.docente-panel-active #docente-panel .calif-mobile-grades .movil-nombre > span { font-size: 11px }
+  html body.docente-panel-active #docente-panel .asis.as-shell { padding: 4px 6px 6px; gap: 5px }
+  html body.docente-panel-active #docente-panel .asis .as-sticky-head { padding-block: 2px; gap: 5px }
+  html body.docente-panel-active #docente-panel .asis .filtros { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 4px 6px; gap: 5px }
+  html body.docente-panel-active #docente-panel .asis.as-single-paralelo .filtros { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  html body.docente-panel-active #docente-panel .asis .filtros label span { font-size: 10px !important; line-height: 1.2 }
+  html body.docente-panel-active #docente-panel .asis .filtros select {
+    font-size: 12px !important; min-height: 32px !important; height: 32px !important; padding: 2px 20px 2px 6px !important;
+  }
+  html body.docente-panel-active #docente-panel .asis .conteos { gap: 4px }
+  html body.docente-panel-active #docente-panel .asis .conteos .as-kpi-chip {
+    box-sizing: border-box; min-width: 0 !important; min-height: 24px !important; height: 24px !important; gap: 3px; padding: 1px 3px !important;
+  }
+  html body.docente-panel-active #docente-panel .asis .as-kpi-chip svg { width: 12px; height: 12px; flex: 0 0 12px }
+  html body.docente-panel-active #docente-panel .asis .as-kpi-chip strong { font-size: 11px !important }
+  html body.docente-panel-active #docente-panel .asis .lista {
+    gap: 5px; padding-bottom: 3px !important; scroll-padding-bottom: 3px !important;
+  }
+  html body.docente-panel-active #docente-panel .asis .lista .alumno {
+    grid-template-columns: 26px minmax(0,1fr) auto; min-height: 0; padding: 5px 6px; gap: 7px;
+  }
+  html body.docente-panel-active #docente-panel .asis .lista .alumno .as-card-num {
+    box-sizing: border-box; width: 26px !important; min-width: 0 !important; max-width: 26px;
+    height: 23px !important; margin: 0; padding: 0 !important; font-size: 11px !important; line-height: 1;
+  }
+  html body.docente-panel-active #docente-panel .asis .lista .as-card-text strong {
+    font-size: 12px !important; line-height: 1.22; overflow-wrap: anywhere;
+  }
+  html body.docente-panel-active #docente-panel .asis .lista .as-card-actions {
+    display: grid; grid-template-columns: repeat(4,clamp(28px, 8vw, 34px)); gap: 4px;
+  }
+  html body.docente-panel-active #docente-panel .asis .lista .as-card-actions button {
+    width: 100% !important; min-width: 0 !important; min-height: 31px !important; height: 31px !important;
+    padding: 0 !important; font-size: 12px !important; border-radius: 8px !important;
+  }
+  html body.docente-panel-active #docente-panel .asis .as-save-dock:not([hidden]) {
+    position: relative; inset: auto; flex: 0 0 auto; flex-direction: row; flex-wrap: wrap;
+    gap: 4px 8px; padding: 5px 7px; border-radius: 10px; box-shadow: none;
+  }
+  html body.docente-panel-active #docente-panel .asis .as-dock-count { font-size: 11px; line-height: 1.25 }
+  html body.docente-panel-active #docente-panel .asis .as-dock-dot { width: 6px; height: 6px; flex-shrink: 0 }
+  html body.docente-panel-active #docente-panel .asis .as-dock-btns { display: flex; gap: 5px; margin-left: auto }
+  html body.docente-panel-active #docente-panel .asis .as-save-dock button {
+    width: auto; min-width: 0 !important; height: 34px !important; min-height: 34px !important;
+    padding: 3px 8px !important; font-size: 11px !important; white-space: nowrap;
+  }
+  html body.docente-panel-active #docente-panel .asis .as-save-dock button svg { width: 13px; height: 13px }
+}

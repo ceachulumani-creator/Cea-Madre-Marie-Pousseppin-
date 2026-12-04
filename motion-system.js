@@ -208,6 +208,7 @@
   function animarVistaPanel(contenedor) {
     if (!contenedor) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(max-width: 900px)').matches && esPanelActivo()) return;
     const target = contenedor.firstElementChild || contenedor;
     if (window.gsap) {
       window.gsap.fromTo(

@@ -481,12 +481,21 @@
     const clave = (docente?'docente':'director') + seccion;
     const host = document.getElementById(docente ? 'docente-main-stage' : 'admin-main-stage');
     if (!host) { nav?.remove(); return; }
-    if (nav?.dataset.clave === clave && nav.parentElement === host) return;
+    const rol = docente ? 'docente' : 'director';
+    if (nav?.dataset.rol === rol && nav.parentElement === host) {
+      if (nav.dataset.clave !== clave) {
+        nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        nav.querySelector(`[data-destino="${seccion}"]`)?.setAttribute('aria-current','page');
+        nav.dataset.clave = clave;
+      }
+      return;
+    }
     nav?.remove();
     host.insertAdjacentHTML('beforeend',window.navegacionAcademicaMovil(seccion));
     nav = host.lastElementChild;
     nav.id='cea-nav-movil';
     nav.dataset.clave=clave;
+    nav.dataset.rol=rol;
     nav.dataset.notasMovilUi='true';
   }
 
@@ -508,7 +517,13 @@
   }
   function programar(){if(pendiente)return;pendiente=true;requestAnimationFrame(()=>{pendiente=false;actualizar();});}
   function iniciar(){
-    new MutationObserver(cambios=>{if(cambios.some(c=>!c.target.closest?.('[data-notas-movil-ui]')&&!c.target.parentElement?.closest('[data-notas-movil-ui]')))programar();}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','disabled','aria-busy']});
+    new MutationObserver(cambios => {
+      if (!movil() || !cambios.some(c => {
+        const nodo = c.target.nodeType === 1 ? c.target : c.target.parentElement;
+        return nodo && !nodo.closest('[data-notas-movil-ui], .asis');
+      })) return;
+      programar();
+    }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','disabled','aria-busy']});
     document.addEventListener('focusin', programar);
     document.addEventListener('focusout', evento => {
       if (evento.target.matches(selectorNotaMovil)) {
