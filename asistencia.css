@@ -4413,10 +4413,6 @@
   }
 
   :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .marcas-dia button {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    min-height: 24px;
     font-size: 11px;
   }
 
@@ -4439,10 +4435,15 @@
   .asis[data-vista="matriz"] .lista,
   .asis[data-vista="lista"] .matriz { display: none !important }
   .asis[data-vista="lista"] .lista { display: grid !important }
+  .asis .matriz:has(> .as-matriz-desktop) { padding-left: 0 }
   :is(#docente-stage-content,#admin-stage-content) .asis .matriz > table.as-matriz-desktop {
     table-layout: fixed; width: var(--as-matriz-ancho, max-content); border-spacing: 4px;
   }
   .asis .as-matriz-desktop :is(th,td) { box-sizing: border-box; padding-inline: 6px }
+  .asis .as-matriz-desktop thead {
+    background: #081126;
+    box-shadow: 0 -6px 0 #081126, 0 5px 0 #081126;
+  }
   .asis .as-matriz-desktop thead th { box-shadow: none }
   .asis .as-matriz-desktop thead :is(.dia-semana,.as-resumen-th) {
     writing-mode: horizontal-tb; transform: none; height: auto; padding: 6px 4px;
@@ -4450,8 +4451,11 @@
   }
   .asis .as-matriz-desktop thead th.mes { padding: 4px; overflow-wrap: anywhere }
   .asis .as-matriz-desktop thead th.fecha-activa { padding: 6px 4px }
-  .asis .as-matriz-desktop :is(thead tr:first-child th:first-child,tbody td:first-child) { left: 4px; box-shadow: none }
-  .asis .as-matriz-desktop :is(thead tr:first-child th:nth-child(2),tbody td:nth-child(2)) { left: 52px; box-shadow: none }
+  .asis .as-matriz-desktop :is(thead tr:first-child th:first-child,tbody td:first-child) { left: 4px }
+  .asis .as-matriz-desktop :is(thead tr:first-child th:nth-child(2),tbody td:nth-child(2)) { left: 52px }
+  .asis .matriz > .as-matriz-desktop :is(thead tr:first-child th, tbody td):nth-child(-n+2) {
+    box-shadow: 0 0 0 6px #081126;
+  }
   .asis .as-matriz-desktop tbody tr:nth-child(even) td { background: #1a2b53 }
   .asis .as-matriz-desktop tr[data-estado="P"] { --as-color-marca: #16a34a }
   .asis .as-matriz-desktop tr[data-estado="A"] { --as-color-marca: #d97706 }
@@ -4464,7 +4468,35 @@
   .asis .as-matriz-desktop tr:nth-child(even):is([data-estado="P"],[data-estado="A"],[data-estado="F"],[data-estado="L"]) :is(td:first-child,td:nth-child(2)) {
     background: color-mix(in srgb,var(--as-color-marca) 29%,#1a2b53) !important;
   }
-  .asis .as-matriz-desktop .marcas-dia button { flex: 0 0 28px; width: 28px; height: 28px; min-width: 28px; padding: 0 }
+  .asis .as-matriz-desktop .marcas-dia {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .asis .as-matriz-desktop .marcas-dia button {
+    box-sizing: border-box;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .asis[data-vista="lista"] .as-card-info { align-items: flex-start }
+  .asis[data-vista="lista"] .as-card-num { flex-shrink: 0 }
+  .asis[data-vista="lista"] .as-card-text strong {
+    display: grid;
+    gap: 2px;
+  }
+  .asis[data-vista="lista"] .as-card-text .as-nom-ape { color: var(--as-muted) }
+  .asis[data-vista="lista"] .as-card-actions { margin-top: auto }
+  .asis[data-vista="lista"] .as-card-actions button { min-width: 0 }
+  .asis[data-vista="lista"][data-densidad="comoda"] .as-card-actions button {
+    flex-direction: column;
+    gap: 2px;
+  }
 }
 
 @media screen and (min-width: 901px) {

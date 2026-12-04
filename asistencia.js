@@ -1822,7 +1822,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const tabla = document.createElement('table');
     tabla.className = 'as-matriz-desktop';
     const columnas = document.createElement('colgroup');
-    const anchoNumero = 44, anchoFecha = 30, anchoActiva = 164, anchoResumen = 34, anchoPorcentaje = 50;
+    const anchoNumero = 44, anchoFecha = 30, anchoActiva = 208, anchoResumen = 34, anchoPorcentaje = 50;
     const anchoNombreMinimo = 154;
     const medidas = [anchoNumero, anchoNombreMinimo,
       ...fechas.map(d => d === fecha.value ? anchoActiva : anchoFecha), ...Array(5).fill(anchoResumen), anchoPorcentaje];
