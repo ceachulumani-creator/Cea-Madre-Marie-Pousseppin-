@@ -1118,22 +1118,22 @@
     padding-top: 15px !important;
     padding-bottom: 15px !important;
   }
-  .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td {
     background: #1e40af !important;
     color: #ffffff !important;
     box-shadow: inset 0 0 0 1.5px #38bdf8 !important;
   }
-  .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-sticky-num {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-sticky-num {
     background: #1e40af !important;
     color: #93c5fd !important;
     box-shadow: inset 0 0 0 1.5px #38bdf8, -6px 0 0 #0a132c, 4px 0 0 #0a132c !important;
   }
-  .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-sticky-name {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-sticky-name {
     background: #1e40af !important;
     color: #ffffff !important;
     box-shadow: inset 0 0 0 1.5px #38bdf8, -4px 0 0 #0a132c, 4px 0 0 #0a132c !important;
   }
-  .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td::before {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td::before {
     box-shadow: none !important;
   }
   #tabla-eval-principal thead th {
