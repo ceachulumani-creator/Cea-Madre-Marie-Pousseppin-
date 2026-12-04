@@ -393,7 +393,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         <div class="as-search-box">
           ${svg('buscar')}
           <input type="search" class="as-search-input" placeholder="Buscar estudiante…" aria-label="Buscar estudiante" autocomplete="off" autocorrect="off" autocapitalize="none">
-          <button type="button" class="as-search-clear" hidden aria-label="Limpiar búsqueda">×</button>
+          <button type="button" class="as-search-clear" hidden aria-label="Limpiar búsqueda"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <div class="as-meses" role="group" aria-label="Filtrar por mes" hidden></div>
         <div class="lote" role="group" aria-label="Acciones en lote"></div>
@@ -709,7 +709,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       selectDialog.innerHTML = `
         <div class="as-select-head">
           <h3></h3>
-          <button type="button" class="as-select-close" aria-label="Cerrar">×</button>
+          <button type="button" class="as-select-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <div class="as-select-list"></div>`;
       selectDialog.querySelector('.as-select-close').onclick = () => selectDialog.close();
@@ -1153,7 +1153,14 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const nombresEstado = { P: 'Presente', A: 'Atraso', F: 'Falta', L: 'Licencia' };
 
     studentSheet.querySelector('.as-sheet-avatar').textContent = iniciales(a.nombre);
-    studentSheet.querySelector('.as-sheet-name').textContent = a.nombre;
+    const sheetNameEl = studentSheet.querySelector('.as-sheet-name');
+    if (a.nombres && a.apellidos) {
+      sheetNameEl.innerHTML = `<span class="as-sheet-nom-pri"></span><span class="as-sheet-nom-ape"></span>`;
+      sheetNameEl.querySelector('.as-sheet-nom-pri').textContent = a.nombres;
+      sheetNameEl.querySelector('.as-sheet-nom-ape').textContent = a.apellidos;
+    } else {
+      sheetNameEl.textContent = a.nombre;
+    }
 
     async function seleccionarModuloSheet(c) {
       cursoSheet = c;
@@ -3444,7 +3451,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     if (!root.classList.contains('as-show-search')) return;
     searchTimer = setTimeout(() => {
       if (!searchInput.value.trim()) cerrarBusquedaMovil();
-    }, 10000);
+    }, 20000);
   }
   if (searchBoxEl) {
     for (const evName of ['input', 'keydown', 'pointerdown', 'focusin']) {
