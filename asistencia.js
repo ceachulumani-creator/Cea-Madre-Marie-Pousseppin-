@@ -264,7 +264,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         rutaBack.setAttribute('d', dB + 'L 0,1 Z');
       }
     }
-    fluidRaf = pantallaMovil.matches ? 0 : requestAnimationFrame(animarFluido);
+    fluidRaf = requestAnimationFrame(animarFluido);
   }
 
   stage.innerHTML = `
@@ -972,11 +972,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
     const pctActual = alumnos.length ? pctMarcado : 0;
     actualizarFluidoObjetivo(pctActual);
-    if (pantallaMovil.matches) {
-      if (fluidRaf) cancelAnimationFrame(fluidRaf);
-      fluidRaf = fluidLastTs = 0;
-      fluidActual = fluidObjetivo;
-    }
     if (!fluidRaf) animarFluido();
 
     const fechaBtnMob = el('.fecha-larga');
@@ -3299,19 +3294,41 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     ['PDF · Todos los módulos', () => imprimir(true, true), 'pdf-red', 'pdf', true]
   ], ev?.currentTarget, false);
 
-  const mobStatsBtn = el('.as-mob-stats');
   const mobSearchBtn = el('.as-mob-search');
-  if (mobStatsBtn) {
-    mobStatsBtn.onclick = () => {
-      const open = root.classList.toggle('as-show-stats');
-      mobStatsBtn.setAttribute('aria-expanded', String(open));
-    };
+  const searchBoxEl = el('.as-search-box');
+  const dateBarEl = el('.as-date-bar');
+  const toolbarEl = el('.as-toolbar');
+  let searchTimer = 0;
+  function cerrarBusquedaMovil() {
+    clearTimeout(searchTimer);
+    root.classList.remove('as-show-search');
+    mobSearchBtn?.setAttribute('aria-expanded', 'false');
+    if (searchBoxEl && toolbarEl && searchBoxEl.parentElement !== toolbarEl) {
+      toolbarEl.prepend(searchBoxEl);
+    }
+  }
+  function reiniciarTimerBusqueda() {
+    clearTimeout(searchTimer);
+    if (!root.classList.contains('as-show-search')) return;
+    searchTimer = setTimeout(cerrarBusquedaMovil, 10000);
+  }
+  if (searchBoxEl) {
+    for (const evName of ['input', 'keydown', 'pointerdown', 'focusin']) {
+      searchBoxEl.addEventListener(evName, reiniciarTimerBusqueda);
+    }
   }
   if (mobSearchBtn) {
     mobSearchBtn.onclick = () => {
-      const open = root.classList.toggle('as-show-search');
-      mobSearchBtn.setAttribute('aria-expanded', String(open));
-      if (open) setTimeout(() => searchInput.focus(), 60);
+      const open = !root.classList.contains('as-show-search');
+      if (open) {
+        if (searchBoxEl && dateBarEl) dateBarEl.insertBefore(searchBoxEl, dateBarEl.querySelector('.as-mobile-actions'));
+        root.classList.add('as-show-search');
+        mobSearchBtn.setAttribute('aria-expanded', 'true');
+        reiniciarTimerBusqueda();
+        setTimeout(() => searchInput.focus(), 60);
+      } else {
+        cerrarBusquedaMovil();
+      }
     };
   }
 

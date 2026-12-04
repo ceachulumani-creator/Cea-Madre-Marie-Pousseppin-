@@ -3399,7 +3399,21 @@
 
   .asis .as-search-box {
     display: none;
-    flex: 1 1 100%;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 0 10px;
+    border-radius: 999px;
+    background: var(--as-input);
+    border: 1.5px solid #3b82f6;
+    height: 38px;
+  }
+
+  .asis.as-show-search .as-date-bar .as-date-nav,
+  .asis.as-show-search .as-date-bar .as-mob-search,
+  .asis.as-show-search .as-date-bar .mob-print {
+    display: none !important;
   }
 
   .asis.as-show-search .as-search-box {
@@ -3407,8 +3421,44 @@
   }
 
   .asis .as-search-input {
-    font-size: 16px;
-    min-height: 42px;
+    font-size: 14px;
+    min-height: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .asis .as-search-clear {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    min-height: 24px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: #dc2626 !important;
+    border: 1px solid #f87171 !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: none !important;
+  }
+
+  /* Contadores en gris cuando se despliega Marcar todos (.abierto) */
+  .asis.abierto .conteos .as-kpi-chip {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #94a3b8 !important;
+    opacity: 0.65;
+    box-shadow: none !important;
+  }
+  .asis.abierto .conteos .as-kpi-chip strong {
+    color: #cbd5e1 !important;
   }
 
   /* Fila de 5 píldoras de lote */
@@ -3546,30 +3596,30 @@
     font-weight: 800;
   }
 
-  /* Tinte dinámico por estado en tarjeta, número y botones inactivos (pares color completo, impares claramente más claro) */
-  .asis .alumno[data-estado="P"] { background: rgba(22, 163, 74, 0.22); border-color: rgba(74, 222, 128, 0.55); }
-  .asis .alumno:nth-child(odd)[data-estado="P"] { background: rgba(22, 163, 74, 0.05); border-color: rgba(74, 222, 128, 0.22); }
+  /* Tinte dinámico por estado en tarjeta, número y botones inactivos (pares color completo, impares atenuados) */
+  .asis .alumno[data-estado="P"] { background: color-mix(in srgb, #16a34a 28%, #0d1834); border-color: rgba(74, 222, 128, 0.58); }
+  .asis .alumno:nth-child(odd)[data-estado="P"] { background: color-mix(in srgb, #16a34a 11%, #1a2847); border-color: rgba(134, 239, 172, 0.34); }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="P"] .as-card-num,
   .asis .alumno[data-estado="P"] .as-card-num { background: #16a34a !important; border-color: #4ade80 !important; color: #ffffff !important; }
   .asis .alumno:nth-child(odd)[data-estado="P"] .as-card-num { background: #22c55e !important; border-color: #86efac !important; }
   .asis .alumno[data-estado="P"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(74, 222, 128, 0.35); color: #86efac; background: rgba(22, 163, 74, 0.08); }
 
-  .asis .alumno[data-estado="A"] { background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.55); }
-  .asis .alumno:nth-child(odd)[data-estado="A"] { background: rgba(245, 158, 11, 0.05); border-color: rgba(251, 191, 36, 0.22); }
+  .asis .alumno[data-estado="A"] { background: color-mix(in srgb, #d97706 28%, #0d1834); border-color: rgba(251, 191, 36, 0.58); }
+  .asis .alumno:nth-child(odd)[data-estado="A"] { background: color-mix(in srgb, #d97706 11%, #1a2847); border-color: rgba(253, 230, 138, 0.34); }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="A"] .as-card-num,
   .asis .alumno[data-estado="A"] .as-card-num { background: #d97706 !important; border-color: #fbbf24 !important; color: #ffffff !important; }
   .asis .alumno:nth-child(odd)[data-estado="A"] .as-card-num { background: #f59e0b !important; border-color: #fde68a !important; }
   .asis .alumno[data-estado="A"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(251, 191, 36, 0.35); color: #fde68a; background: rgba(245, 158, 11, 0.08); }
 
-  .asis .alumno[data-estado="F"] { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.55); }
-  .asis .alumno:nth-child(odd)[data-estado="F"] { background: rgba(239, 68, 68, 0.05); border-color: rgba(248, 113, 113, 0.22); }
+  .asis .alumno[data-estado="F"] { background: color-mix(in srgb, #dc2626 28%, #0d1834); border-color: rgba(248, 113, 113, 0.58); }
+  .asis .alumno:nth-child(odd)[data-estado="F"] { background: color-mix(in srgb, #dc2626 11%, #1a2847); border-color: rgba(252, 165, 165, 0.34); }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="F"] .as-card-num,
   .asis .alumno[data-estado="F"] .as-card-num { background: #dc2626 !important; border-color: #f87171 !important; color: #ffffff !important; }
   .asis .alumno:nth-child(odd)[data-estado="F"] .as-card-num { background: #ef4444 !important; border-color: #fca5a5 !important; }
   .asis .alumno[data-estado="F"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
 
-  .asis .alumno[data-estado="L"] { background: rgba(14, 165, 233, 0.22); border-color: rgba(56, 189, 248, 0.55); }
-  .asis .alumno:nth-child(odd)[data-estado="L"] { background: rgba(14, 165, 233, 0.05); border-color: rgba(56, 189, 248, 0.22); }
+  .asis .alumno[data-estado="L"] { background: color-mix(in srgb, #0284c7 28%, #0d1834); border-color: rgba(56, 189, 248, 0.58); }
+  .asis .alumno:nth-child(odd)[data-estado="L"] { background: color-mix(in srgb, #0284c7 11%, #1a2847); border-color: rgba(125, 211, 252, 0.34); }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="L"] .as-card-num,
   .asis .alumno[data-estado="L"] .as-card-num { background: #0284c7 !important; border-color: #38bdf8 !important; color: #ffffff !important; }
   .asis .alumno:nth-child(odd)[data-estado="L"] .as-card-num { background: #0ea5e9 !important; border-color: #7dd3fc !important; }
