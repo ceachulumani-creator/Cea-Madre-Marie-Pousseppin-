@@ -3427,10 +3427,11 @@
   }
 
   .asis.abierto .lote button {
-    min-height: 36px;
-    padding: 4px 2px;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 2px 4px !important;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 11px !important;
     font-weight: 800;
     display: grid;
     place-items: center;
@@ -3545,29 +3546,33 @@
     font-weight: 800;
   }
 
-  /* Tinte dinámico por estado en tarjeta, número y botones inactivos (pares color completo, impares un poco más claro) */
-  .asis .alumno[data-estado="P"] { background: rgba(22, 163, 74, 0.14); border-color: rgba(74, 222, 128, 0.45); }
-  .asis .alumno:nth-child(odd)[data-estado="P"] { background: rgba(22, 163, 74, 0.09); border-color: rgba(74, 222, 128, 0.32); }
+  /* Tinte dinámico por estado en tarjeta, número y botones inactivos (pares color completo, impares claramente más claro) */
+  .asis .alumno[data-estado="P"] { background: rgba(22, 163, 74, 0.22); border-color: rgba(74, 222, 128, 0.55); }
+  .asis .alumno:nth-child(odd)[data-estado="P"] { background: rgba(22, 163, 74, 0.05); border-color: rgba(74, 222, 128, 0.22); }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="P"] .as-card-num,
   .asis .alumno[data-estado="P"] .as-card-num { background: #16a34a !important; border-color: #4ade80 !important; color: #ffffff !important; }
+  .asis .alumno:nth-child(odd)[data-estado="P"] .as-card-num { background: #22c55e !important; border-color: #86efac !important; }
   .asis .alumno[data-estado="P"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(74, 222, 128, 0.35); color: #86efac; background: rgba(22, 163, 74, 0.08); }
 
-  .asis .alumno[data-estado="A"] { background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.45); }
-  .asis .alumno:nth-child(odd)[data-estado="A"] { background: rgba(245, 158, 11, 0.09); border-color: rgba(251, 191, 36, 0.32); }
+  .asis .alumno[data-estado="A"] { background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.55); }
+  .asis .alumno:nth-child(odd)[data-estado="A"] { background: rgba(245, 158, 11, 0.05); border-color: rgba(251, 191, 36, 0.22); }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="A"] .as-card-num,
   .asis .alumno[data-estado="A"] .as-card-num { background: #d97706 !important; border-color: #fbbf24 !important; color: #ffffff !important; }
+  .asis .alumno:nth-child(odd)[data-estado="A"] .as-card-num { background: #f59e0b !important; border-color: #fde68a !important; }
   .asis .alumno[data-estado="A"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(251, 191, 36, 0.35); color: #fde68a; background: rgba(245, 158, 11, 0.08); }
 
-  .asis .alumno[data-estado="F"] { background: rgba(239, 68, 68, 0.14); border-color: rgba(248, 113, 113, 0.45); }
-  .asis .alumno:nth-child(odd)[data-estado="F"] { background: rgba(239, 68, 68, 0.09); border-color: rgba(248, 113, 113, 0.32); }
+  .asis .alumno[data-estado="F"] { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.55); }
+  .asis .alumno:nth-child(odd)[data-estado="F"] { background: rgba(239, 68, 68, 0.05); border-color: rgba(248, 113, 113, 0.22); }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="F"] .as-card-num,
   .asis .alumno[data-estado="F"] .as-card-num { background: #dc2626 !important; border-color: #f87171 !important; color: #ffffff !important; }
+  .asis .alumno:nth-child(odd)[data-estado="F"] .as-card-num { background: #ef4444 !important; border-color: #fca5a5 !important; }
   .asis .alumno[data-estado="F"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
 
-  .asis .alumno[data-estado="L"] { background: rgba(14, 165, 233, 0.14); border-color: rgba(56, 189, 248, 0.45); }
-  .asis .alumno:nth-child(odd)[data-estado="L"] { background: rgba(14, 165, 233, 0.09); border-color: rgba(56, 189, 248, 0.32); }
+  .asis .alumno[data-estado="L"] { background: rgba(14, 165, 233, 0.22); border-color: rgba(56, 189, 248, 0.55); }
+  .asis .alumno:nth-child(odd)[data-estado="L"] { background: rgba(14, 165, 233, 0.05); border-color: rgba(56, 189, 248, 0.22); }
   :is(body #docente-panel, body #admin-panel) .asis .alumno[data-estado="L"] .as-card-num,
   .asis .alumno[data-estado="L"] .as-card-num { background: #0284c7 !important; border-color: #38bdf8 !important; color: #ffffff !important; }
+  .asis .alumno:nth-child(odd)[data-estado="L"] .as-card-num { background: #0ea5e9 !important; border-color: #7dd3fc !important; }
   .asis .alumno[data-estado="L"] .as-card-actions button:not([aria-pressed="true"]) { border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; background: rgba(14, 165, 233, 0.08); }
 
   .asis .as-save-dock {

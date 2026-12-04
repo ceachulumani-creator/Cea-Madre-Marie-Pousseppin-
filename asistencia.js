@@ -2083,7 +2083,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     clearTimeout(temporizador);
     root.classList.toggle('abierto', abierto);
     el('.alternar').setAttribute('aria-expanded', String(abierto));
-    if (abierto) temporizador = setTimeout(() => mostrarLote(false), 6000);
+    if (abierto) temporizador = setTimeout(() => mostrarLote(false), 10000);
   }
   for (const evento of ['pointerdown', 'pointermove', 'keydown', 'focusin']) {
     el('.lote').addEventListener(evento, () => { if (root.classList.contains('abierto')) mostrarLote(true); });
