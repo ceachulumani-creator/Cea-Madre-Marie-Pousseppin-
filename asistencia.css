@@ -2981,6 +2981,17 @@
   outline-offset: 1px;
 }
 
+:is(body #docente-panel, body #admin-panel) .asis .as-sheet-counts-grid.has-filtro .as-sheet-stat[data-color]:not(.is-selected),
+:is(body #docente-panel, body #admin-panel) .asis .as-sheet-counts-grid:has(.is-selected) .as-sheet-stat:not(.is-selected),
+.asis .as-sheet-counts-grid.has-filtro .as-sheet-stat[data-color]:not(.is-selected),
+.asis .as-sheet-counts-grid:has(.is-selected) .as-sheet-stat:not(.is-selected) {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #94a3b8 !important;
+  opacity: 0.65 !important;
+  box-shadow: none !important;
+}
+
 .asis .as-sheet-hist-head {
   display: flex;
   align-items: center;
