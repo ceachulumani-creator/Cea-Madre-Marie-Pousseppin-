@@ -261,7 +261,7 @@
     gap: 6px; padding-bottom: 4px !important; scroll-padding-bottom: 4px !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno {
-    grid-template-columns: 28px minmax(0,1fr) auto; min-height: 0; padding: 7px 8px; gap: 8px;
+    grid-template-columns: 28px minmax(0,1fr) auto; flex: 0 0 auto; min-height: 0; padding: 7px 8px; gap: 8px;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno .as-card-num {
     box-sizing: border-box; width: 28px !important; min-width: 0 !important; max-width: 28px;

@@ -702,15 +702,29 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   }
 
   const filas = new Map();
+  let filtroSnapshot = null;
+
+  function coincideEstadoActual(a, clave) {
+    const est = marcas[a.id] || '';
+    if (clave === 'SIN') return !est;
+    if (clave !== 'TODOS') return est === clave;
+    return true;
+  }
+
+  function recalcularFiltroSnapshot() {
+    filtroSnapshot = filtroEstado === 'TODOS'
+      ? null
+      : new Set(alumnos.filter(a => coincideEstadoActual(a, filtroEstado)).map(a => a.id));
+  }
 
   function coincideFiltros(a) {
     if (filtroBusqueda) {
       const q = filtroBusqueda.toLowerCase();
       if (!a.nombre.toLowerCase().includes(q)) return false;
     }
-    const est = marcas[a.id] || '';
-    if (filtroEstado === 'SIN') return !est;
-    if (filtroEstado !== 'TODOS') return est === filtroEstado;
+    if (filtroEstado !== 'TODOS') {
+      return filtroSnapshot ? filtroSnapshot.has(a.id) : coincideEstadoActual(a, filtroEstado);
+    }
     return true;
   }
 
@@ -848,6 +862,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   function alternarFiltro(clave) {
     filtroEstado = filtroEstado === clave ? 'TODOS' : clave;
+    recalcularFiltroSnapshot();
     aplicarFiltrosDOM();
     actualizarControles();
   }
@@ -2019,6 +2034,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       borradores.delete(claveBorrador());
       originales = r.marcas;
       marcas = { ...originales };
+      recalcularFiltroSnapshot();
+      aplicarFiltrosDOM();
       historial = { ...(historialLocal(contexto) || historial), [fecha.value]: originales };
       if (cuenta === cuentaCache) cursosEnMemoria.set(claveCurso(contexto), historial);
       ocupado = false;
