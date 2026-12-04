@@ -550,6 +550,11 @@
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar.cea-save-retry {
     overflow: hidden !important;
   }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .as-save-dock :is(.as-dock-count, button, .guardar, .as-discard-btn),
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .as-save-dock .guardar.cea-save-wait::after,
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .as-save-dock .guardar.cea-save-retry::after {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.78) !important;
+  }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar.cea-save-wait::after,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock .guardar.cea-save-retry::after {
     font-family: inherit !important;
