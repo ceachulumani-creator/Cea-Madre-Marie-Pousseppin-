@@ -4437,16 +4437,12 @@
   .asis[data-vista="lista"] .lista { display: grid !important }
   .asis .matriz:has(> .as-matriz-desktop) { padding-left: 0 }
   :is(#docente-stage-content,#admin-stage-content) .asis .matriz > table.as-matriz-desktop {
-    table-layout: fixed;
-    width: var(--as-matriz-ancho, max-content);
-    border-collapse: separate;
-    border-spacing: 0;
+    table-layout: fixed; width: var(--as-matriz-ancho, max-content); border-spacing: 4px;
   }
   .asis .as-matriz-desktop :is(th,td) { box-sizing: border-box; padding-inline: 6px }
   .asis .as-matriz-desktop thead {
-    z-index: 12;
     background: #081126;
-    box-shadow: 0 2px 0 #081126;
+    box-shadow: 0 -6px 0 #081126, 0 5px 0 #081126;
   }
   .asis .as-matriz-desktop thead th { box-shadow: none }
   .asis .as-matriz-desktop thead :is(.dia-semana,.as-resumen-th) {
@@ -4455,18 +4451,11 @@
   }
   .asis .as-matriz-desktop thead th.mes { padding: 4px; overflow-wrap: anywhere }
   .asis .as-matriz-desktop thead th.fecha-activa { padding: 6px 4px }
-  .asis .as-matriz-desktop :is(thead tr:first-child th:first-child,tbody td:first-child) { left: 0 }
-  .asis .as-matriz-desktop :is(thead tr:first-child th:nth-child(2),tbody td:nth-child(2)) { left: 44px }
+  .asis .as-matriz-desktop :is(thead tr:first-child th:first-child,tbody td:first-child) { left: 4px }
+  .asis .as-matriz-desktop :is(thead tr:first-child th:nth-child(2),tbody td:nth-child(2)) { left: 52px }
   .asis .matriz > .as-matriz-desktop :is(thead tr:first-child th, tbody td):nth-child(-n+2) {
-    border-radius: 0;
-    box-shadow: none;
+    box-shadow: 0 0 0 6px #081126;
   }
-  .asis .as-matriz-desktop tbody td {
-    height: 50px;
-    border-radius: 0;
-    border-width: 0 0 1px;
-  }
-  .asis .as-matriz-desktop tbody tr:nth-child(odd) td:nth-child(-n+2) { background: #0d1834 }
   .asis .as-matriz-desktop tbody tr:nth-child(even) td { background: #1a2b53 }
   .asis .as-matriz-desktop tr[data-estado="P"] { --as-color-marca: #16a34a }
   .asis .as-matriz-desktop tr[data-estado="A"] { --as-color-marca: #d97706 }
@@ -4487,14 +4476,13 @@
   }
   .asis .as-matriz-desktop .marcas-dia button {
     box-sizing: border-box;
-    flex: 0 0 32px;
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
     padding: 0;
     border-radius: 50%;
-    box-shadow: 0 2px 3px #020617b3, inset 0 1px 0 #ffffff24;
   }
   .asis[data-vista="lista"] .as-card-info { align-items: flex-start }
   .asis[data-vista="lista"] .as-card-num { flex-shrink: 0 }
@@ -4549,6 +4537,21 @@
     color: #b8c4d5 !important;
     opacity: .7;
   }
+  :is(#docente-stage-content,#admin-stage-content) .asis[data-densidad="compacta"] .matriz > table.as-matriz-desktop {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop thead {
+    z-index: 12;
+    box-shadow: 0 2px 0 #081126;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop :is(thead tr:first-child th:first-child,tbody td:first-child) { left: 0 }
+  .asis[data-densidad="compacta"] .as-matriz-desktop :is(thead tr:first-child th:nth-child(2),tbody td:nth-child(2)) { left: 44px }
+  .asis[data-densidad="compacta"] .matriz > .as-matriz-desktop :is(thead tr:first-child th, tbody td):nth-child(-n+2) {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop tbody tr:nth-child(odd) td:nth-child(-n+2) { background: #0d1834 }
   .asis[data-densidad="compacta"] .matriz .as-matriz-desktop thead :is(.dia-semana,.as-resumen-th) {
     writing-mode: horizontal-tb;
     transform: none;
@@ -4565,6 +4568,7 @@
     padding-block: 2px;
     border-radius: 0;
   }
+  .asis:where([data-densidad="compacta"]) .as-matriz-desktop tbody td { border-width: 0 0 1px }
   .asis[data-densidad="compacta"] .as-matriz-desktop .as-td-nombre {
     display: block;
     overflow: hidden;
@@ -4580,6 +4584,7 @@
     height: 26px;
     min-width: 26px;
     min-height: 26px;
+    box-shadow: 0 2px 3px #020617b3, inset 0 1px 0 #ffffff24;
   }
 }
 

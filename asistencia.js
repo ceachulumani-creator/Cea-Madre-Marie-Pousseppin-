@@ -1824,7 +1824,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const columnas = document.createElement('colgroup');
     const compacta = densidad === 'compacta';
     const anchoNumero = 44, anchoFecha = compacta ? 36 : 30;
-    const anchoActiva = compacta ? 164 : 176;
+    const anchoActiva = compacta ? 164 : 208;
     const anchoResumen = 34, anchoPorcentaje = compacta ? 82 : 50;
     const anchoNombreMinimo = 154;
     const medidas = [anchoNumero, anchoNombreMinimo,
@@ -1896,7 +1896,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
     [...estados.map(([letra, , plural]) => [letra, plural]), ['Días', 'Días trab.']].forEach(([corto, largo]) => {
       const th = titulo(segunda, compacta ? corto : largo, 1, 3);
-      th.title = largo;
+      if (compacta) th.title = largo;
       th.className = 'as-resumen-th';
     });
     const thAsistGlobal = titulo(segunda, '', 1, 3);
@@ -2030,10 +2030,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const fijarAnchos = () => {
       cols[1].style.width = medidas[1] + 'px';
       matriz.style.setProperty('--as-nombre-col-w', medidas[1] + 'px');
-      tabla.style.setProperty('--as-matriz-ancho', medidas.reduce((total, medida) => total + medida, 0) + 'px');
+      const anchoEspacios = compacta ? 0 : 4 * (medidas.length + 1);
+      tabla.style.setProperty('--as-matriz-ancho', medidas.reduce((total, medida) => total + medida, anchoEspacios) + 'px');
     };
-    if (compacta) medidas[1] = 228;
-    fijarAnchos();
     const ajustarAnchoNombre = () => {
       if (!tabla.isConnected || !matriz.getClientRects().length) return;
       const etiqueta = tabla.querySelector('.as-td-nombre span');
@@ -2044,7 +2043,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       medidas[1] = Math.max(anchoNombreMinimo, Math.ceil(ancho) + 28);
       fijarAnchos();
     };
-    if (!compacta) {
+    if (compacta) {
+      medidas[1] = 228;
+      fijarAnchos();
+    } else {
       ajustarAnchoNombre();
       if (document.fonts?.status === 'loading') void document.fonts.ready.then(ajustarAnchoNombre);
     }
