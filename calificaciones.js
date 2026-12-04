@@ -6563,9 +6563,14 @@
   window.abrirFichaEstudianteCalif = function(idx) {
     if (!_registroActivo || !_detallesActivos || !_detallesActivos[idx]) return;
     const d = _detallesActivos[idx], reg = _registroActivo, esTec = reg.tipo === 'tecnica';
-    const nombre = d.nombreCompleto || [d.paterno, d.materno, d.nombres].filter(Boolean).join(' ') || 'Participante';
+    const apellidosEst = [d.paterno, d.materno].filter(Boolean).join(' ').trim();
+    const nombresEst = String(d.nombres || '').trim();
+    const nombre = d.nombreCompleto || [apellidosEst, nombresEst].filter(Boolean).join(' ') || 'Participante';
     const partes = nombre.trim().split(/\s+/);
     const inis = ((partes[0]?.[0] || '') + (partes[1]?.[0] || '')).toUpperCase() || '?';
+    const nomHtml = (nombresEst && apellidosEst)
+      ? `<span class="as-sheet-nom-pri">${escapeHTML(nombresEst)}</span><span class="as-sheet-nom-ape">${escapeHTML(apellidosEst)}</span>`
+      : escapeHTML(nombre);
     const crit = window.ceaCriterios?.resumenEstudiante?.(reg.id, d.id);
     const dimsBase = esTec
       ? [['Ser', 10, d.ser], ['Saber', 30, d.saber], ['Hacer', 40, d.hacer], ['Decidir', 10, d.decidir], ['Autoevaluación', 10, d.autoevaluacion]]
@@ -6595,7 +6600,7 @@
         <div class="as-sheet-user">
           <span class="as-sheet-avatar" aria-hidden="true">${escapeHTML(inis)}</span>
           <div>
-            <h3 class="as-sheet-name">${escapeHTML(nombre)}</h3>
+            <h3 class="as-sheet-name">${nomHtml}</h3>
             <p class="as-sheet-sub">${escapeHTML(reg.nivel || '')} · Paralelo ${escapeHTML(reg.paralelo || 'A')} · ${escapeHTML(reg.moduloNombre || reg.modulo || '')}</p>
           </div>
         </div>

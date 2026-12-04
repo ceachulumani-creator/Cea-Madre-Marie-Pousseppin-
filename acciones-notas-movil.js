@@ -37,8 +37,30 @@
   function listaBotones(botones,titulo,tipo,valor){
     const label=document.createElement('label');label.textContent=titulo;
     const select=document.createElement('select');select.dataset.movilSelector=tipo;
-    botones.forEach((b,i)=>{let texto=b.textContent.replace(/\s+/g,' ').trim();if(tipo==='paralelo')texto=texto.replace(/^Paralelo\s*/i,'').replace(/["']/g,'').trim();if(tipo==='modulo')texto=(i+1)+' · '+(b.querySelector('.calif-modulo-tab-name')?.textContent.trim()||texto);const option=new Option(texto,String(i));option.disabled=b.disabled;option.selected=b.classList.contains('active')||b.classList.contains('calif-modulo-tab-active')||!!(valor&&!botones.some(x=>x.classList.contains('active')||x.classList.contains('calif-modulo-tab-active'))&&b.textContent.trim()===valor);select.add(option);});
-    select.onchange=()=>{botones[Number(select.value)]?.click();programar();};
+    botones.forEach((b,i)=>{
+      let texto=b.textContent.replace(/\s+/g,' ').trim();
+      if(tipo==='paralelo')texto=texto.replace(/^Paralelo\s*/i,'').replace(/["']/g,'').trim();
+      let fullText=texto, shortText=texto;
+      if(tipo==='modulo'){
+        const nom=b.querySelector('.calif-modulo-tab-name')?.textContent.trim()||texto;
+        const nomLimpio=nom.replace(/^(?:m[oó]d(?:ulo)?\.?\s*\d+\s*[-–—:.\s]*)/i,'').trim()||nom;
+        shortText='Mod '+(i+1);
+        fullText=shortText+' '+nomLimpio;
+      }
+      const option=new Option(fullText,String(i));
+      option.dataset.fullText=fullText;
+      option.dataset.shortText=shortText;
+      option.disabled=b.disabled;
+      option.selected=b.classList.contains('active')||b.classList.contains('calif-modulo-tab-active')||!!(valor&&!botones.some(x=>x.classList.contains('active')||x.classList.contains('calif-modulo-tab-active'))&&b.textContent.trim()===valor);
+      select.add(option);
+    });
+    const aplicarCorto=()=>{
+      for(const o of select.options)if(o.dataset.fullText)o.textContent=o.dataset.fullText;
+      const sel=select.selectedOptions?.[0];
+      if(sel?.dataset.shortText)sel.textContent=sel.dataset.shortText;
+    };
+    if(tipo==='modulo')aplicarCorto();
+    select.onchange=()=>{if(tipo==='modulo')aplicarCorto();botones[Number(select.value)]?.click();programar();};
     if(!botones.length){select.add(new Option(valor||'Sin opciones disponibles',''));select.disabled=true;}
     label.append(select);return label;
   }
@@ -48,7 +70,7 @@
     if (!dialogo) {
       dialogo = document.createElement('dialog');
       dialogo.className = 'as-select-dialog';
-      dialogo.innerHTML = '<div class="as-select-head"><h3></h3><button type="button" class="as-select-close" aria-label="Cerrar">×</button></div><div class="as-select-list"></div>';
+      dialogo.innerHTML = '<div class="as-select-head"><h3></h3><button type="button" class="as-select-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="as-select-list"></div>';
       dialogo.querySelector('button').onclick = () => dialogo.close();
       dialogo.onclick = ev => { if (ev.target === dialogo) dialogo.close(); };
       ribbon.append(dialogo);
@@ -60,9 +82,24 @@
       const boton = document.createElement('button');
       boton.type = 'button';
       boton.className = 'as-select-opt';
-      boton.textContent = opcion.textContent;
+      const label = opcion.dataset.fullText || opcion.textContent;
+      const activo = opcion.selected;
+      if (activo) boton.classList.add('is-active');
+      if (select.dataset.movilSelector === 'modulo') {
+        const mMod = label.match(/^(Mod\s+\d+)\s+(.+)$/i);
+        if (mMod) {
+          boton.innerHTML = '<span class="as-select-lbl"><strong class="as-mod-tag"></strong> <span class="as-mod-rest"></span></span>' + (activo ? '<i>✓</i>' : '');
+          boton.querySelector('.as-mod-tag').textContent = mMod[1];
+          boton.querySelector('.as-mod-rest').textContent = mMod[2];
+        } else {
+          boton.innerHTML = '<span></span>' + (activo ? '<i>✓</i>' : '');
+          boton.querySelector('span').textContent = label;
+        }
+      } else {
+        boton.innerHTML = '<span></span>' + (activo ? '<i>✓</i>' : '');
+        boton.querySelector('span').textContent = label;
+      }
       boton.disabled = opcion.disabled;
-      if (opcion.selected) boton.classList.add('is-active');
       boton.onclick = () => {
         dialogo.close();
         select.value = opcion.value;
@@ -137,6 +174,8 @@
         const inSobre=lblSobre.querySelector('input');
         inSobre.checked=sobre.checked;inSobre.disabled=sobre.disabled;
         inSobre.onclick=()=>{window.ceaCriterios?.cambiarInterruptor(ctx.root.querySelector('.criterios-panel'),'sobre100');programar();};
+        const pdfBtn = slot.querySelector('.cea-notas-pdf');
+        if (pdfBtn) slot.append(pdfBtn);
       }else{
         lblSobre?.remove();
       }
