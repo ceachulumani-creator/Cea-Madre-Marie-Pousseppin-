@@ -832,3 +832,32 @@
     flex: none;
   }
 }
+@media screen and (max-width: 900px) {
+  .asis .as-date-bar {
+    --as-medida-accion: 38px;
+    align-items: center;
+  }
+  html body :is(#docente-panel,#admin-panel) .asis .as-date-bar .as-mobile-actions .as-mob-circle {
+    box-sizing: border-box;
+    flex: 0 0 var(--as-medida-accion);
+    width: var(--as-medida-accion) !important;
+    height: var(--as-medida-accion) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+  html body :is(#docente-panel,#admin-panel) .asis .as-date-bar .fecha-larga {
+    box-sizing: border-box;
+    height: var(--as-medida-accion) !important;
+    min-height: 0 !important;
+  }
+  .asis .as-date-bar .fecha-larga .capa-texto {
+    box-sizing: border-box;
+    padding-block: 1px;
+  }
+}
+@media screen and (max-width: 360px) {
+  .asis .as-date-bar { --as-medida-accion: 32px }
+  .asis .as-date-bar .fecha-larga .capa-texto { padding-inline: 6px }
+}
