@@ -323,6 +323,7 @@
     background: transparent !important;
     box-shadow: none !important;
     outline: none !important;
+    padding-left: 0 !important;
   }
   .asis .as-search-input::-webkit-search-cancel-button {
     display: none;
@@ -336,7 +337,7 @@
     box-shadow: none !important;
     outline: 0 !important;
     outline-color: transparent !important;
-    padding: 0 2px 0 6px !important;
+    padding: 0 2px 0 0 !important;
     height: 36px !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box > svg {
@@ -365,7 +366,7 @@
     appearance: none !important;
     min-height: 32px !important;
     height: 32px !important;
-    padding: 0 4px !important;
+    padding: 0 4px 0 18px !important;
     font-size: 12.5px !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-clear svg {
