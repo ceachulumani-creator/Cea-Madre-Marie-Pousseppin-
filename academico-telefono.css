@@ -364,10 +364,10 @@
 
   /* ── Nombres destacados arriba con sombra en impares y apellidos más sutiles abajo ── */
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-nom-pri {
-    font-size: 12.5px; font-weight: 800; color: #ffffff;
+    font-size: 12.5px; font-weight: 800; color: #ffffff !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-nom-ape {
-    font-size: 10.5px; font-weight: 600; color: rgba(203, 213, 225, 0.58);
+    font-size: 10.5px; font-weight: 600; color: #94a3b8 !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno:nth-child(odd) {
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
@@ -376,7 +376,8 @@
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno:nth-child(odd) .as-nom-ape {
-    color: rgba(226, 232, 240, 0.6);
+    color: #cbd5e1 !important;
+    opacity: 0.78;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   }
 
@@ -415,24 +416,28 @@
   }
 
   /* ── Ventana emergente del estudiante: sin imprimir, nombre arriba / apellido abajo, blur al descargar, filtros opacos, bordes por filas ── */
-  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-print {
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-icon-btn.is-print,
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis [data-sheet-print] {
     display: none !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-nom-pri {
     display: block;
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 800;
     color: #ffffff;
     line-height: 1.2;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-nom-ape {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: #94a3b8;
-    opacity: 0.78;
+    opacity: 0.9;
     line-height: 1.15;
-    margin-top: 1px;
+    margin-top: 2px;
+  }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-pct-card strong {
+    font-size: 1.3rem !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-sub {
     font-size: 10.5px !important;
@@ -440,6 +445,7 @@
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-pct-card small {
     font-size: 0.74rem !important;
   }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-stats:has(.is-selected) .as-sheet-stat[data-color]:not(.is-selected),
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-sheet-stats:has(.is-selected) .as-sheet-stat:not(.is-selected) {
     background: #1e293b !important;
     border-color: #475569 !important;
