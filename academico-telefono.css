@@ -318,7 +318,16 @@
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock button svg { width: 13px; height: 13px }
 
-  /* ── Lupa / Buscador: sin cambiar la forma de .as-date-bar y con borde interno 100% transparente ── */
+  .asis.as-show-search .as-date-bar {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  .asis .as-search-input::-webkit-search-cancel-button {
+    display: none;
+    -webkit-appearance: none;
+  }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box,
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-search-box:focus-within {
     border: 0 !important;
