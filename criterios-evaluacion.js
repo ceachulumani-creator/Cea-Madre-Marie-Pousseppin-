@@ -749,7 +749,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     initialHTML(registro){
       if(sesion().role!=='docente')return '';
       const estado=estados.get(registro.id),dato=precargados.get(claveCache(sesion().token,registro.id));
-      const habilitado=estado?.token===sesion().token?estado.data.habilitado:dato?.habilitado;
+      const habilitado=estado && estado.token===sesion().token ? estado.data?.habilitado : dato?.habilitado;
       return '<section class="criterios-panel" data-criterios-inicial aria-label="Criterios"><input type="checkbox" role="switch" data-control="habilitado" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" '+(habilitado?'checked':'')+'><div data-estado-carga role="status" aria-live="polite"></div></section>';
     },
     async awaitReady(id){const carga=cargas.get(id);if(!carga||carga.token!==sesion().token)return;const resultado=await carga.lista;if(resultado.error)throw resultado.error;},

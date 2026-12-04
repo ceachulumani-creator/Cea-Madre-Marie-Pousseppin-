@@ -85,11 +85,12 @@
   }
 
   function estadoAutomatico(estCen) {
-    if (!estCen) return 'NO INCORPORADO';
+    if (!estCen) return 'PENDIENTE';
+    if (window.estadoCentralizadorCalif) return window.estadoCentralizadorCalif(estCen);
     const manual = String(estCen.estadoEnCalculo || estCen.estadoManual || '').trim().toUpperCase();
     if (manual && manual !== '-' && manual !== 'PENDIENTE') return manual;
     const notas = (estCen.notas || []).filter(Number.isFinite);
-    if (!notas.length) return 'NO INCORPORADO';
+    if (!notas.length) return 'PENDIENTE';
     const prom = Number.isFinite(estCen.promedio) ? estCen.promedio : Math.round(notas.reduce((a, b) => a + b, 0) / notas.length);
     return prom >= 85 ? 'PROMOVIDO EXCELENTE' : prom >= 51 ? 'PROMOVIDO' : 'POSTERGADO';
   }

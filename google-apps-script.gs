@@ -737,7 +737,7 @@ function leerDatosCEA(auth, precargarCriterios = false) {
             producto: vNum(!dCD[i][19] && String(dCD[i][12]) === '0' ? '' : dCD[i][12]),
             hacer: vNum(!dCD[i][19] && String(dCD[i][13]) === '0' ? '' : dCD[i][13]),
             autoevaluacion: vNum(!dCD[i][19] && String(dCD[i][14]) === '0' ? '' : dCD[i][14]),
-            notaFinal: (dCD[i][15] !== '' && dCD[i][15] !== null && !isNaN(Number(dCD[i][15]))) ? Number(dCD[i][15]) : (vNum(dCD[i][15]) || 0),
+            notaFinal: vNum(dCD[i][15]),
             observacion: String(dCD[i][16] || 'PENDIENTE'), observacionManual: String(dCD[i][17] || ''), estadoParticipante: String(dCD[i][18] || '')
           });
         }
@@ -2494,7 +2494,7 @@ function procesarSolicitudCEA(e, auth) {
           d.producto !== "" ? d.producto : "",
           d.hacer !== undefined ? d.hacer : "",
           d.autoevaluacion !== "" ? d.autoevaluacion : "",
-          d.notaFinal || 0,
+          d.notaFinal ?? '',
           d.observacion || "NO EVALUADO",
           d.observacionManual || "", d.estadoParticipante || "", "SI"
         ]);
@@ -3029,7 +3029,7 @@ function procesarSolicitudCEA(e, auth) {
               notaFinal: fila[15],
               observacion: String(fila[16] || ""),
               observacionManual: String(fila[17] || ""),
-              notasRegistradas: fila[19] === true || /^(SI|TRUE)$/i.test(String(fila[19])) || fila.slice(8, 15).some(valor => valor !== '' && valor != null) || Number(fila[15]) > 0
+              notasRegistradas: fila.slice(8, 15).some(valor => valor !== '' && valor != null && (Number(valor) > 0 || (Number(valor) === 0 && !!fila[19]))) || Number(fila[15]) > 0
             }
           });
         }
@@ -4580,12 +4580,10 @@ function convertirEscalaHumanisticaAnteriorCEA(detalle) {
 
 function resultadoAutomaticoModuloCEA(detalle, campos) {
   const nota = Number(detalle.notaFinal);
-  if (!(nota > 0)) return 'NO INCORPORADO';
-  if (nota >= 85) return 'PROMOVIDO EXCELENTE';
-  if (nota >= 51) return 'PROMOVIDO';
-  const valores = campos.map(c => detalle[c]);
-  return valores.some(v => v !== '' && v != null) && valores.some(v => !(Number(v) > 0))
-    ? 'RETIRADO' : 'POSTERGADO';
+  if (['ABANDONO', 'RETIRADO'].includes(detalle.estadoParticipante)) return 'RETIRADO';
+  const evaluado = campos.some(c => detalle[c] != null && detalle[c] !== '' && Number.isFinite(Number(detalle[c])));
+  if (!evaluado && !(nota > 0)) return 'PENDIENTE';
+  return nota >= 85 ? 'PROMOVIDO EXCELENTE' : nota >= 51 ? 'PROMOVIDO' : 'POSTERGADO';
 }
 
 function recalcularDetalleLeidoCEA(detalle, tipo) {
@@ -4665,7 +4663,7 @@ function prepararNotasCEA(ss, data, auth) {
     const cambioDimension = data.cambiosNotas?.some(c => String(c.id) === String(detail.id) && fields.includes(c.campo));
     const conservarFinal = !technical && !cambioDimension && fields.every(c => detail[c] === '') &&
       Number(detail.notaFinal) > 0 && Number(detail.notaFinal) <= 100;
-    detail.notaFinal = Math.round(conservarFinal ? Number(detail.notaFinal) : total);
+    detail.notaFinal = conservarFinal ? Math.round(Number(detail.notaFinal)) : fields.some(c => detail[c] !== '') ? Math.round(total) : '';
     exigirCEA(!detail.estadoParticipante || ['EFECTIVO', 'ABANDONO', 'RETIRADO'].includes(detail.estadoParticipante), 'Estado no valido.');
     const manual = detail.observacionManual;
     exigirCEA(!manual || ['D', 'AUTOMATICO', 'EFECTIVO', 'RETIRADO', 'ABANDONO', 'NO EVALUADO', 'NO INCORPORADO', 'POSTERGADO', 'PROMOVIDO', 'PROMOVIDO EXCELENTE'].includes(manual), 'Observación no válida.');

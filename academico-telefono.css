@@ -1,0 +1,225 @@
+@media screen and (max-width: 900px) {
+  body:is(.docente-panel-active,.admin-panel-active) {
+    --cea-nav-alto: calc(58px + env(safe-area-inset-bottom,0px));
+    --papel: #111d32;
+    --tinta: #edf4ff;
+    --borde: #30435e;
+    --acento-panel: #254e82;
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+  }
+  .cea-marca-telefono {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: #06472d;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    border-bottom: 3px solid #c7a356;
+  }
+  .cea-marca-telefono img { width: 34px; height: 38px; object-fit: contain }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) :is(#docente-stage-topbar,#admin-stage-topbar) {
+    background: var(--papel) !important;
+    color: var(--tinta) !important;
+    border-bottom: 1px solid var(--borde) !important;
+  }
+  .notas-movil-ribbon .cea-marca-telefono { order: -1; flex: 1 0 100%; box-sizing: border-box }
+  html body.movil-grados-activos .notas-movil-titulo {
+    order: 1; flex: 1 1 48%; justify-content: space-between; color: var(--tinta);
+  }
+  html body.movil-grados-activos .notas-movil-titulo > span { display: inline !important; font: 700 17px/1.25 system-ui }
+  html body.movil-grados-activos .notas-movil-titulo button { background: var(--acento-panel); color: white }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-selectores label {
+    display: grid; gap: 3px; font: 600 11px/1.3 system-ui; color: var(--tinta);
+  }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-selectores :is(select,.selector-notas-boton) {
+    background: var(--papel) !important; color: var(--tinta) !important; border: 1px solid #abbdb1 !important;
+  }
+  body.movil-grados-activos .notas-movil-criterios label { color: var(--tinta) }
+  html body.movil-grados-activos .notas-movil-filtros { display: flex; gap: 5px; overflow-x: auto; padding: 3px }
+  html body.movil-grados-activos .notas-movil-chip { width: auto; flex: none; color: #dbeafe; background: #1b304c; border-color: #3b526d }
+  html body.movil-grados-activos .notas-movil-chip[aria-pressed=true] { background: #214d83; color: #fff; outline-color: #88c6ff }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(#admin-stage-body,#docente-main-stage,#docente-stage-content,.calif-card,.movil-planilla-scroll,.criterios-tabla-wrap) {
+    background: var(--papel) !important; color: var(--tinta) !important;
+  }
+  html body.movil-grados-activos :is(#docente-planilla-container,#admin-planilla-container) .movil-planilla thead th,
+  html body.movil-grados-activos :is(#docente-planilla-container,#admin-planilla-container) .criterios-registro thead th {
+    background: var(--acento-panel) !important; color: white !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .movil-planilla tbody tr > td,
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-registro tbody td {
+    background: var(--papel) !important; color: var(--tinta) !important; border-color: var(--borde) !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .movil-planilla tbody tr:nth-child(even) > td { background: #17253b !important }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .movil-planilla tbody tr:focus-within > td { box-shadow: inset 0 -2px #ba9446 !important }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.movil-planilla,.criterios-registro) input:not([type=checkbox]) {
+    background: #0d1729 !important; color: #f1f6ff !important; border: 1px solid #aabeb0 !important; border-radius: 7px; font-size: 16px !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) input[aria-invalid=true] { outline: 2px solid #bc322d !important }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil { padding: 8px !important; border: 0 }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil .movil-planilla {
+    display: block; width: 100% !important; min-width: 0 !important;
+  }
+  .boletin-tabla-movil .movil-planilla tbody { display: grid; gap: 10px }
+  .boletin-tabla-movil thead { display: none }
+  .boletin-tabla-movil thead:has([data-activar-promedios]) { display: block; margin-bottom: 4px; text-align: right }
+  .boletin-tabla-movil thead th:not(.movil-final) { display: none }
+  .boletin-tabla-movil thead .movil-final > span { writing-mode: horizontal-tb; transform: none }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil tbody tr:not([hidden]) {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 8px; gap: 5px;
+    border: 1px solid var(--borde); border-radius: 12px; background: var(--papel); height: auto !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil tbody tr > td {
+    position: static !important; width: auto !important; min-width: 0 !important; max-width: none !important;
+    height: auto !important; box-shadow: none !important; background: var(--papel) !important; text-align: center;
+  }
+  .boletin-tabla-movil tbody .movil-numero { grid-column: 1; grid-row: 1; justify-self: start }
+  .boletin-tabla-movil tbody .movil-nombre { grid-row: 1; grid-column: 1/-1; margin-left: 28px }
+  .boletin-tabla-movil tbody .movil-nombre span { text-align: left; font-size: 15px }
+  .boletin-tabla-movil td[data-etiqueta]::before {
+    content: attr(data-etiqueta); display: block; padding: 5px 3px; margin-bottom: 3px;
+    background: var(--acento-panel); color: white; font-size: 11px; font-weight: 650; overflow-wrap: anywhere;
+  }
+  .boletin-tabla-movil tbody .movil-observacion, .boletin-tabla-movil tbody .movil-subido { order: 2 }
+  .boletin-tabla-movil tbody .movil-observacion { grid-column: span 2 }
+  .boletin-tabla-movil .movil-final [data-valor-promedio] { background: #214777; color: #f1f6ff }
+  html body.movil-grados-activos .notas-movil-pie { background: var(--papel); color: var(--tinta); border-top: 1px solid var(--borde); box-shadow: 0 -3px 12px #163d2515 }
+  .notas-movil-pie p:empty { display: none }
+  html body.movil-grados-activos .notas-movil-pie :is([data-movil-guardar],[data-movil-pdf]) { background: var(--acento-panel); border-color: var(--tinta); color: white }
+  html body .cea-tabs-telefono { display: flex; justify-content: space-around; background: white; border-top: 1px solid #d6ded7; gap: 4px; padding: 5px 4px }
+  html body .cea-tabs-telefono button { display: grid; place-items: center; flex: 1; min-width: 0; min-height: 44px; gap: 2px; border: 0; border-radius: 9px; padding: 3px; background: transparent; color: #254631; font: 600 11px/1.2 system-ui }
+  html body .cea-tabs-telefono button[aria-current] { background: #ffedbc; color: #362d13 }
+  .cea-tabs-telefono svg { width: 18px; height: 18px; margin: 0 !important }
+  html body #admin-panel .cea-inicio-telefono { padding: 12px; background: white; color: #143b26; border-radius: 12px }
+  html body #admin-panel .cea-inicio-telefono h2 { font: 750 22px/1.25 system-ui; color: #16432b; margin: 14px 0 }
+  .cea-accesos-telefono { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px }
+  html body #admin-panel .cea-accesos-telefono button { display: grid; justify-items: start; align-content: center; gap: 10px; padding: 12px; min-height: 84px; border: 1px solid #c7a356; border-radius: 12px; background: #fff; color: #15462b; font: 700 14px/1.3 system-ui; text-align: left }
+  .cea-accesos-telefono svg { width: 24px; height: 24px }
+  .cea-resumen-telefono { margin: 14px 0; border: 1px solid #d6ded7; border-radius: 10px; overflow: hidden }
+  html body #admin-panel .cea-resumen-telefono h3 { background: #06472d; color: white; margin: 0; padding: 10px; font: 700 16px/1.3 system-ui }
+  .cea-resumen-telefono dl { margin: 0 }
+  .cea-resumen-telefono dl div { display: flex; justify-content: space-between; padding: 9px; border-top: 1px solid #d6ded7 }
+  .cea-resumen-telefono dd { margin: 0; font-weight: 750; background: #ffedbc; padding: 0 7px; border-radius: 4px }
+  .cea-inicio-telefono .cea-tabs-telefono { position: sticky; bottom: 0; padding-bottom: max(5px,env(safe-area-inset-bottom)) }
+}
+@media print { .cea-tabs-telefono,.cea-inicio-telefono,.cea-marca-telefono { display: none !important } }
+@media screen and (max-width:900px) {
+  html body.movil-grados-activos :is(#admin-planilla-container,#docente-planilla-container) .calif-mobile-grades .movil-planilla {
+    width: max-content !important; table-layout: auto !important;
+  }
+  html body.movil-grados-activos :is(#admin-planilla-container,#docente-planilla-container) .calif-mobile-grades .movil-planilla th.movil-dimension {
+    height: 42px !important; min-width: 64px !important;
+  }
+  html body.movil-grados-activos .calif-mobile-grades .movil-planilla thead :is(.movil-dimension,.movil-final) > span {
+    writing-mode: horizontal-tb !important; transform: none !important; white-space: normal; font-size: 12px;
+  }
+  html body #admin-panel:has(.cea-inicio-telefono) .admin-calificaciones-view > div:first-child:not(#admin-calif-subtab-content) { display: none !important }
+}
+@media screen and (max-width:900px) {
+  #cea-nav-movil {
+    position: fixed; inset: auto 0 0; z-index: 440; isolation: isolate;
+    box-sizing: border-box; width: 100%; max-width: none; margin: 0;
+    height: var(--cea-nav-alto); padding: 4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 2px;
+    background: #101b2d; border: 0; border-top: 1px solid #35455e; box-shadow: 0 -4px 16px #06102235;
+  }
+  #cea-nav-movil button {
+    display: grid; justify-items: center; align-content: center; gap: 2px; border: 0;
+    background: transparent; color: #d4dfef; font: 600 11px/1.2 system-ui; padding: 2px; border-radius: 12px;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  #cea-nav-movil button svg { width: 19px; height: 19px; stroke-width: 1.8 }
+  #cea-nav-movil button[aria-current=page] { background: #233e60; color: #fff }
+  #cea-nav-movil button:focus-visible { outline: 2px solid #8ec9ff; outline-offset: -2px }
+  #cea-nav-movil button:active { background: #2c476a }
+  body.notas-movil-teclado #cea-nav-movil { display: none }
+  body.docente-panel-active:not(.movil-grados-activos) #docente-stage-content { padding-bottom: var(--cea-nav-alto) !important }
+  body.docente-panel-active .asis.as-shell { height: calc(100dvh - 64px - var(--cea-nav-alto)) }
+  body.docente-panel-active .asis .as-save-dock { bottom: calc(6px + var(--cea-nav-alto)) }
+  .cea-inicio-docente { padding: 16px; color: #edf4ff; background: #111d32; border-radius: 12px; font-family: system-ui }
+  .cea-inicio-docente h2 { margin: 0; font-size: 21px; color: #edf4ff }
+  .cea-inicio-docente p { margin: 6px 0 16px; color: #b9cbe0 }
+  .cea-inicio-docente .cea-accesos-telefono button { display: grid; gap: 10px; justify-items: start; min-height: 78px; padding: 12px; background: #1c304c; border: 1px solid #354d69; border-radius: 12px; color: #edf4ff; font-weight: 650 }
+  html body.movil-grados-activos .notas-movil-pie {
+    position: fixed; margin: 0; max-width: none; z-index: 430 !important; padding: 4px 8px; border: 0;
+    background: #111d32; color: #f1f5ff;
+  }
+  .notas-movil-pie [data-movil-cancelar] { color: #d7e7ff; background: #233650; border-color: #3f5875 }
+  html body.movil-grados-activos .notas-movil-pie button { min-height: 40px; padding: 5px 8px }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) :is(#docente-stage-topbar,#admin-stage-topbar) {
+    display: flex !important; flex-flow: row wrap !important; align-items: center !important; justify-content: flex-start !important;
+  }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-selectores { order: 5; flex-basis: 100% }
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-filtros:empty { display: none }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) :is(.calif-thin-stats-bar,.calif-stat-pill,.calif-stat-pill strong,.calif-stat-pill small) { background: #192942 !important; color: #e0ecff !important; border-color: #344b67 !important }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .calif-stat-pill[aria-pressed=true] { outline: 2px solid #84c4ff; outline-offset: -2px }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(#admin-stage-content,#docente-stage-content,#docente-stage-centralizador,#admin-calif-subtab-content,.cen-matrix-card,.revision-notas,.cen-digital-viewer,.cen-centralizador-table-wrap,.boletin-tabla-movil) {
+    box-sizing: border-box !important; width: 100% !important; min-width: 0 !important; max-width: none !important; margin-inline: 0 !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.revision-notas,.cen-digital-viewer,.cen-matrix-card,.cen-centralizador-table-wrap) {
+    display: block !important; padding-inline: 0 !important; background: var(--papel) !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil .movil-planilla tbody { display: grid !important; width: 100% !important; grid-template-columns: minmax(0,1fr) }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil td[data-etiqueta]::before { background: #233b59; color: #e4eeff }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.movil-planilla-scroll,.criterios-tabla-wrap) { max-height: var(--cea-alto-tabla,65dvh) !important }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .calif-dock-guardado { display: none !important }
+}
+@media screen and (max-width:900px) {
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) :is(#docente-stage-content,#admin-stage-content)
+  :is(.cen-digital-viewer,.cen-matrix-card,.cen-centralizador-table-wrap,.revision-notas,.revision-notas-tabla) {
+    display: block !important; width: 100% !important; min-width: 0 !important; max-width: none !important;
+    padding-inline: 0 !important; margin-inline: 0 !important; border-inline: 0 !important; box-sizing: border-box !important;
+    background: #111d32 !important;
+  }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) :is(#docente-stage-content,#admin-stage-content) .boletin-tabla-movil {
+    grid-column: 1/-1; width: 100% !important; padding-inline: 4px !important; box-sizing: border-box !important;
+  }
+}
+@media screen and (max-width:900px) {
+  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-panel,#admin-panel) :is(#docente-main-stage,#admin-main-stage):has(> #cea-nav-movil) {
+    position: fixed !important; inset: 0 !important; margin: 0 !important; padding: 0 !important;
+    width: 100% !important; max-width: none !important; min-height: 0 !important; height: 100dvh !important;
+    max-height: 100dvh !important; overflow: hidden !important; display: grid !important;
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto;
+  }
+  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-main-stage,#admin-main-stage):has(> #cea-nav-movil) > :is(#docente-stage-topbar,#admin-stage-topbar) {
+    grid-area: 1/1; position: relative !important; inset: auto !important;
+  }
+  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-panel,#admin-panel) :is(#docente-main-stage,#admin-main-stage):has(> #cea-nav-movil) > :is(#docente-stage-content,#admin-stage-body) {
+    grid-area: 2/1; min-height: 0 !important; height: auto !important; max-height: none !important;
+    overflow-y: auto !important; overflow-x: hidden !important; padding-bottom: 6px !important; scroll-padding-bottom: 6px !important;
+  }
+  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-main-stage,#admin-main-stage) > :is(#cea-nav-movil,.notas-movil-pie) {
+    position: relative !important; inset: auto !important; width: 100% !important; margin: 0 !important; box-sizing: border-box;
+  }
+  :is(#docente-main-stage,#admin-main-stage) > #cea-nav-movil { grid-area: 4/1 }
+  :is(#docente-main-stage,#admin-main-stage) > .notas-movil-pie { grid-area: 3/1 }
+  html body.docente-panel-active #docente-main-stage:has(> #cea-nav-movil) #docente-stage-content:has(.asis) { padding: 0 4px !important }
+  html body.docente-panel-active #docente-stage-content > .asis.as-shell { height: 100% !important; box-sizing: border-box }
+  .cea-inicio-docente h3 { margin: 18px 0 4px; color: #e9f2ff; font-size: 16px }
+  .cea-cursos-inicio { display: flex; flex-wrap: wrap; gap: 6px }
+  .cea-cursos-inicio button,.cea-horario-inicio { min-height: 42px; padding: 7px 12px; color: #dcecff; background: #20334c; border: 1px solid #405b7b; border-radius: 10px }
+  .cea-horario-inicio { margin-top: 12px }
+}
+@media screen and (max-width:900px) {
+  html body.admin-panel-active:not(.docente-panel-active) header.header { display: none !important }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel #admin-stage-topbar {
+    background: #111d32 !important; color: #edf4ff !important; border-bottom: 1px solid #30435e !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-main-stage:has(.cea-inicio-telefono) > #admin-stage-topbar {
+    display: none !important;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-inicio-telefono {
+    background: #111d32; color: #edf4ff;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-inicio-telefono h2 { color: #edf4ff }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-accesos-telefono button {
+    background: #1c304c; border-color: #354d69; color: #edf4ff;
+  }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-resumen-telefono,
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-resumen-telefono dl div { border-color: #30435e }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-resumen-telefono h3 { background: #233e60 }
+  html body.admin-panel-active:not(.docente-panel-active) #admin-panel .cea-resumen-telefono dd { background: #233e60; color: #edf4ff }
+}

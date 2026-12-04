@@ -21399,7 +21399,7 @@ async function mostrarPanelAdmin() {
   if (typeof window.navegarAdminGlobal === 'function') {
     const savedTab = (typeof lsGet === 'function') ? lsGet('cea_active_admin_subtab', 'calificaciones') : 'calificaciones';
     if (!savedTab || savedTab === 'calificaciones' || savedTab === 'registros' || savedTab === 'resumen') {
-      window.navegarAdminGlobal('calificaciones', 'tecnica');
+      window.navegarAdminGlobal('calificaciones', window.matchMedia('(max-width:900px)').matches ? 'inicio_movil' : 'tecnica');
     } else {
       window.navegarAdminGlobal(savedTab);
     }

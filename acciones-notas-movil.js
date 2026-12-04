@@ -18,8 +18,10 @@
   function fuentes(ctx){
     const r=ctx.root,boletin=ctx.tipo==='boletin';
     const selectores=[...r.querySelectorAll('select')].filter(s=>!s.closest('[data-notas-movil-ui],.boletin-estado-control'));
-    const nivel=boletin?(r.querySelector('#revision-notas-curso')||selectores.find(s=>(s.getAttribute('onchange')||'').includes('cambiarNivelCentralizador'))):r.querySelector('.calif-course-switch select');
-    const paralelo=boletin?(r.querySelector('#revision-notas-paralelo')||selectores.find(s=>/^PARALELO/i.test(s.parentElement.querySelector('label')?.textContent.trim()||''))):null;
+    const barraActiva = document.getElementById(document.body.classList.contains('docente-panel-active') ? 'docente-stage-topbar' : 'admin-stage-topbar');
+    const controlesBoletin = barraActiva?.querySelector('[data-barra-notas="boletin"]');
+    const nivel = boletin ? controlesBoletin?.querySelector('select[aria-label="Nivel"],#revision-notas-curso') : r.querySelector('.calif-course-switch select');
+    const paralelo = boletin ? controlesBoletin?.querySelector('select[aria-label="Paralelo"],#revision-notas-paralelo') : null;
     const paralelos=boletin?[]:[...r.querySelectorAll('.calif-sheet-paralelos-bar .calif-paralelo-pill')];
     const modulos=[...r.querySelectorAll('button[onclick*="cambiarModuloPlanilla"],button[onclick*="cambiarModuloHumanistica"],.calif-modulo-tab-btn')];
     return {nivel,paralelo,paralelos,modulos,criterios:r.querySelector('[data-control="habilitado"]'),selectores};
@@ -47,10 +49,16 @@
       actual?.ribbon.remove();document.querySelector('.notas-movil-menu')?.close();
       const ribbon=document.createElement('div');ribbon.className='notas-movil-ribbon';ribbon.dataset.notasMovilUi='true';
       ribbon.innerHTML='<div class="notas-movil-titulo"><span>'+(ctx.tipo==='boletin'?'':'Registro de evaluación')+'</span><button type="button" data-menu-notas aria-label="Abrir acciones del '+(ctx.tipo==='boletin'?'boletín':'registro')+'" aria-haspopup="dialog">'+icono+'<span>Opciones</span></button></div><div class="notas-movil-selectores"></div><div class="notas-movil-criterios"></div><div class="notas-movil-filtros" role="group" aria-label="Filtros de participantes"></div>';
+      const titulo = ribbon.querySelector('.notas-movil-titulo > span');
+      titulo.textContent = ctx.tipo === 'boletin' ? 'Boletín centralizador' : 'Llenar notas';
       const selects=ribbon.querySelector('.notas-movil-selectores');
-      if(f.nivel)selects.append(copiarSelect(f.nivel,'Nivel','nivel'));
+      if (f.nivel) {
+        const campo = copiarSelect(f.nivel,'Nivel','nivel');
+        if (ctx.tipo === 'boletin') campo.querySelector('select').dataset.nativo = 'true';
+        selects.append(campo);
+      }
       if(f.paralelo)selects.append(copiarSelect(f.paralelo,'Paralelo','paralelo'));
-      else selects.append(listaBotones(f.paralelos,'Paralelo','paralelo',window.estadoNotasMovil?.().registro?.paralelo));
+      else if(ctx.tipo==='registro' && f.paralelos.length)selects.append(listaBotones(f.paralelos,'Paralelo','paralelo',window.estadoNotasMovil?.().registro?.paralelo));
       if(ctx.tipo==='registro'&&f.modulos.length)selects.append(listaBotones(f.modulos,'Módulo','modulo',window.estadoNotasMovil?.().registro?.moduloCodigo));
       header.append(ribbon);actual={...ctx,ribbon,nivel:f.nivel,tabla:null};
       ribbon.querySelector('[data-menu-notas]').onclick=abrirMenu;
@@ -234,7 +242,7 @@
     if((!ctx&&!documento)||estado(ctx).guardando||exportando||!await confirmarPDF(ctx))return;
     exportando=true;actualizarPie();let frame,progreso=null;
     try{
-      if(typeof window.html2pdf!=='function'){aviso('Selecciona Guardar como PDF en la ventana de impresión.');ctx?.tipo==='boletin'?window.imprimirCentralizadorOficial?.():window.imprimirRegistroOficial?.(true);return;}
+      if(typeof window.html2pdf!=='function'){if(movil())throw new Error('No se pudo cargar el generador PDF. Vuelve a abrir el panel e inténtalo otra vez.');aviso('Selecciona Guardar como PDF en la ventana de impresión.');ctx?.tipo==='boletin'?window.imprimirCentralizadorOficial?.():window.imprimirRegistroOficial?.(true);return;}
       if((documento?.tipo || ctx?.tipo)==='registro')await window.ceaCriterios?.awaitReady(window.estadoNotasMovil?.().registro?.id);
       const doc=documento?.todosModulos&&!documento.html?await window.documentosTodosModulosCalif(documento.modoImpresion):documento||await window.documentoNotasMovil(ctx.tipo),esRegistro=doc.tipo==='registro'||(!documento&&ctx?.tipo==='registro'),ancho=doc.horizontal?263.4:199.9,anchoPixeles=Math.ceil(ancho*96/25.4);
       aviso('Generando…'); window.activarCeaPrintFx?.('pdf', Boolean(doc.todosModulos || doc.lote));let listo;
@@ -322,11 +330,31 @@
   function actualizarPie(){
     if(!actual)return;
     let pie=document.querySelector('.notas-movil-pie');
-    if(!pie){pie=document.createElement('div');pie.className='notas-movil-pie';pie.dataset.notasMovilUi='true';pie.innerHTML='<p role="status" aria-live="polite"></p><div><button type="button" data-movil-pdf>PDF</button><button type="button" data-movil-guardar>Guardar</button></div>';if(typeof pie.showPopover==='function')pie.setAttribute('popover','manual');document.body.append(pie);if(pie.hasAttribute('popover'))pie.showPopover();pie.querySelector('[data-movil-pdf]').onclick=opcionesPDF;pie.querySelector('[data-movil-guardar]').onclick=guardar;}
-    if(pie._ribbon!==actual.ribbon){pie.querySelector('[role=status]').textContent='';pie._ribbon=actual.ribbon;pie._pendiente=false;}
-    const e=estado(),save=pie.querySelector('[data-movil-guardar]');save.hidden=!e.pendiente&&!e.guardando&&!save.matches('.cea-save-morph,.cea-save-wait');save.disabled=e.guardando||exportando;save.textContent=e.guardando?'Guardando…':'Guardar';save.setAttribute('aria-busy',String(e.guardando));
+    if (!pie) {
+      pie=document.createElement('div');
+      pie.className='notas-movil-pie';
+      pie.dataset.notasMovilUi='true';
+      pie.innerHTML='<p role="status" aria-live="polite"></p><div><button type="button" data-movil-pdf>Guardar PDF</button><button type="button" data-movil-cancelar hidden>Cancelar</button><button type="button" data-movil-guardar hidden>Guardar</button></div>';
+      actual.ribbon.parentElement.parentElement.insertBefore(pie,document.getElementById('cea-nav-movil'));
+      pie.querySelector('[data-movil-pdf]').onclick=opcionesPDF;
+      pie.querySelector('[data-movil-guardar]').onclick=()=>guardar();
+      pie.querySelector('[data-movil-cancelar]').onclick=()=>{
+        window.cancelarCambiosNotasCalif(actual.tipo, document.body.classList.contains('docente-panel-active') ? 'docente' : 'admin');
+        programar();
+      };
+    }
+    if (pie._ribbon !== actual.ribbon) {
+      pie.querySelector('[role=status]').textContent='';
+      pie._ribbon=actual.ribbon;
+      pie._pendiente=false;
+    }
+    const e=estado(), save=pie.querySelector('[data-movil-guardar]'), cancelar=pie.querySelector('[data-movil-cancelar]');
+    save.hidden=cancelar.hidden=!e.pendiente && !e.guardando;
+    save.disabled=cancelar.disabled=e.guardando || exportando;
+    save.textContent=e.guardando?'Guardando…':'Guardar';
+    save.setAttribute('aria-busy',String(e.guardando));
     pie.dataset.pendiente=String(!!e.pendiente);
-    const botonPDF=pie.querySelector('[data-movil-pdf]');botonPDF.disabled=e.guardando||exportando;botonPDF.textContent=exportando?'Generando PDF…':'PDF';
+    pie.querySelector('[data-movil-pdf]').disabled=e.guardando || exportando;
     if(e.pendiente&&!pie._pendiente&&!e.guardando&&!exportando)aviso('Cambios sin guardar');
     if(!e.pendiente&&!e.guardando&&pie.querySelector('[role=status]').textContent==='Cambios sin guardar')aviso('');
     pie._pendiente=e.pendiente;
@@ -334,8 +362,12 @@
     const teclado = tecladoNotasAbierto(viewport);
     if (pie.hidden !== teclado) pie.hidden = teclado;
     document.body.classList.toggle('notas-movil-teclado', teclado);
-    pie.style.bottom=desfase+'px';if(viewport){pie.style.left=viewport.offsetLeft+'px';pie.style.width=viewport.width+'px';pie.style.right='auto';pie.style.boxSizing='border-box';}
-    document.documentElement.style.setProperty('--notas-movil-pie',Math.ceil(teclado ? Math.max(0, innerHeight - viewport.height) : pie.getBoundingClientRect().height + 12 + desfase)+'px');
+    document.documentElement.style.setProperty('--notas-movil-pie',Math.ceil(teclado ? Math.max(0, innerHeight - viewport.height) : pie.getBoundingClientRect().height + (document.getElementById('cea-nav-movil')?.offsetHeight || 0) + desfase)+'px');
+    const tabla = [...actual.root.querySelectorAll('.boletin-tabla-movil,.movil-planilla-scroll,.criterios-tabla-wrap')].find(visible);
+    if (tabla) {
+      const limite = teclado ? (viewport?.height ?? innerHeight) + (viewport?.offsetTop || 0) : pie.getBoundingClientRect().top;
+      document.documentElement.style.setProperty('--cea-alto-tabla',Math.max(100,Math.floor(limite-tabla.getBoundingClientRect().top-4))+'px');
+    }
     const header = actual.ribbon.parentElement;
     document.documentElement.style.setProperty('--notas-movil-header', Math.ceil(header.getBoundingClientRect().height) + 'px');
     document.documentElement.style.setProperty('--notas-movil-vista', Math.floor(viewport?.height ?? innerHeight) + 'px');
@@ -375,15 +407,7 @@
     const nombreModulo=ctx.root.querySelector('[data-nombre-modulo-humanistica]');if(nombreModulo){const label=document.createElement('label');label.textContent='Nombre del módulo';const input=nombreModulo.cloneNode();input.removeAttribute('id');input.value=nombreModulo.value;input.oninput=()=>{nombreModulo.value=input.value;};label.append(input);selects.append(label);}
     ctx.root.querySelectorAll('input[type=checkbox]').forEach(origen=>{if(origen.closest('table,.criterios-panel,[data-notas-movil-ui]'))return;const label=document.createElement('label'),input=origen.cloneNode();input.removeAttribute('id');input.removeAttribute('onchange');input.removeAttribute('onclick');input.checked=origen.checked;input.onchange=()=>{origen.checked=input.checked;origen.dispatchEvent(new Event('change',{bubbles:true}));};label.append(input,' '+(origen.closest('label')?.textContent.replace(/\s+/g,' ').trim()||'Notas subidas'));selects.append(label);});
     const agregar=(texto,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=texto;b.disabled=disabled;b.onclick=()=>{cerrar();fn();};acciones.append(b);};
-    agregar('Guardar notas',guardar,!estado().pendiente||estado().guardando||exportando);agregar('PDF',opcionesPDF,estado().guardando||exportando);
-    if(ctx.tipo==='boletin')agregar('Imprimir',()=>window.imprimirCentralizadorOficial());
-    else {
-      // En teléfono no se oculta la decisión de alcance detrás de una impresión directa:
-      // se distingue claramente la planilla visible del lote completo.
-      agregar('Imprimir este módulo',()=>window.imprimirRegistroOficial());
-      agregar('Imprimir todos los módulos',()=>window.imprimirOpcionesRegistro());
-      agregar('Intercambiar notas de módulo',()=>window.abrirTrasladoNotasModulo?.());
-    }
+    if(ctx.tipo==='registro') agregar('Intercambiar notas de módulo',()=>window.abrirTrasladoNotasModulo?.());
     const publicar=ctx.root.querySelector('[data-publicar-registro],[data-publicar-boletin]')||document.querySelector('#docente-stage-topbar [data-publicar-registro],#docente-stage-topbar [data-publicar-boletin],#admin-stage-topbar [data-publicar-registro],#admin-stage-topbar [data-publicar-boletin]');
     const botones=[...(publicar?[publicar]:[]),...ctx.root.querySelectorAll('button')];
     botones.forEach(b=>{
@@ -413,6 +437,8 @@
       [...origen.querySelectorAll('tbody tr')].filter(row=>row.cells.length>prom+1).forEach((row,idx)=>{
         const tr=document.createElement('tr');tr.dataset.filaBoletinMovil=idx;
         tr.innerHTML='<td class="movil-numero">'+esc(row.cells[0].textContent.trim())+'</td><td class="movil-nombre" title="'+esc(row.cells[1].textContent)+'"><span>'+esc(row.cells[1].textContent)+'</span></td>'+Array(cuantos).fill('<td class="movil-dimension"></td>').join('')+'<td class="movil-observacion"></td>'+(heads.length>prom+2?'<td class="movil-subido"></td>':'')+'<td class="movil-final"><span class="movil-nota-final"></span></td>';
+        for (let i=0; i<cuantos; i++) tr.cells[i+2].dataset.etiqueta = heads[i+2].textContent.trim();
+        tr.querySelector('.movil-final').dataset.etiqueta = 'Promedio';
         row.querySelectorAll('.cen-digital-nota-input:not([data-promedio-boletin])').forEach((input,i)=>{const copia=input.cloneNode();copia.removeAttribute('id');copia.removeAttribute('style');copia.removeAttribute('oninput');copia.className='movil-centralizador-nota';copia.dataset.columna=i;copia.oninput=()=>{if(copia.value!==''&&Number.isFinite(Number(copia.value))&&Number(copia.value)>=0&&Number(copia.value)<=100)copia.value=Math.round(Number(copia.value));input.value=copia.value;if(input.id.startsWith('cen-input-')&&window.editarNotaBoletinMovil)Promise.resolve(window.editarNotaBoletinMovil(input,copia.value)).then(()=>{if(input.isConnected)copia.value=input.value;programar();}).catch(e=>aviso(e.message));else input.dispatchEvent(new Event(input.hasAttribute('oninput')?'input':'change',{bubbles:true}));copia.value=input.value;programar();};copia.onfocus=()=>copia.select();tr.cells[i+2].append(copia);espejos.push({input,copia});});
         if(!row.querySelector('.cen-digital-nota-input:not([data-promedio-boletin])'))for(let i=0;i<cuantos;i++)tr.cells[i+2].textContent=row.cells[i+2].textContent.trim();
         const celdaPromedio = tr.querySelector('.movil-final');
@@ -444,8 +470,29 @@
       const check=row.querySelector('input[type=checkbox]'),copia=tr.querySelector('input[type=checkbox]');if(check&&copia){copia.checked=check.checked;copia.disabled=check.disabled;}
     });
   }
+  function actualizarNavegacion(ctx) {
+    const docente = document.body.classList.contains('docente-panel-active');
+    const director = document.body.classList.contains('admin-panel-active');
+    let nav = document.getElementById('cea-nav-movil');
+    if (!movil() || (!docente && !director)) { nav?.remove(); return; }
+    const rutasDocente = {inicio:'inicio', asistencia:'asistencia', subir_notas:'registro', centralizador:'boletin', centralizador_digital:'boletin'};
+    const rutasDirector = {inicio_movil:'inicio', tecnica:'registro', humanistica:'registro', revisar_notas:'boletin', centralizador:'boletin'};
+    const seccion = ctx?.tipo || (docente ? rutasDocente[window._docenteSidebarTab] : rutasDirector[window._adminTopbarCtx?.subseccion || window._adminTopbarCtx?.seccion]) || 'menu';
+    const clave = (docente?'docente':'director') + seccion;
+    const host = document.getElementById(docente ? 'docente-main-stage' : 'admin-main-stage');
+    if (!host) { nav?.remove(); return; }
+    if (nav?.dataset.clave === clave && nav.parentElement === host) return;
+    nav?.remove();
+    host.insertAdjacentHTML('beforeend',window.navegacionAcademicaMovil(seccion));
+    nav = host.lastElementChild;
+    nav.id='cea-nav-movil';
+    nav.dataset.clave=clave;
+    nav.dataset.notasMovilUi='true';
+  }
+
   function actualizar(){
     const ctx=contexto();
+    actualizarNavegacion(ctx);
     if(!ctx){document.body.classList.remove('notas-movil-teclado');actual?.ribbon.remove();actual=null;document.querySelector('.notas-movil-pie')?.remove();document.querySelector('.notas-movil-menu')?.close();if(document.body.classList.contains('movil-grados-activos'))document.body.classList.remove('movil-grados-activos');return;}
     if(!document.body.classList.contains('movil-grados-activos'))document.body.classList.add('movil-grados-activos');
     barra(ctx);if(!actual)return;

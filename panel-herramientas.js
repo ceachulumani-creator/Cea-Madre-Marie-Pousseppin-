@@ -840,26 +840,26 @@
 
     const rows = ests.map((e, i) => {
       const notas = Array.isArray(e.notas) ? e.notas : [];
-      const validas = notas.filter(n => typeof n === 'number' && !isNaN(n) && n > 0);
+      const validas = notas.filter(Number.isFinite);
       const prom = typeof e.promedio === 'number' && !isNaN(e.promedio)
         ? Math.round(e.promedio)
-        : (validas.length ? Math.round(validas.reduce((a, b) => a + b, 0) / validas.length) : 0);
+        : (validas.length ? Math.round(validas.reduce((a, b) => a + b, 0) / validas.length) : null);
       const reprobados = [];
       const sinNota = [];
       mods.forEach((m, idx) => {
         const val = notas[idx];
         const mShort = `mod ${idx + 1}`;
-        if (val == null || val === '' || val === 0) sinNota.push(mShort);
+        if (val == null || val === '') sinNota.push(mShort);
         else if (Number(val) < 51) reprobados.push(`${mShort} (${val})`);
       });
       const sid = normStr(e.ci || fullName(e));
       const manualEst = riesgoMap[`${courseKey}|${sid}`];
       const calcEst = typeof window.estadoCentralizadorCalif === 'function' ? window.estadoCentralizadorCalif(e) : '';
-      const estUpper = String(manualEst || calcEst || (validas.length === 0 && prom === 0 ? 'NO INCORPORADO' : (prom >= 51 ? 'PROMOVIDO' : 'POSTERGADO'))).toUpperCase();
+      const estUpper = String(manualEst || calcEst || (prom == null ? 'PENDIENTE' : (prom >= 51 ? 'PROMOVIDO' : 'POSTERGADO'))).toUpperCase();
       const estado = toSentenceCase(estUpper);
       let cat = 'aprobado';
       let estCls = 'est-green';
-      if (estUpper === 'NO INCORPORADO' || estUpper === 'RETIRADO' || (!manualEst && validas.length === 0 && prom === 0)) {
+      if (estUpper === 'NO INCORPORADO' || estUpper === 'RETIRADO' || estUpper === 'PENDIENTE') {
         cat = 'sin_nota';
         estCls = 'est-amber';
       } else if (estUpper === 'POSTERGADO' || estUpper === 'REPROBADO' || (!manualEst && (prom < 51 || reprobados.length > 0))) {
@@ -919,10 +919,10 @@
                       const c = n !== '-' && n < 51 ? 'color:#b91c1c;font-weight:800' : '';
                       return `<td style="text-align:center;${c}">${n}</td>`;
                     }).join('')}
-                    <td style="text-align:center"><strong>${r.prom}</strong></td>
+                    <td style="text-align:center"><strong>${r.prom ?? '-'}</strong></td>
                     <td>
                       <select class="ph-riesgo-estado-sel ${r.estCls}" data-sid="${esc(r.sid)}">
-                        ${['Promovido', 'Promovido excelente', 'Postergado', 'No incorporado', 'Retirado'].map(op => `<option value="${esc(op)}" ${r.estado === op ? 'selected' : ''}>${esc(op)}</option>`).join('')}
+                        ${['Pendiente', 'Promovido', 'Promovido excelente', 'Postergado', 'No incorporado', 'Retirado'].map(op => `<option value="${esc(op)}" ${r.estado === op ? 'selected' : ''}>${esc(op)}</option>`).join('')}
                       </select>
                     </td>
                     <td style="font-size:0.78rem;color:#475569">
@@ -987,7 +987,7 @@
                 const v = r.notas[idx];
                 const n = (v == null || v === '') ? '-' : Math.round(Number(v));
                 return `<td style="text-align:center;padding:2pt 3pt">${n}</td>`;
-              }).join('')}<td style="text-align:center;padding:2pt 3pt"><strong>${r.prom}</strong></td><td style="text-align:center;padding:2pt 4pt">${esc(r.estado)}</td><td style="padding:2pt 4pt">${esc([...r.reprobados, ...r.sinNota].join(', ') || 'al día')}</td></tr>`).join('') || `<tr><td colspan="${6 + mods.length}" style="text-align:center">sin registros.</td></tr>`}
+              }).join('')}<td style="text-align:center;padding:2pt 3pt"><strong>${r.prom ?? '-'}</strong></td><td style="text-align:center;padding:2pt 4pt">${esc(r.estado)}</td><td style="padding:2pt 4pt">${esc([...r.reprobados, ...r.sinNota].join(', ') || 'al día')}</td></tr>`).join('') || `<tr><td colspan="${6 + mods.length}" style="text-align:center">sin registros.</td></tr>`}
             </tbody>
           </table>
           <div style="margin-top:12px">${getFirmasOficialesHTML(reg, 'DOCENTE')}</div>
@@ -1763,11 +1763,11 @@
       ests = getEstudiantes(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre);
     }
 
-    let promovidos = 0, postergados = 0, sinNota = 0;
+    let promovidos = 0, postergados = 0, sinNota = 0, retirados = 0;
     const rows = ests.map((e, i) => {
-      const prom = typeof e.promedio === 'number' && !isNaN(e.promedio) ? Math.round(e.promedio) : 0;
+      const prom = typeof e.promedio === 'number' && !isNaN(e.promedio) ? Math.round(e.promedio) : null;
       const calcEst = typeof window.estadoCentralizadorCalif === 'function' ? window.estadoCentralizadorCalif(e) : '';
-      let estTxt = String(calcEst || (prom >= 51 ? 'PROMOVIDO' : (prom > 0 ? 'POSTERGADO' : 'NO INCORPORADO'))).toUpperCase();
+      let estTxt = String(calcEst || (prom >= 51 ? 'PROMOVIDO' : (prom != null ? 'POSTERGADO' : 'PENDIENTE'))).toUpperCase();
       if (estTxt === 'APROBADO') estTxt = 'PROMOVIDO';
       const estColor = typeof window.colorEstadoCalif === 'function'
         ? window.colorEstadoCalif(estTxt)
@@ -1776,6 +1776,7 @@
       let estBorder = '#94a3b8';
       if (estTxt.startsWith('PROMOVIDO')) { estBg = '#dcfce7'; estBorder = '#22c55e'; promovidos++; }
       else if (estTxt === 'POSTERGADO' || estTxt === 'REPROBADO') { estBg = '#fee2e2'; estBorder = '#ef4444'; postergados++; }
+      else if (estTxt === 'RETIRADO') retirados++;
       else { sinNota++; }
       return { n: i + 1, nombre: fullName(e), ci: e.ci || 'S/N', prom, estTxt, estColor, estBg, estBorder };
     });
@@ -1789,7 +1790,7 @@
             <div style="border:0.8pt solid #063b17;background:#f8fafc;padding:5px;border-radius:6px"><strong style="color:#063b17">Inscritos:</strong> ${rows.length}</div>
             <div style="border:0.8pt solid #166534;background:#f0fdf4;padding:5px;border-radius:6px;color:#166534"><strong>Promovidos:</strong> ${promovidos}</div>
             <div style="border:0.8pt solid #991b1b;background:#fef2f2;padding:5px;border-radius:6px;color:#991b1b"><strong>Postergados:</strong> ${postergados}</div>
-            <div style="border:0.8pt solid #64748b;background:#f8fafc;padding:5px;border-radius:6px;color:#475569"><strong>No Incorporados:</strong> ${sinNota}</div>
+            <div style="border:0.8pt solid #64748b;background:#f8fafc;padding:5px;border-radius:6px;color:#475569"><strong>Pendientes:</strong> ${sinNota} · <strong>Retirados:</strong> ${retirados}</div>
           </div>
           <table class="cen-main-table" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2.5px 2.5px;font-size:7.6pt;margin-bottom:8pt;border:none">
             <colgroup>
@@ -1817,7 +1818,7 @@
                   <td style="border:0.6pt solid #86efac;border-radius:4px;padding:3pt;text-align:center;font-weight:${esPar ? '700' : '400'}">${numFmt}</td>
                   <td style="border:0.6pt solid #86efac;border-radius:4px;padding:3pt 6pt;text-align:left;font-weight:${esPar ? '700' : '400'}">${esc(r.nombre)}</td>
                   <td style="border:0.6pt solid #86efac;border-radius:4px;padding:3pt;text-align:center;font-weight:${esPar ? '700' : '400'}">${esc(r.ci)}</td>
-                  <td style="border:0.8pt solid ${r.estBorder};border-radius:4px;padding:3pt;text-align:center;background:${r.estBg};color:${r.estColor};font-weight:900">${r.prom}</td>
+                  <td style="border:0.8pt solid ${r.estBorder};border-radius:4px;padding:3pt;text-align:center;background:${r.estBg};color:${r.estColor};font-weight:900">${r.prom ?? '-'}</td>
                   <td style="border:0.6pt solid ${r.estBorder};border-radius:4px;padding:3pt;text-align:center;background:${r.estBg};font-weight:800;color:${r.estColor}">${esc(r.estTxt)}</td>
                 </tr>`;
               }).join('') || '<tr><td colspan="5" style="text-align:center;padding:12pt">No hay participantes registrados.</td></tr>'}
@@ -2054,8 +2055,8 @@
         if (ests.length === 0) return;
         let conNota = 0;
         ests.forEach(e => {
-          const validas = (e.notas || []).filter(v => typeof v === 'number' && !isNaN(v) && v > 0);
-          if (validas.length > 0 || (typeof e.promedio === 'number' && e.promedio > 0)) conNota++;
+          const validas = (e.notas || []).filter(Number.isFinite);
+          if (validas.length > 0 || Number.isFinite(e.promedio)) conNota++;
         });
         const pct = ests.length ? Math.round((conNota / ests.length) * 100) : 0;
         totEst += ests.length;
@@ -2145,7 +2146,7 @@
           const g = String(e.genero || genMap[e.ci] || '').toUpperCase();
           if (g.startsWith('M') || g === 'H' || g === 'MASCULINO') hom++;
           else if (g.startsWith('F') || g === 'MUJER' || g === 'FEMENINO') muj++;
-          const avg = typeof e.promedio === 'number' && !isNaN(e.promedio) ? Math.round(e.promedio) : 0;
+          const avg = typeof e.promedio === 'number' && !isNaN(e.promedio) ? Math.round(e.promedio) : null;
           if (avg >= 51) prom++;
           else if (avg > 0) post++;
           else sin++;

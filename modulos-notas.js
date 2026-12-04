@@ -83,7 +83,7 @@
   }
   window.prepararSelectoresNotasMovil=function(){
     if(!matchMedia('(max-width:900px)').matches)return;
-    document.querySelectorAll('.notas-movil-ribbon select,.notas-movil-menu select').forEach(select=>{
+    document.querySelectorAll('.notas-movil-ribbon select:not([data-nativo]),.notas-movil-menu select').forEach(select=>{
       let boton=select._botonModulos;if(!boton){boton=document.createElement('button');boton.type='button';boton.className='selector-notas-boton';boton.setAttribute('aria-haspopup','dialog');boton.innerHTML='<span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';select.classList.add('selector-notas-original');select.tabIndex=-1;select.setAttribute('aria-hidden','true');select.after(boton);select._botonModulos=boton;boton.onclick=()=>seleccionar(select);if(select.dataset.movilSelector==='modulo'){boton.title='Doble clic o mantén pulsado para cambiar notas de módulo';mantener(boton,()=>window.abrirTrasladoNotasModulo(Number(select.value)+1));boton.addEventListener('dblclick',e=>{e.preventDefault();e.stopImmediatePropagation();window.abrirTrasladoNotasModulo(Number(select.value)+1);});}}
       const texto=select.selectedOptions[0]?.textContent||'Seleccionar';if(boton.querySelector('span').textContent!==texto)boton.querySelector('span').textContent=texto;boton.disabled=select.disabled;boton.setAttribute('aria-label',(select.parentElement.firstChild?.textContent.trim()||'Selección')+': '+texto);
     });

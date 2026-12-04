@@ -370,7 +370,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         <div class="as-mobile-actions">
           <button type="button" class="as-mob-circle as-mob-stats" aria-label="Ver progreso y resumen" aria-expanded="false" title="Progreso">${svg('stats')}</button>
           <button type="button" class="as-mob-circle as-mob-search" aria-label="Buscar estudiante" aria-expanded="false" title="Buscar">${svg('buscar')}</button>
-          <button type="button" class="as-mob-circle imprimir mob-print btn-liquido" aria-label="Imprimir o guardar PDF" title="Imprimir / PDF">${svg('imprimir')}</button>
+          <button type="button" class="as-mob-circle imprimir mob-print btn-liquido" aria-label="Guardar PDF" title="Guardar PDF">${svg('pdf')}</button>
           <button type="button" class="as-mob-circle alternar" aria-label="Acciones para toda la lista" aria-expanded="false" title="Marcar todos">${svg('lista')}</button>
         </div>
       </div>
@@ -3228,9 +3228,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     ['Imprimir este módulo', () => imprimir(false), 'print-blue', 'imprimir', false],
     ['Imprimir todos los módulos', () => imprimir(true), 'print-blue', 'imprimir', true]
   ], ev?.currentTarget, false);
-  const abrirImprimirMovil = ev => opcionesDialogo('Imprimir o Guardar PDF', [
-    ['Imprimir este módulo', () => imprimir(false), 'print-blue', 'imprimir', false],
-    ['Imprimir todos los módulos', () => imprimir(true), 'print-blue', 'imprimir', true],
+  const abrirImprimirMovil = ev => opcionesDialogo('Guardar PDF', [
     ['PDF · Este módulo', () => imprimir(false, true), 'pdf-red', 'pdf', false],
     ['PDF · Todos los módulos', () => imprimir(true, true), 'pdf-red', 'pdf', true]
   ], ev?.currentTarget, false);

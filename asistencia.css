@@ -4036,3 +4036,119 @@ body #docente-panel .asis .calendario .aceptar,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* =========================================================
+   AJUSTE DE DIMENSIONES EN MODO DOCENTE (ESCRITORIO >= 901px)
+   Referencia de tamaños: Notas en modo celular (11px-13px texto,
+   24px circulares, 30px chips, 34px-36px botones/selectores).
+   Mantiene intacto el diseño de asistencia y el modo celular (<= 900px).
+   ========================================================= */
+@media (min-width: 901px) {
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .calif-topbar-select {
+    min-width: 100px !important;
+    max-width: 180px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 3px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .btn-calif.btn-topbar-imprimir,
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar:has(.asis-top-fecha) .btn-calif.btn-topbar-pdf {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-top-add-dia {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    min-height: 24px !important;
+    font-size: 14px !important;
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-top-fecha.pastilla-asistencia {
+    min-height: 34px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-top-hoy {
+    font-size: 10px !important;
+    padding: 2px 6px !important;
+  }
+
+  body.docente-panel-active.docente-logged-in #docente-stage-topbar .asis-tc-chip {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.docente-panel-active #docente-panel .asis.as-shell {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  body.docente-panel-active #docente-panel .asis table {
+    font-size: 13px;
+    line-height: 1.25;
+    border-spacing: 3px 3px;
+  }
+
+  body.docente-panel-active #docente-panel .asis th,
+  body.docente-panel-active #docente-panel .asis td {
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+
+  body.docente-panel-active #docente-panel .asis thead th {
+    font-size: 11px;
+  }
+
+  body.docente-panel-active #docente-panel .asis .as-td-nombre,
+  body.docente-panel-active #docente-panel .asis .as-td-nombre span {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  body.docente-panel-active #docente-panel .asis .as-card-num,
+  body.docente-panel-active #docente-panel .asis .as-row-avatar {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    font-size: 11px;
+  }
+
+  body.docente-panel-active #docente-panel .asis .marcas-dia {
+    gap: 3px;
+    padding: 3px;
+  }
+
+  body.docente-panel-active #docente-panel .asis .marcas-dia button {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 11px;
+  }
+
+  body.docente-panel-active #docente-panel .asis .lote-titulo {
+    font-size: 11px;
+  }
+
+  body.docente-panel-active #docente-panel .asis .lote button,
+  body.docente-panel-active #docente-panel .asis .as-save-dock button {
+    height: 34px;
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 11px;
+    line-height: 1.1;
+  }
+}

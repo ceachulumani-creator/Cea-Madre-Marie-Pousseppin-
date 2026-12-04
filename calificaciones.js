@@ -1807,15 +1807,11 @@
           if (vFinal !== null) {
             d.notaFinal = vFinal;
             d.numeral = vFinal;
-          } else {
-            // Calcular nota final según dimensiones
-            const totalCalc = (Number(d.ser) || 0) + (Number(d.saber) || 0) + (Number(d.hacer) || 0) + (Number(d.decidir) || 0) + (Number(d.autoevaluacion) || 0);
-            if (totalCalc > 0) {
-              d.notaFinal = totalCalc;
-              d.numeral = totalCalc;
-            }
+          } else if (matchRemoto.notaFinal === '' || matchRemoto.notaFinal === null) {
+            d.notaFinal = '';
+            d.numeral = '';
           }
-          d.observacionManual = matchRemoto.observacionManual || d.observacionManual;
+          d.observacionManual = matchRemoto.observacionManual ?? d.observacionManual;
           d.estadoParticipante = matchRemoto.estadoParticipante || d.estadoParticipante;
           for (const campo of ['ser','saber','hacer','decidir','proceso','producto','autoevaluacion']) {
             if (matchRemoto[campo] === '') d[campo] = '';
@@ -1861,7 +1857,7 @@
           producto: '',
           hacer: '',
           autoevaluacion: '',
-          notaFinal: 0,
+          notaFinal: '',
           observacion: 'PENDIENTE'
         }));
       }
@@ -1899,8 +1895,8 @@
 
   function calcularFilaEvaluacion(fila, tipo = 'tecnica') {
     for(const campo of ['ser','saber','hacer','decidir','proceso','producto','autoevaluacion'])if(fila[campo]!==''&&fila[campo]!=null&&Number.isFinite(Number(fila[campo])))fila[campo]=Math.round(Number(fila[campo]));
-    if(tipo==='tecnica')fila.hacer=fila.proceso===''&&fila.producto===''?'':Number(fila.proceso||0)+Number(fila.producto||0);
-    fila.notaFinal = sumarDimensionesCalif(fila, tipo);
+    if(tipo==='tecnica')fila.hacer=(fila.proceso??'')===''&&(fila.producto??'')===''?'':Number(fila.proceso||0)+Number(fila.producto||0);
+    fila.notaFinal = tieneDimensionesCalif(fila, tipo === 'tecnica') ? sumarDimensionesCalif(fila, tipo) : '';
     fila.observacion = observacionCalif(fila, tipo === 'tecnica');
 
 
@@ -1909,16 +1905,17 @@
 
   function estadoFiltroRegistro(detalle, esTecnica) {
     const observacion = observacionCalif(detalle, esTecnica);
-    if (!tieneNotaIngresadaCalif(detalle, esTecnica) || estadoParticipanteCalif(detalle) !== 'EFECTIVO' ||
-        ['RETIRADO', 'NO INCORPORADO'].includes(observacion)) return 'pendientes';
+    if (observacion === 'RETIRADO') return 'retirados';
+    if (!tieneNotaIngresadaCalif(detalle, esTecnica) || observacion === 'NO INCORPORADO') return 'pendientes';
     if (observacion.startsWith('PROMOVIDO')) return 'aprobados';
     if (observacion === 'POSTERGADO') return 'reprobados';
     return Number(detalle.notaFinal) >= 51 ? 'aprobados' : 'reprobados';
   }
 
   function estadoFiltroBoletin(estudiante) {
-    if (!Number.isFinite(estudiante.promedio)) return 'pendientes';
     const estado = estadoCentralizador(estudiante);
+    if (estado === 'RETIRADO') return 'retirados';
+    if (!Number.isFinite(estudiante.promedio)) return 'pendientes';
     if (estado.startsWith('PROMOVIDO') || estado === 'APROBADO') return 'aprobados';
     if (['POSTERGADO', 'REPROBADO'].includes(estado)) return 'reprobados';
     return 'pendientes';
@@ -1931,11 +1928,12 @@
     ['aprobados', 'Promovidos', 'aprobados', ' pill-aprobados', 'pctAprobacion'],
     ['reprobados', 'Postergados', 'reprobados', ' pill-reprobados', 'pctReprobacion'],
     ['pendientes', 'Pendientes', 'pendientes', ' pill-pendientes'],
+    ['retirados', 'Retirados', 'retirados', ''],
     ['', 'Promedio', 'promedio', ' pill-promedio']
   ];
 
   function coincideFiltroNomina(estado, filtro) {
-    return !filtro || filtro === 'todos' || (filtro === 'evaluados' ? estado !== 'pendientes' : estado === filtro);
+    return !filtro || filtro === 'todos' || (filtro === 'evaluados' ? ['aprobados', 'reprobados'].includes(estado) : estado === filtro);
   }
 
   function estadisticasNomina(detalles, estadoDe, notaDe) {
@@ -1944,11 +1942,14 @@
     let aprobados = 0;
     let reprobados = 0;
     let pendientes = 0;
+    let retirados = 0;
     let sumaNotas = 0;
 
     detalles.forEach(d => {
       const estado = estadoDe(d);
-      if (estado !== 'pendientes') {
+      if (estado === 'retirados') {
+        retirados++;
+      } else if (estado !== 'pendientes') {
         evaluados++;
         sumaNotas += Number(notaDe(d)) || 0;
         if (estado === 'aprobados') aprobados++;
@@ -1960,7 +1961,7 @@
 
     const pctAprobacion = evaluados > 0 ? ((aprobados / evaluados) * 100).toFixed(1) + '%' : '0.0%';
     const pctReprobacion = evaluados > 0 ? ((reprobados / evaluados) * 100).toFixed(1) + '%' : '0.0%';
-    const promedio = evaluados > 0 ? (sumaNotas / evaluados).toFixed(0) : '0';
+    const promedio = evaluados > 0 ? (sumaNotas / evaluados).toFixed(0) : '-';
 
     return {
       totalInscritos,
@@ -1968,6 +1969,7 @@
       aprobados,
       reprobados,
       pendientes,
+      retirados,
       pctAprobacion,
       pctReprobacion,
       promedio
@@ -2122,7 +2124,7 @@
     window.anticiparAsistencia?.([...asignaciones.tecnica,...asignaciones.humanistica.flatMap(a=>obtenerMallaOficialHumanistica(a.areaKey,a.nivel).map(m=>({...a,moduloCodigo:m.codigo})))],_gestionActiva,_semestreActivo);
 
     if (!window._docenteSidebarTab) {
-      window._docenteSidebarTab = 'subir_notas';
+      window._docenteSidebarTab = matchMedia('(max-width:900px)').matches ? 'inicio' : 'subir_notas';
     }
 
     container.innerHTML = `
@@ -2354,9 +2356,9 @@
     renderContenidoDocenteStage(window._docenteSidebarTab);
   }
 
-  function conmutarVistaDocenteSidebar(tabName) {
-    if (window.interceptarSalidaAsistencia?.(() => conmutarVistaDocenteSidebar(tabName))) return;
-    if (!permitirSalirBoletin(() => conmutarVistaDocenteSidebar(tabName))) return;
+  function conmutarVistaDocenteSidebar(tabName, abrirPrimerCurso = false) {
+    if (window.interceptarSalidaAsistencia?.(() => conmutarVistaDocenteSidebar(tabName, abrirPrimerCurso))) return;
+    if (!permitirSalirBoletin(() => conmutarVistaDocenteSidebar(tabName, abrirPrimerCurso))) return;
     try {
       window.scrollTo(0, 0);
       if (document.body) document.body.scrollTop = 0;
@@ -2370,7 +2372,7 @@
     const pubHeader = document.querySelector('header.header');
     if (pubHeader) pubHeader.style.setProperty('display', 'none', 'important');
 
-    if (tabName === 'inicio') tabName = 'subir_notas';
+    if (tabName === 'inicio' && !matchMedia('(max-width:900px)').matches) tabName = 'subir_notas';
     if (tabName === 'afiliacion') {
       _afiliacionNivelSeleccionado = null;
     }
@@ -2393,12 +2395,23 @@
     }
     document.querySelectorAll('.docente-sidebar-item').forEach(btn => {
       const bTab = btn.getAttribute('data-tab');
-      btn.classList.toggle('active', bTab === tabName || (tabName === 'subir_notas' && bTab === 'inicio') || (bTab === 'herramientas_docente' && docHerrSub.includes(tabName)));
+      btn.classList.toggle('active', bTab === tabName || (bTab === 'herramientas_docente' && docHerrSub.includes(tabName)));
     });
     if (typeof window !== 'undefined' && window.innerWidth <= 900 && typeof toggleAcademicSidebarMobile === 'function') {
       toggleAcademicSidebarMobile(true);
     }
     renderContenidoDocenteStage(tabName);
+    if (abrirPrimerCurso && tabName === 'subir_notas') {
+      const area = window._docTabActiva;
+      const cursos = window._docAsignaciones?.[area] || [];
+      const docente = obtenerDocenteLogueado();
+      const primero = cursos.find(c => c.areaKey === docente?.areaKey) || cursos[0];
+      if (primero) {
+        const paralelos = getParalelosDisponibles(primero.areaKey, primero.nivel, _gestionActiva, _semestreActivo);
+        window.abrirModuloEvaluacionDocente(primero.areaKey, primero.nivel, paralelos[0] || 'A',
+          primero.moduloCodigo, primero.moduloNombre, primero.moduloCompleto);
+      }
+    }
     window.ceaMotion?.animateView?.(document.getElementById('docente-stage-content'));
   }
 
@@ -2455,6 +2468,17 @@
       ? (asignaciones.humanistica[0]?.carrera || 'Educación Humanística')
       : (asignaciones.tecnica[0]?.carrera || 'Carrera Técnica');
 
+    if (tabName === 'inicio') {
+      if (!matchMedia('(max-width:900px)').matches) return conmutarVistaDocenteSidebar('subir_notas');
+      const niveles = [...new Set(asignaciones[tabActiva].map(c => c.nivel))];
+      stage.innerHTML = `<section class="cea-inicio-docente"><h2>Inicio docente</h2><p>${escapeHTML(docInfo.name)} · ${escapeHTML(nombreEspecialidad)}</p>
+        <div class="cea-accesos-telefono">${[['asistencia','Asistencia','CLOCK'],['registro','Llenar notas','EDIT'],['boletin','Boletines','BOOK']].map(([id,titulo,icono]) =>
+        `<button type="button" onclick="window.irASeccionMovilCEA('${id}')">${getSvgIcon(icono)}${titulo}</button>`).join('')}</div>
+        <h3>Mis cursos</h3><p>${escapeHTML(_semestreActivo)} · Gestión ${escapeHTML(String(_gestionActiva))}</p>
+        <div class="cea-cursos-inicio">${niveles.map(nivel => `<button type="button" onclick="window.seleccionarNivelDesdeSubmenu(${argumentosCalif(nivel)})">${escapeHTML(nivel)}</button>`).join('') || 'Sin cursos asignados en este periodo.'}</div>
+        <button type="button" class="cea-horario-inicio" onclick="window.conmutarVistaDocenteSidebar('horarios')">Ver horario</button></section>`;
+      return;
+    }
     if (tabName === 'asistencia') {
       const cursos = [...asignaciones.tecnica, ...asignaciones.humanistica.flatMap(a =>
         obtenerMallaOficialHumanistica(a.areaKey, a.nivel).map(m => ({...a, moduloCodigo:m.codigo, moduloNombre:m.nombre})))];
@@ -5669,7 +5693,7 @@
 
   function tieneDimensionesCalif(fila, esTecnica) {
     const campos = ['ser', 'saber', 'decidir', 'autoevaluacion', 'proceso', esTecnica ? 'producto' : 'hacer'];
-    return campos.some(campo => fila[campo] != null && fila[campo] !== '');
+    return campos.some(campo => fila[campo] != null && String(fila[campo]).trim() !== '' && Number.isFinite(Number(fila[campo])));
   }
 
   const RESULTADOS_OBSERVACION_CALIF = ['PROMOVIDO EXCELENTE', 'PROMOVIDO', 'POSTERGADO', 'RETIRADO', 'NO INCORPORADO'];
@@ -5683,28 +5707,18 @@
   }
 
   function resultadoCalif(nota) {
-    return !nota ? '-' : nota >= 85 ? 'PROMOVIDO EXCELENTE' : nota >= 51 ? 'PROMOVIDO' : 'POSTERGADO';
-  }
-
-  function resultadoParaListaCalif(nota, tienePuntos, incompleto) {
-    if (!tienePuntos) return 'NO INCORPORADO';
-    if (nota >= 51) return resultadoCalif(nota);
-    return incompleto ? 'RETIRADO' : 'POSTERGADO';
+    if (nota == null || nota === '') return 'PENDIENTE';
+    return nota >= 85 ? 'PROMOVIDO EXCELENTE' : nota >= 51 ? 'PROMOVIDO' : 'POSTERGADO';
   }
 
   function resultadoModuloCalif(fila, esTecnica) {
-    const hacer = fila.hacer === '' || fila.hacer == null ? fila.proceso : fila.hacer;
-    const valores = [fila.ser, fila.saber, fila.decidir, fila.autoevaluacion,
-      ...(esTecnica ? [fila.proceso, fila.producto] : [hacer])];
-    const nota = notaBoletinCalif(fila, esTecnica);
-    // Los registros antiguos pueden conservar únicamente la nota final.
-    const desglosada = valores.some(v => v != null && v !== '');
-    return resultadoParaListaCalif(nota, nota > 0, desglosada && valores.some(v => !(Number(v) > 0)));
+    if (estadoParticipanteCalif(fila) !== 'EFECTIVO') return 'RETIRADO';
+    return resultadoCalif(notaBoletinCalif(fila, esTecnica));
   }
 
   function resultadoBoletinCalif(est) {
-    return resultadoParaListaCalif(est.promedio, est.notas.some(n => n > 0),
-      est.notas.some(n => !(n > 0)) || est.modulosIncompletos?.some(Boolean));
+    if (['RETIRADO', 'ABANDONO'].includes(est.estadoParticipante)) return 'RETIRADO';
+    return resultadoCalif(est.promedio);
   }
 
   const ACCION_LISTA_CALIF = 'Calcular para toda la lista';
@@ -5858,7 +5872,7 @@
   function estadoParticipanteCalif(fila) {
     if (ESTADOS_PARTICIPANTE_CALIF.includes(fila.estadoParticipante)) return fila.estadoParticipante;
     if (ESTADOS_PARTICIPANTE_CALIF.includes(fila.observacionManual)) return fila.observacionManual;
-    return fila.observacion === 'RETIRADO' ? 'RETIRADO' : 'EFECTIVO';
+    return 'EFECTIVO';
   }
 
   function observacionCalif(fila, esTecnica = _registroActivo?.tipo === 'tecnica') {
@@ -5889,7 +5903,7 @@
 
   function asignarObservacionCalif(fila, valor) {
     recordarOriginalPlanillaCalif();
-    if (!fila.estadoParticipante && estadoParticipanteCalif(fila) !== 'EFECTIVO') {
+    if (!fila.estadoParticipante && fila.observacionManual === 'ABANDONO') {
       fila.estadoParticipante = estadoParticipanteCalif(fila);
       const cambios = camposEditadosCalif.get(_registroActivo) || new Map();
       cambios.set(JSON.stringify([fila.id, 'estadoParticipante']), {
@@ -5914,7 +5928,7 @@
     for (const fila of _detallesActivos) {
       const valor = resultadoModuloCalif(fila, _registroActivo.tipo === 'tecnica');
       if (valor === observacionCalif(fila)) continue;
-      asignarObservacionCalif(fila, valor);
+      asignarObservacionCalif(fila, valor === 'PENDIENTE' ? '' : valor);
       cambios++;
     }
     if (cambios) {
@@ -6035,7 +6049,7 @@
         `}
 
         <td class="calif-cell-total ${isReprobado ? 'total-reprobado' : ''} ${tieneNotaIngresadaCalif(d, esTecnica) && Number(d.notaFinal) < 51 ? 'numeral-reprobado' : ''}" id="cell-total-${i}">
-          ${mostrarNotaCalif(d.notaFinal)}
+          ${mostrarNotaCalif(notaBoletinCalif(d, esTecnica))}
         </td>
 
         <td class="td-center" id="cell-obs-${i}">
@@ -6387,15 +6401,8 @@
           dock.innerHTML = '<strong role="status">Cambios sin guardar</strong><div><button type="button" class="btn-calif" data-descartar-notas>Descartar</button></div>';
           const descartar = dock.querySelector('[data-descartar-notas]');
           descartar.onclick = () => {
-            descartarEdicionCalif();
+            window.cancelarCambiosNotasCalif(variante, modo);
             window.ceaSaveFx?.descartar(descartar);
-            if (variante === 'registro') {
-              if (_registroActivo && _detallesActivos) renderPlanillaEvaluacion(_registroActivo, _detallesActivos, modo === 'admin' ? 'director' : 'docente', {preserveScroll:true});
-            } else {
-              const datos = _centralizadorActivoDatos;
-              if (datos) mostrarVisorDigitalCentralizador(datos.carreraKey, datos.nivelNombre, datos.gestion, datos.semestre, datos.paralelo, contenedorBoletinActivo);
-            }
-            actualizarAccionesSuperioresCalif();
           };
           dock.lastElementChild.append(guardar);
           acciones.append(dock);
@@ -6508,6 +6515,8 @@
     const panel=document.createElement('section');panel.className='calif-mobile-grades';panel.dataset.vista='completo';
     const labels={ser:'Ser',saber:'Saber',hacer:'Hacer',decidir:'Decidir',proceso:'Proceso',producto:'Producto',autoevaluacion:'Autoevaluación'};
     const campos=[...rows[0].querySelectorAll('.calif-input-nota')].map(i=>({key:i.dataset.col,max:i.max}));
+    const prioridad = ['saber','hacer','proceso','producto','ser','decidir','autoevaluacion'];
+    campos.sort((a,b) => prioridad.indexOf(a.key) - prioridad.indexOf(b.key));
     panel.innerHTML='<div class="movil-planilla-scroll" tabindex="0" aria-label="Registro móvil"><table class="movil-planilla" aria-label="Registro de evaluación móvil"><thead><tr><th class="movil-numero">N°</th><th class="movil-nombre">Estudiantes</th>'+campos.map(c=>'<th class="movil-dimension"><span>'+labels[c.key]+' ('+c.max+')</span></th>').join('')+'<th class="movil-observacion">Observación</th><th class="movil-final"><span>Nota final</span></th></tr></thead><tbody></tbody></table></div>';
     const tbody=panel.querySelector('tbody'),pares=[];
     rows.forEach((row,idx)=>{
@@ -7310,7 +7319,7 @@
       producto: '',
       hacer: '',
       autoevaluacion: '',
-      notaFinal: 0,
+      notaFinal: '',
       observacion: 'PENDIENTE'
     };
 
@@ -7507,7 +7516,7 @@ ${cabeceraRegistro(registro,'VALORACIÓN DEL MÓDULO','REGISTRO DE EVALUACIÓN �
               const bgRow = esPar ? '#eaf2fa' : '#ffffff';
               const numFmt = i + 1;
               const nombreCompleto = d.nombreCompleto || [d.paterno, d.materno, d.nombres].filter(Boolean).join(' ');
-              const finalNota = mostrarNotaCalif(d.notaFinal);
+              const finalNota = mostrarNotaCalif(notaBoletinCalif(d, esTecnica));
               const situacionTexto = observacionCalif(d, esTecnica);
 
               return `
@@ -7543,16 +7552,7 @@ ${cabeceraRegistro(registro,'VALORACIÓN DEL MÓDULO','REGISTRO DE EVALUACIÓN �
 
         <!-- RESUMEN ESTADÍSTICO INSTITUCIONAL EN 1 SOLA FILA (BAJO CONSUMO DE TINTA) -->
         ${(() => {
-          const totalEst = detalles.length;
-          let cntPromovido = 0, cntPostergado = 0, cntRetirado = 0, cntNoIncorp = 0;
-          detalles.forEach(d => {
-            const obs = String(observacionCalif(d, esTecnica) || '').toUpperCase();
-            if (obs.startsWith('PROMOVIDO') || obs === 'APROBADO') cntPromovido++;
-            else if (obs === 'POSTERGADO' || obs === 'REPROBADO') cntPostergado++;
-            else if (obs === 'RETIRADO') cntRetirado++;
-            else if (obs === 'NO INCORPORADO') cntNoIncorp++;
-          });
-          const pctEst = n => totalEst > 0 ? ((n / totalEst) * 100).toFixed(1) + '%' : '0.0%';
+          const {totalInscritos: totalEst, aprobados: cntPromovido, reprobados: cntPostergado, retirados: cntRetirado, pendientes: cntNoIncorp} = stats;
           return `
         <div class="calif-print-stats-box" style="margin-top:4pt;border:0.8pt solid #cbd5e1;background:#ffffff;border-radius:6px;padding:3pt 5pt;font-size:7pt;line-height:0.92;page-break-inside:avoid">
           <div style="font-weight:900;text-align:center;border-bottom:0.8pt solid #cbd5e1;padding-bottom:1.5pt;margin-bottom:2pt;text-transform:uppercase;letter-spacing:0.5px;color:#063b17;line-height:1">
@@ -7566,22 +7566,22 @@ ${cabeceraRegistro(registro,'VALORACIÓN DEL MÓDULO','REGISTRO DE EVALUACIÓN �
             <div style="border:0.5pt solid #cbd5e1;border-radius:4px;padding:1.5pt 2pt;background:#fff;line-height:0.92;font-weight:900">
               <strong style="display:block;color:#166534;font-size:6.3pt;font-weight:900;line-height:0.92;margin-bottom:0.5pt">PROMOVIDOS</strong>
               <span style="display:block;font-size:8.8pt;font-weight:900;color:#166534;line-height:0.92">${cntPromovido}</span>
-              <div style="font-size:6.6pt;color:#166534;font-weight:900;line-height:0.92;margin-top:0.5pt">${pctEst(cntPromovido)}</div>
+              <div style="font-size:6.6pt;color:#166534;font-weight:900;line-height:0.92;margin-top:0.5pt">${stats.pctAprobacion}</div>
             </div>
             <div style="border:0.5pt solid #cbd5e1;border-radius:4px;padding:1.5pt 2pt;background:#fff;line-height:0.92;font-weight:900">
               <strong style="display:block;color:#991b1b;font-size:6.3pt;font-weight:900;line-height:0.92;margin-bottom:0.5pt">POSTERGADOS</strong>
               <span style="display:block;font-size:8.8pt;font-weight:900;color:#991b1b;line-height:0.92">${cntPostergado}</span>
-              <div style="font-size:6.6pt;color:#991b1b;font-weight:900;line-height:0.92;margin-top:0.5pt">${pctEst(cntPostergado)}</div>
+              <div style="font-size:6.6pt;color:#991b1b;font-weight:900;line-height:0.92;margin-top:0.5pt">${stats.pctReprobacion}</div>
             </div>
             <div style="border:0.5pt solid #cbd5e1;border-radius:4px;padding:1.5pt 2pt;background:#fff;line-height:0.92;font-weight:900">
               <strong style="display:block;color:#64748b;font-size:6.3pt;font-weight:900;line-height:0.92;margin-bottom:0.5pt">RETIRADOS</strong>
               <span style="display:block;font-size:8.8pt;font-weight:900;color:#64748b;line-height:0.92">${cntRetirado}</span>
-              <div style="font-size:6.6pt;color:#64748b;font-weight:900;line-height:0.92;margin-top:0.5pt">${pctEst(cntRetirado)}</div>
+              <div style="font-size:6.6pt;color:#64748b;font-weight:900;line-height:0.92;margin-top:0.5pt">${(totalEst ? (100 * cntRetirado / totalEst).toFixed(1) : '0.0') + '%'}</div>
             </div>
             <div style="border:0.5pt solid #cbd5e1;border-radius:4px;padding:1.5pt 2pt;background:#fff;line-height:0.92;font-weight:900">
-              <strong style="display:block;color:#475569;font-size:6.3pt;font-weight:900;line-height:0.92;margin-bottom:0.5pt">NO INCORPORADOS</strong>
+              <strong style="display:block;color:#475569;font-size:6.3pt;font-weight:900;line-height:0.92;margin-bottom:0.5pt">PENDIENTES</strong>
               <span style="display:block;font-size:8.8pt;font-weight:900;color:#475569;line-height:0.92">${cntNoIncorp}</span>
-              <div style="font-size:6.6pt;color:#475569;font-weight:900;line-height:0.92;margin-top:0.5pt">${pctEst(cntNoIncorp)}</div>
+              <div style="font-size:6.6pt;color:#475569;font-weight:900;line-height:0.92;margin-top:0.5pt">${(totalEst ? (100 * cntNoIncorp / totalEst).toFixed(1) : '0.0') + '%'}</div>
             </div>
             <div style="border:0.5pt solid #cbd5e1;border-radius:4px;padding:1.5pt 2pt;background:#fff;line-height:0.92;font-weight:900">
               <strong style="display:block;color:#063b17;font-size:6.3pt;font-weight:900;line-height:0.92;margin-bottom:0.5pt">PROMEDIO GENERAL</strong>
@@ -7863,6 +7863,7 @@ ${firmasRegistro(registro)}
 
       return {
         matriculaId: d.matriculaId,
+        estadoParticipante: d.estadoParticipante,
         ci: d.ci || '',
         rude: d.rude || '',
         paterno: pat,
@@ -7870,7 +7871,6 @@ ${firmasRegistro(registro)}
         nombres: nom,
         nombreCompleto: nomComp,
         areasExcluidas: Array.isArray(d.areasExcluidas) ? d.areasExcluidas : [],
-        modulosIncompletos: new Array(modulos.length).fill(false),
         notas: new Array(modulos.length).fill(null)
       };
     }).sort(compararParticipantesCalif);
@@ -7898,24 +7898,17 @@ ${firmasRegistro(registro)}
         idRegistro: idBuscado,
         existe: Boolean(regExistente),
         cantidadEstudiantes: estsAfiliados.length,
-        tieneNotas: detallesMod.some(d => Number(d.notaFinal) > 0),
+        tieneNotas: detallesMod.some(d => tieneNotaIngresadaCalif(d, esTecnica)),
         bloqueado: Boolean(regExistente && (regExistente.bloqueado || regExistente.estadoBloqueo === 'BLOQUEADO'))
       });
 
       for (const [est, detalle] of seleccionarDetallesPorMatricula(detallesMod, idBuscado, estudiantes, esTecnica)) {
         if (!esTecnica && estaExcluidoDeAreaHumanistica(est, mod.areaKey || mod.codigo)) continue;
         est.notas[modIdx] = notaBoletinCalif(detalle, esTecnica);
-        est.modulosIncompletos[modIdx] = resultadoModuloCalif(detalle, esTecnica) === 'RETIRADO';
       }
     });
 
     // Cálculo del promedio centralizador exclusivamente con calificaciones válidas
-    let totalEvaluados = 0;
-    let totalAprobados = 0;
-    let totalReprobados = 0;
-    let totalPendientes = 0;
-    let sumaPromedios = 0;
-
     const estados = lsGet('cea_calificaciones_estado_boletin', {});
     estudiantes.forEach(est => {
       const estado = estados[claveEstadoCentralizador({carreraKey, nivelNombre, gestion:g, semestre:s, paralelo:p}, est)];
@@ -7925,19 +7918,12 @@ ${firmasRegistro(registro)}
         const suma = notasValidas.reduce((acc, curr) => acc + curr, 0);
         const prom = Math.round(suma / notasValidas.length);
         est.promedio = prom;
-        totalEvaluados++;
-        sumaPromedios += prom;
-        if (prom >= 51) totalAprobados++;
-        else totalReprobados++;
       } else {
         est.promedio = null;
-        totalPendientes++;
       }
     });
-
-    const pctAprob = totalEvaluados > 0 ? ((totalAprobados / totalEvaluados) * 100).toFixed(1) + '%' : '0.0%';
-    const pctReprob = totalEvaluados > 0 ? ((totalReprobados / totalEvaluados) * 100).toFixed(1) + '%' : '0.0%';
-    const promedioGen = totalEvaluados > 0 ? (sumaPromedios / totalEvaluados).toFixed(0) : '0';
+    const estadisticas = estadisticasNomina(estudiantes, estadoFiltroBoletin, e => e.promedio);
+    const totalPendientes = estadisticas.pendientes;
 
     const advertencias = [];
     const modulosSinNotas = mapaModuloInfo.filter(m => !m.tieneNotas);
@@ -7963,16 +7949,7 @@ ${firmasRegistro(registro)}
       modulos,
       mapaModulos: mapaModuloInfo,
       estudiantes,
-      estadisticas: {
-        totalInscritos: estudiantes.length,
-        evaluados: totalEvaluados,
-        aprobados: totalAprobados,
-        reprobados: totalReprobados,
-        pendientes: totalPendientes,
-        pctAprobacion: pctAprob,
-        pctReprobacion: pctReprob,
-        promedio: promedioGen
-      },
+      estadisticas,
       advertencias
     };
   }
@@ -8109,16 +8086,7 @@ ${firmasRegistro(registro)}
 
         <!-- 4. CUADRO DE RESUMEN ESTADÍSTICO INSTITUCIONAL POR NIVEL (1 SOLA FILA - BAJO CONSUMO DE TINTA) -->
         ${(() => {
-          const totalCen = estudiantes.length;
-          let cenProm = 0, cenPost = 0, cenRet = 0, cenNoInc = 0;
-          estudiantes.forEach(est => {
-            const st = String(estadoCentralizador(est) || '').toUpperCase();
-            if (st.startsWith('PROMOVIDO') || st === 'APROBADO') cenProm++;
-            else if (st === 'POSTERGADO' || st === 'REPROBADO') cenPost++;
-            else if (st === 'RETIRADO') cenRet++;
-            else if (st === 'NO INCORPORADO') cenNoInc++;
-          });
-          const pctCen = n => totalCen > 0 ? ((n / totalCen) * 100).toFixed(1) + '%' : '0.0%';
+          const {totalInscritos: totalCen, aprobados: cenProm, reprobados: cenPost, retirados: cenRet, pendientes: cenNoInc} = stats;
           return `
         <div class="cen-stats-box" style="margin-top:4pt;border:0.8pt solid #cbd5e1;border-radius:6px;background-color:#ffffff;page-break-inside:avoid">
           <div class="cen-stats-header" style="background-color:#f8fafc;color:#063b17;border-bottom:0.8pt solid #cbd5e1;border-radius:6px 6px 0 0;text-align:center;font-weight:900;font-size:7pt;line-height:1;padding:1.8pt 4pt;text-transform:uppercase;letter-spacing:0.5px">
@@ -8132,22 +8100,22 @@ ${firmasRegistro(registro)}
             <div class="cen-stats-cell" style="border-right:0.5pt solid #cbd5e1;padding:1pt 2pt;line-height:0.95;font-weight:900">
               <strong style="display:block;font-size:6.2pt;font-weight:900;color:#166534;margin-bottom:0.5pt;line-height:0.95">PROMOVIDOS</strong>
               <span style="font-size:8.8pt;font-weight:900;color:#166534;line-height:0.95;display:inline-block">${cenProm}</span>
-              <div style="font-size:6.6pt;color:#166534;font-weight:900;line-height:0.95">${pctCen(cenProm)}</div>
+              <div style="font-size:6.6pt;color:#166534;font-weight:900;line-height:0.95">${stats.pctAprobacion}</div>
             </div>
             <div class="cen-stats-cell" style="border-right:0.5pt solid #cbd5e1;padding:1pt 2pt;line-height:0.95;font-weight:900">
               <strong style="display:block;font-size:6.2pt;font-weight:900;color:#991b1b;margin-bottom:0.5pt;line-height:0.95">POSTERGADOS</strong>
               <span style="font-size:8.8pt;font-weight:900;color:#991b1b;line-height:0.95;display:inline-block">${cenPost}</span>
-              <div style="font-size:6.6pt;color:#991b1b;font-weight:900;line-height:0.95">${pctCen(cenPost)}</div>
+              <div style="font-size:6.6pt;color:#991b1b;font-weight:900;line-height:0.95">${stats.pctReprobacion}</div>
             </div>
             <div class="cen-stats-cell" style="border-right:0.5pt solid #cbd5e1;padding:1pt 2pt;line-height:0.95;font-weight:900">
               <strong style="display:block;font-size:6.2pt;font-weight:900;color:#64748b;margin-bottom:0.5pt;line-height:0.95">RETIRADOS</strong>
               <span style="font-size:8.8pt;font-weight:900;color:#64748b;line-height:0.95;display:inline-block">${cenRet}</span>
-              <div style="font-size:6.6pt;color:#64748b;font-weight:900;line-height:0.95">${pctCen(cenRet)}</div>
+              <div style="font-size:6.6pt;color:#64748b;font-weight:900;line-height:0.95">${(totalCen ? (100 * cenRet / totalCen).toFixed(1) : '0.0') + '%'}</div>
             </div>
             <div class="cen-stats-cell" style="border-right:0.5pt solid #cbd5e1;padding:1pt 2pt;line-height:0.95;font-weight:900">
-              <strong style="display:block;font-size:6.2pt;font-weight:900;color:#475569;margin-bottom:0.5pt;line-height:0.95">NO INCORP.</strong>
+              <strong style="display:block;font-size:6.2pt;font-weight:900;color:#475569;margin-bottom:0.5pt;line-height:0.95">PENDIENTES</strong>
               <span style="font-size:8.8pt;font-weight:900;color:#475569;line-height:0.95;display:inline-block">${cenNoInc}</span>
-              <div style="font-size:6.6pt;color:#475569;font-weight:900;line-height:0.95">${pctCen(cenNoInc)}</div>
+              <div style="font-size:6.6pt;color:#475569;font-weight:900;line-height:0.95">${(totalCen ? (100 * cenNoInc / totalCen).toFixed(1) : '0.0') + '%'}</div>
             </div>
             <div class="cen-stats-cell" style="padding:1pt 2pt;line-height:0.95;font-weight:900">
               <strong style="display:block;font-size:6.2pt;font-weight:900;color:#063b17;margin-bottom:0.5pt;line-height:0.95">PROM. NIVEL</strong>
@@ -8298,6 +8266,52 @@ ${firmasRegistro(registro)}
   };
 
   // ─── 14. INTERFAZ GENERAL DEL DIRECTOR (OPCIÓN 8) ───
+  function navegacionAcademicaMovil(vista) {
+    const director = document.body.classList.contains('admin-panel-active');
+    const destinos = [
+      ['inicio', 'Inicio', 'HOME'],
+      ...(director ? [] : [['asistencia', 'Asistencia', 'CLOCK']]),
+      ['registro', 'Notas', 'EDIT'], ['boletin', 'Boletines', 'BOOK'], ['menu', 'Más', 'FOLDER']
+    ];
+    return '<nav class="cea-tabs-telefono" aria-label="Navegación académica">' + destinos.map(([id, titulo, icono]) =>
+      `<button type="button" ${vista === id ? 'aria-current="page"' : ''} onclick="window.irASeccionMovilCEA('${id}')">${getSvgIcon(icono)}<span>${titulo}</span></button>`
+    ).join('') + '</nav>';
+  }
+  window.navegacionAcademicaMovil = navegacionAcademicaMovil;
+  window.irASeccionMovilCEA = destino => {
+    if (destino === 'menu') return abrirAcademicMobileDrawer();
+    if (!retomandoNavegacionCalif && hayEdicionSinGuardarCalif()) return pedirSalidaEdicionCalif(() => window.irASeccionMovilCEA(destino));
+    if (document.body.classList.contains('admin-panel-active')) {
+      const tab = {inicio:'inicio_movil', registro:'tecnica', boletin:'revisar_notas'}[destino];
+      if (tab) navegarAdminGlobal('calificaciones', tab);
+    } else {
+      const tab = {inicio:'inicio', asistencia:'asistencia', registro:'subir_notas', boletin:'centralizador'}[destino];
+      if (tab) window.conmutarVistaDocenteSidebar(tab, destino === 'registro');
+    }
+  };
+
+  window.matchMedia?.('(max-width:900px)').addEventListener('change', evento => {
+    if (!evento.matches && document.body.classList.contains('admin-panel-active') && _subtabAdminCalif === 'inicio_movil') {
+      navegarAdminGlobal('calificaciones', 'tecnica');
+    }
+  });
+
+  function renderInicioDirectorMovil(container) {
+    const accesos = [['tecnica','Área técnica','CLIPBOARD'], ['humanistica','Área humanística','BOOK'],
+      ['revisar_notas','Boletines','DOC'], ['afiliacion','Afiliación general','USER']];
+    const registros = getRegistros().filter(r => coincidePeriodoMatricula(r));
+    const afiliados = obtenerEstudiantesAfiliacion().filter(e => coincidePeriodoMatricula(e));
+    const cifras = [['Matrículas', afiliados.length], ['Planillas en edición', registros.filter(r => r.estado === 'EN EDICION').length],
+      ['Planillas publicadas', registros.filter(r => r.estado === 'PUBLICADO').length]];
+    container.innerHTML = `<section class="cea-inicio-telefono">
+      <div class="cea-marca-telefono"><img src="logo.png" alt="">CEA Madre Marie Poussepin</div>
+      <h2>Panel del director</h2><div class="cea-accesos-telefono">${accesos.map(([tab,titulo,icono]) =>
+        `<button type="button" onclick="window.navegarAdminGlobal('calificaciones','${tab}')">${getSvgIcon(icono)}${titulo}</button>`).join('')}</div>
+      <section class="cea-resumen-telefono"><h3>Resumen del periodo</h3><dl>${cifras.map(([nombre,valor]) =>
+        `<div><dt>${nombre}</dt><dd>${valor}</dd></div>`).join('')}</dl></section>
+      </section>`;
+  }
+
   function renderAdminCalificaciones() {
     const container = document.getElementById('admin-group-calificaciones');
     if (!container) return;
@@ -8576,7 +8590,7 @@ ${firmasRegistro(registro)}
     }
 
     const dets = getDetalles().filter(d => d.idRegistro === reg.id);
-    const conNotas = dets.filter(d => d.notaFinal !== null && d.notaFinal !== undefined && d.notaFinal !== '' && Number(d.notaFinal) > 0);
+    const conNotas = dets.filter(d => tieneNotaIngresadaCalif(d, reg.tipo === 'tecnica'));
 
     if (conNotas.length > 0 || reg.estado === 'EN EDICIÓN') {
       return {
@@ -9241,6 +9255,8 @@ ${firmasRegistro(registro)}
         const dirNom = document.getElementById('display-director-nombre')?.textContent || 'Dirección';
         window.renderVistaHerramientaDocente(subContainer, _subtabAdminCalif.replace(/^dir_/, ''), { isDirector: true, docInfo: { role: 'director', name: dirNom } });
       }
+    } else if (_subtabAdminCalif === 'inicio_movil') {
+      renderInicioDirectorMovil(subContainer);
     } else if (_subtabAdminCalif === 'revisar_notas') {
       renderVistaRevisarNotas(subContainer);
     } else if (_subtabAdminCalif === 'gestiones') {
@@ -10694,6 +10710,23 @@ ${firmasRegistro(registro)}
       Boolean(_registroActivo && document.getElementById(getSessionSegura().role==='docente'?'docente-planilla-container':'admin-planilla-container')?.getClientRects().length && cambiosPendientesCalif.has(_registroActivo));
   }
 
+  window.cancelarCambiosNotasCalif = (vista, modo) => {
+    if (guardandoNotasBoletin || (_registroActivo && guardadosEnCursoCalif.has(_registroActivo))) return;
+    descartarEdicionCalif();
+    if (vista === 'registro' && _registroActivo && _detallesActivos) {
+      renderPlanillaEvaluacion(_registroActivo, _detallesActivos, modo === 'admin' ? 'director' : 'docente', {preserveScroll:true});
+    } else if (vista === 'boletin' && _centralizadorActivoDatos) {
+      const d = _centralizadorActivoDatos;
+      const revision = document.querySelector('#admin-stage-body .revision-notas');
+      if (modo === 'admin' && revision?.getClientRects().length) {
+        renderVistaRevisarNotas(revision.parentElement, d.carreraKey, d.nivelNombre, d.paralelo);
+      } else {
+        mostrarVisorDigitalCentralizador(d.carreraKey, d.nivelNombre, d.gestion, d.semestre, d.paralelo, contenedorBoletinActivo);
+      }
+    }
+    actualizarAccionesSuperioresCalif();
+  };
+
   function descartarEdicionCalif() {
     if (_registroActivo) window.ceaCriterios?.discard(_registroActivo.id);
     if (_registroActivo && originalesPlanillaCalif.has(_registroActivo)) {
@@ -11007,7 +11040,7 @@ function renderVistaListaRegistrosDirector(container, tipo = 'tecnica') {
               else if (rc.estado === 'EN EDICIÓN') algunEdicion = true;
 
               const dets = todosDetalles.filter(d => d.idRegistro === rc.id);
-              const conNotas = dets.filter(d => d.notaFinal !== null && d.notaFinal !== undefined && d.notaFinal !== '' && Number(d.notaFinal) > 0);
+              const conNotas = dets.filter(d => tieneNotaIngresadaCalif(d, rc.tipo === 'tecnica'));
               numEstConNotas += conNotas.length;
             });
 
@@ -11066,7 +11099,7 @@ function renderVistaListaRegistrosDirector(container, tipo = 'tecnica') {
               else if (rc.estado === 'EN EDICIÓN') algunEdicion = true;
 
               const dets = todosDetalles.filter(d => d.idRegistro === rc.id);
-              const conNotas = dets.filter(d => d.notaFinal !== null && d.notaFinal !== undefined && d.notaFinal !== '' && Number(d.notaFinal) > 0);
+              const conNotas = dets.filter(d => tieneNotaIngresadaCalif(d, rc.tipo === 'tecnica'));
               numEstConNotas += conNotas.length;
             });
 
@@ -11808,7 +11841,6 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     if (diferir && !originalBoletinCalif) originalBoletinCalif = {registros:structuredClone(getRegistros()), detalles:structuredClone(getDetalles())};
     for(const id of ['cen-input-'+estIndex+'-'+mIdx,'rev-input-'+estIndex+'-'+mIdx]){const input=document.getElementById(id);if(input)input.value=nuevoValor===''?'':val;}
     // Actualizar en memoria activa
-    if (datos.estudiantes[estIndex].modulosIncompletos) datos.estudiantes[estIndex].modulosIncompletos[mIdx] = false;
     datos.estudiantes[estIndex].notas[mIdx] = nuevoValor === '' ? null : val;
 
     // Recalcular promedio de la fila
@@ -12006,8 +12038,8 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
 
     if (notaFinal == null) {
       for (const campo of ['ser', 'saber', 'hacer', 'decidir', 'proceso', 'producto', 'autoevaluacion']) detalle[campo] = '';
-      detalle.numeral = 0;
-      detalle.observacion = 'NO INCORPORADO';
+      detalle.numeral = '';
+      detalle.observacion = 'PENDIENTE';
     } else {
       redistribuirDimensionesAleatorio(detalle, notaFinal, registro.tipo);
       detalle.observacion = resultadoModuloCalif({...detalle, notaFinal}, esTecnica);
@@ -13633,7 +13665,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
     // Navegar a la pestaña guardada o por defecto a Área Técnica (nunca vacío)
     const saved = (typeof lsGet === 'function') ? lsGet('cea_active_admin_subtab', 'calificaciones') : 'calificaciones';
     if (!saved || saved === 'calificaciones' || saved === 'registros' || saved === 'resumen') {
-      window.navegarAdminGlobal('calificaciones', 'tecnica');
+      window.navegarAdminGlobal('calificaciones', window.matchMedia('(max-width:900px)').matches ? 'inicio_movil' : 'tecnica');
     } else {
       window.navegarAdminGlobal(saved);
     }
@@ -13834,6 +13866,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       cambiarSubtabAdminCalif(targetTab);
 
       const titulosMap = {
+        inicio_movil: 'Panel del director',
         'resumen': 'PANEL DE CONTROL — SUPERVISIÓN ACADÉMICA',
         'stats': 'RESUMEN INSTITUCIONAL Y ESTADÍSTICAS',
         'tecnica': 'ÁREA TÉCNICA — REGISTROS DE EVALUACIÓN',
@@ -14304,7 +14337,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       producto: '',
       hacer: '',
       autoevaluacion: '',
-      notaFinal: 0,
+      notaFinal: '',
       observacion: 'PENDIENTE'
     }));
 
@@ -14348,7 +14381,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
           producto: '',
           hacer: '',
           autoevaluacion: '',
-          notaFinal: 0,
+          notaFinal: '',
           observacion: 'PENDIENTE'
         }));
         await sincronizarCalifGoogleSheet('guardar-calificaciones-registro', {registro: reg, detalles: nuevos});
@@ -19780,16 +19813,7 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       dets = (typeof lsGet === 'function') ? lsGet(detKey, []) : JSON.parse(localStorage.getItem(detKey) || '[]');
     }
 
-    const tieneAlgunValor = (d) => d && (
-      (d.notaFinal !== undefined && d.notaFinal !== '' && Number(d.notaFinal) > 0) ||
-      (d.ser !== undefined && d.ser !== '' && Number(d.ser) > 0) ||
-      (d.saber !== undefined && d.saber !== '' && Number(d.saber) > 0) ||
-      (d.hacer !== undefined && d.hacer !== '' && Number(d.hacer) > 0) ||
-      (d.proceso !== undefined && d.proceso !== '' && Number(d.proceso) > 0) ||
-      (d.producto !== undefined && d.producto !== '' && Number(d.producto) > 0) ||
-      (d.decidir !== undefined && d.decidir !== '' && Number(d.decidir) > 0) ||
-      (d.autoevaluacion !== undefined && d.autoevaluacion !== '' && Number(d.autoevaluacion) > 0)
-    );
+    const tieneAlgunValor = d => d && tieneNotaIngresadaCalif(d, regEncontrado?.tipo === 'tecnica');
 
     const estConNota = Array.isArray(dets) ? dets.filter(tieneAlgunValor).length : 0;
     if (Array.isArray(dets) && dets.length > 0 && estConNota === dets.length) {
