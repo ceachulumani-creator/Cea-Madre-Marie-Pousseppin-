@@ -1815,14 +1815,21 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       return;
     }
 
-    const medidor = document.createElement('canvas').getContext('2d');
-    medidor.font = '700 13.5px Lexend, Inter, system-ui, sans-serif';
-    let maxNomPx = medidor.measureText('Apellidos y nombres').width;
-    for (const a of alumnos) maxNomPx = Math.max(maxNomPx, medidor.measureText(a.nombre || '').width);
-    const colNombreW = Math.min(390, Math.max(195, Math.ceil(maxNomPx) + 56));
-    el('.matriz').style.setProperty('--as-nombre-col-w', colNombreW + 'px');
-
+    const matriz = el('.matriz');
     const tabla = document.createElement('table');
+    tabla.className = 'as-matriz-desktop';
+    const columnas = document.createElement('colgroup');
+    const anchoNumero = 44, anchoFecha = 72, anchoActiva = 164, anchoResumen = 80;
+    const anchoNombreMinimo = 154;
+    const medidas = [anchoNumero, anchoNombreMinimo,
+      ...fechas.map(d => d === fecha.value ? anchoActiva : anchoFecha), ...Array(6).fill(anchoResumen)];
+    const cols = medidas.map(ancho => {
+      const col = document.createElement('col');
+      col.style.width = ancho + 'px';
+      columnas.append(col);
+      return col;
+    });
+    tabla.append(columnas);
     const head = tabla.createTHead(), segunda = head.insertRow();
     function titulo(fila, texto, columnas = 1, filasSpan = 1) {
       const th = document.createElement('th');
@@ -1861,7 +1868,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const numeroCelda = titulo(numeros, numero);
       numeroCelda.dataset.dia = String(diaNum);
       if (esPrimera) numeroCelda.classList.add('inicio-semana');
-      const th = titulo(diasSemana, nombreDia);
+      const th = titulo(diasSemana, d === fecha.value ? nombreDia : nombreDia.slice(0, 3));
+      th.title = nombreDia;
       th.dataset.dia = String(diaNum);
       th.className = 'dia-semana' + (esPrimera ? ' inicio-semana' : '') + (diaNum === 3 ? ' dia-miercoles' : '') + (diaNum >= 4 && diaNum <= 6 ? ' dia-jue-sab' : '');
       vincularHold(numeroCelda, 1700, () => eliminarFechaPorHold(d));
@@ -1871,7 +1879,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         return;
       }
       th.tabIndex = 0;
-      th.title = 'Doble clic o Intro para editar esta fecha';
+      th.title = nombreDia + ' · Doble clic o Intro para editar';
       const editar = () => { if (!ocupado) cambiarFecha(d); };
       numeroCelda.ondblclick = editar;
       th.ondblclick = editar;
@@ -2006,15 +2014,22 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     publicarPorcentajesParaCriterios(fechasAll, dias);
     consumirAsistenciaDesdeNotas(fechasAll);
 
-    el('.matriz').replaceChildren(tabla);
-    tabla.querySelectorAll('thead th.mes').forEach(th => {
-      if (th.colSpan === 1 && th.getBoundingClientRect().width < 78 && th.dataset.corto) {
-        th.textContent = th.dataset.corto;
-        th.title = th.dataset.largo;
-      }
-    });
-    el('.matriz').scrollLeft = 0;
-    requestAnimationFrame(() => { if (root.isConnected) el('.matriz').scrollLeft = 0; });
+    matriz.replaceChildren(tabla);
+    const ajustarColumnas = () => {
+      if (!tabla.isConnected || !matriz.getClientRects().length) return;
+      const etiqueta = tabla.querySelector('.as-td-nombre span');
+      const estilo = etiqueta && getComputedStyle(etiqueta);
+      const medidor = document.createElement('canvas').getContext('2d');
+      if (estilo) medidor.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+      const ancho = alumnos.reduce((maximo, alumno) => Math.max(maximo, medidor.measureText(alumno.nombre).width), 0);
+      medidas[1] = Math.max(anchoNombreMinimo, Math.ceil(ancho) + 28);
+      cols[1].style.width = medidas[1] + 'px';
+      matriz.style.setProperty('--as-nombre-col-w', medidas[1] + 'px');
+      tabla.style.setProperty('--as-matriz-ancho', medidas.reduce((total, medida) => total + medida, 0) + 4 * (medidas.length + 1) + 'px');
+    };
+    ajustarColumnas();
+    if (document.fonts?.status === 'loading') void document.fonts.ready.then(ajustarColumnas);
+    matriz.scrollLeft = 0;
   }
 
   async function cargar() {
@@ -3365,6 +3380,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       vistaDesktop = btn.dataset.setVista;
       localStorage.setItem('cea_asis_vista', vistaDesktop);
       root.dataset.vista = vistaDesktop;
+      if (vistaDesktop === 'matriz' && !pantallaMovil.matches) { pintarMatriz(); aplicarFiltrosDOM(); }
       root.querySelectorAll('[data-set-vista]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
     };
   });
@@ -3374,6 +3390,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     densidad = densidad === 'compacta' ? 'comoda' : 'compacta';
     localStorage.setItem('cea_asis_densidad', densidad);
     root.dataset.densidad = densidad;
+    if (vistaDesktop === 'matriz' && !pantallaMovil.matches) { pintarMatriz(); aplicarFiltrosDOM(); }
     densityBtn.setAttribute('aria-pressed', String(densidad === 'compacta'));
     densityBtn.querySelector('span').textContent = densidad === 'compacta' ? 'Compacta' : 'Cómoda';
   };

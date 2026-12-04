@@ -837,15 +837,22 @@
     --as-medida-accion: 38px;
     align-items: center;
   }
-  html body :is(#docente-panel,#admin-panel) .asis .as-date-bar .as-mobile-actions .as-mob-circle {
+  .asis dialog.as-student-sheet { --as-medida-accion: 38px }
+  html body :is(#docente-panel,#admin-panel) .asis .as-date-bar .as-mobile-actions > button.as-mob-circle,
+  html :is(body.docente-panel-active #docente-panel,body.admin-panel-active #admin-panel) .asis dialog.as-student-sheet .as-sheet-head-actions > button:is(.is-pdf,.as-sheet-close) {
     box-sizing: border-box;
     flex: 0 0 var(--as-medida-accion);
     width: var(--as-medida-accion) !important;
+    min-width: var(--as-medida-accion) !important;
+    max-width: var(--as-medida-accion) !important;
     height: var(--as-medida-accion) !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
+    min-height: var(--as-medida-accion) !important;
+    max-height: var(--as-medida-accion) !important;
+    aspect-ratio: 1;
     padding: 0 !important;
     border-radius: 50% !important;
+    display: grid !important;
+    place-items: center;
   }
   html body :is(#docente-panel,#admin-panel) .asis .as-date-bar .fecha-larga {
     box-sizing: border-box;

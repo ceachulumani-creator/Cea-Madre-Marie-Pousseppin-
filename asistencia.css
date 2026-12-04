@@ -4415,3 +4415,39 @@
     line-height: 1.1;
   }
 }
+@media screen and (min-width: 901px) {
+  .asis .as-toolbar-views { display: inline-flex !important; flex: 0 0 auto }
+  .asis[data-vista="matriz"] .matriz { display: block }
+  .asis[data-vista="matriz"] .lista,
+  .asis[data-vista="lista"] .matriz { display: none !important }
+  .asis[data-vista="lista"] .lista { display: grid !important }
+  :is(#docente-stage-content,#admin-stage-content) .asis .matriz > table.as-matriz-desktop {
+    table-layout: fixed; width: var(--as-matriz-ancho, max-content); border-spacing: 4px;
+  }
+  .asis .as-matriz-desktop :is(th,td) { box-sizing: border-box; padding-inline: 6px }
+  .asis .as-matriz-desktop thead th { box-shadow: none }
+  .asis .as-matriz-desktop thead :is(.dia-semana,.as-resumen-th) {
+    writing-mode: horizontal-tb; transform: none; height: auto; padding: 6px 4px;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  .asis .as-matriz-desktop thead th.mes { padding: 4px; overflow-wrap: anywhere }
+  .asis .as-matriz-desktop thead th.fecha-activa { padding: 6px 4px }
+  .asis .as-matriz-desktop :is(thead tr:first-child th:first-child,tbody td:first-child) { left: 4px; box-shadow: none }
+  .asis .as-matriz-desktop :is(thead tr:first-child th:nth-child(2),tbody td:nth-child(2)) { left: 52px; box-shadow: none }
+  .asis .as-matriz-desktop tbody tr:nth-child(even) td { background: #1a2b53 }
+  .asis[data-vista="lista"] .alumno:nth-child(even) { background: #1a2b53 }
+  .asis .as-matriz-desktop tr[data-estado="P"], .asis[data-vista="lista"] .alumno[data-estado="P"] { --as-color-marca: #16a34a }
+  .asis .as-matriz-desktop tr[data-estado="A"], .asis[data-vista="lista"] .alumno[data-estado="A"] { --as-color-marca: #d97706 }
+  .asis .as-matriz-desktop tr[data-estado="F"], .asis[data-vista="lista"] .alumno[data-estado="F"] { --as-color-marca: #dc2626 }
+  .asis .as-matriz-desktop tr[data-estado="L"], .asis[data-vista="lista"] .alumno[data-estado="L"] { --as-color-marca: #0284c7 }
+  .asis .as-matriz-desktop tr:is([data-estado="P"],[data-estado="A"],[data-estado="F"],[data-estado="L"]) td:not(.marca-historica),
+  .asis[data-vista="lista"] .alumno:is([data-estado="P"],[data-estado="A"],[data-estado="F"],[data-estado="L"]) {
+    background: color-mix(in srgb,var(--as-color-marca) 24%,#0d1834) !important;
+    border-color: color-mix(in srgb,var(--as-color-marca) 60%,#354976) !important;
+  }
+  .asis .as-matriz-desktop tr:nth-child(even):is([data-estado="P"],[data-estado="A"],[data-estado="F"],[data-estado="L"]) td:not(.marca-historica),
+  .asis[data-vista="lista"] .alumno:nth-child(even):is([data-estado="P"],[data-estado="A"],[data-estado="F"],[data-estado="L"]) {
+    background: color-mix(in srgb,var(--as-color-marca) 29%,#1a2b53) !important;
+  }
+  .asis .as-matriz-desktop .marcas-dia button { flex: 0 0 28px; width: 28px; height: 28px; min-width: 28px; padding: 0 }
+}
