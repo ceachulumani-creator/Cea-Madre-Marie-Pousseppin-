@@ -648,33 +648,71 @@
   html body.movil-grados-activos :is(#admin-planilla-container,#docente-planilla-container) .calif-mobile-grades .movil-planilla {
     display: block; width: 100% !important;
   }
-  .calif-mobile-grades .movil-planilla thead { display: none }
-  .calif-mobile-grades .movil-planilla tbody { display: flex; flex-direction: column; gap: 6px; padding: 4px }
-  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .movil-planilla tr:not([hidden]) {
-    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center; flex: 0 0 auto;
-    gap: 5px 7px; padding: 7px 8px; border: 1px solid #254078; border-radius: 13px; background: #0d1834;
-    height: auto !important; min-height: 0 !important;
+  .calif-mobile-grades { font-family: 'Lexend', 'Inter', system-ui, sans-serif }
+  .calif-mobile-grades .as-notas-lista { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card {
+    display: flex; flex-direction: column; flex: 0 0 auto; gap: 7px; padding: 8px 10px;
+    border: 1px solid rgba(59, 95, 168, 0.42); border-radius: 15px; background: #0b1633;
+    transition: border-color .15s ease, background .15s ease;
   }
-  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .movil-planilla td {
-    position: static !important; min-width: 0 !important; width: auto !important; max-width: none !important;
-    background: transparent !important; box-shadow: none !important; height: auto !important; padding: 0 !important;
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card:nth-child(odd) {
+    background: #102046;
   }
-  .calif-mobile-grades .movil-numero { grid-area: 1/1; justify-self: start; z-index: 1 }
-  .calif-mobile-grades .movil-numero button {
-    min-width: 28px; height: 26px; padding: 0 4px; border: 1px solid #436498; border-radius: 8px;
-    background: #142a49; color: #dbeafe; font-size: 11px; font-weight: 750;
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card.row-eval-active {
+    border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
   }
-  html body.movil-grados-activos .calif-mobile-grades .movil-nombre {
-    grid-area: 1/1/2/-1; margin-inline-start: 36px; z-index: auto; line-height: 1.25; overflow-wrap: anywhere;
+  .calif-mobile-grades .as-notas-card-head {
+    display: flex; align-items: center; gap: 9px; min-width: 0;
   }
-  .calif-mobile-grades .movil-nombre strong,.calif-mobile-grades .movil-nombre small { display: block; font-size: 12px }
-  .calif-mobile-grades .movil-nombre small { color: #bfdbfe }
-  .calif-mobile-grades .movil-dimension::before { content: attr(data-etiqueta); display: block; color: #bfdbfe; font-size: 10px; padding: 0 0 2px }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.calif-mobile-grades .as-card-num, .criterios-registro.movil-planilla .movil-numero .as-card-num) {
+    display: grid; place-items: center; flex: 0 0 30px; width: 30px; min-width: 30px; height: 30px; min-height: 30px;
+    padding: 0; border-radius: 9px; border: 1.5px solid #436498; background: #142a49; color: #dbeafe;
+    font-size: 12px; font-weight: 800; line-height: 1; text-shadow: 0 1px 3px rgba(0,0,0,.65);
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card[data-estado="aprobado"] .as-card-num,
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-registro.movil-planilla tbody tr:has([data-estado="aprobado"]) .movil-numero .as-card-num {
+    background: #16a34a !important; border-color: #4ade80 !important; color: #fff !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card[data-estado="postergado"] .as-card-num,
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-registro.movil-planilla tbody tr:has([data-estado="postergado"]) .movil-numero .as-card-num {
+    background: #dc2626 !important; border-color: #f87171 !important; color: #fff !important;
+  }
+  .calif-mobile-grades .as-notas-identidad {
+    flex: 1 1 auto; min-width: 0; line-height: 1.22; overflow-wrap: anywhere;
+  }
+  .calif-mobile-grades .as-notas-identidad strong,
+  .criterios-registro.movil-planilla .movil-nombre strong {
+    display: block; font-size: 13px; font-weight: 800; color: #f8fafc; line-height: 1.2;
+  }
+  .calif-mobile-grades .as-notas-identidad small,
+  .criterios-registro.movil-planilla .movil-nombre small {
+    display: block; font-size: 11px; font-weight: 600; color: #94a3b8; line-height: 1.15; margin-top: 1px;
+  }
+  .calif-mobile-grades .as-notas-card-head .movil-nota-final {
+    flex: 0 0 auto; min-width: 34px; height: 30px; padding: 0 8px; border-radius: 999px;
+    display: inline-grid; place-items: center; font-size: 12.5px; font-weight: 800;
+  }
+  .calif-mobile-grades .as-notas-dims {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end;
+  }
+  .calif-mobile-grades .as-notas-dim {
+    display: flex; flex-direction: column; gap: 3px; min-width: 0; margin: 0;
+  }
+  .calif-mobile-grades .as-notas-dim-lbl {
+    font-size: 10px; font-weight: 700; color: #93c5fd; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .calif-mobile-grades .as-notas-dim-lbl em { font-style: normal; opacity: .78 }
   html body.movil-grados-activos :is(#docente-panel,#admin-panel) .calif-mobile-grades input.movil-nota {
-    height: 34px !important; min-height: 34px !important; border-color: #436498 !important; background: #142a49 !important;
+    width: 100%; height: 34px !important; min-height: 34px !important; border-radius: 9px !important;
+    border-color: #436498 !important; background: #142a49 !important; color: #f8fafc !important; font-weight: 750; text-align: center;
   }
-  .calif-mobile-grades .movil-observacion { grid-column: span 2 }
-  .calif-mobile-grades .movil-final { justify-self: end }
+  .calif-mobile-grades .movil-observacion { grid-column: span 2; display: flex; align-items: center; justify-content: flex-start }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla .movil-numero {
+    border-right: 0 !important; box-shadow: none !important; padding: 6px 4px 6px 8px !important;
+  }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla .movil-nombre {
+    padding: 6px 8px 6px 4px !important; font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+  }
   html body.movil-grados-activos dialog.calif-student-sheet {
     position: fixed !important; inset: auto 0 0 !important; margin: 0 !important;
     width: 100% !important; max-width: none !important; max-height: 85dvh;
@@ -688,16 +726,52 @@
   html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla input {
     border-radius: 9px; border-color: #436498 !important; background: #142a49 !important;
   }
-  html body.movil-grados-activos :is(dialog.notas-movil-menu,dialog.notas-movil-pdf-alcance) {
+  html body.movil-grados-activos dialog.notas-movil-menu {
     position: fixed; inset: auto 0 0; box-sizing: border-box; margin: 0;
     width: 100% !important; max-width: none; max-height: 85dvh; overflow: auto;
     padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
     border: 1px solid #436498; border-radius: 16px 16px 0 0; background: #0d1834; color: #eef5ff;
   }
+  html body.movil-grados-activos dialog.notas-movil-pdf-alcance[open] {
+    position: fixed !important; inset: 0 !important; margin: auto !important;
+    width: min(320px, calc(100vw - 24px)) !important; min-width: min(320px, calc(100vw - 24px)) !important; max-width: calc(100vw - 24px) !important;
+    border: 1px solid rgba(96, 165, 250, 0.35) !important; border-radius: 22px !important; padding: 20px !important;
+    background: linear-gradient(180deg, rgba(17, 33, 71, 0.98) 0%, rgba(10, 19, 43, 0.98) 100%) !important;
+    box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(14px); color: #f8fafc; font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+  }
+  html body.movil-grados-activos dialog.notas-movil-pdf-alcance::backdrop {
+    background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
+  }
+  html body.movil-grados-activos dialog.notas-movil-pdf-alcance > header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;
+  }
+  html body.movil-grados-activos dialog.notas-movil-pdf-alcance h3 {
+    margin: 0; font-size: 1.02rem; font-weight: 800; color: #f8fafc; text-align: left;
+  }
+  html body.movil-grados-activos dialog.notas-movil-pdf-alcance .as-opciones-x {
+    display: grid !important; place-items: center !important; flex: 0 0 34px !important;
+    width: 34px !important; min-width: 34px !important; height: 34px !important; min-height: 34px !important;
+    padding: 0 !important; margin: 0 !important; background: #dc2626 !important;
+    border: 1.5px solid #f87171 !important; border-radius: 50% !important; color: #ffffff !important; font-size: 20px; font-weight: 800; line-height: 1;
+  }
+  html body.movil-grados-activos dialog.notas-movil-pdf-alcance .notas-pdf-opciones {
+    display: flex; flex-direction: column; align-items: stretch; gap: 9px; margin: 0 auto;
+  }
+  html body.movil-grados-activos dialog.notas-movil-pdf-alcance .notas-pdf-opciones button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; height: 42px; min-height: 42px; padding: 0 22px; border-radius: 9999px;
+    border: 1px solid rgba(96, 165, 250, 0.4); background: #132554; color: #f8fafc;
+    font-family: 'Lexend', 'Inter', system-ui, sans-serif; font-size: 0.90rem; font-weight: 800; white-space: nowrap;
+  }
 }
 @media screen and (max-width:900px) {
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-ribbon,
+  html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=registro] .notas-movil-selectores select {
+    font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+  }
   html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=registro] .notas-movil-selectores label {
-    color: #93c5fd; font: 700 10px/1.15 system-ui; letter-spacing: .04em; text-transform: uppercase;
+    color: #93c5fd; font: 700 10px/1.15 'Lexend', 'Inter', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase;
   }
   html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-chip[data-color=total] {
     background: #1e293b; border-color: #475569;
@@ -720,14 +794,20 @@
   }
   .notas-movil-criterios input[role=switch]:checked::after { transform: translateX(16px) }
   html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-criterios .cea-notas-pdf {
-    margin-inline-start: auto; width: 38px !important; height: 28px !important; flex-basis: 38px;
-    border-radius: 999px !important; background: #dc2626 !important; border-color: #f87171 !important; color: #fff;
+    margin-inline-start: auto; width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important; flex: 0 0 38px !important;
+    padding: 0 !important; border-radius: 50% !important; background: #dc2626 !important; border-color: #f87171 !important; color: #fff;
   }
   html body.movil-grados-activos .notas-movil-pie.as-save-dock:not([hidden]) {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9999px;
     background: rgba(13,24,52,.96); border: 1.5px solid #4ade80; backdrop-filter: blur(10px);
+    box-shadow: 0 10px 24px rgba(2, 6, 23, 0.45);
+    font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+  }
+  html body.movil-grados-activos .notas-movil-pie.as-save-dock :is(.as-dock-count, button, .guardar, .as-discard-btn) {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
   }
   html body.movil-grados-activos .notas-movil-pie.as-save-dock button {
-    min-width: 0; height: 34px; padding: 3px 8px; line-height: 1.1;
+    min-width: 0; height: 34px; padding: 3px 10px; line-height: 1.1; border-radius: 9999px; font-weight: 800;
   }
   html body.movil-grados-activos .notas-movil-pie.as-save-dock .as-discard-btn {
     background: #475569 !important; border-color: #64748b !important; color: #fff !important;

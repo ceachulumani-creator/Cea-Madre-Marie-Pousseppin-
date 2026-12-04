@@ -187,11 +187,11 @@
         fSlot.replaceChildren();
       }else{
         const chips = [
-          ['inscritos-toggle', 'Estudiantes', `${resumen.evaluados}/${resumen.totalInscritos}`, 'total', 'pendientes', 'M4 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m8 4a4 4 0 0 1 3 4v2'],
-          ['aprobados', 'Promovidos', resumen.aprobados, 'P', 'aprobados', 'm5 12 4 4L19 6'],
-          ['reprobados', 'Postergados', resumen.reprobados, 'F', 'reprobados', 'M6 6l12 12M18 6 6 18'],
-          ['pendientes', 'Pendientes', resumen.pendientes, 'A', 'pendientes', 'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0'],
-          ['evaluados', 'Evaluados', resumen.evaluados, 'L', 'evaluados', 'M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5']
+          ['inscritos-toggle', 'Estudiantes', `${resumen.evaluados}/${resumen.totalInscritos}`, 'total', 'pendientes', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'],
+          ['aprobados', 'Promovidos', resumen.aprobados, 'P', 'aprobados', 'M6 4l12 6-12 6M6 20h12'],
+          ['reprobados', 'Postergados', resumen.reprobados, 'F', 'reprobados', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 6.5l7 7m0-7l-7 7'],
+          ['pendientes', 'Pendientes', resumen.pendientes, 'A', 'pendientes', 'M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4'],
+          ['evaluados', 'Retirados / Evaluados', resumen.evaluados, 'L', 'evaluados', 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 11h6']
         ];
         const html=chips.map(([id,texto,valor,color,filtro,trazo])=>{
           const activo=(id==='inscritos-toggle')
@@ -280,9 +280,9 @@
   }
   function opcionesPDF(){
     if(actual?.tipo!=='registro'||window.hayFiltroNominaCalif?.('registro'))return pdf();
-    const d=document.createElement('dialog');d.className='criterios-dialog notas-movil-pdf-alcance';d.dataset.notasMovilUi='true';
-    d.innerHTML='<h3>Guardar PDF de módulos</h3><p>Se usará el curso, paralelo, gestión y semestre que estás viendo.</p><div class="notas-pdf-opciones"><button type="button" data-pdf-actual>PDF de este módulo</button><button type="button" data-pdf-todos>Todos los módulos: automático</button><button type="button" data-pdf-con>Todos con criterios</button><button type="button" data-pdf-sin>Todos sin criterios</button><button type="button" data-cancelar>Cancelar</button></div>';
-    d.onclose=()=>d.remove();d.querySelector('[data-cancelar]').onclick=()=>d.close();d.querySelector('[data-pdf-actual]').onclick=()=>{d.close();return pdf();};for(const [selector,modo]of [['[data-pdf-todos]','automatico'],['[data-pdf-con]','con'],['[data-pdf-sin]','sin']])d.querySelector(selector).onclick=()=>{d.close();return pdf({todosModulos:true,modoImpresion:modo});};document.body.append(d);window.mostrarDialogoAcademico?window.mostrarDialogoAcademico(d):d.showModal();
+    const d=document.createElement('dialog');d.className='opciones notas-movil-pdf-alcance';d.dataset.notasMovilUi='true';
+    d.innerHTML='<header><h3>Guardar PDF</h3><button type="button" class="as-opciones-x" data-cancelar aria-label="Cerrar">×</button></header><div class="notas-pdf-opciones"><button type="button" data-pdf-actual>PDF · Este módulo</button><button type="button" data-pdf-todos>PDF · Todos los módulos</button></div>';
+    d.onclose=()=>d.remove();d.querySelector('[data-cancelar]').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});d.querySelector('[data-pdf-actual]').onclick=()=>{d.close();return pdf();};d.querySelector('[data-pdf-todos]').onclick=()=>{d.close();return pdf({todosModulos:true,modoImpresion:'automatico'});};document.body.append(d);window.mostrarDialogoAcademico?window.mostrarDialogoAcademico(d):d.showModal();
   }
   function cargarScriptPDF(doc, url){
     const script=doc.createElement('script');

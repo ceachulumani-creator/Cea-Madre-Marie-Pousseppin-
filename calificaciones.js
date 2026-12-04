@@ -2046,7 +2046,7 @@
     if (!resumen) return;
     const selector = tipo === 'boletin'
       ? '.revision-notas-tabla, .cen-centralizador-table-wrap, .boletin-tabla-movil .movil-planilla-scroll'
-      : '.calif-table-responsive:has(> #tabla-eval-principal), .criterios-tabla-wrap, .calif-mobile-grades .movil-planilla-scroll';
+      : '.calif-table-responsive:has(> #tabla-eval-principal), .criterios-tabla-wrap, .calif-mobile-grades .as-notas-lista, .calif-mobile-grades .movil-planilla-scroll';
     const planillas = [...vista.raiz.querySelectorAll(selector)];
     const ajustar = () => {
       const ancho = planillas.find(planilla => planilla.offsetWidth)?.getBoundingClientRect().width;
@@ -5663,9 +5663,9 @@
     if (!container._fichaEstListener) {
       container._fichaEstListener = true;
       container.addEventListener('click', e => {
-        const celdaNum = e.target.closest?.('td.td-num, td.movil-numero, .criterios-registro tbody tr td.criterios-identidad:first-child');
+        const celdaNum = e.target.closest?.('td.td-num, td.movil-numero, .as-notas-card .as-card-num, .criterios-registro tbody tr td.criterios-identidad:first-child');
         if (!celdaNum) return;
-        const tr = celdaNum.closest('tr');
+        const tr = celdaNum.closest('tr, [data-movil-fila]');
         if (!tr) return;
         let idx = -1;
         if (tr.dataset.filaRegistro != null) idx = Number(tr.dataset.filaRegistro);
@@ -6514,41 +6514,43 @@
     const campos=[...rows[0].querySelectorAll('.calif-input-nota')].map(i=>({key:i.dataset.col,max:i.max}));
     const prioridad = ['saber','hacer','proceso','producto','ser','decidir','autoevaluacion'];
     campos.sort((a,b) => prioridad.indexOf(a.key) - prioridad.indexOf(b.key));
-    panel.innerHTML='<div class="movil-planilla-scroll" tabindex="0" aria-label="Registro móvil"><table class="movil-planilla" aria-label="Registro de evaluación móvil"><thead><tr><th class="movil-numero">N°</th><th class="movil-nombre">Estudiantes</th>'+campos.map(c=>'<th class="movil-dimension"><span>'+labels[c.key]+' ('+c.max+')</span></th>').join('')+'<th class="movil-observacion">Observación</th><th class="movil-final"><span>Nota final</span></th></tr></thead><tbody></tbody></table></div>';
-    const tbody=panel.querySelector('tbody'),pares=[];
+    panel.innerHTML='<div class="as-notas-lista" role="list" aria-label="Registro de evaluación móvil"></div>';
+    const lista=panel.querySelector('.as-notas-lista'),pares=[];
     rows.forEach((row,idx)=>{
       const [paterno, materno, nombres] = [...row.querySelectorAll('.td-text')].map(c => c.textContent.trim());
       const apellidos = [paterno,materno].filter(Boolean).join(' ');
       const nombre = [nombres,apellidos].filter(Boolean).join(' ');
-      const tr = document.createElement('tr');
-      tr.dataset.movilFila = row.dataset.filaRegistro;
-      tr.innerHTML='<td class="movil-numero"><button type="button" aria-label="Ver calificaciones de '+escapeHTML(nombre)+'">'+(idx+1)+'</button></td><td class="movil-nombre" title="'+escapeHTML(nombre)+'"><strong>'+escapeHTML(nombres || apellidos)+'</strong>'+(nombres && apellidos ? '<small>'+escapeHTML(apellidos)+'</small>' : '')+'</td>'+campos.map(c=>'<td class="movil-dimension" data-etiqueta="'+labels[c.key]+'"><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+labels[c.key])+ '" placeholder="–"></td>').join('')+'<td class="movil-observacion"></td><td class="movil-final"><span class="movil-nota-final"></span></td>';
-      const notas=[...tr.querySelectorAll('.movil-nota')];
+      const card = document.createElement('article');
+      card.className = 'as-notas-card';
+      card.setAttribute('role', 'listitem');
+      card.dataset.movilFila = row.dataset.filaRegistro;
+      card.innerHTML='<div class="as-notas-card-head"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+escapeHTML(nombre)+'">'+(idx+1)+'</button><div class="as-notas-identidad" title="'+escapeHTML(nombre)+'"><strong>'+escapeHTML(nombres || apellidos)+'</strong>'+(nombres && apellidos ? '<small>'+escapeHTML(apellidos)+'</small>' : '')+'</div><span class="movil-nota-final"></span></div><div class="as-notas-dims">'+campos.map(c=>'<label class="as-notas-dim" data-campo-dim="'+c.key+'"><span class="as-notas-dim-lbl">'+labels[c.key]+' <em>('+c.max+')</em></span><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+labels[c.key])+'" placeholder="–"></label>').join('')+'<div class="movil-observacion"></div></div>';
+      const notas=[...card.querySelectorAll('.movil-nota')];
       notas.forEach(input=>{
         const original=row.querySelector('.calif-input-nota[data-col="'+input.dataset.campo+'"]');pares.push({input,original});
         input.value=original.value;input.disabled=original.disabled;input.readOnly=original.readOnly;input.onfocus=()=>input.select();
-        input.oninput=()=>{original.value=input.value;original.dispatchEvent(new Event('input',{bubbles:true}));input.value=original.value;input.setAttribute('aria-invalid',String(original.classList.contains('nota-error')));sincronizarFila(row,tr);};
+        input.oninput=()=>{original.value=input.value;original.dispatchEvent(new Event('input',{bubbles:true}));input.value=original.value;input.setAttribute('aria-invalid',String(original.classList.contains('nota-error')));sincronizarFila(row,card);};
       });
-      tbody.append(tr);
+      lista.append(card);
     });
-    function sincronizarFila(row,tr){
-      const total=row.querySelector('.calif-cell-total')?.textContent.trim()||'–',circulo=tr.querySelector('.movil-nota-final');circulo.textContent=total;circulo.dataset.estado=!Number.isFinite(Number(total))?'pendiente':Number(total)>=51?'aprobado':'postergado';
+    function sincronizarFila(row,card){
+      if(!card)return;
+      const total=row.querySelector('.calif-cell-total')?.textContent.trim()||'–',circulo=card.querySelector('.movil-nota-final'),estado=!Number.isFinite(Number(total))?'pendiente':Number(total)>=51?'aprobado':'postergado';circulo.textContent=total;circulo.dataset.estado=estado;card.dataset.estado=estado;
       const origen=row.querySelector('.calif-obs-trigger')?.parentElement||row.querySelector('.calif-badge-obs')?.parentElement;
-      const html=(origen?.innerHTML||'').replaceAll('calif-opciones-obs-','movil-calif-opciones-obs-'),destino=tr.querySelector('.movil-observacion');if(destino.dataset.html!==html){destino.innerHTML=html;destino.dataset.html=html;}
+      const html=(origen?.innerHTML||'').replaceAll('calif-opciones-obs-','movil-calif-opciones-obs-'),destino=card.querySelector('.movil-observacion');if(destino.dataset.html!==html){destino.innerHTML=html;destino.dataset.html=html;}
     }
     function sincronizar(){
       if(!panel.isConnected){observador.disconnect();return;}
-      pares.forEach(({input,original})=>{if(document.activeElement!==input)input.value=original.value;input.disabled=original.disabled;input.readOnly=original.readOnly;});rows.forEach((row,idx)=>sincronizarFila(row,tbody.children[idx]));
+      pares.forEach(({input,original})=>{if(document.activeElement!==input)input.value=original.value;input.disabled=original.disabled;input.readOnly=original.readOnly;});rows.forEach((row,idx)=>sincronizarFila(row,lista.children[idx]));
     }
-    function seleccionar(e){const tr=e.target.closest('tbody tr');if(!tr)return;tbody.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));tr.classList.add('row-eval-active');if(e.target.matches('.movil-nota')){window.asegurarNotaMovil?.(e.target);requestAnimationFrame(()=>window.asegurarNotaMovil?.(e.target));}}
+    function seleccionar(e){const card=e.target.closest('.as-notas-card');if(!card)return;lista.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));card.classList.add('row-eval-active');if(e.target.matches('.movil-nota')){window.asegurarNotaMovil?.(e.target);requestAnimationFrame(()=>window.asegurarNotaMovil?.(e.target));}}
     panel.addEventListener('focusin',seleccionar);panel.addEventListener('click',seleccionar);
     panel.addEventListener('keydown',e=>{
       if(!e.target.matches('.movil-nota')||!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Enter'].includes(e.key))return;
       const inputs=[...panel.querySelectorAll('.movil-nota:not(:disabled):not([readonly])')].filter(i=>i.getClientRects().length),vertical=['ArrowDown','ArrowUp','Enter'].includes(e.key),grupo=vertical?inputs.filter(i=>i.dataset.campo===e.target.dataset.campo):inputs;
       const destino=grupo[grupo.indexOf(e.target)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)];e.preventDefault();if(destino){destino.focus({preventScroll:true});destino.select();window.asegurarNotaMovil?.(destino);}
     });
-    panel.querySelectorAll('[data-vista]').forEach(btn=>btn.onclick=()=>{panel.dataset.vista=btn.dataset.vista;panel.querySelectorAll('[data-vista]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));panel.querySelector('table').style.width=(348+(btn.dataset.vista==='completo'?campos.length*38:0))+'px';});
-    panel.querySelector('table').style.width=(348+campos.length*38)+'px';
+    panel.querySelectorAll('[data-vista]').forEach(btn=>btn.onclick=()=>{panel.dataset.vista=btn.dataset.vista;panel.querySelectorAll('[data-vista]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));});
     wrap.before(panel);const observador=new MutationObserver(sincronizar);observador.observe(tabla,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['readonly','disabled']});sincronizar();
   }
 
