@@ -725,8 +725,20 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const activo = opt.value === selectEl.value;
       if (activo) btn.classList.add('is-active');
       const label = opt.dataset.fullText || opt.textContent;
-      btn.innerHTML = `<span></span>${activo ? '<i>✓</i>' : ''}`;
-      btn.querySelector('span').textContent = label;
+      if (selectEl === modulo) {
+        const mMod = label.match(/^(.*?Mod\s+\d+)\s+(.+)$/i);
+        if (mMod) {
+          btn.innerHTML = `<span class="as-select-lbl"><strong class="as-mod-tag"></strong> <span class="as-mod-rest"></span></span>${activo ? '<i>✓</i>' : ''}`;
+          btn.querySelector('.as-mod-tag').textContent = mMod[1];
+          btn.querySelector('.as-mod-rest').textContent = mMod[2];
+        } else {
+          btn.innerHTML = `<span></span>${activo ? '<i>✓</i>' : ''}`;
+          btn.querySelector('span').textContent = label;
+        }
+      } else {
+        btn.innerHTML = `<span></span>${activo ? '<i>✓</i>' : ''}`;
+        btn.querySelector('span').textContent = label;
+      }
       btn.onclick = () => {
         selectEl.value = opt.value;
         selectEl.dispatchEvent(new Event('change'));
@@ -1187,7 +1199,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const recientesHtml = filtradas.map(d => {
         const est = diasSheet[d][a.id] || '';
         const lbl = cap(new Intl.DateTimeFormat('es-BO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d + 'T12:00:00')).replace(/,/g, ''));
-        return `<div class="as-sheet-hist-row" data-estado="${est}"><span>${lbl}</span><strong data-color="${est || ''}">${est || '—'}</strong></div>`;
+        const mDia = lbl.match(/^(.+?\s+\d+)\s+(de\s+.+)$/i);
+        const lblHtml = mDia
+          ? `<strong class="as-sheet-day-bold">${mDia[1]}</strong> ${mDia[2]}`
+          : `<strong class="as-sheet-day-bold">${lbl}</strong>`;
+        return `<div class="as-sheet-hist-row" data-estado="${est}"><span>${lblHtml}</span><strong data-color="${est || ''}">${est || '—'}</strong></div>`;
       }).join('');
 
       const mesNombre = mesSel
@@ -1432,7 +1448,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
           <strong></strong>
           <span class="as-card-meta">P:${totalesAl[0]} · A:${totalesAl[1]} · F:${totalesAl[2]} · L:${totalesAl[3]} · ${pctAl}%</span>
         </div>`;
-      info.querySelector('strong').textContent = a.nombre;
+      if (a.nombres && a.apellidos) {
+        info.querySelector('strong').innerHTML = `<span class="as-nom-pri"></span><span class="as-nom-ape"></span>`;
+        info.querySelector('.as-nom-pri').textContent = a.nombres;
+        info.querySelector('.as-nom-ape').textContent = a.apellidos;
+      } else {
+        info.querySelector('strong').textContent = a.nombre;
+      }
 
       const detail = document.createElement('div');
       detail.className = 'as-card-detail';
@@ -2002,10 +2024,29 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     window.panelLocal?.modulo('asistencia', gestion, semestre, contexto);
     statusEl.textContent = '';
     try {
-      alumnos = obtenerEstudiantesParaCurso(a.areaKey, a.nivel, paralelo.value, gestion, semestre).map(e => ({
-        id: String(e.matriculaId || e.id || e.ci || ''),
-        nombre: e.nombreCompleto || [e.paterno, e.materno, e.nombres].filter(Boolean).join(' ')
-      })).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
+      alumnos = obtenerEstudiantesParaCurso(a.areaKey, a.nivel, paralelo.value, gestion, semestre).map(e => {
+        const apellidos = [e.paterno, e.materno].filter(Boolean).join(' ').trim();
+        const nombres = String(e.nombres || '').trim();
+        const nombre = e.nombreCompleto || [apellidos, nombres].filter(Boolean).join(' ');
+        let nomFinal = nombres;
+        let apeFinal = apellidos;
+        if ((!nomFinal || !apeFinal) && nombre) {
+          const partes = nombre.trim().split(/\s+/);
+          if (partes.length >= 3) {
+            apeFinal = partes.slice(0, 2).join(' ');
+            nomFinal = partes.slice(2).join(' ');
+          } else if (partes.length === 2) {
+            apeFinal = partes[0];
+            nomFinal = partes[1];
+          }
+        }
+        return {
+          id: String(e.matriculaId || e.id || e.ci || ''),
+          nombre,
+          nombres: nomFinal,
+          apellidos: apeFinal
+        };
+      }).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
       if (alumnos.some(x => !x.id) || new Set(alumnos.map(x => x.id)).size !== alumnos.length) {
         throw Error('Revisa las matrículas sin identificador o duplicadas.');
       }
@@ -3309,11 +3350,16 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     densityBtn.querySelector('span').textContent = densidad === 'compacta' ? 'Compacta' : 'Cómoda';
   };
 
-  el('.as-discard-btn').onclick = ev => {
+  el('.as-discard-btn').onclick = async ev => {
     if (ocupado || !cambios().length) return;
+    const btn = ev.currentTarget;
+    if (pantallaMovil.matches) {
+      const ok = await pedirConfirmacionAsis('Descartar cambios', '¿Seguro que quieres descartar los cambios?', 'Sí');
+      if (!ok) return;
+    }
     borradores.delete(claveBorrador());
     marcas = { ...originales };
-    window.ceaSaveFx?.descartar(ev.currentTarget);
+    window.ceaSaveFx?.descartar(btn);
     pintar();
   };
 
@@ -3369,6 +3415,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   let searchTimer = 0;
   function cerrarBusquedaMovil() {
     clearTimeout(searchTimer);
+    searchInput?.blur();
     root.classList.remove('as-show-search');
     mobSearchBtn?.setAttribute('aria-expanded', 'false');
     if (searchBoxEl && toolbarEl && searchBoxEl.parentElement !== toolbarEl) {
@@ -3378,7 +3425,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   function reiniciarTimerBusqueda() {
     clearTimeout(searchTimer);
     if (!root.classList.contains('as-show-search')) return;
-    searchTimer = setTimeout(cerrarBusquedaMovil, 10000);
+    searchTimer = setTimeout(() => {
+      if (!searchInput.value.trim()) cerrarBusquedaMovil();
+    }, 10000);
   }
   if (searchBoxEl) {
     for (const evName of ['input', 'keydown', 'pointerdown', 'focusin']) {
