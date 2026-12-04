@@ -1,7 +1,7 @@
-const CACHE="cea-panel-shell-120";
+const CACHE="cea-panel-shell-121";
 const assets=[
   "index.html",
-  "academico-telefono.css?v=5",
+  "academico-telefono.css?v=6",
   "llenar-notas-compacto.css?v=34",
   "panel-design-system.css?v=7",
   "cea-save-fx.js?v=8",
@@ -32,10 +32,10 @@ const assets=[
   "firma-docente.css?v=74.47",
   "vendor/perfect-freehand-1.2.2.js",
   "firma-docente.js?v=74.49",
-  "asistencia.css?v=26",
+  "asistencia.css?v=28",
   "asistencia-pdf.js?v=18",
-  "asistencia.js?v=44",
-  "calificaciones.js?v=75.35",
+  "asistencia.js?v=45",
+  "calificaciones.js?v=75.36",
   "calificaciones-impresion.css?v=74.05",
   "criterios-evaluacion.js?v=74.18",
   "boletin-pdf.js?v=73.67",
@@ -53,7 +53,7 @@ const assets=[
   "notas-movil.css?v=74.2",
   "panel-academico.js?v=74.17",
   "acciones-notas-movil.css?v=74.34",
-  "acciones-notas-movil.js?v=75.30",
+  "acciones-notas-movil.js?v=75.31",
   "modulos-notas.css?v=74.10",
   "docente-ui-redesign.css?v=7",
   "director-panel.css?v=15",
