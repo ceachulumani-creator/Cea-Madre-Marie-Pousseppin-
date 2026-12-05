@@ -3719,16 +3719,19 @@ function firmaDocenteCEA(ss, auth, cambio) {
     ? filas[indice].slice(2, 5).filter(Boolean).map(celda => JSON.parse(celda))
     : datos.trazos?.length ? [{trazos:datos.trazos, color:datos.color}] : [];
   const seleccion = firmas.length ? (datos.seleccion ?? 0) : null;
-  const actual = {revision:datos.revision, habilitada:datos.habilitada, firmas, seleccion};
+  const tiposFirma = ['trazos','png'];
+  const actual = {revision:datos.revision, habilitada:datos.habilitada, firmas, seleccion, tiposFirma};
   if (!cambio) return {...actual, areaKey:auth.areaKey};
 
   exigirCEA(cambio.revision === actual.revision, 'Las firmas cambiaron en otro dispositivo. Vuelve a abrir el editor.', 'CONFLICTO');
   exigirCEA(typeof cambio.habilitada === 'boolean', 'Elige si deseas incluir la firma al imprimir.');
-  if (cambio.trazos !== undefined) {
+  if (cambio.trazos !== undefined || cambio.firmaImagen !== undefined) {
     const posicion = cambio.indiceFirma ?? seleccion ?? 0;
     exigirCEA(Number.isInteger(posicion) && posicion >= 0 && posicion <= firmas.length && posicion < 3,
       'Puedes guardar hasta tres firmas.');
-    firmas[posicion] = validarTrazoFirmaCEA(cambio.trazos, cambio.color, cambio.acabado);
+    firmas[posicion] = cambio.firmaImagen === undefined
+      ? validarTrazoFirmaCEA(cambio.trazos, cambio.color, cambio.acabado)
+      : validarFotoFirmaCEA(cambio.firmaImagen);
   }
   const elegida = cambio.seleccion === undefined ? (seleccion ?? (firmas.length ? 0 : null)) : cambio.seleccion;
   exigirCEA(elegida === null ? !firmas.length : Number.isInteger(elegida) && Boolean(firmas[elegida]), 'Selecciona una firma guardada.');
@@ -3739,19 +3742,41 @@ function firmaDocenteCEA(ss, auth, cambio) {
   const celdas = Array.from({length:3}, (_, i) => firmas[i] ? JSON.stringify(firmas[i]) : '');
   hoja.getRange(indice >= 0 ? indice + 1 : hoja.getLastRow() + 1, 1, 1, 5).setValues([[clave, JSON.stringify(guardada), ...celdas]]);
   SpreadsheetApp.flush();
-  return {...guardada, firmas, areaKey:auth.areaKey};
+  return {...guardada, firmas, tiposFirma, areaKey:auth.areaKey};
+}
+
+function validarFotoFirmaCEA(firma) {
+  exigirCEA(firma?.tipo === 'png' && (firma.color === 'azul' || firma.color === 'negro'),
+    'La imagen de la firma no tiene un formato válido.');
+  const {png, rect, color} = firma;
+  const prefijo = 'data:image/png;base64,';
+  exigirCEA(typeof png === 'string' && png.length <= 44000 && png.startsWith(prefijo) &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(png.slice(prefijo.length)), 'La firma debe ser un PNG de tamaño válido.');
+  const datos = Utilities.base64Decode(png.slice(prefijo.length, prefijo.length + 32));
+  const bytes = datos.map(b => b & 255);
+  exigirCEA(bytes.length === 24 && [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]
+    .every((b, i) => bytes[i] === b), 'La imagen no contiene un encabezado PNG válido.');
+  const dimension = i => bytes[i] * 16777216 + bytes[i+1] * 65536 + bytes[i+2] * 256 + bytes[i+3];
+  exigirCEA(dimension(16) > 0 && dimension(16) <= 640 && dimension(20) > 0 && dimension(20) <= 640,
+    'La firma PNG supera las dimensiones permitidas.');
+  exigirCEA(rect && [rect.x,rect.y,rect.w,rect.h].every(Number.isInteger) &&
+    rect.w > 0 && rect.h > 0 && rect.x >= -500 && rect.y >= -240 &&
+    rect.x + rect.w <= 1500 && rect.y + rect.h <= 720, 'La firma queda fuera del área de edición.');
+  return {tipo:'png', png, rect:{x:rect.x,y:rect.y,w:rect.w,h:rect.h}, color};
 }
 
 function validarTrazoFirmaCEA(trazos, color, acabado = 'natural') {
   exigirCEA(color === 'negro' || color === 'azul', 'Elige un color de tinta válido.');
-  exigirCEA(['natural','fino','limpio','marcado'].includes(acabado), 'Selecciona un acabado válido.');
+  exigirCEA(['natural','fino','limpio','marcado','contorno'].includes(acabado), 'Selecciona un acabado válido.');
   exigirCEA(Array.isArray(trazos) && trazos.length <= 2000, 'La firma supera el tamaño permitido.');
+  const contorno = acabado === 'contorno';
   let total = 0;
   for (const trazo of trazos) {
-    exigirCEA(Array.isArray(trazo) && trazo.length > 0 && (total += trazo.length) <= 2000, 'La firma supera el tamaño permitido.');
+    exigirCEA(Array.isArray(trazo) && trazo.length >= (contorno ? 3 : 1) && (total += trazo.length) <= 2000, 'La firma supera el tamaño permitido.');
     exigirCEA(trazo.every(punto => Array.isArray(punto) && (punto.length === 2 || punto.length === 3) && punto.every(Number.isInteger) &&
-      punto[0] >= 0 && punto[0] <= 1000 && punto[1] >= 0 && punto[1] <= 480 &&
-      (punto.length === 2 || (punto[2] >= 0 && punto[2] <= 1000))), 'La firma contiene trazos inválidos.');
+      punto[0] >= (contorno ? -500 : 0) && punto[0] <= (contorno ? 1500 : 1000) &&
+      punto[1] >= (contorno ? -240 : 0) && punto[1] <= (contorno ? 720 : 480) &&
+      (punto.length === 2 || (!contorno && punto[2] >= 0 && punto[2] <= 1000))), 'La firma contiene trazos inválidos.');
   }
   exigirCEA(trazos.some(trazo => trazo.length > 1), 'Dibuja tu firma antes de guardarla.');
   return {trazos, color, acabado};

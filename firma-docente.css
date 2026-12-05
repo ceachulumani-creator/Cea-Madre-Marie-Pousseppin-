@@ -354,7 +354,8 @@ html body #editor-firma-digital button[data-borrar] {
 .firma-docente-dialogo p { margin: 8px 0; color: #cbd5e1; }
 .firma-docente-config select,
 .firma-docente-dialogo select,
-.firma-docente-dialogo button {
+.firma-docente-dialogo button,
+.firma-foto-archivo {
   min-height: 42px;
   padding: 6px 14px;
   border: 1.5px solid #3558a3;
@@ -684,4 +685,43 @@ html body :is(.firma-docente-dialogo, .firma-docente-config) :is(.firma-muestra-
       box-shadow: 0 1px 0 #060e22 !important;
     }
   }
+}
+
+/* Importación de firma desde foto */
+.firma-foto-dialogo .firma-dlg-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.firma-foto-dialogo .firma-foto-acciones { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block:10px; }
+.firma-foto-archivo { position:relative; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; }
+.firma-foto-archivo input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.firma-foto-archivo:focus-within { outline:2px solid #93c5fd; outline-offset:2px; }
+.firma-foto-dialogo video { display:block; width:100%; max-height:42dvh; background:#071124; border-radius:10px; }
+.firma-foto-dialogo [hidden] { display:none !important; }
+.firma-foto-dialogo h4 { margin:5px 0 8px; font-size:.9rem; }
+.firma-foto-escenario { padding:24px; border-radius:12px; background:#1d3b6e; }
+.firma-foto-recorte { position:relative; width:min(100%,calc(52dvh * var(--foto-ratio))); aspect-ratio:var(--foto-ratio); margin:0 auto; touch-action:none; cursor:crosshair; }
+.firma-foto-dialogo .firma-foto-recorte canvas { display:block; width:100%; height:100%; outline:0; border-radius:0; pointer-events:none; }
+.firma-foto-sombra { position:absolute; inset:0; background:#0711249c; pointer-events:none; }
+.firma-foto-dialogo [data-marco-recorte] { z-index:1; background:transparent; }
+.firma-foto-dialogo [data-marco-recorte]:focus-visible { outline:2px solid #a8c6ff; outline-offset:2px; }
+.firma-foto-dialogo [data-marco-recorte] .firma-handle-esquina { width:19px; height:19px; min-height:0; padding:0; border:2px solid #214273; background:#fff; }
+.firma-foto-dialogo .firma-handle-esquina.nw { top:-9px; left:-9px; }
+.firma-foto-dialogo .firma-handle-esquina.ne { top:-9px; right:-9px; }
+.firma-foto-dialogo .firma-handle-esquina.sw { bottom:-9px; left:-9px; }
+.firma-foto-dialogo .firma-handle-esquina.se { bottom:-9px; right:-9px; }
+.firma-foto-dialogo .firma-handle-rotar-esquina { background:#142a55 !important; color:#fff !important; opacity:1; }
+.firma-foto-dialogo .firma-foto-ayuda { font-size:.85rem; margin-block:4px 10px; }
+.firma-foto-papel { display:grid; place-items:center; min-height:110px; border-radius:10px; background:#fff; overflow:hidden; }
+.firma-foto-papel canvas { display:block; width:100%; height:auto; background:transparent; }
+.firma-foto-ajustes { margin-top:12px; padding:10px 0 2px; border-top:1px solid #3558a3; }
+.firma-foto-ajustes summary { cursor:pointer; min-height:35px; font-weight:700; }
+.firma-foto-ajustes > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; }
+.firma-foto-ajustes label { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 6px; font-size:.83rem; }
+.firma-foto-ajustes :is(select,input) { grid-column:1/-1; min-width:0; width:100%; }
+.firma-foto-ajustes input { accent-color:#69a9ff; }
+.firma-foto-ajustes output { grid-column:2; grid-row:1; }
+.firma-foto-pie { justify-content:flex-end; }
+.firma-foto-dialogo :is([data-usar-foto],[data-siguiente-foto]) { background:#15803d; border-color:#86efac; }
+.firma-foto-dialogo [data-flash][aria-pressed="true"] { border-color:#ffdb79; }
+.firma-foto-dialogo [data-estado-foto]:empty { display:none; }
+@media (max-width:768px), (pointer:coarse) {
+  .firma-foto-dialogo.firma-docente-dialogo[open] { justify-content:flex-start !important; }
 }

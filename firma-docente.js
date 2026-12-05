@@ -55,13 +55,54 @@
     }
   }
 
-  function dibujar(lienzo, trazos, color, acabado = 'natural', offsetX = 0, offsetY = 0) {
+  function dibujarPNG(ctx, png, esquinas) {
+    if (!png || !esquinas?.length || (png.complete === false) || (png.complete && !png.naturalWidth)) return;
+    const [a, b, , d] = esquinas;
+    ctx.save();
+    ctx.transform(b[0] - a[0], b[1] - a[1], d[0] - a[0], d[1] - a[1], a[0], a[1]);
+    ctx.drawImage(png, 0, 0, 1, 1);
+    ctx.restore();
+  }
+
+  function empaquetarPNG(png, esquinas, color) {
+    const [a, b, , d] = esquinas;
+    const puntos = [a, b, d, [b[0] + d[0] - a[0], b[1] + d[1] - a[1]]];
+    const xs = puntos.map(p => p[0]), ys = puntos.map(p => p[1]);
+    const x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys));
+    const w = Math.ceil(Math.max(...xs)) - x, h = Math.ceil(Math.max(...ys)) - y;
+    if (!w || !h || x < -sangriaIzq || y < -sangriaArr || x + w > lado + sangriaDer || y + h > alto + sangriaAba) {
+      throw Error('Mueve o reduce la firma para que quede dentro del área azul.');
+    }
+    const canvas = document.createElement('canvas');
+    for (let maximo = 640; maximo >= 96; maximo = Math.floor(maximo * .75)) {
+      const escala = Math.min(1, maximo / Math.max(w, h));
+      canvas.width = Math.max(1, Math.ceil(w * escala));
+      canvas.height = Math.max(1, Math.ceil(h * escala));
+      const ctx = canvas.getContext('2d');
+      ctx.scale(canvas.width / w, canvas.height / h);
+      ctx.translate(-x, -y);
+      dibujarPNG(ctx, png, esquinas);
+      const src = canvas.toDataURL('image/png');
+      if (src.length <= 44000) return { tipo:'png', png:src, rect:{x,y,w,h}, color };
+    }
+    throw Error('La imagen pesa demasiado. Recorta más cerca de la firma.');
+  }
+
+  function dibujar(lienzo, trazos, color, acabado = 'natural', offsetX = 0, offsetY = 0, png = null) {
     const ctx = lienzo.getContext('2d');
     ctx.clearRect(0, 0, lienzo.width, lienzo.height);
     ctx.save();
     ctx.translate(offsetX, offsetY);
     try {
       ctx.fillStyle = colores[color];
+      if (acabado === 'png') {
+        dibujarPNG(ctx, png, trazos[0]);
+        return;
+      }
+      if (acabado === 'contorno') {
+        window.ceaExtraerFirmaFoto?.pintar(ctx, trazos, color);
+        return;
+      }
       if (typeof window.ceaTrazoLibre !== 'function') {
         ctx.strokeStyle = colores[color];
         ctx.lineWidth = (acabados[acabado] || acabados.natural).size;
@@ -121,12 +162,13 @@
     const seleccionada = firma.firmas[firma.seleccion];
     if (!seleccionada) return '';
     if (!confirmado.imagen) confirmado.imagen = imagenTrazo(seleccionada, seleccionada.color || 'azul');
-    return etiquetaImagen(confirmado.imagen.src, rol, ampliada, confirmado.imagen.desbordes);
+    return etiquetaImagen(confirmado.imagen.src, rol, ampliada, confirmado.imagen.desbordes, confirmado.imagen.rect);
   }
 
-  function etiquetaImagen(src, rol, ampliada = true, desbordes = null) {
+  function etiquetaImagen(src, rol, ampliada = true, desbordes = null, rect = null) {
     const altura = ampliada ? '20mm' : '15mm';
     const ancho = ampliada ? '50mm' : '48mm';
+    if (rect) return `<div style="position:relative;width:100%;max-width:${ancho};height:${altura};margin:0 auto;overflow:visible"><img data-firma-docente alt="Firma del ${rol}" src="${src}" style="position:absolute;left:${rect.x / lado * 100}%;top:${rect.y / alto * 100}%;width:${rect.w / lado * 100}%;height:${rect.h / alto * 100}%;max-width:none!important;max-height:none!important;pointer-events:none;z-index:4"></div>`;
     if (!desbordes || (!desbordes.izq && !desbordes.der && !desbordes.arr && !desbordes.aba)) {
       return '<img data-firma-docente alt="Firma del ' + rol + '"' + (src ? ' src="' + src + '"' : ' hidden') +
         ' style="display:block;width:100%;height:' + altura + ';max-height:' + altura + '!important;max-width:' + ancho +
@@ -143,6 +185,7 @@
   }
 
   function imagenTrazo(firma, color = firma.color) {
+    if (firma.tipo === 'png') return {src:firma.png, rect:firma.rect};
     const desbordes = desbordesTrazos(firma.trazos);
     const w = lado + desbordes.izq + desbordes.der;
     const h = alto + desbordes.arr + desbordes.aba;
@@ -166,6 +209,7 @@
   async function guardar(datos, token) {
     if (!conFirma(sesion()) || sesion().token !== token) throw Error('La sesión cambió.');
     if (firmaActual()?.formatoAnterior) {
+      if (datos.firmaImagen || datos.acabado === 'contorno') throw Error('Actualiza Apps Script para guardar firmas desde fotografías.');
       const {revision, habilitada, trazos, color} = datos;
       datos = {revision, habilitada};
       if (trazos) {
@@ -215,6 +259,7 @@
           <button type="button" class="firma-tinta-pill" data-tinta-pill="azul" aria-pressed="false">Azul</button>
         </div>
         <button type="button" class="firma-ajustar-btn" data-modo-mover aria-pressed="false" title="Ajustar firma (mover, agrandar, achicar o girar)" aria-label="Ajustar firma">${iconoLapiz}</button>
+        <button type="button" data-foto-firma>Fotografía o añadir imagen</button>
         <input type="checkbox" data-estabilizador checked hidden aria-hidden="true">
       </div>
       <div class="firma-docente-lienzo">
@@ -254,10 +299,18 @@
     const deshacer = dialogo.querySelector('[data-deshacer]'), rehacer = dialogo.querySelector('[data-rehacer]');
     const borrar = dialogo.querySelector('[data-borrar]'), confirmar = dialogo.querySelector('[data-confirmar]');
     const cancelar = dialogo.querySelector('[data-cancelar]'), estado = dialogo.querySelector('[role=status]');
-    const trazos = structuredClone(original?.trazos || []), historial = [], futuros = [];
-    let puntero = null, ocupadaEditor = false, dibujandoConTeclado = false, modoMover = false;
+    const rectOriginal = original?.tipo === 'png' ? original.rect : null;
+    const esquinasDeRect = ({x,y,w,h}) => [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+    const trazos = rectOriginal ? [esquinasDeRect(rectOriginal)] : structuredClone(original?.trazos || []);
+    const historial = [], futuros = [];
+    let fotoRaster = null;
+    let puntero = null, ocupadaEditor = false, dibujandoConTeclado = false, modoMover = Boolean(rectOriginal) || original?.acabado === 'contorno';
     let posicionTeclado = [lado * .15, Math.round(alto * .65)];
-    const acabado = original?.acabado || 'natural';
+    let acabado = rectOriginal ? 'png' : original?.acabado || 'natural';
+    const esImagen = () => acabado === 'png' || acabado === 'contorno';
+    const foto = dialogo.querySelector('[data-foto-firma]');
+    const guia = dialogo.querySelector('#firma-guia-teclado');
+    const guiaDibujo = guia.textContent;
     let gesto = null;
     let anguloCaja = 0, cajaBase = null;
     const superficie = dialogo.querySelector('.firma-superficie');
@@ -265,8 +318,17 @@
     const btnMover = dialogo.querySelector('[data-modo-mover]');
     const btnAceptarTf = dialogo.querySelector('[data-tf="aceptar"]');
 
+    const estadoTrazos = () => ({ trazos: structuredClone(trazos), acabado, colorTinta, fotoRaster });
+
+    function recuperarTrazos(estadoAnterior) {
+      trazos.splice(0, trazos.length, ...estadoAnterior.trazos);
+      acabado = estadoAnterior.acabado;
+      fotoRaster = estadoAnterior.fotoRaster;
+      colorTinta = estadoAnterior.colorTinta;
+    }
+
     function guardarHistorial() {
-      historial.push(structuredClone(trazos));
+      historial.push(estadoTrazos());
       if (historial.length > 60) historial.shift();
       futuros.length = 0;
     }
@@ -357,7 +419,7 @@
     }
     const pintar = () => {
       if (gesto && !gesto.lapiz) aplicarGrosorPorVelocidad(trazos.at(-1), gesto.muestras);
-      dibujar(lienzo, trazos, colorTinta, acabado, sangriaIzq, sangriaArr);
+      dibujar(lienzo, trazos, colorTinta, acabado, sangriaIzq, sangriaArr, fotoRaster);
       if (!cuadroMuestra) cuadroMuestra = requestAnimationFrame(actualizarMuestra);
     };
 
@@ -370,12 +432,15 @@
       deshacer.disabled = ocupadaEditor || dibujando || !historial.length;
       rehacer.disabled = ocupadaEditor || dibujando || !futuros.length;
       borrar.disabled = ocupadaEditor || dibujando || !trazos.length;
-      confirmar.disabled = ocupadaEditor || dibujando || !tieneTrazo();
+      confirmar.disabled = ocupadaEditor || dibujando || !tieneTrazo() || (acabado === 'png' && !fotoRaster);
       tintaPills.forEach(p => {
-        p.disabled = ocupadaEditor;
+        p.disabled = ocupadaEditor || acabado === 'png';
         p.setAttribute('aria-pressed', String(p.dataset.tintaPill === colorTinta));
       });
       estabilizador.disabled = cancelar.disabled = ocupadaEditor;
+      foto.disabled = ocupadaEditor || dibujando || Boolean(tfActiva);
+      guia.textContent = esImagen() ? 'Usa los tiradores para ajustar la posición, el tamaño o el giro de la firma.' : guiaDibujo;
+      lienzo.setAttribute('aria-label', esImagen() ? 'Lienzo de ajuste de la firma' : 'Lienzo para dibujar la firma');
       lienzo.classList.toggle('modo-mover', modoMover);
       if (btnMover) {
         btnMover.disabled = ocupadaEditor || dibujando || !tieneTrazo();
@@ -499,7 +564,7 @@
         iniciarTransformacion(evento, 'mover');
         return;
       }
-      if (puntos() >= maxPuntos) return;
+      if (esImagen() || puntos() >= maxPuntos) return;
       evento.preventDefault();
       if (dibujandoConTeclado) {
         dibujandoConTeclado = false;
@@ -552,7 +617,7 @@
     const direcciones = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]};
     lienzo.onkeydown = evento => {
       const direccion = direcciones[evento.key];
-      if (ocupadaEditor || puntero !== null || !(direccion || evento.code === 'Space')) return;
+      if (ocupadaEditor || esImagen() || puntero !== null || !(direccion || evento.code === 'Space')) return;
       evento.preventDefault();
       cursor.hidden = false;
       if (evento.code === 'Space') {
@@ -590,15 +655,15 @@
     };
     deshacer.onclick = () => {
       if (!historial.length) return;
-      futuros.push(structuredClone(trazos));
-      trazos.splice(0, trazos.length, ...historial.pop());
+      futuros.push(estadoTrazos());
+      recuperarTrazos(historial.pop());
       anguloCaja = 0; cajaBase = null;
       actualizar();
     };
     rehacer.onclick = () => {
       if (!futuros.length) return;
-      historial.push(structuredClone(trazos));
-      trazos.splice(0, trazos.length, ...futuros.pop());
+      historial.push(estadoTrazos());
+      recuperarTrazos(futuros.pop());
       anguloCaja = 0; cajaBase = null;
       actualizar();
     };
@@ -606,6 +671,8 @@
       if (window.confirm('¿Borrar todos los trazos de esta firma en el editor?')) {
         guardarHistorial();
         trazos.length = 0;
+        acabado = 'natural';
+        fotoRaster = null;
         modoMover = false;
         actualizar();
       }
@@ -613,14 +680,40 @@
     tintaPills.forEach(p => {
       p.onclick = () => { colorTinta = p.dataset.tintaPill; actualizar(); };
     });
+    foto.onclick = () => {
+      const scrollAnterior = dialogo.scrollTop;
+      window.ceaAbrirFotoFirma(({ png, tinta }) => {
+        guardarHistorial();
+        const escala = Math.min((lado * .78) / png.width, (alto * .72) / png.height);
+        const w = Math.max(1, Math.round(png.width * escala)), h = Math.max(1, Math.round(png.height * escala));
+        trazos.splice(0, trazos.length, esquinasDeRect({ x:Math.round((lado-w)/2), y:Math.round((alto-h)/2), w, h }));
+        fotoRaster = png;
+        acabado = 'png';
+        dialogo.scrollTop = scrollAnterior;
+        colorTinta = tinta;
+        modoMover = true;
+        anguloCaja = 0;
+        cajaBase = null;
+        actualizar();
+      });
+    };
     cancelar.onclick = () => dialogo.close();
     confirmar.onclick = async () => {
+      if (acabado === 'contorno' && trazos.some(t => t.some(([x, y]) => x < -sangriaIzq || x > lado + sangriaDer || y < -sangriaArr || y > alto + sangriaAba))) {
+        estado.textContent = 'Mueve o reduce la firma para que quede dentro del área azul.';
+        return;
+      }
       modoMover = false;
       ocupada = ocupadaEditor = true;
       estado.textContent = 'Guardando firma…';
       actualizar();
       try {
-        await guardar({revision:firma.revision, indiceFirma:indice, seleccion:indice, trazos, color:colorTinta, acabado, habilitada:firma.habilitada}, token);
+        let contenido;
+        if (acabado === 'png') {
+          if (!firma.tiposFirma?.includes('png')) throw Error('La versión publicada de Apps Script todavía no permite guardar firmas PNG. La imagen sigue en el editor.');
+          contenido = {trazos:null, firmaImagen:empaquetarPNG(fotoRaster, trazos[0], colorTinta)};
+        } else contenido = {trazos, color:colorTinta, acabado};
+        await guardar({revision:firma.revision, indiceFirma:indice, seleccion:indice, ...contenido, habilitada:firma.habilitada}, token);
         ocupada = false;
         dialogo.close();
         if (area.isConnected) terminar('Firma guardada.');
@@ -642,6 +735,16 @@
     document.body.append(dialogo);
     actualizar();
     window.mostrarDialogoAcademico(dialogo);
+    if (rectOriginal) {
+      const png = new Image();
+      png.onload = () => {
+        if (acabado !== 'png' || fotoRaster || trazos.length === 0 || !dialogo.open) return;
+        fotoRaster = png;
+        actualizar();
+      };
+      png.onerror = () => { if (dialogo.open) estado.textContent = 'No se pudo leer la firma PNG guardada.'; };
+      png.src = original.png;
+    }
   }
 
   async function esperarImagenes(raiz) {
@@ -681,12 +784,12 @@
           card.setAttribute('aria-pressed', String(seleccionada));
           if (item) {
             const colorItem = item.color || 'azul';
-            const {src, desbordes} = imagenTrazo(item, colorItem);
+            const {src, desbordes, rect} = imagenTrazo(item, colorItem);
             const papel = document.createElement('div');
             papel.className = 'firma-muestra-papel';
             papel.dataset.tinta = colorItem;
-            papel.innerHTML = window.vistaFirmaRegistro(etiquetaImagen(src, sesion().role, true, desbordes));
-            card.setAttribute('aria-label', 'Firma ' + (i + 1));
+            papel.innerHTML = window.vistaFirmaRegistro(etiquetaImagen(src, sesion().role, true, desbordes, rect));
+            card.setAttribute('aria-label', 'Firma ' + (i + 1) + (item.tipo === 'png' ? ' · PNG' : ' · Dibujada'));
             card.append(papel);
             card.onclick = () => {
               if (firma?.seleccion !== i) cambiarPreferencias({ seleccion: i }, 'Firma seleccionada.');
