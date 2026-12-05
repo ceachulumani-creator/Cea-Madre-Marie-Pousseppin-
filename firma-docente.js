@@ -526,8 +526,12 @@
         const ly0 = -dx0 * sinE + dy0 * cosE;
         const lx1 = dx1 * cosE + dy1 * sinE;
         const ly1 = -dx1 * sinE + dy1 * cosE;
-        const escalaX = Math.max(0.15, Math.abs(lx0) > 6 ? Math.abs(lx1) / Math.abs(lx0) : 1);
         const escalaY = Math.max(0.15, Math.abs(ly0) > 6 ? Math.abs(ly1) / Math.abs(ly0) : 1);
+        // Los puntos inferiores conservan el estiramiento libre. Los superiores
+        // usan el cambio vertical como referencia para mantener proporción.
+        const escalaX = handle === 'nw' || handle === 'ne'
+          ? escalaY
+          : Math.max(0.15, Math.abs(lx0) > 6 ? Math.abs(lx1) / Math.abs(lx0) : 1);
         transformarDesdeBase(base, centro, { escalaX, escalaY, ejeAng: anguloCajaBase });
         cajaBase = {
           minX: centro.cx + (cajaBaseInicial.minX - centro.cx) * escalaX,

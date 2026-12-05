@@ -711,8 +711,8 @@ html body :is(.firma-docente-dialogo, .firma-docente-config) :is(.firma-muestra-
 .firma-foto-dialogo .firma-handle-esquina.se { bottom:-9px; right:-9px; }
 .firma-foto-dialogo .firma-handle-rotar-esquina { background:#142a55 !important; color:#fff !important; opacity:1; }
 .firma-foto-dialogo .firma-foto-ayuda { font-size:.85rem; margin-block:4px 10px; }
-.firma-foto-dialogo .firma-foto-papel { display:grid; place-items:center; min-height:125px; padding:10px; border:1px solid #b8c6d8; border-radius:10px; background:#fff !important; overflow:hidden; }
-.firma-foto-dialogo [data-previa] { width:100%; max-width:420px; height:160px; object-fit:contain; background:#fff !important; }
+.firma-foto-dialogo .firma-foto-papel { display:grid; place-items:center; min-height:125px; padding:10px; border:1px solid #5b80bf; border-radius:10px; background:#142a55 !important; overflow:hidden; }
+.firma-foto-dialogo [data-previa] { width:100%; max-width:420px; height:160px; object-fit:contain; background:transparent !important; filter:drop-shadow(0 2px 2px #0008); }
 .firma-contraste-vista { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:9px; font-size:.84rem; }
 .firma-foto-ajustes { margin-top:12px; padding:10px 0 2px; border-top:1px solid #3558a3; }
 .firma-foto-ajustes summary { cursor:pointer; min-height:35px; font-weight:700; }

@@ -84,6 +84,8 @@
         </div>
         <div class="firma-foto-acciones firma-foto-pie">
           <button type="button" data-restablecer-recorte>Foto completa</button>
+          <button type="button" data-girar-izquierda aria-label="Girar la fotografía a la izquierda">↶ Girar izquierda</button>
+          <button type="button" data-girar-derecha aria-label="Girar la fotografía a la derecha">↷ Girar derecha</button>
           <button type="button" data-siguiente-foto>Aplicar recorte</button>
         </div>
       </section>
@@ -132,6 +134,7 @@
     const zona = $('[data-zona-recorte]'), marco = $('[data-marco-recorte]');
     const usar = $('[data-usar-foto]'), descargar = $('[data-descargar-foto]'), estado = $('[data-estado-foto]');
     const siguiente = $('[data-siguiente-foto]'), sombra = $('[data-sombra-recorte]');
+    const girarIzquierda = $('[data-girar-izquierda]'), girarDerecha = $('[data-girar-derecha]');
     const opciones = { ...motor.valorInicial };
     const fotoCompleta = () => ({ cx: original.width / 2, cy: original.height / 2, w: original.width, h: original.height, angulo: 0 });
     let paso = 'fuente', recorte, datosRecortados, resultado = null;
@@ -202,6 +205,31 @@
       return ctx.getImageData(0, 0, recortada.width, recortada.height);
     }
 
+    function girarFotografia(grados) {
+      if (!original.width || !original.height) return;
+      const anterior = document.createElement('canvas');
+      anterior.width = original.width; anterior.height = original.height;
+      anterior.getContext('2d').drawImage(original, 0, 0);
+      const giro = document.createElement('canvas');
+      giro.width = anterior.height; giro.height = anterior.width;
+      const ctx = giro.getContext('2d');
+      ctx.translate(giro.width / 2, giro.height / 2);
+      ctx.rotate(grados * Math.PI / 180);
+      ctx.drawImage(anterior, -anterior.width / 2, -anterior.height / 2);
+      original.width = giro.width; original.height = giro.height;
+      original.getContext('2d', { willReadFrequently: true }).drawImage(giro, 0, 0);
+      vistaOriginal.src = original.toDataURL('image/jpeg', .9);
+      zona.style.setProperty('--foto-ratio', original.width / original.height);
+      recorte = fotoCompleta();
+      actualizarRecorte();
+      datosRecortados = null;
+      resultado = null;
+      previa.hidden = true;
+      usar.disabled = descargar.disabled = true;
+      estado.textContent = 'Fotografía girada. Ajusta el recorte y continúa.';
+      mostrarPaso('recorte');
+    }
+
     function agendar() {
       resultado = null;
       usar.disabled = descargar.disabled = true;
@@ -249,9 +277,9 @@
       zona.style.setProperty('--foto-ratio', original.width / original.height);
       recorte = fotoCompleta();
       actualizarRecorte();
-      datosRecortados = prepararRecorte();
-      mostrarPaso('resultado');
-      agendar();
+      datosRecortados = null;
+      mostrarPaso('recorte');
+      estado.textContent = 'Ajusta el recorte o gira la fotografía antes de procesarla.';
     }
 
     async function cargarArchivo(archivo) {
@@ -346,6 +374,8 @@
       cargarImagen(fotograma, fotograma.width, fotograma.height);
     };
     $('[data-parar-camara]').onclick = cerrarCamara;
+    girarIzquierda.onclick = () => girarFotografia(-90);
+    girarDerecha.onclick = () => girarFotografia(90);
 
     function punto(evento) {
       const rect = zona.getBoundingClientRect();
