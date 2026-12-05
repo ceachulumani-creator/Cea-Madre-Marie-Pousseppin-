@@ -116,10 +116,13 @@
         return;
       }
       for (const trazo of trazos) {
-        const presionRegistrada = trazo.some(punto => punto.length === 3);
-        const puntos = trazo.map(([x, y, presion]) => [x, y, (presion ?? 500) / 1000]);
+        const presionRegistrada = trazo.some(punto => punto.length === 3 && Number.isFinite(punto[2]) && punto[2] >= 0);
+        const puntos = trazo.map(([x, y, presion]) => [x, y, Number.isFinite(presion) && presion >= 0 ? presion / 1000 : -1]);
         const contorno = window.ceaTrazoLibre(puntos, {
-          ...(acabados[acabado] || acabados.natural), thinning:.55, simulatePressure:!presionRegistrada, last:true
+          ...(acabados[acabado] || acabados.natural), thinning:.58, smoothing:.68, streamline:.58,
+          simulatePressure:!presionRegistrada,
+          start: !presionRegistrada ? { taper: true } : undefined,
+          end: !presionRegistrada ? { taper: true } : undefined, last:true
         });
         if (!contorno.length) continue;
         ctx.beginPath();
@@ -388,7 +391,7 @@
     function iniciarTrazo(posicion, tiempo, presion = null) {
       guardarHistorial();
       gesto = {distancia:0, inicio:tiempo, anterior:posicion, tiempoAnterior:tiempo, muestras:[{distancia:0, tiempo:0}], lapiz:presion !== null};
-      trazos.push([[...posicion, presion ?? 900]]);
+      trazos.push([[...posicion, presion ?? -1]]);
     }
 
     function agregarPunto(posicion, tiempo, presion = null, finalizar = false) {
@@ -397,7 +400,7 @@
       const distancia = Math.hypot(posicion[0] - gesto.anterior[0], posicion[1] - gesto.anterior[1]);
       const velocidad = distancia / Math.max(1, tiempo - gesto.tiempoAnterior);
       const peso = estabilizador.checked && !finalizar ? Math.min(.85, .25 + velocidad * .35) : 1;
-      const punto = posicion.map((valor, eje) => Math.round(anterior[eje] + (valor - anterior[eje]) * peso));
+      const punto = posicion.map((valor, eje) => anterior[eje] + (valor - anterior[eje]) * peso);
       if (Math.hypot(punto[0] - anterior[0], punto[1] - anterior[1]) < 3) return false;
       gesto.distancia += distancia;
       gesto.anterior = posicion;
