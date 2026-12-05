@@ -84,7 +84,7 @@
         </div>
         <div class="firma-foto-acciones firma-foto-pie">
           <button type="button" data-restablecer-recorte>Foto completa</button>
-          <button type="button" data-siguiente-foto>Siguiente</button>
+          <button type="button" data-siguiente-foto>Aplicar recorte</button>
         </div>
       </section>
       <section data-resultado-foto hidden>
@@ -103,7 +103,7 @@
         <summary>Ajustes de extracción</summary>
         <div>
           <label>Corrección de sombras <select data-opcion="sombra">
-            <option value="auto">Automática</option><option value="normal">Sin corrección</option>
+            <option value="auto">Automática</option><option value="normal" selected>Sin corrección</option>
             <option value="suave">Suave</option><option value="intensa">Intensa</option><option value="azul">Tinta azul</option>
           </select></label>
           <label>Color de tinta <select data-opcion="tinta">
@@ -112,12 +112,12 @@
           <label>Densidad <input data-opcion="densidad" type="range" min="0" max="100" value="50"><output>50</output></label>
           <label>Intensidad <input data-opcion="intensidad" type="range" min="0" max="100" value="50"><output>50</output></label>
           <label>Grosor del trazo <input data-opcion="grosor" type="range" min="-4" max="4" value="0"><output>0</output></label>
-          <label>Perfeccionar líneas <input data-opcion="lineas" type="range" min="0" max="100" value="35"><output>35</output></label>
-          <label>Reducir granulado <input data-opcion="ruido" type="range" min="0" max="100" value="35"><output>35</output></label>
+          <label>Perfeccionar líneas <input data-opcion="lineas" type="range" min="0" max="100" value="0"><output>0</output></label>
+          <label>Reducir granulado <input data-opcion="ruido" type="range" min="0" max="100" value="0"><output>0</output></label>
         </div>
       </details>
       <div class="firma-foto-acciones firma-foto-pie">
-        <button type="button" data-volver-recorte>Volver al recorte</button>
+        <button type="button" data-volver-recorte>Ajustar recorte</button>
         <button type="button" data-descargar-foto disabled>Descargar PNG</button>
         <button type="button" data-usar-foto disabled>Usar firma</button>
       </div>
@@ -185,7 +185,10 @@
 
     function prepararRecorte() {
       const { cx, cy, w, h, angulo } = recorte;
-      const escala = Math.min(1, 840 / Math.max(w, h));
+      if (w === original.width && h === original.height && !angulo && cx === w / 2 && cy === h / 2) {
+        return original.getContext('2d').getImageData(0, 0, w, h);
+      }
+      const escala = Math.min(1, 2000 / Math.max(w, h));
       const recortada = Object.assign(document.createElement('canvas'), {
         width: Math.max(1, Math.round(w * escala)), height: Math.max(1, Math.round(h * escala)),
       });
@@ -208,7 +211,7 @@
       temporizador = setTimeout(() => {
         if (!dialogo.open || paso !== 'resultado') return;
         try {
-          resultado = motor.componentes(datosRecortados, opciones);
+          resultado = motor.extraerPNG(datosRecortados, opciones);
           if (!resultado) throw Error('No se encontraron trazos. Ajusta el recorte o la densidad.');
           pintarVista();
           estado.textContent = '';
@@ -222,7 +225,7 @@
 
     function cargarImagen(imagen, w, h) {
       cerrarCamara();
-      const escala = Math.min(1, 1600 / Math.max(w, h));
+      const escala = Math.min(1, 2000 / Math.max(w, h));
       original.width = Math.max(1, Math.round(w * escala));
       original.height = Math.max(1, Math.round(h * escala));
       const ctx = original.getContext('2d', { willReadFrequently: true });
@@ -237,11 +240,18 @@
       resultado = null;
       usar.disabled = descargar.disabled = true;
       $('.firma-foto-ajustes').open = false;
+      Object.assign(opciones, motor.valorInicial);
+      for (const control of dialogo.querySelectorAll('[data-opcion]')) {
+        control.value = opciones[control.dataset.opcion];
+        if (control.type === 'range') control.nextElementSibling.value = control.value;
+      }
+      contraste.value = 'original';
       zona.style.setProperty('--foto-ratio', original.width / original.height);
       recorte = fotoCompleta();
-      mostrarPaso('recorte');
       actualizarRecorte();
-      estado.textContent = '';
+      datosRecortados = prepararRecorte();
+      mostrarPaso('resultado');
+      agendar();
     }
 
     async function cargarArchivo(archivo) {
@@ -257,7 +267,7 @@
         if (!dialogo.open || versionFoto !== actual) return;
         const { imagen } = recurso;
         cargarImagen(imagen, imagen.naturalWidth ?? imagen.width, imagen.naturalHeight ?? imagen.height);
-        marco.focus({ preventScroll: true });
+        $('[data-volver-recorte]').focus({ preventScroll: true });
       } catch {
         if (dialogo.open && versionFoto === actual) {
           const esHeif = /hei[cf]/i.test(archivo.type) || /\.hei[cf]$/i.test(archivo.name);
@@ -329,7 +339,7 @@
       versionFoto++;
       // Capture the current video frame before stopping the stream.
       const fotograma = document.createElement('canvas');
-      const escala = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+      const escala = Math.min(1, 2000 / Math.max(video.videoWidth, video.videoHeight));
       fotograma.width = Math.max(1, Math.round(video.videoWidth * escala));
       fotograma.height = Math.max(1, Math.round(video.videoHeight * escala));
       fotograma.getContext('2d').drawImage(video, 0, 0, fotograma.width, fotograma.height);
@@ -424,22 +434,14 @@
         agendar();
       };
     }
-    function crearPNG() {
-      const { caja, trazos, tinta } = resultado;
-      const escala = Math.min(1, 640 / Math.max(caja.ancho, caja.alto));
-      const png = Object.assign(document.createElement('canvas'), {
-        width: Math.max(1, Math.ceil(caja.ancho * escala)), height: Math.max(1, Math.ceil(caja.alto * escala)),
-      });
-      motor.pintar(png.getContext('2d'), trazos, tinta,
-        ([x, y]) => [(x - caja.x) * escala, (y - caja.y) * escala]);
-      return { png, tinta };
-    }
     function pintarVista() {
       if (!resultado) return;
-      const { png } = crearPNG();
+      const origen = resultado.png;
       const color = coloresVista[contraste.value];
+      const png = color ? Object.assign(document.createElement('canvas'), {width:origen.width,height:origen.height}) : origen;
       if (color) {
         const ctx = png.getContext('2d');
+        ctx.drawImage(origen,0,0);
         ctx.globalCompositeOperation = 'source-in';
         ctx.fillStyle = color;
         ctx.fillRect(0, 0, png.width, png.height);
@@ -451,13 +453,13 @@
     contraste.addEventListener('change', pintarVista);
     usar.onclick = () => {
       if (!resultado || usar.disabled) return;
-      usarFirma(crearPNG());
+      usarFirma(resultado);
       dialogo.close();
     };
     descargar.onclick = () => {
       if (!resultado || descargar.disabled) return;
       const enlace = document.createElement('a');
-      enlace.href = crearPNG().png.toDataURL('image/png');
+      enlace.href = resultado.png.toDataURL('image/png');
       enlace.download = 'firma.png';
       enlace.click();
     };
