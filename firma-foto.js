@@ -73,7 +73,7 @@
         <p class="firma-foto-ayuda" id="firma-recorte-ayuda">Arrastra el recuadro para moverlo, las esquinas para recortar o las flechas curvas para girarlo.</p>
         <div class="firma-foto-escenario">
           <div class="firma-foto-recorte" data-zona-recorte>
-            <canvas data-original aria-label="Foto original"></canvas>
+            <img data-original alt="Fotografía original para recortar" draggable="false">
             <div class="firma-foto-sombra" data-sombra-recorte aria-hidden="true"></div>
             <div class="firma-seleccion-caja" data-marco-recorte tabindex="0" aria-label="Recuadro de recorte" aria-describedby="firma-recorte-ayuda">
               ${['nw', 'ne', 'sw', 'se'].map((esquina, i) => `
@@ -89,7 +89,15 @@
       </section>
       <section data-resultado-foto hidden>
         <h4>Vista previa</h4>
-        <div class="firma-foto-papel"><canvas data-previa aria-label="Firma extraída sin fondo"></canvas></div>
+        <div class="firma-foto-papel"><img data-previa alt="Firma extraída sin fondo" draggable="false" hidden></div>
+        <label class="firma-contraste-vista">Color de la vista previa
+          <select data-contraste-vista>
+            <option value="original">Tinta detectada</option>
+            <option value="rojo">Rojo</option>
+            <option value="azul">Azul</option>
+            <option value="negro">Negro</option>
+          </select>
+        </label>
 
       <details class="firma-foto-ajustes">
         <summary>Ajustes de extracción</summary>
@@ -117,7 +125,10 @@
     const $ = selector => dialogo.querySelector(selector);
     const video = $('video'), camara = $('[data-vista-camara]');
     const capturar = $('[data-capturar]'), flash = $('[data-flash]');
-    const original = $('[data-original]'), previa = $('[data-previa]');
+    const original = document.createElement('canvas');
+    const vistaOriginal = $('[data-original]'), previa = $('[data-previa]');
+    const contraste = $('[data-contraste-vista]');
+    const coloresVista = { rojo:'#b91c1c', azul:'#1645a0', negro:'#161616' };
     const zona = $('[data-zona-recorte]'), marco = $('[data-marco-recorte]');
     const usar = $('[data-usar-foto]'), descargar = $('[data-descargar-foto]'), estado = $('[data-estado-foto]');
     const siguiente = $('[data-siguiente-foto]'), sombra = $('[data-sombra-recorte]');
@@ -167,7 +178,9 @@
         const [rx, ry] = rotar(x / 2, y / 2, angulo);
         return `${(cx + rx) * 100 / w}% ${(cy + ry) * 100 / h}%`;
       });
-      sombra.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${puntos.join(', ')}, ${puntos[0]})`;
+      const contorno = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${puntos.join(', ')}, ${puntos[0]})`;
+      sombra.hidden = (ancho === w && alto === h && !angulo) || !CSS.supports('clip-path', contorno);
+      sombra.style.clipPath = contorno;
     }
 
     function prepararRecorte() {
@@ -194,19 +207,14 @@
       estado.textContent = 'Extrayendo firma…';
       temporizador = setTimeout(() => {
         if (!dialogo.open || paso !== 'resultado') return;
-        previa.width = 420;
-        previa.height = 180;
         try {
           resultado = motor.componentes(datosRecortados, opciones);
           if (!resultado) throw Error('No se encontraron trazos. Ajusta el recorte o la densidad.');
-          const { caja, trazos, tinta } = resultado;
-          const escala = Math.min(400 / caja.ancho, 158 / caja.alto);
-          const dx = (previa.width - caja.ancho * escala) / 2, dy = (previa.height - caja.alto * escala) / 2;
-          motor.pintar(previa.getContext('2d'), trazos, tinta,
-            ([px, py]) => [dx + (px - caja.x) * escala, dy + (py - caja.y) * escala]);
+          pintarVista();
           estado.textContent = '';
           usar.disabled = descargar.disabled = false;
         } catch (error) {
+          previa.hidden = true;
           estado.textContent = error.message;
         }
       }, 95);
@@ -221,6 +229,9 @@
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, original.width, original.height);
       ctx.drawImage(imagen, 0, 0, original.width, original.height);
+      vistaOriginal.src = original.toDataURL('image/jpeg', .9);
+      previa.hidden = true;
+      previa.removeAttribute('src');
       clearTimeout(temporizador);
       datosRecortados = null;
       resultado = null;
@@ -400,6 +411,7 @@
       datosRecortados = null;
       resultado = null;
       mostrarPaso('recorte');
+      previa.hidden = true;
       estado.textContent = '';
       marco.focus({ preventScroll: true });
     };
@@ -422,6 +434,21 @@
         ([x, y]) => [(x - caja.x) * escala, (y - caja.y) * escala]);
       return { png, tinta };
     }
+    function pintarVista() {
+      if (!resultado) return;
+      const { png } = crearPNG();
+      const color = coloresVista[contraste.value];
+      if (color) {
+        const ctx = png.getContext('2d');
+        ctx.globalCompositeOperation = 'source-in';
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, png.width, png.height);
+      }
+      previa.src = png.toDataURL('image/png');
+      previa.hidden = false;
+    }
+
+    contraste.addEventListener('change', pintarVista);
     usar.onclick = () => {
       if (!resultado || usar.disabled) return;
       usarFirma(crearPNG());
