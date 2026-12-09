@@ -66,7 +66,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
 }
 
   function bloquearPromedios(s){
-    const container=s.host.closest('#docente-planilla-container');
+    const container=s.host.closest('#docente-planilla-container, #admin-planilla-container');
     container?.querySelectorAll('.calif-input-nota').forEach(input=>{
       if(input.disabled)return;
       const dim=input.dataset.col;
@@ -80,7 +80,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     if(window._registroActivo?.id!==s.registro.id)return;
     const idx=window._detallesActivos?.findIndex(f=>String(f.id)===String(d.id));
     if(idx==null||idx<0)return;
-    const input=s.host.closest('#docente-planilla-container')?.querySelector('.calif-input-nota[data-idx="'+idx+'"][data-col="'+dim+'"]');
+    const input=s.host.closest('#docente-planilla-container, #admin-planilla-container')?.querySelector('.calif-input-nota[data-idx="'+idx+'"][data-col="'+dim+'"]');
     if(input){input.value=v==null?'':v;s.aplicando=true;try{window.alCambiarNota(input,idx,dim);Object.assign(d,window._detallesActivos[idx]);}finally{s.aplicando=false;}}
   }
   function numeral(s,d){
@@ -178,7 +178,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
   }
   function tablaCriterios(s,dimensiones){
     const campos=['paterno','materno','nombres'],etiquetas=['APELLIDO PATERNO','APELLIDO MATERNO','NOMBRES'];
-    const base=s.host.closest('#docente-planilla-container')?.querySelector('.calif-eval-table');
+    const base=s.host.closest('#docente-planilla-container, #admin-planilla-container')?.querySelector('.calif-eval-table');
     const fuente=getComputedStyle(base||s.host),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     ctx.font='600 '+fuente.fontSize+' '+fuente.fontFamily;
     const anchos=campos.map((campo,i)=>Math.ceil(Math.max(i===2?78:86,...s.detalles.map(d=>ctx.measureText(String(d[campo]||'')).width+20))));
@@ -293,12 +293,17 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     if(!s.host.isConnected)return;
     aplicarAsistenciaEnCriterios(s);
     const vista=capturarVista(s),redibujo=s.redibujo=(s.redibujo||0)+1;
-    s.host.closest('#docente-planilla-container')?.classList.toggle('calif-con-criterios',!!s.data.habilitado);
+    s.host.closest('#docente-planilla-container, #admin-planilla-container')?.classList.toggle('calif-con-criterios',!!s.data.habilitado);
     const movil=window.matchMedia('(max-width:900px)').matches;
     const dimensiones=Object.keys(limites(s.registro.tipo));
     if(!dimensiones.includes(s.dimension))s.dimension=dimensiones[0];
     const d=s.detalles.find(d=>String(d.id)===s.alumno) || s.detalles[0];
     if(d)s.alumno=String(d.id);
+    if(!s.filaActiva){
+      const filaBase=s.host.closest('#docente-planilla-container, #admin-planilla-container')?.querySelector('.calif-eval-table tbody tr.row-eval-active');
+      const idxBase=filaBase?.dataset.filaRegistro!=null?Number(filaBase.dataset.filaRegistro):-1;
+      if(idxBase>=0&&s.detalles[idxBase])s.filaActiva=String(s.detalles[idxBase].id);
+    }
     bloquearPromedios(s);
     s.host.innerHTML=`<input type="checkbox" role="switch" data-control="habilitado" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" ${s.data.habilitado?'checked':''}>${s.data.habilitado?`<div class="criterios-interruptores"><label title="Evalúa cada criterio sobre 100 y convierte el promedio a la escala de su dimensión"><input type="checkbox" role="switch" data-control="sobre100" aria-label="Evaluar criterios sobre 100" ${s.data.sobre100?'checked':''}> Sobre 100</label></div>`:''}<p data-estado-criterios role="status" aria-live="polite" ${!s.data.habilitado?'hidden':''}>${s.version!==s.confirmada?'Cambios pendientes de guardar.':'Preferencias cargadas. Activar esta opción no cambia las notas existentes.'}</p>
     ${s.data.habilitado?`<p class="criterios-ayuda">Añade criterios con +. Las notas oficiales se mantienen hasta completar los criterios y pulsar Guardar. La autoevaluación admite sus propios criterios y suma hasta 10 puntos a la calificación final.</p><button type="button" data-accion="copiar">Copiar criterios de otro módulo</button>
@@ -306,6 +311,11 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     ${s.data.criterios.some(c=>!c.activo)?`<details><summary>Criterios archivados</summary>${s.data.criterios.filter(c=>!c.activo).map(c=>`<p>${esc(c.titulo)} · ${titulo(c.dimension)} <button type="button" data-accion="restaurar" data-id="${esc(c.id)}">Recuperar</button></p>`).join('')}</details>`:''}
     <p class="criterios-ayuda">Las dimensiones sin criterios se pueden completar en su casilla de promedio. Los promedios incompletos no reemplazan las notas oficiales. Heteroevaluación: 90 puntos; autoevaluación: 10 puntos; calificación final: 100 puntos.</p>`:''}`;
     prepararDesplazamiento(s);restaurarVista(s,vista);
+    const tablaCrit = s.host.querySelector('.criterios-registro:not(.movil-planilla)');
+    if (tablaCrit) {
+      window.ceaVincularResaltadoColumna?.(tablaCrit, 4);
+      if (s.colActiva?.length) window.ceaResaltarColumnaTabla?.(tablaCrit, s.colActiva);
+    }
     window.actualizarFiltroRegistroCalif?.();
     window.actualizarAccionesSuperioresCalif?.();
     requestAnimationFrame(()=>{if(s.redibujo===redibujo)restaurarVista(s,vista);});
@@ -627,7 +637,19 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
   }
   function vincular(s) {
     arrastreCriterios(s);
-    const seleccionarFila=e=>{const fila=e.target.closest('.criterios-registro tbody tr');if(!fila)return;s.filaActiva=fila.dataset.filaCriterios;s.host.querySelectorAll('.criterio-fila-activa').forEach(el=>el.classList.remove('criterio-fila-activa'));fila.classList.add('criterio-fila-activa');};
+    const seleccionarFila=e=>{
+      const tabla=e.target.closest('.criterios-registro:not(.movil-planilla)');
+      if(tabla){s.colActiva=tabla.dataset.colActiva?tabla.dataset.colActiva.split(',').map(Number):null;}
+      const fila=e.target.closest('.criterios-registro tbody tr');if(!fila)return;
+      if(e.type==='click'&&!e.target.closest('input, button, select, a, textarea')&&s.filaActiva===String(fila.dataset.filaCriterios)&&fila.classList.contains('criterio-fila-activa')){
+        s.filaActiva=null;
+        fila.classList.remove('criterio-fila-activa');
+        return;
+      }
+      s.filaActiva=fila.dataset.filaCriterios;
+      s.host.querySelectorAll('.criterio-fila-activa').forEach(el=>el.classList.remove('criterio-fila-activa'));
+      fila.classList.add('criterio-fila-activa');
+    };
     s.host.addEventListener('click',seleccionarFila);s.host.addEventListener('focusin',seleccionarFila);
     s.host.addEventListener('focusin',e=>{if(e.target.matches('.criterio-nota,.criterio-promedio-input')){asegurarCeldaVisible(s,e.target);requestAnimationFrame(()=>{if(document.activeElement===e.target)asegurarCeldaVisible(s,e.target);});}});
     s.host.addEventListener('dblclick',e=>{
@@ -706,7 +728,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       if(accion==='vista-movil'){s.vistaMovil=btn.dataset.vista;dibujar(s);return;}
       if(accion==='recargar'){
         if(s.version!==s.confirmada&&!confirm('Se descartarán los cambios de criterios sin guardar para consultar la versión del servidor. ¿Continuar?'))return;
-        api.invalidate([s.registro.id]);estados.delete(s.registro.id);void api.mount(s.host.closest('#docente-planilla-container'),s.registro,s.detalles,'docente');return;
+        api.invalidate([s.registro.id]);estados.delete(s.registro.id);const pc=s.host.closest('#docente-planilla-container, #admin-planilla-container');void api.mount(pc,s.registro,s.detalles,s.modo||(pc?.id==='admin-planilla-container'?'director':'docente'));return;
       }
       if(accion==='copiar')return void copiar(s);
       if(accion==='nuevo')return editar(s,btn.dataset.dimension);
@@ -747,7 +769,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       control.dispatchEvent(new Event('change',{bubbles:true}));
     },
     initialHTML(registro){
-      if(sesion().role!=='docente')return '';
+      if(!['docente','director','admin'].includes(sesion().role))return '';
       const estado=estados.get(registro.id),dato=precargados.get(claveCache(sesion().token,registro.id));
       const habilitado=estado && estado.token===sesion().token ? estado.data?.habilitado : dato?.habilitado;
       return '<section class="criterios-panel" data-criterios-inicial aria-label="Criterios"><input type="checkbox" role="switch" data-control="habilitado" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" '+(habilitado?'checked':'')+'><div data-estado-carga role="status" aria-live="polite"></div></section>';
@@ -766,7 +788,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       return {sobre100:Boolean(s.data.sobre100),dimensiones:dims};
     },
     preload(datos,token,epoca=epocaCache){
-      if(epoca!==epocaCache||token!==sesion().token||sesion().role!=='docente'||!Array.isArray(datos))return;
+      if(epoca!==epocaCache||token!==sesion().token||!['docente','director','admin'].includes(sesion().role)||!Array.isArray(datos))return;
       for(const dato of datos)if(dato?.registroId)precargados.set(claveCache(token,dato.registroId),structuredClone(dato));
     },
     invalidate(ids){
@@ -774,7 +796,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       for(const id of ids){precargados.delete(claveCache(sesion().token,id));const s=estados.get(id);if(s)s.obsoleto=true;}
     },
     async mount(container,registro,detalles,modo,opciones={}) {
-      if(modo!=='docente'||sesion().role!=='docente')return;
+      if(!['docente','director'].includes(modo)||!['docente','director','admin'].includes(sesion().role))return;
       container.classList.remove('calif-con-criterios');
       container.querySelector('.calif-eval-table')?.closest('.calif-table-responsive')?.classList.add('calif-registro-base');
       const inicial=container.querySelector('.criterios-panel[data-criterios-inicial]');
@@ -809,7 +831,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
         const data=enMemoria?structuredClone(enMemoria):await consultarCriterios(registro,token);
         if(sesion().token!==token||!host.isConnected){carga.error=Error('El registro cambió antes de recuperar los criterios.');return;}
         for(const n of [...data.notas,...data.resultados])if(n.valor!==''&&n.valor!=null&&Number.isFinite(Number(n.valor)))n.valor=Math.round(Number(n.valor));
-        const s={token,registro,detalles,host,data,original:structuredClone(data),notas:new Map(data.notas.map(n=>[key(n.detalleId,n.criterioId),n.valor])),origenes:new Map(data.notas.map(n=>[key(n.detalleId,n.criterioId),n.origen||'manual'])),editables:new Set(opciones.preservarEdicion&&existente?.token===token?existente.editables:[]),version:0,confirmada:0,tocadas:new Set(),forzadas:new Set(),eliminados:new Set()};
+        const s={token,registro,detalles,host,modo,data,original:structuredClone(data),notas:new Map(data.notas.map(n=>[key(n.detalleId,n.criterioId),n.valor])),origenes:new Map(data.notas.map(n=>[key(n.detalleId,n.criterioId),n.origen||'manual'])),editables:new Set(opciones.preservarEdicion&&existente?.token===token?existente.editables:[]),version:0,confirmada:0,tocadas:new Set(),forzadas:new Set(),eliminados:new Set()};
 
         host.removeEventListener('change',elegir);
         const cambio=carga.intencion!=null&&data.habilitado!==carga.intencion;
@@ -829,7 +851,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
 
     },
     payload(registro,detalles,cambios) {
-      const s=estados.get(registro.id);if(!s||(s.version===s.confirmada&&s.data.habilitado===s.original.habilitado)||sesion().role!=='docente'||sesion().token!==s.token)return null;
+      const s=estados.get(registro.id);if(!s||(s.version===s.confirmada&&s.data.habilitado===s.original.habilitado)||!['docente','director','admin'].includes(sesion().role)||sesion().token!==s.token)return null;
       const ids=new Set(detalles.map(d=>String(d.id)));
       const notas=[...s.notas].map(([k,valor])=>{const [detalleId,criterioId]=JSON.parse(k);return {detalleId,criterioId,valor,origen:s.origenes.get(k)||'manual'};}).filter(n=>ids.has(n.detalleId));
       for(const n of notas){const c=s.data.criterios.find(c=>c.id===n.criterioId),max=s.data.sobre100?100:limites(registro.tipo)[c.dimension];if(n.valor!==''&&(!Number.isFinite(n.valor)||n.valor<0||n.valor>max))throw Error(`Hay notas de criterios fuera del rango 0–${max}.`);}
@@ -862,7 +884,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     },
     discard(id){const carga=cargas.get(id);if(carga){carga.intencion=null;const control=carga.host.querySelector('[data-control="habilitado"]');if(control)control.checked=false;}const s=estados.get(id);if(!s)return;s.data=structuredClone(s.original);s.notas=new Map(s.data.notas.map(n=>[key(n.detalleId,n.criterioId),n.valor]));s.origenes=new Map(s.data.notas.map(n=>[key(n.detalleId,n.criterioId),n.origen||'manual']));s.editables.clear();s.version=s.confirmada=0;s.tocadas.clear();s.forzadas.clear();s.eliminados.clear();dibujar(s);},
     async printSnapshot(registro,detalles,habilitado='automatico',consultar=true){
-      if(sesion().role!=='docente'||!habilitado)return '';
+      if(!['docente','director','admin'].includes(sesion().role)||!habilitado)return '';
       const estado=estados.get(registro.id),token=sesion().token;
       const existente=estado && (!estado.obsoleto || estado.version!==estado.confirmada) ? estado : null;
       const data=existente?.token===token?structuredClone(existente.data):consultar?await consultarCriterios(registro,token):{criterios:[],notas:[],resultados:[],sobre100:false};
@@ -873,7 +895,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     },
     enabled(id){const s=estados.get(id);return Boolean(s&&s.token===sesion().token&&s.data.habilitado);},
     print(registro,detalles,instantanea){
-      const s=instantanea||estados.get(registro.id);if(!s||!s.data.habilitado||s.token!==sesion().token||sesion().role!=='docente')return '';
+      const s=instantanea||estados.get(registro.id);if(!s||!s.data.habilitado||s.token!==sesion().token||!['docente','director','admin'].includes(sesion().role))return '';
       const plantilla=document.createElement('template');plantilla.innerHTML=window.generarHTMLImpresionCalif(registro,detalles);
       const extra=clase=>plantilla.content.querySelector('.'+clase)?.outerHTML||'';
       const cabecera=extra('calif-print-header')+extra('calif-print-meta-grid'),estadisticas=extra('calif-print-stats-box'),firmas=extra('calif-print-signatures');
@@ -969,7 +991,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     },
     dimensionEdit(id,detalle,dimension,v){const s=estados.get(id);if(!s||s.aplicando||s.token!==sesion().token)return;const actual=s.detalles.find(d=>String(d.id)===String(detalle.id));if(actual)Object.assign(actual,detalle);ajustar(s,detalle,dimension,v);refrescar(s);},
     lock(id){const s=estados.get(id);if(s){s.editables.clear();bloquearPromedios(s);refrescar(s);}},
-    pending(){return [...estados.values()].some(s=>s.token===sesion().token&&sesion().role==='docente'&&(s.version!==s.confirmada||(s.data.habilitado&&window.hayNotasRegistroPendientesCalif?.(s.registro.id)))&&s.host.isConnected&&s.host.getClientRects().length);},
+    pending(){return [...estados.values()].some(s=>s.token===sesion().token&&['docente','director','admin'].includes(sesion().role)&&(s.version!==s.confirmada||(s.data.habilitado&&window.hayNotasRegistroPendientesCalif?.(s.registro.id)))&&s.host.isConnected&&s.host.getClientRects().length);},
     refresh(id,detalles){const s=estados.get(id);if(s){if(detalles)s.detalles=detalles;else if(window._registroActivo?.id===id&&window._detallesActivos)s.detalles=window._detallesActivos;refrescar(s);}},
     clear(){for(const s of estados.values())s.observadorAncho?.disconnect();for(const c of cargas.values())c.resolver({error:Error("La sesión cambió.")});cargas.clear();epocaCache++;precargados.clear();consultas.clear();document.querySelectorAll('.calif-con-criterios').forEach(el=>el.classList.remove('calif-con-criterios'));estados.clear();document.querySelectorAll('.criterios-dialog, .criterios-panel, .criterios-menu').forEach(d=>d.remove());}
   };

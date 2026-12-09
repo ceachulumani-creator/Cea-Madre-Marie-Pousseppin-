@@ -86,17 +86,18 @@
   }
 
   function getNivelesParaArea(areaKey) {
-    if (String(areaKey).startsWith('hum-')) {
-      const hum = window.NIVELES_HUMANISTICA_OFICIALES || [
-        { nivel: 'Aprendizajes Aplicados' },
-        { nivel: 'Aprendizajes Complementarios' },
-        { nivel: 'Aprendizajes Especializados' }
-      ];
-      return hum.map(n => n.nivel || n);
-    }
-    return window.NIVELES_TECNICOS_OFICIALES || [
+    const hum = (window.NIVELES_HUMANISTICA_OFICIALES || [
+      { nivel: 'Aprendizajes Aplicados' },
+      { nivel: 'Aprendizajes Complementarios' },
+      { nivel: 'Aprendizajes Especializados' }
+    ]).map(n => n.nivel || n);
+    const tec = window.NIVELES_TECNICOS_OFICIALES || [
       'Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II'
     ];
+    if (areaKey === '__GENERAL__') return Array.from(new Set([...tec, ...hum]));
+    if (areaKey === '__TECNICA__') return tec;
+    if (areaKey === '__HUMANISTICA__' || String(areaKey).startsWith('hum-')) return hum;
+    return tec;
   }
 
   function esAprobadoEst(est) {
@@ -124,44 +125,64 @@
   }
 
   function obtenerEstudiantesFiltrados() {
-    const areaKey = _state.areaKey;
-    if (!areaKey) return [];
-
-    const nivelesBase = getNivelesParaArea(areaKey);
-    const nivelesConsultar = (_state.nivel === '__TODOS__') ? nivelesBase : [_state.nivel];
+    const docInfo = (typeof window.obtenerDocenteLogueado === 'function')
+      ? window.obtenerDocenteLogueado()
+      : lsRead('cea_session', null);
+    const areas = getAreasDisponibles(_state.modoPanel, docInfo);
+    let targetKeys = [];
+    if (_state.areaKey === '__GENERAL__') {
+      targetKeys = areas.map(a => a.key);
+    } else if (_state.areaKey === '__TECNICA__') {
+      targetKeys = areas.filter(a => a.tipo === 'tecnica').map(a => a.key);
+    } else if (_state.areaKey === '__HUMANISTICA__') {
+      targetKeys = areas.filter(a => a.tipo === 'humanistica').map(a => a.key);
+    } else if (_state.areaKey) {
+      targetKeys = [_state.areaKey];
+    }
+    if (!targetKeys.length) return [];
 
     const mapa = new Map();
-    for (const niv of nivelesConsultar) {
-      let paralelos = ['A'];
-      if (_state.paralelo === '__TODOS__') {
-        paralelos = (typeof window.getParalelosDisponibles === 'function')
-          ? window.getParalelosDisponibles(areaKey, niv, _state.gestion, _state.semestre)
-          : ['A'];
-      } else {
-        paralelos = [_state.paralelo];
-      }
+    for (const areaKey of targetKeys) {
+      const nivelesBase = getNivelesParaArea(areaKey);
+      const nivelesConsultar = (_state.nivel === '__TODOS__')
+        ? nivelesBase
+        : nivelesBase.filter(n => n === _state.nivel);
 
-      for (const par of paralelos) {
-        if (typeof window.obtenerDatosCentralizadorNivel === 'function') {
-          const datos = window.obtenerDatosCentralizadorNivel(areaKey, niv, _state.gestion, _state.semestre, par);
-          if (datos && Array.isArray(datos.estudiantes)) {
-            for (const est of datos.estudiantes) {
-              const aprobado = esAprobadoEst(est);
-              const k = `${keyEst(est)}__${niv}__${par}`;
-              if (!mapa.has(k)) {
-                mapa.set(k, {
-                  key: k,
-                  nombreCompleto: nombreCompletoEst(est),
-                  paterno: est.paterno || '',
-                  materno: est.materno || '',
-                  nombres: est.nombres || '',
-                  ci: est.ci || '',
-                  nivel: niv,
-                  paralelo: par,
-                  promedio: est.promedio,
-                  estadoManual: est.estadoManual || '',
-                  aprobado
-                });
+      for (const niv of nivelesConsultar) {
+        let paralelos = ['A'];
+        if (_state.paralelo === '__TODOS__') {
+          paralelos = (typeof window.getParalelosDisponibles === 'function')
+            ? window.getParalelosDisponibles(areaKey, niv, _state.gestion, _state.semestre)
+            : ['A'];
+        } else {
+          paralelos = [_state.paralelo];
+        }
+
+        for (const par of paralelos) {
+          if (typeof window.obtenerDatosCentralizadorNivel === 'function') {
+            const datos = window.obtenerDatosCentralizadorNivel(areaKey, niv, _state.gestion, _state.semestre, par);
+            if (datos && Array.isArray(datos.estudiantes)) {
+              for (const est of datos.estudiantes) {
+                const aprobado = esAprobadoEst(est);
+                const k = `${keyEst(est)}__${niv}__${par}`;
+                if (!mapa.has(k)) {
+                  const aNom = areas.find(a => a.key === areaKey)?.nombre || '';
+                  mapa.set(k, {
+                    key: k,
+                    areaKey,
+                    areaNombre: aNom,
+                    nombreCompleto: nombreCompletoEst(est),
+                    paterno: est.paterno || '',
+                    materno: est.materno || '',
+                    nombres: est.nombres || '',
+                    ci: est.ci || '',
+                    nivel: niv,
+                    paralelo: par,
+                    promedio: est.promedio,
+                    estadoManual: est.estadoManual || '',
+                    aprobado
+                  });
+                }
               }
             }
           }
@@ -463,13 +484,13 @@
     return new Blob([pdf], { type: 'application/pdf' });
   }
 
-  function imprimirMosaico(lista, areaNombre) {
-    if (!lista.length) {
+  function imprimirMosaico(lista, areaNombre, htmlPrebuilt = '') {
+    if (!htmlPrebuilt && !lista.length) {
       alert('No hay estudiantes seleccionados para imprimir.');
       return;
     }
     const cfg = PAPER_CONFIG[_state.paper] || PAPER_CONFIG.carta;
-    const htmlHojas = generarHTMLHojas(lista, areaNombre);
+    const htmlHojas = htmlPrebuilt || generarHTMLHojas(lista, areaNombre);
 
     document.querySelectorAll('iframe.mosaic-print-frame').forEach(f => f.remove());
     const frame = document.createElement('iframe');
@@ -867,10 +888,30 @@
       ? window.obtenerDocenteLogueado()
       : lsRead('cea_session', null);
     const areas = getAreasDisponibles(_state.modoPanel, docInfo);
-    if (!areas.some(a => a.key === _state.areaKey)) {
+    const especiales = ['__GENERAL__', '__TECNICA__', '__HUMANISTICA__'];
+    if (!areas.some(a => a.key === _state.areaKey) && !(areas.length > 1 && especiales.includes(_state.areaKey))) {
       _state.areaKey = areas[0]?.key || '';
     }
-    const areaObj = areas.find(a => a.key === _state.areaKey) || { key: '', nombre: 'Especialidad' };
+    const tecAreas = areas.filter(a => a.tipo === 'tecnica');
+    const humAreas = areas.filter(a => a.tipo === 'humanistica');
+    const areaObj = _state.areaKey === '__GENERAL__'
+      ? { key: '__GENERAL__', nombre: 'General (Todo el CEA)' }
+      : _state.areaKey === '__TECNICA__'
+        ? { key: '__TECNICA__', nombre: 'Área Técnica Tecnológica' }
+        : _state.areaKey === '__HUMANISTICA__'
+          ? { key: '__HUMANISTICA__', nombre: 'Área Educación Humanística' }
+          : (areas.find(a => a.key === _state.areaKey) || { key: '', nombre: 'Especialidad' });
+    const opcionesAreaHtml = `
+      <option value="__GENERAL__" ${_state.areaKey === '__GENERAL__' ? 'selected' : ''}>General</option>
+      ${tecAreas.length ? `<optgroup label="Área Técnica">
+        <option value="__TECNICA__" ${_state.areaKey === '__TECNICA__' ? 'selected' : ''}>Área Técnica (Todas)</option>
+        ${tecAreas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+      </optgroup>` : ''}
+      ${humAreas.length ? `<optgroup label="Área Humanística">
+        <option value="__HUMANISTICA__" ${_state.areaKey === '__HUMANISTICA__' ? 'selected' : ''}>Área Humanística (Todas)</option>
+        ${humAreas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre.replace(/^Humanística\s*·\s*/i, ''))}</option>`).join('')}
+      </optgroup>` : ''}
+    `;
     const niveles = getNivelesParaArea(_state.areaKey);
     const gestiones = (typeof window.getGestionesDisponibles === 'function')
       ? window.getGestionesDisponibles()
@@ -897,6 +938,10 @@
       <div class="mosaic-wrap">
         <template class="calif-acciones-superiores">
           <div class="calif-topbar-selects">
+            ${areas.length > 1 ? `
+            <select class="calif-filter-select calif-topbar-select" aria-label="Área o Especialidad" onchange="const s=document.getElementById('mosaic-sel-area');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+              ${opcionesAreaHtml}
+            </select>` : ''}
             <select class="calif-filter-select calif-topbar-select" aria-label="Nivel" onchange="const s=document.getElementById('mosaic-sel-nivel');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
               <option value="__TODOS__" ${_state.nivel === '__TODOS__' ? 'selected' : ''}>Todos los Niveles</option>
               ${niveles.map(n => `<option value="${esc(n)}" ${n === _state.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
@@ -913,8 +958,8 @@
             ` : ''}
           </div>
           <div class="calif-estado-planilla"></div>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${listaImprimir.length ? '' : 'hidden'} onclick="document.getElementById('mosaic-btn-pdf')?.click()">PDF</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" ${listaImprimir.length ? '' : 'hidden'} onclick="document.getElementById('mosaic-btn-imprimir')?.click()">Imprimir</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${_state.modoPanel === 'director' ? 'data-no-print-fx="1"' : ''} ${listaImprimir.length ? '' : 'hidden'} onclick="document.getElementById('mosaic-btn-pdf')?.click()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" ${_state.modoPanel === 'director' ? 'data-no-print-fx="1"' : ''} ${listaImprimir.length ? '' : 'hidden'} onclick="document.getElementById('mosaic-btn-imprimir')?.click()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Imprimir</button>
         </template>
 
         <div class="mosaic-controls-card">
@@ -929,12 +974,12 @@
             </button>
           </div>
 
-          <div class="mosaic-grid-filters" ${areas.length <= 1 ? 'hidden' : ''}>
+          <div class="mosaic-grid-filters" hidden>
             ${areas.length > 1 ? `
             <div class="mosaic-field">
               <label>Carrera / Especialidad</label>
               <select id="mosaic-sel-area">
-                ${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+                ${opcionesAreaHtml}
               </select>
             </div>` : ''}
             <div hidden>
@@ -1166,11 +1211,111 @@
       };
     });
 
+    const ejecutarMosaicoDoc = (esPdf) => {
+      if (_state.modoPanel !== 'director' || typeof window.abrirModalAlcanceImpresionDirector !== 'function') {
+        return esPdf ? descargarPDFMosaico(listaImprimir, areaObj.nombre) : imprimirMosaico(listaImprimir, areaObj.nombre);
+      }
+      const esAreaUnica = !['__GENERAL__', '__TECNICA__', '__HUMANISTICA__'].includes(_state.areaKey);
+      const ops = [
+        { id: 'actual', label: 'Solo vista actual', desc: `${areaObj.nombre} (${listaImprimir.length} participantes)` },
+        ...(esAreaUnica ? [{ id: 'carrera', label: `Todos los niveles de ${areaObj.nombre}`, desc: 'Todos los niveles y paralelos de esta carrera/materia' }] : []),
+        { id: 'tecnica', label: 'Toda el Área Técnica Tecnológica', desc: 'Todas las carreras técnicas' },
+        { id: 'humanistica', label: 'Toda el Área Educación Humanística', desc: 'Todas las materias humanísticas' },
+        { id: 'general', label: 'Todo el CEA (General)', desc: 'Área Técnica y Humanística completas' }
+      ];
+      window.abrirModalAlcanceImpresionDirector('Mosaico de Fotografías', esPdf, ops, (alc) => {
+        if (alc === 'actual') {
+          return esPdf ? descargarPDFMosaico(listaImprimir, areaObj.nombre) : imprimirMosaico(listaImprimir, areaObj.nombre);
+        }
+        const prev = { areaKey: _state.areaKey, nivel: _state.nivel, paralelo: _state.paralelo };
+        let listaAlc = [];
+        let tituloAlc = areaObj.nombre;
+        try {
+          if (String(alc).startsWith('area:')) {
+            const ak = String(alc).slice(5);
+            _state.areaKey = ak;
+            _state.nivel = '__TODOS__';
+            _state.paralelo = '__TODOS__';
+            tituloAlc = areas.find(a => a.key === ak)?.nombre || areaObj.nombre;
+          } else if (alc === 'carrera') {
+            _state.nivel = '__TODOS__';
+            _state.paralelo = '__TODOS__';
+            tituloAlc = areaObj.nombre;
+          } else if (alc === 'tecnica') {
+            _state.areaKey = '__TECNICA__';
+            _state.nivel = '__TODOS__';
+            _state.paralelo = '__TODOS__';
+            tituloAlc = 'Área Técnica Tecnológica';
+          } else if (alc === 'humanistica') {
+            _state.areaKey = '__HUMANISTICA__';
+            _state.nivel = '__TODOS__';
+            _state.paralelo = '__TODOS__';
+            tituloAlc = 'Área Educación Humanística';
+          } else {
+            _state.areaKey = '__GENERAL__';
+            _state.nivel = '__TODOS__';
+            _state.paralelo = '__TODOS__';
+            tituloAlc = 'General (Todo el CEA)';
+          }
+          const baseAlc = obtenerEstudiantesFiltrados();
+          listaAlc = (_state.modoSeleccion === 'automatico' && _state.filtroEstado === 'aprobados')
+            ? baseAlc.filter(e => e.aprobado)
+            : baseAlc;
+        } finally {
+          _state.areaKey = prev.areaKey;
+          _state.nivel = prev.nivel;
+          _state.paralelo = prev.paralelo;
+        }
+        if (!listaAlc.length) {
+          alert('No hay estudiantes registrados para el alcance seleccionado.');
+          return;
+        }
+        const gruposM = new Map();
+        listaAlc.forEach(est => {
+          const cNom = est.areaNombre || tituloAlc;
+          const nNom = est.nivel || 'General';
+          const gk = `${cNom}|||${nNom}`;
+          if (!gruposM.has(gk)) gruposM.set(gk, { areaNombre: cNom, nivel: nNom, lista: [] });
+          gruposM.get(gk).lista.push(est);
+        });
+        const prevNiv = _state.nivel;
+        const hojasArr = [];
+        try {
+          gruposM.forEach(g => {
+            _state.nivel = g.nivel;
+            hojasArr.push(generarHTMLHojas(g.lista, g.areaNombre));
+          });
+        } finally {
+          _state.nivel = prevNiv;
+        }
+        const htmlCombinado = hojasArr.join('');
+        if (esPdf) {
+          if (typeof window.html2pdf === 'function' && htmlCombinado) {
+            const cfgP = PAPER_CONFIG[_state.paper] || PAPER_CONFIG.carta;
+            const box = document.createElement('div');
+            box.innerHTML = htmlCombinado;
+            window.html2pdf().set({
+              margin: 0,
+              filename: `Mosaico_Fotos_4x4_${tituloAlc}_${cfgP.id}_${_state.gestion}.pdf`.replace(/[^a-zA-Z0-9_\-]+/g, '_'),
+              image: { type: 'jpeg', quality: 0.96 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+              jsPDF: { unit: 'mm', format: [cfgP.wMm, cfgP.hMm], orientation: 'portrait' },
+              pagebreak: { mode: ['css', 'legacy'] }
+            }).from(box).save().finally(() => window.limpiarCeaPrintFx?.());
+          } else {
+            descargarPDFMosaico(listaAlc, tituloAlc);
+          }
+        } else {
+          imprimirMosaico(listaAlc, tituloAlc, htmlCombinado);
+        }
+      });
+    };
+
     const btnPrint = _hostContainer.querySelector('#mosaic-btn-imprimir');
-    if (btnPrint) btnPrint.onclick = () => imprimirMosaico(listaImprimir, areaObj.nombre);
+    if (btnPrint) btnPrint.onclick = () => ejecutarMosaicoDoc(false);
 
     const btnPdf = _hostContainer.querySelector('#mosaic-btn-pdf');
-    if (btnPdf) btnPdf.onclick = () => descargarPDFMosaico(listaImprimir, areaObj.nombre);
+    if (btnPdf) btnPdf.onclick = () => ejecutarMosaicoDoc(true);
 
     requestAnimationFrame(ajustarEscalaMovil);
   }

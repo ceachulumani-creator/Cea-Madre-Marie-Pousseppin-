@@ -26,6 +26,32 @@ function claveCurso(c) {
   return JSON.stringify([c.areaKey, c.nivel, c.modulo, c.gestion, c.semestre, c.paralelo].map(String));
 }
 
+function leerHorasTomaAsis() {
+  try {
+    if (typeof window.lsGet === 'function') return window.lsGet('cea_asistencia_horas_toma', {}) || {};
+    return JSON.parse(localStorage.getItem('cea_asistencia_horas_toma') || '{}') || {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function guardarHoraTomaAsis(c, fIso, estId, estado) {
+  if (!c || !fIso || !estId) return;
+  const mapa = leerHorasTomaAsis();
+  const k = [claveCurso(c), String(fIso), String(estId).trim()].join('|');
+  if (estado) {
+    const ahora = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    mapa[k] = `${pad(ahora.getHours())}:${pad(ahora.getMinutes())}:${pad(ahora.getSeconds())}`;
+  } else {
+    delete mapa[k];
+  }
+  try {
+    if (typeof window.lsSet === 'function') window.lsSet('cea_asistencia_horas_toma', mapa);
+    else localStorage.setItem('cea_asistencia_horas_toma', JSON.stringify(mapa));
+  } catch (_) {}
+}
+
 function historialLocal(c) {
   return cursosEnMemoria.get(claveCurso(c)) || (String(c.gestion) === gestionPrecargada ? {} : null);
 }
@@ -89,7 +115,7 @@ function desplazarIso(iso, delta) {
 }
 
 let limpiarDisposicionAsistencia;
-window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRegistro, firmasRegistro) {
+window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRegistro, firmasRegistro, opts = {}) {
   limpiarDisposicionAsistencia?.();
   const estados = [
     ['P', 'Presente', 'Presentes'],
@@ -271,6 +297,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   <section class="asis as-shell" id="superficie-agua" data-vista="${vistaDesktop}" data-densidad="${densidad}">
     <template class="calif-acciones-superiores">
       <div class="calif-topbar-selects">
+        <select class="calif-filter-select calif-topbar-select asis-top-carrera" aria-label="Carrera o curso" style="display:none"></select>
         <select class="calif-filter-select calif-topbar-select asis-top-nivel" aria-label="Nivel"></select>
         <select class="calif-filter-select calif-topbar-select calif-topbar-select-par asis-top-paralelo" aria-label="Paralelo" style="display:none"></select>
         <select class="calif-filter-select calif-topbar-select asis-top-modulo" aria-label="Módulo"></select>
@@ -325,6 +352,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
     <div class="as-sticky-head">
       <div class="filtros">
+        <label class="as-carrera-field" hidden><span>Carrera / Materia</span><select class="carrera"></select></label>
         <label class="as-nivel-field"><span>Nivel</span><select class="nivel"></select></label>
         <label class="as-paralelo-field"><span>Paralelo</span><select class="paralelo"></select></label>
         <label class="as-modulo-field"><span>Módulo</span><select class="modulo"></select></label>
@@ -646,12 +674,66 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   const fechaCorta = () => fecha.value ? formatoFechaCorta.format(new Date(fecha.value + 'T12:00:00')).replace(/,/g, '') : 'Fecha';
 
   const nivel = el('.nivel');
-  [...new Set(cursos.map(a => a.nivel))].forEach(n => nivel.add(new Option(n, n)));
+  const carreraSel = el('.carrera');
+  const carreraField = el('.as-carrera-field');
   let recordado = window.panelLocal?.modulo('asistencia', gestion, semestre);
   const inicial = recordado && cursos.find(a => a.nivel === recordado.nivel && a.areaKey === recordado.areaKey && a.moduloCodigo === recordado.modulo);
-  if (inicial) nivel.value = inicial.nivel;
-
-  const tieneMultiplesAreas = new Set(cursos.map(a => a.areaKey)).size > 1;
+  const formatoAreaNom = nom => window.formatTituloMateria?.(nom) || nom;
+  const areasTecMap = new Map();
+  const areasHumMap = new Map();
+  cursos.forEach(a => {
+    const label = formatoAreaNom(a.carrera || a.areaKey);
+    if (a.tipo === 'humanistica') areasHumMap.set(a.areaKey, label);
+    else areasTecMap.set(a.areaKey, label);
+  });
+  const areasDisponibles = [...new Map([...areasTecMap, ...areasHumMap]).entries()];
+  const tieneMultiplesAreas = areasDisponibles.length > 1;
+  let areaActiva = (opts?.areaInicial && areasDisponibles.some(([k]) => k === opts.areaInicial))
+    ? opts.areaInicial
+    : (inicial?.areaKey || cursos[0]?.areaKey || '');
+  const tieneOptGeneral = typeof opts?.onVolverDashboard === 'function';
+  function htmlOpcionesAreasAsis() {
+    if (!tieneMultiplesAreas && !tieneOptGeneral) return '';
+    const optGeneral = tieneOptGeneral ? '<option value="__general__">General</option>' : '';
+    if (areasTecMap.size && areasHumMap.size) {
+      return optGeneral
+        + `<optgroup label="Área Técnica">${[...areasTecMap.entries()].map(([k, nom]) => `<option value="${k}" ${k === areaActiva ? 'selected' : ''}>${nom}</option>`).join('')}</optgroup>`
+        + `<optgroup label="Área Humanística">${[...areasHumMap.entries()].map(([k, nom]) => `<option value="${k}" ${k === areaActiva ? 'selected' : ''}>${nom}</option>`).join('')}</optgroup>`;
+    }
+    return optGeneral + areasDisponibles.map(([k, nom]) => `<option value="${k}" ${k === areaActiva ? 'selected' : ''}>${nom}</option>`).join('');
+  }
+  if (carreraField && carreraSel) {
+    carreraField.hidden = !tieneMultiplesAreas && !tieneOptGeneral;
+    if (tieneMultiplesAreas || tieneOptGeneral) {
+      carreraSel.innerHTML = htmlOpcionesAreasAsis();
+      carreraSel.value = areaActiva;
+      carreraSel.onchange = () => {
+        if (carreraSel.value === '__general__' && tieneOptGeneral) {
+          opts.onVolverDashboard();
+          return;
+        }
+        areaActiva = carreraSel.value;
+        poblarNivelesPorArea();
+        elegirNivel();
+        sincronizarSelectsTopbarAsis();
+      };
+    }
+  }
+  function poblarNivelesPorArea() {
+    const prev = nivel.value;
+    nivel.replaceChildren();
+    const lista = tieneMultiplesAreas ? cursos.filter(a => a.areaKey === areaActiva) : cursos;
+    [...new Set(lista.map(a => a.nivel))].forEach(n => nivel.add(new Option(n, n)));
+    if (opts?.nivelInicial && [...nivel.options].some(o => o.value === opts.nivelInicial)) {
+      nivel.value = opts.nivelInicial;
+      opts.nivelInicial = null;
+    } else if (inicial && inicial.areaKey === areaActiva && [...nivel.options].some(o => o.value === inicial.nivel)) {
+      nivel.value = inicial.nivel;
+    } else if ([...nivel.options].some(o => o.value === prev)) {
+      nivel.value = prev;
+    }
+  }
+  poblarNivelesPorArea();
   function numeroModulo(curso, pos) {
     const src = `${curso.moduloCodigo || ''} ${curso.moduloNombre || ''}`;
     const m = src.match(/(?:m[oó]d(?:ulo)?\.?\s*|M)(\d+)/i);
@@ -684,12 +766,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     modulo.replaceChildren();
     let posNivel = 0;
     cursos.forEach((a, i) => {
-      if (a.nivel === nivel.value) {
+      if ((!tieneMultiplesAreas || a.areaKey === areaActiva) && a.nivel === nivel.value) {
         const numMod = String(posNivel + 1);
         const modLimpio = nombreSinPrefijoModulo(a.moduloNombre);
-        const fullText = tieneMultiplesAreas && a.carrera
-          ? `${a.carrera} · Mod ${numMod} ${modLimpio}`
-          : `Mod ${numMod} ${modLimpio}`;
+        const fullText = `Mod ${numMod} ${modLimpio}`;
         const opt = new Option(fullText, i);
         opt.dataset.fullText = fullText;
         opt.dataset.shortText = `Mod ${numMod}`;
@@ -896,6 +976,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const anterior = marcas[id] || '';
       if (anterior === estado) continue;
       if (estado) marcas[id] = estado; else delete marcas[id];
+      guardarHoraTomaAsis(contexto, fecha.value, id, estado);
       const par = filas.get(id);
       if (!par) continue;
       for (const fila of [par.movil, par.escritorio].filter(Boolean)) {
@@ -903,9 +984,16 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         const numBtn = fila.querySelector('.as-card-num');
         if (numBtn) numBtn.dataset.color = estado;
         for (const boton of fila.querySelectorAll('[aria-pressed]')) {
-          const activo = boton.dataset.letra === estado;
-          boton.dataset.color = activo ? estado : '';
-          boton.setAttribute('aria-pressed', String(activo));
+          if (boton.dataset.ciclo === '1') {
+            boton.dataset.letra = estado;
+            boton.dataset.color = estado || '';
+            boton.textContent = estado || '?';
+            boton.setAttribute('aria-pressed', String(Boolean(estado)));
+          } else {
+            const activo = boton.dataset.letra === estado;
+            boton.dataset.color = activo ? estado : '';
+            boton.setAttribute('aria-pressed', String(activo));
+          }
         }
       }
       if (par.escritorio) {
@@ -1047,8 +1135,14 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     el('.as-dock-count').textContent = listaCambios.length === 1
       ? '1 cambio sin guardar'
       : `${listaCambios.length} cambios sin guardar`;
-    if (pendiente && estabaOculto && !reduceMotion() && window.gsap) {
-      window.gsap.fromTo(dock, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: 'power3.out', overwrite: 'auto' });
+    if (pendiente && estabaOculto) {
+      if (!reduceMotion() && window.gsap) {
+        window.gsap.fromTo(dock, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: 'power3.out', overwrite: 'auto' });
+      }
+      requestAnimationFrame(() => {
+        const objetivo = root.querySelector('.matriz :is(button:focus, tr:focus-within, tr.elegida), .lista :is(button:focus, .alumno:focus-within)');
+        objetivo?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      });
     }
 
     const topGuardar = getTopbar()?.querySelector('.btn-topbar-guardar');
@@ -1098,13 +1192,17 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         });
       }
       if (topConteos) {
+        const esDirAsis = topbarId === 'admin-stage-topbar';
         if (!topConteos.childElementCount) {
           for (const [clave, nombre] of [['SIN', 'Total'], ...estados.map(([letra, , plural]) => [letra, plural])]) {
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.className = 'asis-tc-chip';
             chip.dataset.filtro = clave;
-            chip.innerHTML = `${clave === 'SIN' ? svg('grupo') : ''}<span>${nombre}</span><strong></strong>`;
+            chip.title = nombre;
+            chip.setAttribute('aria-label', nombre);
+            const etiquetaChip = (clave === 'SIN' || !esDirAsis) ? nombre : clave;
+            chip.innerHTML = `${clave === 'SIN' ? svg('grupo') : ''}<span>${etiquetaChip}</span><strong></strong>`;
             chip.onclick = () => alternarFiltro(clave);
             topConteos.append(chip);
           }
@@ -1823,9 +1921,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     tabla.className = 'as-matriz-desktop';
     const columnas = document.createElement('colgroup');
     const compacta = densidad === 'compacta';
-    const anchoNumero = 44, anchoFecha = compacta ? 36 : 30;
-    const anchoActiva = compacta ? 164 : 208;
-    const anchoResumen = 34, anchoPorcentaje = compacta ? 82 : 50;
+    const anchoNumero = 44, anchoFecha = compacta ? 32 : 30;
+    const anchoActiva = compacta ? 36 : 146;
+    const anchoResumen = compacta ? 32 : 34, anchoPorcentaje = compacta ? 58 : 50;
     const anchoNombreMinimo = 154;
     const medidas = [anchoNumero, anchoNombreMinimo,
       ...fechas.map(d => d === fecha.value ? anchoActiva : anchoFecha), ...Array(5).fill(anchoResumen), anchoPorcentaje];
@@ -1866,6 +1964,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         grupo = titulo(segunda, nombreMesLargo);
         grupo.dataset.corto = nombreMes;
         grupo.dataset.largo = nombreMesLargo;
+        grupo.title = nombreMesLargo;
         grupo.className = 'mes';
         const ymGrupo = d.slice(0, 7), nomGrupo = nombreMesLargo;
         vincularHold(grupo, 5000, () => eliminarMesPorHold(ymGrupo, nomGrupo));
@@ -1873,16 +1972,20 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       } else {
         grupo.colSpan++;
       }
+      if (grupo) {
+        grupo.textContent = grupo.colSpan <= 2 ? grupo.dataset.corto : grupo.dataset.largo;
+      }
       const numeroCelda = titulo(numeros, numero);
       numeroCelda.dataset.dia = String(diaNum);
       if (esPrimera) numeroCelda.classList.add('inicio-semana');
-      const th = titulo(diasSemana, compacta && d !== fecha.value ? nombreDia.slice(0, 3) : nombreDia);
+      const th = titulo(diasSemana, compacta ? nombreDia.slice(0, 3) : nombreDia);
       th.title = nombreDia;
       th.dataset.dia = String(diaNum);
       th.className = 'dia-semana' + (esPrimera ? ' inicio-semana' : '') + (diaNum === 3 ? ' dia-miercoles' : '') + (diaNum >= 4 && diaNum <= 6 ? ' dia-jue-sab' : '');
       vincularHold(numeroCelda, 1700, () => eliminarFechaPorHold(d));
       vincularHold(th, 1700, () => eliminarFechaPorHold(d));
       if (d === fecha.value) {
+        numeroCelda.classList.add('fecha-activa');
         th.classList.add('fecha-activa');
         return;
       }
@@ -1897,11 +2000,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     [...estados.map(([letra, , plural]) => [letra, plural]), ['Días', 'Días trab.']].forEach(([corto, largo]) => {
       const th = titulo(segunda, compacta ? corto : largo, 1, 3);
       if (compacta) th.title = largo;
-      th.className = 'as-resumen-th';
+      th.className = 'as-resumen-th' + (corto === 'Días' ? ' as-resumen-dias-th' : '');
     });
     const thAsistGlobal = titulo(segunda, '', 1, 3);
     thAsistGlobal.className = 'as-resumen-th as-resumen-global-th';
-    thAsistGlobal.innerHTML = `<div class="as-th-g-wrap"><span class="as-th-g-lbl">% Asistencia</span><span class="as-th-g-pills"><b class="as-th-g-dias">${fechasAll.length} ${fechasAll.length === 1 ? 'día' : 'días'}</b><b class="as-th-g-pct">${pctGlobal}%</b></span></div>`;
+    thAsistGlobal.innerHTML = `<div class="as-th-g-wrap"><span class="as-th-g-lbl">${compacta ? '% Asis' : '% Asistencia'}</span><span class="as-th-g-pills"><b class="as-th-g-dias">${fechasAll.length} ${fechasAll.length === 1 ? 'día' : 'días'}</b><b class="as-th-g-pct">${pctGlobal}%</b></span></div>`;
     let edicionColumnaPct = false;
     let toquesPctHeader = 0;
     let timerToquesPct = 0;
@@ -1947,13 +2050,20 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     };
 
     const body = tabla.createTBody();
+    window.ceaVincularResaltadoColumna?.(tabla, 2);
     alumnos.forEach((a, i) => {
       const fila = body.insertRow();
       const par = filas.get(a.id);
       if (par) par.escritorio = fila;
       fila.dataset.estado = marcas[a.id] || '';
       fila.classList.toggle('elegida', seleccionado === a.id);
-      fila.onclick = () => {
+      fila.onclick = ev => {
+        if (ev.target.closest('button, input, select, a, textarea')) return;
+        if (seleccionado === a.id && fila.classList.contains('elegida')) {
+          seleccionado = null;
+          fila.classList.remove('elegida');
+          return;
+        }
         seleccionado = a.id;
         body.querySelector('.elegida')?.classList.remove('elegida');
         fila.classList.add('elegida');
@@ -1968,10 +2078,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       btnNumDesk.onclick = ev => { ev.stopPropagation(); abrirDetalleEstudiante(a); };
       cNum.append(btnNumDesk);
       const cNom = fila.insertCell();
-      if (compacta) cNom.title = a.nombre;
+      const aCapitalizar = txt => String(txt || '').toLocaleLowerCase('es').replace(/(^|[\s-])([^\s-])/g, (m, sep, ch) => sep + ch.toLocaleUpperCase('es'));
+      const apeTxt = compacta ? aCapitalizar(a.nombres ? a.apellidos : '') : (a.nombres ? a.apellidos : '');
+      const nomTxt = compacta ? aCapitalizar(a.nombres || a.nombre) : (a.nombres || a.nombre);
+      if (compacta) cNom.title = [apeTxt, nomTxt].filter(Boolean).join(', ');
       cNom.innerHTML = '<div class="as-td-nombre"><span class="as-nom-ape"></span><span class="as-nom-pri"></span></div>';
-      cNom.querySelector('.as-nom-ape').textContent = a.nombres ? a.apellidos : '';
-      cNom.querySelector('.as-nom-pri').textContent = a.nombres || a.nombre;
+      cNom.querySelector('.as-nom-ape').textContent = apeTxt;
+      cNom.querySelector('.as-nom-pri').textContent = nomTxt;
 
       metaFechas.forEach(({ d, diaNum, primera: esPrimera }) => {
         const celda = fila.insertCell(), valor = (dias[d] && dias[d][a.id]) || '';
@@ -1987,24 +2100,48 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         }
         const opcs = document.createElement('div');
         opcs.className = 'marcas-dia';
-        estados.forEach(([letra, singular]) => {
+        if (compacta) {
+          const ordenCiclo = ['P', 'A', 'F', 'L'];
           const b = document.createElement('button');
           b.type = 'button';
-          b.textContent = letra;
+          b.dataset.ciclo = '1';
+          b.textContent = valor || '?';
           b.disabled = ocupado;
-          b.title = `${a.nombre} · ${singular}`;
-          b.dataset.color = letra === valor ? letra : '';
-          b.dataset.letra = letra;
-          b.setAttribute('aria-pressed', String(letra === valor));
+          b.title = `${a.nombre} · Clic para cambiar (P → A → F → L)`;
+          b.dataset.color = valor || '';
+          b.dataset.letra = valor || '';
+          b.setAttribute('aria-pressed', String(Boolean(valor)));
           b.onclick = ev => {
             ev.stopPropagation();
             seleccionado = a.id;
             body.querySelector('.elegida')?.classList.remove('elegida');
             fila.classList.add('elegida');
-            marcar([{ id: a.id, estado: marcas[a.id] === letra ? '' : letra }], b, ev);
+            const actual = marcas[a.id] || '';
+            const idx = ordenCiclo.indexOf(actual);
+            const siguiente = ordenCiclo[(idx + 1) % ordenCiclo.length];
+            marcar([{ id: a.id, estado: siguiente }], b, ev);
           };
           opcs.append(b);
-        });
+        } else {
+          estados.forEach(([letra, singular]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = letra;
+            b.disabled = ocupado;
+            b.title = `${a.nombre} · ${singular}`;
+            b.dataset.color = letra === valor ? letra : '';
+            b.dataset.letra = letra;
+            b.setAttribute('aria-pressed', String(letra === valor));
+            b.onclick = ev => {
+              ev.stopPropagation();
+              seleccionado = a.id;
+              body.querySelector('.elegida')?.classList.remove('elegida');
+              fila.classList.add('elegida');
+              marcar([{ id: a.id, estado: marcas[a.id] === letra ? '' : letra }], b, ev);
+            };
+            opcs.append(b);
+          });
+        }
         celda.append(opcs);
       });
 
@@ -2039,17 +2176,17 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const estilo = etiqueta && getComputedStyle(etiqueta);
       const medidor = document.createElement('canvas').getContext('2d');
       if (estilo) medidor.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
-      const ancho = alumnos.reduce((maximo, alumno) => Math.max(maximo, medidor.measureText(alumno.nombre).width), 0);
+      const ancho = [...tabla.querySelectorAll('.as-td-nombre')].reduce((maximo, el) => {
+        const ape = el.querySelector('.as-nom-ape')?.textContent || '';
+        const pri = el.querySelector('.as-nom-pri')?.textContent || '';
+        const texto = ape && pri ? `${ape}, ${pri}` : (pri || ape);
+        return Math.max(maximo, medidor.measureText(texto).width);
+      }, 0);
       medidas[1] = Math.max(anchoNombreMinimo, Math.ceil(ancho) + 28);
       fijarAnchos();
     };
-    if (compacta) {
-      medidas[1] = 228;
-      fijarAnchos();
-    } else {
-      ajustarAnchoNombre();
-      if (document.fonts?.status === 'loading') void document.fonts.ready.then(ajustarAnchoNombre);
-    }
+    ajustarAnchoNombre();
+    if (document.fonts?.status === 'loading') void document.fonts.ready.then(ajustarAnchoNombre);
     matriz.scrollLeft = 0;
   }
 
@@ -2065,7 +2202,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const statusEl = el('.as-status-row small');
     if (!a || !fecha.value) {
       pintar();
-      statusEl.textContent = a ? 'Selecciona la fecha.' : 'Sin módulos asignados.';
+      const avisoTexto = a ? 'Selecciona una fecha.' : 'Sin módulos asignados.';
+      statusEl.textContent = avisoTexto;
+      const boxAviso = `<div class="as-empty-filter" style="margin:auto;max-width:420px"><strong>${avisoTexto}</strong></div>`;
+      if (matriz) matriz.innerHTML = boxAviso;
+      if (lista) lista.innerHTML = boxAviso;
       return;
     }
     contexto = { areaKey: a.areaKey, nivel: a.nivel, modulo: a.moduloCodigo, gestion, semestre, paralelo: paralelo.value, fecha: fecha.value };
@@ -3188,8 +3329,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     w.document.write(`<!doctype html><meta charset="utf-8"><title>Asistencia - ${est.nombre}</title><style>${estilosInd}</style><body><section>${cab}<h2 class="est-titulo">Participante: ${est.nombre} · Asistencia: ${pct}% (${diasTrab}/${fechas.length} días)</h2><div class="est-meta"><div class="est-box"><strong>${totales[0]}</strong><span>Presentes</span></div><div class="est-box"><strong>${totales[1]}</strong><span>Atrasos</span></div><div class="est-box"><strong>${totales[2]}</strong><span>Faltas</span></div><div class="est-box"><strong>${totales[3]}</strong><span>Licencias</span></div></div>${tablasHtml}<div class="est-firma-docente">${docenteBox}</div></section></body>`);
     w.document.close();
     try {
+      studentSheet?.classList.add('as-generating');
       if (descargar) {
-        studentSheet?.classList.add('as-generating');
         window.actualizarProgresoCeaPrint?.(1, 1);
         const hojas = await prepararHojasAsistencia(w.document, 'portrait');
         const pdf = await crearPdfAsistencia(hojas, 'portrait');
@@ -3543,27 +3684,64 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   el('.as-hscroll-right').onclick = () => moverTablaOFecha(1);
 
   function sincronizarSelectsTopbarAsis() {
+    const tpl = root.querySelector('template.calif-acciones-superiores')?.content;
+    const aplicarEn = scope => {
+      if (!scope) return;
+      const tCar = scope.querySelector('.asis-top-carrera');
+      const tNiv = scope.querySelector('.asis-top-nivel');
+      const tPar = scope.querySelector('.asis-top-paralelo');
+      const tMod = scope.querySelector('.asis-top-modulo');
+      if (tCar) {
+        if (tieneMultiplesAreas || tieneOptGeneral) {
+          tCar.innerHTML = htmlOpcionesAreasAsis();
+          tCar.style.display = '';
+          tCar.hidden = false;
+          tCar.value = areaActiva;
+          tCar.onchange = () => {
+            if (tCar.value === '__general__' && tieneOptGeneral) {
+              opts.onVolverDashboard();
+              return;
+            }
+            areaActiva = tCar.value;
+            if (carreraSel) carreraSel.value = areaActiva;
+            poblarNivelesPorArea();
+            elegirNivel();
+            sincronizarSelectsTopbarAsis();
+          };
+        } else {
+          tCar.style.display = 'none';
+          tCar.hidden = true;
+        }
+      }
+      if (tNiv) {
+        tNiv.innerHTML = nivel.innerHTML;
+        tNiv.value = nivel.value;
+        tNiv.onchange = () => { nivel.value = tNiv.value; nivel.dispatchEvent(new Event('change')); };
+      }
+      if (tPar) {
+        tPar.innerHTML = [...paralelo.options].map(o => `<option value="${o.value}" ${o.selected ? 'selected' : ''}>Paralelo "${o.textContent}"</option>`).join('');
+        tPar.style.display = paralelo.options.length > 1 ? '' : 'none';
+        tPar.value = paralelo.value;
+        tPar.onchange = () => { paralelo.value = tPar.value; paralelo.dispatchEvent(new Event('change')); };
+      }
+      if (tMod) {
+        tMod.innerHTML = [...modulo.options].map(o => `<option value="${o.value}" ${o.selected ? 'selected' : ''}>${o.dataset.fullText || o.textContent}</option>`).join('');
+        tMod.value = modulo.value;
+        tMod.onchange = () => { modulo.value = tMod.value; modulo.dispatchEvent(new Event('change')); };
+      }
+    };
+    aplicarEn(tpl);
     window.refrescarTopbarCalif?.();
-    const topbar = getTopbar();
-    if (!topbar) return;
-    const tNiv = topbar.querySelector('.asis-top-nivel');
-    const tPar = topbar.querySelector('.asis-top-paralelo');
-    const tMod = topbar.querySelector('.asis-top-modulo');
-    if (tNiv) {
-      tNiv.innerHTML = nivel.innerHTML;
-      tNiv.value = nivel.value;
-      tNiv.onchange = () => { nivel.value = tNiv.value; nivel.dispatchEvent(new Event('change')); };
-    }
-    if (tPar) {
-      tPar.innerHTML = [...paralelo.options].map(o => `<option value="${o.value}" ${o.selected ? 'selected' : ''}>Paralelo "${o.textContent}"</option>`).join('');
-      tPar.style.display = paralelo.options.length > 1 ? '' : 'none';
-      tPar.value = paralelo.value;
-      tPar.onchange = () => { paralelo.value = tPar.value; paralelo.dispatchEvent(new Event('change')); };
-    }
-    if (tMod) {
-      tMod.innerHTML = [...modulo.options].map(o => `<option value="${o.value}" ${o.selected ? 'selected' : ''}>${o.dataset.fullText || o.textContent}</option>`).join('');
-      tMod.value = modulo.value;
-      tMod.onchange = () => { modulo.value = tMod.value; modulo.dispatchEvent(new Event('change')); };
+    aplicarEn(getTopbar());
+    if (topbarId === 'admin-stage-topbar') {
+      const topTitle = document.getElementById('admin-topbar-title');
+      const topSub = document.getElementById('admin-topbar-subtitle');
+      const cursoAct = cursos[Number(modulo.value)] || cursos.find(a => a.areaKey === areaActiva && a.nivel === nivel.value) || cursos[0];
+      const esHumAct = cursoAct?.tipo === 'humanistica';
+      const nomArea = formatoAreaNom(cursoAct?.carrera || areaActiva || '');
+      const nomMod = modulo.selectedOptions?.[0]?.dataset.fullText || modulo.selectedOptions?.[0]?.textContent || cursoAct?.moduloNombre || '';
+      if (topTitle) topTitle.textContent = esHumAct ? 'REGISTRO DE ASISTENCIA — HUMANÍSTICA' : 'REGISTRO DE ASISTENCIA — TÉCNICA TECNOLÓGICA';
+      if (topSub) topSub.textContent = [nomArea, nivel.value, paralelo.value ? `Paralelo "${paralelo.value}"` : '', nomMod].filter(Boolean).join(' · ');
     }
   }
 
@@ -3584,6 +3762,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   limpiarDisposicionAsistencia = () => pantallaMovil.removeEventListener('change', cambiarDisposicion);
 
   elegirNivel();
+  sincronizarSelectsTopbarAsis();
   setTimeout(() => { sincronizarSelectsTopbarAsis(); actualizarControles(); }, 0);
 
   // Propuesta 3 — Agua Densa + Caústica Sutil (optimizada a 60fps con disparo instantáneo en pointerdown)
@@ -3706,5 +3885,393 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   if (!pantallaMovil.matches && !reduceMotion() && window.gsap) {
     window.gsap.fromTo(root, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
+};
+
+window.ceaObtenerResumenAsistenciaGlobal = function(cursos, gestion, semestre, opciones = {}) {
+  const token = (typeof window.lsGet === 'function' ? window.lsGet('cea_session', null) : null)?.token || '';
+  if (token) activarCuenta(token);
+  const cfgAll = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_periodo_config', {}) : null) || {};
+
+  const calcular = () => {
+    const gruposMap = new Map();
+    const fechasUnicasCEA = new Set();
+    const todosCursos = [];
+
+    (cursos || []).forEach(c => {
+      const paralelos = (typeof window.getParalelosDisponibles === 'function')
+        ? window.getParalelosDisponibles(c.areaKey, c.nivel, gestion, semestre)
+        : ['A'];
+      paralelos.forEach(par => {
+        todosCursos.push({
+          areaKey: c.areaKey,
+          carrera: c.carrera || c.areaKey,
+          tipo: c.tipo === 'humanistica' ? 'humanistica' : 'tecnica',
+          nivel: c.nivel,
+          modulo: c.moduloCodigo,
+          moduloNombre: c.moduloNombre || c.moduloCodigo,
+          paralelo: par || 'A',
+          gestion,
+          semestre
+        });
+      });
+    });
+
+    const estudiantesVistosPorArea = new Map();
+    const participantesDetalleMap = new Map();
+    const pendientes = [];
+
+    const registrarParticipantesBase = (item, retiradosSet) => {
+      if (typeof window.obtenerEstudiantesParaCurso !== 'function') return;
+      const lista = window.obtenerEstudiantesParaCurso(item.areaKey, item.nivel, item.paralelo, gestion, semestre) || [];
+      lista.forEach(est => {
+        const eid = String(est.id || est.matriculaId || est.ci || est.nombreCompleto || '').trim();
+        if (!eid) return;
+        const pKey = [item.areaKey, item.nivel, item.paralelo, eid].join('|');
+        if (!participantesDetalleMap.has(pKey)) {
+          const nombre = est.nombreCompleto || [est.paterno, est.materno, est.nombres].filter(Boolean).join(' ').trim();
+          const retFlag = retiradosSet.has(eid.toUpperCase()) || retiradosSet.has(String(nombre || '').trim().toUpperCase()) || /^(RETIRADO|ABANDONO|NO INCORPORADO)/i.test(String(est.estadoParticipante || est.estado || ''));
+          participantesDetalleMap.set(pKey, {
+            area: item.tipo === 'humanistica' ? 'Área Educación Humanística' : 'Área Técnica Tecnológica',
+            esHum: item.tipo === 'humanistica',
+            carreraKey: item.areaKey,
+            carreraNombre: window.formatTituloMateria?.(item.carrera) || item.carrera,
+            nivel: item.nivel,
+            paralelo: item.paralelo || 'A',
+            id: eid,
+            nombreCompleto: nombre || 'Participante',
+            retirado: retFlag,
+            P: 0, A: 0, F: 0, L: 0, totalMarcas: 0, ponderado: 0
+          });
+        }
+      });
+    };
+
+    const retiradosPorCurso = new Map();
+    const contarRetiradosNivel = (areaKey, nivel) => {
+      const pars = (typeof window.getParalelosDisponibles === 'function')
+        ? window.getParalelosDisponibles(areaKey, nivel, gestion, semestre)
+        : ['A'];
+      let ret = 0;
+      pars.forEach(p => {
+        const retSet = new Set();
+        if (typeof window.obtenerDatosCentralizadorNivel === 'function') {
+          const d = window.obtenerDatosCentralizadorNivel(areaKey, nivel, gestion, semestre, p);
+          (d?.estudiantes || []).forEach(est => {
+            const st = String(est.estadoEnCalculo || est.estadoManual || est.estadoParticipante || '').toUpperCase();
+            if (/^(RETIRADO|ABANDONO|NO INCORPORADO)/.test(st)) {
+              ret++;
+              [est.id, est.matriculaId, est.ci, est.nombreCompleto].forEach(v => {
+                if (v) retSet.add(String(v).trim().toUpperCase());
+              });
+            }
+          });
+        } else if (typeof window.obtenerEstudiantesParaCurso === 'function') {
+          window.obtenerEstudiantesParaCurso(areaKey, nivel, p, gestion, semestre).forEach(est => {
+            const st = String(est.estadoParticipante || est.estado || '').toUpperCase();
+            if (/^(RETIRADO|ABANDONO|NO INCORPORADO)/.test(st)) {
+              ret++;
+              [est.id, est.matriculaId, est.ci, est.nombreCompleto].forEach(v => {
+                if (v) retSet.add(String(v).trim().toUpperCase());
+              });
+            }
+          });
+        }
+        retiradosPorCurso.set([areaKey, nivel, p].join('|'), retSet);
+      });
+      return ret;
+    };
+
+    todosCursos.forEach(item => {
+      const keyGrupo = item.areaKey;
+      if (!gruposMap.has(keyGrupo)) {
+        gruposMap.set(keyGrupo, {
+          areaKey: item.areaKey,
+          nombre: window.formatTituloMateria?.(item.carrera) || item.carrera,
+          tipo: item.tipo,
+          estudiantes: 0,
+          retirados: 0,
+          fechas: new Set(),
+          P: 0, A: 0, F: 0, L: 0, totalMarcas: 0,
+          ponderado: 0,
+          nivelesMap: new Map()
+        });
+      }
+      const g = gruposMap.get(keyGrupo);
+      const nivKey = item.nivel;
+      if (!g.nivelesMap.has(nivKey)) {
+        const estsNiv = (typeof window.obtenerEstudiantesParaCurso === 'function')
+          ? window.obtenerEstudiantesParaCurso(item.areaKey, item.nivel, null, gestion, semestre)
+          : [];
+        const retNiv = contarRetiradosNivel(item.areaKey, item.nivel);
+        const varNiv = estsNiv.filter(e => e.genero === 'M').length;
+        const mujNiv = estsNiv.length - varNiv;
+        const nivIdsKey = item.areaKey + '|' + nivKey;
+        if (!estudiantesVistosPorArea.has(nivIdsKey)) {
+          estudiantesVistosPorArea.set(nivIdsKey, estsNiv.length);
+          g.estudiantes += estsNiv.length;
+          g.retirados += retNiv;
+          g.varones = (g.varones || 0) + varNiv;
+          g.mujeres = (g.mujeres || 0) + mujNiv;
+        }
+        g.nivelesMap.set(nivKey, {
+          nivel: nivKey,
+          estudiantes: estsNiv.length,
+          retirados: retNiv,
+          varones: varNiv,
+          mujeres: mujNiv,
+          fechas: new Set(),
+          P: 0, A: 0, F: 0, L: 0, totalMarcas: 0,
+          ponderado: 0
+        });
+      }
+      const nv = g.nivelesMap.get(nivKey);
+      const retSetCurso = retiradosPorCurso.get([item.areaKey, item.nivel, item.paralelo].join('|')) || new Set();
+      registrarParticipantesBase(item, retSetCurso);
+      const hist = historialLocal(item);
+      if (!hist && token && navigator.onLine) {
+        pendientes.push(item);
+        return;
+      }
+      if (!hist || typeof hist !== 'object') return;
+      const cfg = cfgAll[[item.areaKey, item.nivel, item.modulo, gestion, semestre, item.paralelo].join('|')] || {};
+      const pesos = {
+        P: Number.isFinite(Number(cfg.pesos?.P)) ? Number(cfg.pesos.P) : 100,
+        A: Number.isFinite(Number(cfg.pesos?.A)) ? Number(cfg.pesos.A) : 70,
+        F: Number.isFinite(Number(cfg.pesos?.F)) ? Number(cfg.pesos.F) : 0,
+        L: Number.isFinite(Number(cfg.pesos?.L)) ? Number(cfg.pesos.L) : 80
+      };
+      for (const [fIso, diaObj] of Object.entries(hist)) {
+        if (!diaObj || typeof diaObj !== 'object') continue;
+        const entradas = Object.entries(diaObj).filter(([, v]) => v === 'P' || v === 'A' || v === 'F' || v === 'L');
+        if (!entradas.length) continue;
+        fechasUnicasCEA.add(fIso);
+        g.fechas.add(fIso);
+        nv.fechas.add(fIso);
+        entradas.forEach(([estIdKey, v]) => {
+          g[v]++;
+          nv[v]++;
+          g.totalMarcas++;
+          nv.totalMarcas++;
+          const pt = (pesos[v] || 0) / 100;
+          g.ponderado += pt;
+          nv.ponderado += pt;
+          const pDet = participantesDetalleMap.get([item.areaKey, item.nivel, item.paralelo, String(estIdKey).trim()].join('|'));
+          if (pDet) {
+            pDet[v]++;
+            pDet.totalMarcas++;
+            pDet.ponderado += pt;
+          }
+        });
+      }
+    });
+
+    const cerrarNivel = nv => ({
+      nivel: nv.nivel,
+      estudiantes: nv.estudiantes,
+      retirados: nv.retirados || 0,
+      varones: nv.varones || 0,
+      mujeres: nv.mujeres || 0,
+      diasRegistrados: nv.fechas.size,
+      P: nv.P, A: nv.A, F: nv.F, L: nv.L,
+      totalMarcas: nv.totalMarcas,
+      pctAsistencia: nv.totalMarcas > 0 ? Math.round((nv.ponderado / nv.totalMarcas) * 100) : 0
+    });
+    const cerrarGrupo = g => ({
+      areaKey: g.areaKey,
+      nombre: g.nombre,
+      tipo: g.tipo,
+      estudiantes: g.estudiantes,
+      retirados: g.retirados || 0,
+      varones: g.varones || 0,
+      mujeres: g.mujeres || 0,
+      diasRegistrados: g.fechas.size,
+      P: g.P, A: g.A, F: g.F, L: g.L,
+      totalMarcas: g.totalMarcas,
+      ponderado: g.ponderado,
+      pctAsistencia: g.totalMarcas > 0 ? Math.round((g.ponderado / g.totalMarcas) * 100) : 0,
+      niveles: [...g.nivelesMap.values()].map(cerrarNivel)
+    });
+
+    const todosGrupos = [...gruposMap.values()].map(cerrarGrupo);
+    const porCarrera = todosGrupos.filter(g => g.tipo === 'tecnica');
+    const porMateria = todosGrupos.filter(g => g.tipo === 'humanistica');
+
+    const sumarArea = lista => {
+      const s = { estudiantes: 0, retirados: 0, varones: 0, mujeres: 0, P: 0, A: 0, F: 0, L: 0, totalMarcas: 0, ponderado: 0, diasRegistrados: 0 };
+      const fechas = new Set();
+      lista.forEach(item => {
+        s.estudiantes += item.estudiantes;
+        s.retirados += item.retirados || 0;
+        s.varones += item.varones || 0;
+        s.mujeres += item.mujeres || 0;
+        s.P += item.P; s.A += item.A; s.F += item.F; s.L += item.L;
+        s.totalMarcas += item.totalMarcas;
+        s.ponderado += item.ponderado;
+        const gRaw = gruposMap.get(item.areaKey);
+        gRaw?.fechas.forEach(f => fechas.add(f));
+      });
+      s.diasRegistrados = fechas.size;
+      s.pctAsistencia = s.totalMarcas > 0 ? Math.round((s.ponderado / s.totalMarcas) * 100) : 0;
+      return s;
+    };
+
+    const tecnica = sumarArea(porCarrera);
+    const humanisticaRaw = sumarArea(porMateria);
+    const nivHum = (typeof window.NIVELES_HUMANISTICA_OFICIALES !== 'undefined') ? window.NIVELES_HUMANISTICA_OFICIALES : [];
+    const estHumUnicosLista = nivHum.flatMap(h => (typeof window.obtenerEstudiantesParaCurso === 'function')
+      ? window.obtenerEstudiantesParaCurso('hum-humanistica', h.nivel, null, gestion, semestre) : []);
+    const estHumUnicos = estHumUnicosLista.length;
+    const varHumUnicos = estHumUnicosLista.filter(e => e.genero === 'M').length;
+    const mujHumUnicos = estHumUnicos - varHumUnicos;
+    const retHumUnicos = porMateria[0]?.retirados || 0;
+    const humanistica = { ...humanisticaRaw, estudiantesUnicos: estHumUnicos || (porMateria[0]?.estudiantes || 0), retiradosUnicos: retHumUnicos, varonesUnicos: varHumUnicos, mujeresUnicas: mujHumUnicos };
+
+    const globalTotalMarcas = tecnica.totalMarcas + humanistica.totalMarcas;
+    const globalPonderado = tecnica.ponderado + humanistica.ponderado;
+    const global = {
+      estudiantesTec: tecnica.estudiantes,
+      estudiantesHum: humanistica.estudiantesUnicos,
+      estudiantesTotal: tecnica.estudiantes + humanistica.estudiantesUnicos,
+      retirados: tecnica.retirados + humanistica.retiradosUnicos,
+      varones: tecnica.varones + humanistica.varonesUnicos,
+      mujeres: tecnica.mujeres + humanistica.mujeresUnicas,
+      P: tecnica.P + humanistica.P,
+      A: tecnica.A + humanistica.A,
+      F: tecnica.F + humanistica.F,
+      L: tecnica.L + humanistica.L,
+      totalMarcas: globalTotalMarcas,
+      diasRegistrados: fechasUnicasCEA.size,
+      pctAsistencia: globalTotalMarcas > 0 ? Math.round((globalPonderado / globalTotalMarcas) * 100) : 0,
+      pendientesRemotos: pendientes.length
+    };
+
+    const participantesDetalle = [...participantesDetalleMap.values()].map(p => ({
+      ...p,
+      pctAsistencia: p.totalMarcas > 0 ? Math.round((p.ponderado / p.totalMarcas) * 100) : 0
+    }));
+
+    return { global, tecnica, humanistica, porCarrera, porMateria, pendientes, participantesDetalle };
+  };
+
+  const inicialRes = calcular();
+  if (opciones.recargarRemoto !== false && inicialRes.pendientes.length && token && navigator.onLine && typeof opciones.onUpdate === 'function') {
+    const cola = inicialRes.pendientes.slice();
+    let activos = 0;
+    let timerNotif = 0;
+    const notificar = () => {
+      clearTimeout(timerNotif);
+      timerNotif = setTimeout(() => { try { opciones.onUpdate(calcular()); } catch (_) {} }, 180);
+    };
+    const correr = async () => {
+      while (cola.length) {
+        const c = cola.shift();
+        if (!c || historialLocal(c)) continue;
+        try { await leerCurso(c, token); notificar(); } catch (_) {}
+      }
+    };
+    const workers = Array.from({ length: Math.min(3, cola.length) }, () => correr());
+    Promise.allSettled(workers).then(() => {
+      clearTimeout(timerNotif);
+      try { opciones.onUpdate(calcular()); } catch (_) {}
+    });
+  }
+  return inicialRes;
+};
+
+window.ceaObtenerAsistenciaParticipanteDirector = function(areaKey, nivel, paralelo = 'A', gestion, semestre, estId = '', estNombre = '') {
+  const token = (typeof window.lsGet === 'function' ? window.lsGet('cea_session', null) : null)?.token || '';
+  if (token) activarCuenta(token);
+  const cfgAll = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_periodo_config', {}) : null) || {};
+  const par = paralelo || 'A';
+
+  const posiblesIds = new Set();
+  if (estId) posiblesIds.add(String(estId).trim());
+  const nomNorm = String(estNombre || '').trim().toUpperCase();
+  if (typeof window.obtenerEstudiantesParaCurso === 'function') {
+    const lista = window.obtenerEstudiantesParaCurso(areaKey, nivel, par, gestion, semestre) || [];
+    const match = lista.find(e => {
+      const idE = String(e.id || e.matriculaId || e.ci || '').trim();
+      const nomE = String(e.nombreCompleto || [e.paterno, e.materno, e.nombres].filter(Boolean).join(' ')).trim().toUpperCase();
+      return (estId && idE === String(estId).trim()) || (nomNorm && nomE === nomNorm);
+    });
+    if (match) {
+      [match.id, match.matriculaId, match.ci, match.nombreCompleto].forEach(v => {
+        if (v != null && String(v).trim()) posiblesIds.add(String(v).trim());
+      });
+    }
+  }
+
+  let modulos = [];
+  if (typeof window.obtenerDatosCentralizadorNivel === 'function') {
+    const d = window.obtenerDatosCentralizadorNivel(areaKey, nivel, gestion, semestre, par);
+    if (Array.isArray(d?.modulos) && d.modulos.length) {
+      modulos = d.modulos.map((m, idx) => ({ codigo: m.codigo || m.id || `M${idx + 1}`, nombre: m.nombre || m.modulo || `Módulo ${idx + 1}` }));
+    }
+  }
+  if (!modulos.length && typeof window.obtenerMallaOficialHumanistica === 'function' && String(areaKey).startsWith('hum-')) {
+    modulos = (window.obtenerMallaOficialHumanistica(areaKey, nivel) || []).map(m => ({ codigo: m.codigo, nombre: m.nombre }));
+  }
+  if (!modulos.length) {
+    modulos = [{ codigo: 'M1', nombre: 'Módulo 1' }, { codigo: 'M2', nombre: 'Módulo 2' }, { codigo: 'M3', nombre: 'Módulo 3' }, { codigo: 'M4', nombre: 'Módulo 4' }, { codigo: 'M5', nombre: 'Módulo 5' }];
+  }
+
+  let totP = 0, totA = 0, totF = 0, totL = 0, totMarcas = 0, totPond = 0;
+  const fechasUnicas = new Set();
+  const porModulo = [];
+  const horasMap = leerHorasTomaAsis();
+
+  modulos.forEach(m => {
+    const item = { areaKey, nivel, modulo: m.codigo, paralelo: par, gestion, semestre };
+    const hist = historialLocal(item);
+    const cfg = cfgAll[[areaKey, nivel, m.codigo, gestion, semestre, par].join('|')] || {};
+    const pesos = {
+      P: Number.isFinite(Number(cfg.pesos?.P)) ? Number(cfg.pesos.P) : 100,
+      A: Number.isFinite(Number(cfg.pesos?.A)) ? Number(cfg.pesos.A) : 70,
+      F: Number.isFinite(Number(cfg.pesos?.F)) ? Number(cfg.pesos.F) : 0,
+      L: Number.isFinite(Number(cfg.pesos?.L)) ? Number(cfg.pesos.L) : 80
+    };
+    let mP = 0, mA = 0, mF = 0, mL = 0, mMarcas = 0, mPond = 0;
+    const dias = [];
+    if (hist && typeof hist === 'object') {
+      Object.entries(hist).sort((a, b) => a[0].localeCompare(b[0])).forEach(([fIso, diaObj]) => {
+        if (!diaObj || typeof diaObj !== 'object') return;
+        let marca = null;
+        let hora = '';
+        for (const pid of posiblesIds) {
+          if (diaObj[pid] === 'P' || diaObj[pid] === 'A' || diaObj[pid] === 'F' || diaObj[pid] === 'L') {
+            marca = diaObj[pid];
+            hora = horasMap[[claveCurso(item), fIso, pid].join('|')] || '';
+            break;
+          }
+        }
+        if (!marca) return;
+        fechasUnicas.add(fIso);
+        dias.push({ fecha: fIso, estado: marca, hora });
+        if (marca === 'P') mP++;
+        else if (marca === 'A') mA++;
+        else if (marca === 'F') mF++;
+        else if (marca === 'L') mL++;
+        mMarcas++;
+        mPond += (pesos[marca] || 0) / 100;
+      });
+    }
+    totP += mP; totA += mA; totF += mF; totL += mL; totMarcas += mMarcas; totPond += mPond;
+    porModulo.push({
+      codigo: m.codigo,
+      nombre: m.nombre,
+      P: mP, A: mA, F: mF, L: mL,
+      totalMarcas: mMarcas,
+      pctAsistencia: mMarcas > 0 ? Math.round((mPond / mMarcas) * 100) : 0,
+      dias
+    });
+  });
+
+  return {
+    P: totP, A: totA, F: totF, L: totL,
+    totalMarcas: totMarcas,
+    diasRegistrados: fechasUnicas.size,
+    pctAsistencia: totMarcas > 0 ? Math.round((totPond / totMarcas) * 100) : 0,
+    porModulo
+  };
 };
 })();

@@ -346,7 +346,7 @@
     height: 38px !important;
     padding: 6px 14px !important;
     font-size: 0.80rem !important;
-    border-radius: 10px !important;
+    border-radius: 9999px !important;
   }
 
   /* En Llenar notas: UNA SOLA FILA TOTAL con Selectores · Conteos · Criterios · Publicar · PDF · Imprimir */
@@ -709,31 +709,51 @@
     max-width: 100%;
   }
 
-  /* ── 3. Contenedor de la tabla de notas: 100% estático (solo scrollea la tabla) ── */
-  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"])) :is(#docente-main-stage, #admin-main-stage) {
+  /* ── 3. Contenedor de la tabla de notas y boletín: 100% estático (solo scrollea la tabla) ── */
+  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="boletin"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="boletin"])) :is(#docente-main-stage, #admin-main-stage) {
     height: 100dvh !important;
     max-height: 100dvh !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
   }
-  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"])) :is(#docente-stage-content, #admin-stage-body, #admin-stage-content) {
+  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="boletin"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="boletin"])) :is(#docente-stage-content, #admin-stage-body, #admin-stage-content) {
     flex: 1 1 auto !important;
     min-height: 0 !important;
+    height: 100% !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
+    padding: 4px 12px 6px !important;
   }
-  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"])) :is(#docente-planilla-container, #admin-planilla-container) {
+  html body:is(.docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="registro"]), .docente-panel-active:has(#docente-stage-topbar > [data-barra-notas="boletin"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="registro"]), .admin-panel-active:has(#admin-stage-topbar > [data-barra-notas="boletin"])) :is(#docente-planilla-container, #admin-planilla-container, #docente-stage-centralizador, #admin-calif-subtab-content):not([style*="display: none"]):not([style*="display:none"]):not([hidden]) {
     flex: 1 1 auto !important;
     min-height: 0 !important;
+    height: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-planilla-container, #admin-planilla-container, #docente-stage-centralizador, #admin-calif-subtab-content):is([style*="display: none"], [style*="display:none"], [hidden]) {
+    display: none !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) :is(.cen-digital-viewer, .cen-digital-paper, .cen-matrix-card) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) :is(.cen-filters-card, .cen-matrix-header, [data-resumen-nomina="boletin"]) {
+    flex: 0 0 auto !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card:has(#tabla-eval-principal, .criterios-registro) {
     flex: 1 1 auto !important;
     min-height: 0 !important;
+    height: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
@@ -741,6 +761,7 @@
     border: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
+    margin: 0 !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-registro-nomina {
     flex: 1 1 auto !important;
@@ -755,12 +776,12 @@
   }
 
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-table-responsive {
-    flex: 1 1 auto !important;
+    flex: 1 1 0% !important;
     width: fit-content !important;
     max-width: calc(100% - 12px) !important;
     max-height: none !important;
     min-height: 160px;
-    margin: 2px auto 10px !important;
+    margin: 2px auto 0 !important;
     padding: 0 2px 2px 2px !important;
     overflow: auto !important;
     background: var(--cn-gap) !important;
@@ -770,12 +791,12 @@
   }
 
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .criterios-tabla-wrap {
-    flex: 1 1 auto !important;
+    flex: 1 1 0% !important;
     min-height: 160px !important;
     max-height: none !important;
     width: fit-content !important;
     max-width: calc(100% - 12px) !important;
-    margin: 2px auto 10px !important;
+    margin: 2px auto 0 !important;
     padding: 0 2px 2px 2px !important;
     overflow: auto !important;
     background: var(--cn-gap) !important;
@@ -836,9 +857,35 @@
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-eval-table tbody tr.row-reprobado:nth-child(odd) td { --cn-cell: var(--cn-bad-odd); }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-eval-table tbody tr.row-reprobado:nth-child(even) td { --cn-cell: var(--cn-bad-even); }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) tbody tr:hover :is(td, th) { --cn-cell: var(--cn-hover); }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) tbody tr:is(.row-eval-active, .criterio-fila-activa) :is(td, th) { --cn-cell: var(--cn-active); }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) tbody tr:is(.row-eval-active, .criterio-fila-activa) :is(td, th)::before {
-    box-shadow: inset 0 0 0 1.5px #38bdf8;
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) :is(td, th) { --cn-cell: var(--cn-active) !important; }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) :is(td, th)::before {
+    background: var(--cn-active) !important;
+    box-shadow: inset 0 0 0 1.5px #38bdf8 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) :is(thead, tbody) tr :is(th, td).col-eval-active {
+    --cn-cell: #1d4ed8 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) :is(thead, tbody) tr :is(th, td).col-eval-active::before {
+    background: #1d4ed8 !important;
+    box-shadow: inset 0 0 0 1.5px #38bdf8 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-eval-active {
+    --cn-cell: #2563eb !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card :is(.calif-eval-table, .criterios-registro) tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-eval-active::before {
+    background: #2563eb !important;
+    box-shadow: inset 0 0 0 2px #facc15 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .criterios-registro tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) :is(.criterio-nota, .criterio-promedio-input) {
+    background: #172e66 !important;
+    border-color: #60a5fa !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .criterios-registro tbody td.col-eval-active :is(.criterio-nota, .criterio-promedio-input) {
+    background: #16326e !important;
+    border-color: #38bdf8 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .criterios-registro tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-eval-active :is(.criterio-nota, .criterio-promedio-input) {
+    border-color: #facc15 !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .calif-eval-table tbody tr.row-eval-active,
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-card .criterios-registro tbody tr.criterio-fila-activa {
@@ -931,12 +978,21 @@
     margin-inline: auto !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table-wrap {
+    flex: 0 1 auto !important;
+    min-height: 0 !important;
     width: fit-content !important;
     max-width: calc(100% - 12px) !important;
-    max-height: max(160px, calc(100dvh - 215px)) !important;
-    margin: 2px auto 10px !important;
+    max-height: 100% !important;
+    margin: 2px auto 0 !important;
     padding: 0 4px 4px !important;
+    padding-top: 0 !important;
+    border: 1px solid #28427f !important;
+    border-radius: 16px !important;
     overflow: auto !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active):has(.calif-dock-guardado:not([hidden])) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) :is(.calif-card .calif-table-responsive, .calif-card .criterios-tabla-wrap, .cen-digital-viewer .cen-centralizador-table-wrap) {
+    margin-bottom: 74px !important;
+    border-radius: 16px !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table.cen-digital-table {
     width: max-content !important;
@@ -953,16 +1009,32 @@
     border-radius: 10px !important;
     background-clip: padding-box;
   }
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table thead th {
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table tbody tr {
+    background: transparent !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table thead {
     position: sticky !important;
-    top: auto !important;
+    top: 0 !important;
+    z-index: 22 !important;
+    isolation: isolate;
+    background: #0a132c !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table thead::before {
+    content: "";
+    position: absolute;
+    inset: -12px 0 -2px 0;
+    background: #0a132c;
+    z-index: -1;
+    pointer-events: none;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table thead th {
     z-index: 6;
-    box-shadow: 0 -6px 0 #0a132c !important;
+    box-shadow: 0 0 0 2px #0a132c !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table :is(th, td).col-sticky-num {
     left: 0 !important;
     z-index: 7 !important;
-    box-shadow: -6px 0 0 #0a132c, 4px 0 0 #0a132c !important;
+    box-shadow: -4px 0 0 #0a132c, 4px 0 0 #0a132c, 0 -4px 0 #0a132c, 0 4px 0 #0a132c !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table :is(th, td).col-sticky-name {
     left: 44px !important;
@@ -971,11 +1043,11 @@
     width: 1% !important;
     min-width: 0 !important;
     max-width: none !important;
-    box-shadow: -4px 0 0 #0a132c, 4px 0 0 #0a132c !important;
+    box-shadow: -4px 0 0 #0a132c, 4px 0 0 #0a132c, 0 -4px 0 #0a132c, 0 4px 0 #0a132c !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-digital-viewer .cen-centralizador-table thead :is(.col-sticky-num, .col-sticky-name) {
-    z-index: 9 !important;
-    box-shadow: 0 -6px 0 #0a132c, -4px 0 0 #0a132c, 4px 0 0 #0a132c !important;
+    z-index: 25 !important;
+    box-shadow: 0 0 0 2px #0a132c !important;
   }
 
   /* ── 6. Dock flotante de guardado (ancho total abarcando de número hasta observación) ── */
@@ -1009,6 +1081,18 @@
     margin-inline-end: 8px;
     border-radius: 50%;
     background: #facc15;
+  }
+  .calif-dock-guardado .btn-topbar-guardar,
+  .calif-dock-guardado .calif-guardar-destacado,
+  html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-panel, #admin-panel, #docente-stage-topbar, #admin-stage-topbar) :is(.calif-guardar-destacado, .btn-topbar-guardar, .as-save-dock .guardar) {
+    border-radius: 9999px !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(2, 6, 23, 0.55) !important;
+  }
+  .calif-dock-guardado .btn-topbar-guardar svg,
+  .calif-dock-guardado .calif-guardar-destacado svg,
+  html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-panel, #admin-panel, #docente-stage-topbar, #admin-stage-topbar) :is(.calif-guardar-destacado, .btn-topbar-guardar, .as-save-dock .guardar, .calif-progreso-guardado, .calif-btn-check-modulo) svg {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65)) !important;
   }
   .calif-dock-guardado > div { display: flex; align-items: center; gap: 8px; }
   .calif-dock-guardado button { border-radius: 9999px !important; }
@@ -1091,11 +1175,36 @@
     font: inherit;
     font-size: .76rem;
   }
-  .calif-topbar-selects .calif-editor-nombre-modulo button {
-    min-height: 30px;
-    padding: 4px 8px;
-    font-size: .76rem;
-    white-space: nowrap;
+  html body :is(.btn-calif-publish, [data-publicar-registro], [data-publicar-boletin], .boletin-publicacion .btn-calif-publish, .boletin-publicacion button) {
+    border-radius: 9999px !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65) !important;
+    font-weight: 800 !important;
+  }
+  html body :is(.calif-acciones-barra-superior, .calif-topbar-selects, .calif-editor-nombre-modulo) button.calif-btn-check-modulo {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 0 !important;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border: 1.5px solid #4ade80 !important;
+    color: #ffffff !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.38) !important;
+  }
+  .calif-editor-nombre-modulo button.calif-btn-check-modulo[hidden] {
+    display: none !important;
+  }
+  .calif-editor-nombre-modulo button.calif-btn-check-modulo svg {
+    display: block !important;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78)) !important;
   }
   .calif-topbar-selects .calif-editor-nombre-modulo [data-estado-nombre-modulo] {
     flex-basis: 100%;
@@ -1126,15 +1235,24 @@
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-sticky-num {
     background: #1e40af !important;
     color: #93c5fd !important;
-    box-shadow: inset 0 0 0 1.5px #38bdf8, -6px 0 0 #0a132c, 4px 0 0 #0a132c !important;
+    box-shadow: inset 0 0 0 1.5px #38bdf8, -4px 0 0 #0a132c, 3px 0 0 #0a132c, 0 -3px 0 #0a132c, 0 3px 0 #0a132c !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-sticky-name {
     background: #1e40af !important;
     color: #ffffff !important;
-    box-shadow: inset 0 0 0 1.5px #38bdf8, -4px 0 0 #0a132c, 4px 0 0 #0a132c !important;
+    box-shadow: inset 0 0 0 1.5px #38bdf8, -3px 0 0 #0a132c, 3px 0 0 #0a132c, 0 -3px 0 #0a132c, 0 3px 0 #0a132c !important;
   }
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td::before {
     box-shadow: none !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table :is(th, td).col-eval-active {
+    background: #173473 !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 0 0 1.5px #38bdf8 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .cen-centralizador-table.calif-eval-table tbody tr:is(.row-eval-active, .criterio-fila-activa, :focus-within) td.col-eval-active {
+    background: #2563eb !important;
+    box-shadow: inset 0 0 0 2px #facc15 !important;
   }
   #tabla-eval-principal thead th {
     background: #173068 !important;
@@ -1246,7 +1364,18 @@
     position: sticky !important;
     top: 0 !important;
     z-index: 22 !important;
+    isolation: isolate;
     background: #173068 !important;
+  }
+  :is(.calif-registro-nomina, .cen-matrix-card, .lreg-sheet) table > thead::before,
+  .calif-afiliacion-table-wrap table > thead::before,
+  .ph-table-solid-head > thead::before {
+    content: "";
+    position: absolute;
+    inset: -4px 0 -2px 0;
+    background: #0d1834;
+    z-index: -1;
+    pointer-events: none;
   }
   :is(.calif-registro-nomina, .cen-matrix-card, .lreg-sheet) .movil-planilla > thead th {
     top: auto !important;
@@ -2169,29 +2298,26 @@ html body .afi-top-pill.afi-top-varones strong {
   color: #7dd3fc !important;
 }
 
-/* Check circular azul -> verde brillante al seleccionar + fila resaltada en naranja */
+/* Check circular azul -> círculo verde brillante neón al seleccionar */
 html body .calif-afiliacion-table input[type="checkbox"] {
   -webkit-appearance: none !important;
   appearance: none !important;
-  width: 19px !important;
-  height: 19px !important;
-  min-width: 19px !important;
-  min-height: 19px !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
   border-radius: 50% !important;
-  border: 2px solid #3b82f6 !important;
-  background: rgba(59, 130, 246, 0.28) !important;
+  border: 2px solid #38bdf8 !important;
+  background: rgba(56, 189, 248, 0.16) !important;
   cursor: pointer !important;
   display: inline-grid !important;
   place-content: center !important;
   transition: all 0.16s ease !important;
 }
 html body .calif-afiliacion-table input[type="checkbox"]:checked {
-  background: radial-gradient(circle, #86efac 0%, #22c55e 55%, #16a34a 100%) !important;
-  border-color: #bbf7d0 !important;
-  box-shadow: 0 0 10px rgba(34, 197, 94, 0.9), inset 0 0 0 3px #ffffff !important;
-}
-html body .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada > td:first-child {
-  border-left: 4px solid #f97316 !important;
+  background: radial-gradient(circle, #6ee7b7 0%, #22ff66 55%, #16a34a 100%) !important;
+  border-color: #86efac !important;
+  box-shadow: 0 0 11px rgba(34, 255, 102, 0.95), inset 0 0 0 2.5px #052e16 !important;
 }
 
 /* ─── OVERRIDES ID DE MAXIMA ESPECIFICIDAD: BOTONES BLANCOS, X ROJA CENTRADA, ANCHO PROPORCIONAL Y RESALTADO ─── */
@@ -2227,26 +2353,38 @@ html body #modal-calif-confirmacion-moderno button svg {
 
 /* Botón X de cierre: círculo rojo perfectamente centrado */
 html body #modal-calif-confirmacion-moderno .calif-modal-confirm-close,
-html body .cea-afi-close-x {
-  display: inline-grid !important;
-  place-items: center !important;
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
+html body .cea-afi-close-x,
+html body :is(dialog, .firma-docente-dialogo, .firma-foto-dialogo, #editor-firma-digital) :is(button[data-cerrar-foto], button.firma-close-x, button.cea-afi-close-x, .firma-close-x) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  aspect-ratio: 1 / 1 !important;
   padding: 0 !important;
-  line-height: 1 !important;
+  margin: 0 !important;
   border-radius: 50% !important;
   background: #dc2626 !important;
-  border: 1.5px solid #fca5a5 !important;
+  background-color: #dc2626 !important;
+  border: 1.5px solid #ef4444 !important;
   color: #ffffff !important;
-  font-size: 1.2rem !important;
-  font-weight: 800 !important;
   cursor: pointer !important;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.65), 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
 }
 html body .cea-afi-close-x:hover,
-html body #modal-calif-confirmacion-moderno .calif-modal-confirm-close:hover {
+html body #modal-calif-confirmacion-moderno .calif-modal-confirm-close:hover,
+html body :is(dialog, .firma-docente-dialogo, .firma-foto-dialogo, #editor-firma-digital) :is(button[data-cerrar-foto], button.firma-close-x, button.cea-afi-close-x, .firma-close-x):hover {
   background: #b91c1c !important;
+  background-color: #b91c1c !important;
+  border-color: #f87171 !important;
+  box-shadow: 0 6px 18px rgba(185, 28, 28, 0.75), 0 3px 7px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
 }
 
 /* Tabla de afiliación con ancho proporcional ajustado al nombre más largo */
@@ -2262,34 +2400,188 @@ html body .calif-afiliacion-table td:nth-child(3) {
 }
 
 /* Resaltado amarillo/naranja uniforme sin doble borde en columna ACCIÓN */
+/* Resaltado celeste nítido sin naranja */
 html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada,
 html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada > td,
 html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada:hover > td {
-  background: #fef08a !important;
-  background-color: #fef08a !important;
-  color: #713f12 !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  background-color: rgba(56, 189, 248, 0.14) !important;
+  color: #ffffff !important;
   outline: none !important;
-  box-shadow: inset 0 1.5px 0 #f97316, inset 0 -1.5px 0 #f97316 !important;
+  box-shadow: inset 0 2.5px 0 #38bdf8, inset 0 -2.5px 0 #38bdf8 !important;
+}
+html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada > td:first-child {
+  box-shadow: inset 3.5px 0 0 #38bdf8, inset 0 2.5px 0 #38bdf8, inset 0 -2.5px 0 #38bdf8 !important;
 }
 html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-seleccionada > td:last-child {
-  box-shadow: inset -3px 0 0 #f97316, inset 0 1.5px 0 #f97316, inset 0 -1.5px 0 #f97316 !important;
+  box-shadow: inset -3.5px 0 0 #38bdf8, inset 0 2.5px 0 #38bdf8, inset 0 -2.5px 0 #38bdf8 !important;
 }
 html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-activa:not(.estudiante-fila-seleccionada),
 html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-activa:not(.estudiante-fila-seleccionada) > td {
+  background: rgba(56, 189, 248, 0.1) !important;
   outline: none !important;
-  box-shadow: inset 0 1.5px 0 #ea580c, inset 0 -1.5px 0 #ea580c !important;
+  box-shadow: inset 0 2.5px 0 #7dd3fc, inset 0 -2.5px 0 #7dd3fc !important;
 }
 html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-activa:not(.estudiante-fila-seleccionada) > td:first-child {
-  box-shadow: inset 3px 0 0 #ea580c, inset 0 1.5px 0 #ea580c, inset 0 -1.5px 0 #ea580c !important;
+  box-shadow: inset 3.5px 0 0 #7dd3fc, inset 0 2.5px 0 #7dd3fc, inset 0 -2.5px 0 #7dd3fc !important;
 }
 html body :is(#docente-panel, #admin-panel, .calif-afiliacion-container) .calif-afiliacion-table tbody tr.estudiante-fila-activa:not(.estudiante-fila-seleccionada) > td:last-child {
-  box-shadow: inset -3px 0 0 #ea580c, inset 0 1.5px 0 #ea580c, inset 0 -1.5px 0 #ea580c !important;
+  box-shadow: inset -3.5px 0 0 #7dd3fc, inset 0 2.5px 0 #7dd3fc, inset 0 -2.5px 0 #7dd3fc !important;
 }
 html body .afi-badge-seleccionados {
-  background: linear-gradient(135deg, #facc15 0%, #f97316 100%) !important;
-  color: #0f172a !important;
-  border: 1.5px solid #fde047 !important;
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #7dd3fc !important;
 }
 html body .afi-badge-seleccionados strong {
-  color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+@media screen and (min-width: 901px) {
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-stat span {
+    font-size: 0.94rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-stat strong {
+    font-size: 1.42rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-hist h4 {
+    font-size: 0.92rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-hist-row,
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-hist-row span {
+    font-size: 0.88rem !important;
+    text-shadow: 0 1px 2px rgba(2, 6, 23, 0.9), 0 2px 4px rgba(2, 6, 23, 0.55) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-hist-row strong {
+    font-size: 0.88rem !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    padding: 3px 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-shadow: 0 1px 2px rgba(2, 6, 23, 0.95), 0 2px 4px rgba(2, 6, 23, 0.65) !important;
+    box-shadow: 0 2px 5px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, body) dialog:is(.as-student-sheet, .calif-student-sheet) .as-sheet-head-actions {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) dialog:is(.as-student-sheet, .calif-student-sheet) :is(.as-sheet-head-actions button, .as-sheet-icon-btn, .as-sheet-close),
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis dialog.as-student-sheet :is(.as-sheet-head-actions button, .as-sheet-icon-btn, .as-sheet-close) {
+    box-sizing: border-box !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 9999px !important;
+    aspect-ratio: 1 / 1 !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) dialog:is(.as-student-sheet, .calif-student-sheet) :is(.as-sheet-head-actions button, .as-sheet-icon-btn) svg,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis dialog.as-student-sheet :is(.as-sheet-head-actions button, .as-sheet-icon-btn) svg {
+    width: 22px !important;
+    height: 22px !important;
+    stroke-width: 2.6 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) dialog:is(.as-student-sheet, .calif-student-sheet) .as-sheet-close svg,
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis dialog.as-student-sheet .as-sheet-close svg {
+    width: 20px !important;
+    height: 20px !important;
+    stroke-width: 2.6 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .as-sheet-name {
+    font-size: 1.12rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .as-sheet-sub {
+    font-size: 0.86rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-final-bar span {
+    font-size: 0.84rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-final-bar strong {
+    font-size: 1.32rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-obs-pill {
+    font-size: 0.86rem !important;
+    text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.9), 0 2px 5px rgba(0, 0, 0, 0.65) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-panel, #admin-panel) .cen-centralizador-table .calif-badge-obs {
+    text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.9), 0 2px 5px rgba(0, 0, 0, 0.65) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-dim-card span {
+    font-size: 0.88rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-dim-card strong {
+    font-size: 1.32rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-dim-card:nth-child(odd) {
+    background: #0f1d3d !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-dim-card:nth-child(even) {
+    background: #152a58 !important;
+    border-color: #3558a3 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-dim-box:nth-child(odd) {
+    background: #0f1d3d !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-dim-box:nth-child(even) {
+    background: #152a58 !important;
+    border-color: #3558a3 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-dim-head {
+    font-size: 0.92rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-crit-row,
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-mod-row {
+    font-size: 0.88rem !important;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-crit-row:nth-child(odd) {
+    background: rgba(11, 22, 51, 0.55) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-crit-row:nth-child(even) {
+    background: rgba(37, 99, 235, 0.18) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-mod-row:nth-child(odd) {
+    background: #0f1d3d !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-mod-row:nth-child(even) {
+    background: #162b5c !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) dialog.calif-student-sheet .calif-sheet-sin-crit {
+    font-size: 0.84rem !important;
+  }
+}
+
+/* Vista previa de firma digital en modo oscuro (Azul Oscuro oficial #152744) */
+html body :is(.firma-docente-dialogo, .firma-foto-dialogo, .firma-docente-config) :is(.firma-foto-papel, .firma-muestra-papel, [data-vista-firma]) {
+  background: #152744 !important;
+  background-color: #152744 !important;
+  border: 1.5px solid #284785 !important;
+  border-radius: 12px !important;
+  color: #edf4ff !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.45) !important;
+}
+html body :is(.firma-docente-dialogo, .firma-foto-dialogo, .firma-docente-config) :is(.firma-foto-papel, .firma-muestra-papel, [data-vista-firma]) :is(img, [data-previa], canvas) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html body :is(.firma-docente-dialogo, .firma-foto-dialogo, .firma-docente-config) :is(.firma-foto-papel, .firma-muestra-papel, [data-vista-firma]) .calif-print-nombre {
+  color: #f1f5ff !important;
+  border-top-color: #3b82f6 !important;
+}
+html body :is(.firma-docente-dialogo, .firma-foto-dialogo, .firma-docente-config) :is(.firma-foto-papel, .firma-muestra-papel, [data-vista-firma]) :is(.calif-print-cargo, .calif-print-detalle) {
+  color: #93c5fd !important;
 }

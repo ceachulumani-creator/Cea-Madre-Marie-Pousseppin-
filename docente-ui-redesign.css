@@ -68,6 +68,28 @@
     animation: docFadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* Tipografía Lexend en todo el Modo Docente y sus ventanas emergentes */
+  body.docente-panel-active.docente-logged-in,
+  body.docente-panel-active.docente-logged-in :is(
+    #docente-panel,
+    .modal-edit-live-overlay,
+    .calif-modal-overlay,
+    .calif-modal-confirm-overlay,
+    .centralizador-modal-overlay,
+    .malla-modal-overlay,
+    dialog,
+    .cea-dialogo-institucional,
+    .criterios-dialog,
+    .modulos-notas-dialogo,
+    .selector-notas-dialogo,
+    .firma-docente-dialogo
+  ) :is(*, button, input, select, textarea, h1, h2, h3, h4, p, span, td, th, label, a, strong, small) {
+    font-family: 'Lexend', system-ui, -apple-system, sans-serif !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(.ph-sheet, .ph-sheet *, .calif-print-sheet, .calif-print-sheet *, .kardex-print-page, .kardex-print-page *, .horario-print-page, .horario-print-page *) {
+    font-family: inherit !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     body.docente-panel-active.docente-logged-in #docente-stage-content > *,
     body.docente-panel-active.docente-logged-in :is(.calif-modal-box, dialog[open]) {
@@ -165,6 +187,8 @@
 
   /* ── 2. SIDEBAR: MODO EXPANDIDO, MODO MINIMIZADO (☰ 72px) Y PANTALLA COMPLETA (− 0px) ── */
   body.docente-panel-active.docente-logged-in #docente-panel .docente-sidebar-nav {
+    position: relative !important;
+    top: 0 !important;
     background: linear-gradient(180deg, #050a18 0%, #0b1633 55%, #11224d 100%) !important;
     border-right: 3px solid #16a34a !important;
     box-shadow: 6px 0 28px rgba(0, 0, 0, 0.45) !important;
@@ -1653,16 +1677,129 @@
     border-color: #3b82f6 !important;
   }
 
-  /* Gestión de Horarios (#docente-horario-matriz-container) */
-  body.docente-panel-active.docente-logged-in #docente-panel #docente-horario-matriz-container {
+  /* Gestión de Horarios (#docente-horario-matriz-container y #docente-comision-horarios-card) */
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) {
     background: #0a1530 !important;
     border: 1.5px solid #3558a3 !important;
     border-radius: 16px !important;
     padding: 16px !important;
+    color: #f1f5f9 !important;
   }
   body.docente-panel-active.docente-logged-in #docente-panel #docente-horario-matriz-container table {
     border-radius: 12px;
     overflow: hidden;
+    background: #0b1120 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .ttp-header-title h2 {
+    color: #93c5fd !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .ttp-header-title h3 {
+    color: #cbd5e1 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-schedule-wrap {
+    background: #0b1120 !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    box-shadow: none !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .day-red-separator {
+    background: #0b1120 !important;
+    background-color: #0b1120 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) :is(.gestor-th-corner, th.gestor-th-corner, .col-periodo, .col-horario) {
+    background: #0f172a !important;
+    background-color: #0f172a !important;
+    color: #cbd5e1 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-th-corner-text {
+    color: #cbd5e1 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) :is(.gestor-th-track-box, .bth-curso-select-wrap) {
+    background: #13254b !important;
+    background-color: #13254b !important;
+    border-color: rgba(59, 130, 246, 0.45) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) :is(.gestor-th-track-text, .bth-curso-label-text) {
+    color: #f8fafc !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) :is(.gestor-td-periodo, .gestor-td-horario) {
+    background: #0b1326 !important;
+    color: #e2e8f0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) :is(.gestor-row-even, .ttp-row-alt) :is(.gestor-td-periodo, .gestor-td-horario) {
+    background: #0f172a !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-periodo-badge {
+    color: #93c5fd !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-time-start {
+    color: #f8fafc !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-time-end {
+    color: #94a3b8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) :is(.gestor-recreo-td, tr.gestor-row-recreo td, .ttp-table .ttp-receso-row td) {
+    background: #13254b !important;
+    color: #cbd5e1 !important;
+    border-color: rgba(59, 130, 246, 0.25) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) :is(.gestor-recreo-text, .ttp-table .ttp-receso-cell) {
+    color: #e2e8f0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .ttp-table .ttp-eta-badge {
+    color: #f1f5f9 !important;
+    background: transparent !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-cell-card {
+    box-shadow: none !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-cell-card[style*="#ffffff"] {
+    background: #0d1834 !important;
+    background-color: #0d1834 !important;
+    color: #f1f5f9 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-cell-card[style*="#ffffff"] :is(.gestor-cell-subject-title, .gestor-cell-teacher, .gestor-cell-sub) {
+    color: #e2e8f0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .gestor-cell-card.gestor-cell-free {
+    background: #0f172a !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #94a3b8 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .franja-divider-banner {
+    background: #13254b !important;
+    color: #93c5fd !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .bth-docentes-banner {
+    background: #0b1120 !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .bth-docentes-banner > div:first-child {
+    background: linear-gradient(135deg, #0b1e49 0%, #163370 100%) !important;
+    color: #ffffff !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .bth-doc-row {
+    background: #0f172a !important;
+    border-bottom-color: rgba(59, 130, 246, 0.22) !important;
+    color: #e2e8f0 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) :is(.bth-doc-nombre-wrap, .bth-doc-nombre) {
+    color: #f1f5f9 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .bth-mod-pill {
+    background: #13254b !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+    color: #f1f5f9 !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .bth-mod-pill .mod-num {
+    background: #1e3a8a !important;
+    color: #93c5fd !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .bth-mod-pill .mod-tit {
+    color: #f8fafc !important;
+  }
+  body.docente-panel-active.docente-logged-in #docente-panel :is(#docente-horario-matriz-container, #docente-comision-horarios-card) .bth-mod-pill .mod-lvl-badge {
+    background: #1e40af !important;
+    color: #e0e7ff !important;
   }
 
   /* ── 12. TABLAS GENERALES EN AZUL PROFUNDO ── */
@@ -1763,10 +1900,36 @@
     background: #182e60 !important;
     border: 1.5px solid #3b5fa8 !important;
     color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 2px 4px rgba(0, 0, 0, 0.5) !important;
     border-radius: 11px !important;
     min-height: 44px !important;
     padding: 10px 16px !important;
     font-weight: 700 !important;
+  }
+  body.docente-panel-active.docente-logged-in .criterios-dialog input,
+  body.docente-panel-active.docente-logged-in .criterios-dialog select,
+  body.docente-panel-active.docente-logged-in .criterios-dialog textarea {
+    background: #081229 !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #3558a3 !important;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+  }
+  body.docente-panel-active.docente-logged-in .criterios-dialog input:focus,
+  body.docente-panel-active.docente-logged-in .criterios-dialog select:focus,
+  body.docente-panel-active.docente-logged-in .criterios-dialog textarea:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+    outline: 0 !important;
+  }
+  body.docente-panel-active.docente-logged-in .criterios-dialog :is(form > div:last-child, > div:last-child) {
+    border-top-color: #26417a !important;
+  }
+  body.docente-panel-active.docente-logged-in .criterios-dialog button[type="submit"] {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #4ade80 !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 2px 4px rgba(0, 0, 0, 0.5) !important;
   }
   body.docente-panel-active.docente-logged-in :is(
     dialog button[value="confirmar"],
@@ -2480,21 +2643,34 @@
     min-width: 200px !important;
   }
   body.docente-panel-active.docente-logged-in #docente-panel .btn-afi-card-edit {
-    background: #182e60 !important;
-    border: 1.5px solid #60a5fa !important;
+    background: #0284c7 !important;
+    border: 1.5px solid #38bdf8 !important;
     color: #ffffff !important;
-    padding: 5px 10px !important;
-    min-height: 34px !important;
-    border-radius: 9px !important;
-    font-size: 0.78rem !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
   }
   body.docente-panel-active.docente-logged-in #docente-panel .btn-afi-card-del {
-    background: rgba(220, 38, 38, 0.18) !important;
-    border: 1.5px solid rgba(248, 113, 113, 0.5) !important;
-    color: #fca5a5 !important;
-    padding: 6px 8px !important;
-    min-height: 34px !important;
-    border-radius: 9px !important;
+    background: #dc2626 !important;
+    border: 1.5px solid #f87171 !important;
+    color: #ffffff !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
     cursor: pointer !important;
   }
 
@@ -2583,6 +2759,28 @@
       transform: translateY(-1px);
     }
   }
+  /* Tipografía Lexend en todo el Modo Docente y sus ventanas emergentes */
+  body.docente-panel-active.docente-logged-in,
+  body.docente-panel-active.docente-logged-in :is(
+    #docente-panel,
+    .modal-edit-live-overlay,
+    .calif-modal-overlay,
+    .calif-modal-confirm-overlay,
+    .centralizador-modal-overlay,
+    .malla-modal-overlay,
+    dialog,
+    .cea-dialogo-institucional,
+    .criterios-dialog,
+    .modulos-notas-dialogo,
+    .selector-notas-dialogo,
+    .firma-docente-dialogo
+  ) :is(*, button, input, select, textarea, h1, h2, h3, h4, p, span, td, th, label, a, strong, small) {
+    font-family: 'Lexend', system-ui, -apple-system, sans-serif !important;
+  }
+  body.docente-panel-active.docente-logged-in :is(.ph-sheet, .ph-sheet *, .calif-print-sheet, .calif-print-sheet *, .kardex-print-page, .kardex-print-page *, .horario-print-page, .horario-print-page *) {
+    font-family: inherit !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     body.docente-panel-active.docente-logged-in *,
     body.docente-panel-active.docente-logged-in *::before,

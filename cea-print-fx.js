@@ -5,7 +5,7 @@
   const opcionesPdfLote = '[data-pdf-todos], [data-pdf-con], [data-pdf-sin]';
 
   function accion(control, etiqueta) {
-    if (control.closest(navegacion) || control.hasAttribute('data-archivo-listo')) return '';
+    if (control.closest(navegacion) || control.hasAttribute('data-archivo-listo') || control.hasAttribute('data-no-print-fx')) return '';
     if (control.matches('[data-modo][data-todos], .btn-topbar-imprimir, .horario-imprimir') || /\bimprimir\b/i.test(etiqueta)) return 'imprimir';
     if (control.matches(opcionesPdfLote + ', .btn-topbar-pdf, [data-movil-pdf], [data-descargar]') ||
         (/^pdf\b/i.test(etiqueta) || (/\bpdfs?\b/i.test(etiqueta) && /guardar|descargar|exportar|generar/i.test(etiqueta))) ||

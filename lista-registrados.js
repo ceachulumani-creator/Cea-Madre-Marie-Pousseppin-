@@ -361,6 +361,10 @@
       alert('No hay estudiantes registrados en este curso.');
       return;
     }
+    imprimirHtmlDirectoLista(generarHTMLImpresion(datos, areaNombre));
+  }
+
+  function imprimirHtmlDirectoLista(bodyHtml) {
     document.querySelectorAll('iframe.lreg-print-frame').forEach(f => f.remove());
     const frame = document.createElement('iframe');
     frame.className = 'lreg-print-frame';
@@ -370,7 +374,7 @@
       frame.contentWindow.focus();
       frame.contentWindow.print();
     };
-    frame.srcdoc = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Lista de Estudiantes Registrados</title><base href="${esc(document.baseURI)}"><style>@page{size:letter portrait;margin:10mm 10mm 10mm 15mm}html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}</style></head><body>${generarHTMLImpresion(datos, areaNombre)}</body></html>`;
+    frame.srcdoc = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Lista de Estudiantes Registrados</title><base href="${esc(document.baseURI)}"><style>@page{size:letter portrait;margin:10mm 10mm 10mm 15mm}html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}</style></head><body>${bodyHtml}</body></html>`;
     document.body.appendChild(frame);
   }
 
@@ -691,6 +695,16 @@
       : lsRead('cea_session', null);
     const areas = getAreas(_state.modoPanel, docInfo);
     if (!areas.some(a => a.key === _state.areaKey)) _state.areaKey = areas[0]?.key || '';
+    const tecAreas = areas.filter(a => a.tipo === 'tecnica');
+    const humAreas = areas.filter(a => a.tipo === 'humanistica');
+    const opcionesAreaHtml = `
+      ${tecAreas.length ? `<optgroup label="Área Técnica">
+        ${tecAreas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+      </optgroup>` : ''}
+      ${humAreas.length ? `<optgroup label="Área Humanística">
+        ${humAreas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre.replace(/^Humanística\s*·\s*/i, ''))}</option>`).join('')}
+      </optgroup>` : ''}
+    `;
     const areaObj = areas.find(a => a.key === _state.areaKey) || { key: '', nombre: 'Especialidad' };
 
     const niveles = getNiveles(_state.areaKey);
@@ -713,6 +727,10 @@
       <div class="lreg-wrap">
         <template class="calif-acciones-superiores">
           <div class="calif-topbar-selects">
+            ${areas.length > 1 ? `
+            <select class="calif-filter-select calif-topbar-select" aria-label="Carrera o Materia" onchange="const s=document.getElementById('lreg-sel-area');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+              ${opcionesAreaHtml}
+            </select>` : ''}
             <select class="calif-filter-select calif-topbar-select" aria-label="Nivel" onchange="const s=document.getElementById('lreg-sel-nivel');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
               ${niveles.map(n => `<option value="${esc(n)}" ${n === _state.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
             </select>
@@ -729,15 +747,15 @@
             <button type="button" class="btn-calif btn-calif-secondary" onclick="document.getElementById('lreg-btn-reset')?.click()" style="min-height:36px;height:36px;padding:0 14px;border-radius:9999px;font-size:0.78rem;font-weight:700;white-space:nowrap;margin-left:4px">Restablecer Automático</button>
           </div>
           <div class="calif-estado-planilla"></div>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${filas.length ? '' : 'hidden'} onclick="document.getElementById('lreg-btn-pdf')?.click()">PDF</button>
-          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" ${filas.length ? '' : 'hidden'} onclick="document.getElementById('lreg-btn-print')?.click()">Imprimir</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${_state.modoPanel === 'director' ? 'data-no-print-fx="1"' : ''} ${filas.length ? '' : 'hidden'} onclick="document.getElementById('lreg-btn-pdf')?.click()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" ${_state.modoPanel === 'director' ? 'data-no-print-fx="1"' : ''} ${filas.length ? '' : 'hidden'} onclick="document.getElementById('lreg-btn-print')?.click()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Imprimir</button>
         </template>
-        <div class="lreg-toolbar-card" style="padding:10px 14px" ${areas.length <= 1 ? 'hidden' : ''}>
+        <div class="lreg-toolbar-card" style="padding:10px 14px" hidden>
           <div class="lreg-toolbar-top" style="margin-bottom:0">
             ${areas.length > 1 ? `
             <div class="lreg-field" style="min-width:220px">
               <label>Carrera / Especialidad</label>
-              <select id="lreg-sel-area">${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _state.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select>
+              <select id="lreg-sel-area">${opcionesAreaHtml}</select>
             </div>` : '<div></div>'}
             <div class="lreg-actions" hidden>
               <button type="button" class="lreg-btn lreg-btn-reset" id="lreg-btn-reset">Restablecer Automático</button>
@@ -969,11 +987,86 @@
       renderUI();
     };
 
+    const ejecutarListaDoc = (esPdf) => {
+      if (_state.modoPanel !== 'director' || typeof window.abrirModalAlcanceImpresionDirector !== 'function') {
+        return esPdf ? descargarPDFLista(datos, areaObj.nombre) : imprimirLista(datos, areaObj.nombre);
+      }
+      const ops = [
+        { id: 'actual', label: 'Solo curso seleccionado', desc: `${areaObj.nombre} · ${_state.nivel} (Par. ${_state.paralelo})` },
+        { id: 'carrera', label: `Todos los niveles de ${areaObj.nombre}`, desc: 'Incluye todos los niveles y paralelos de esta selección' },
+        { id: 'tecnica', label: 'Toda el Área Técnica Tecnológica', desc: 'Todas las carreras técnicas y niveles con inscritos' },
+        { id: 'humanistica', label: 'Toda el Área Educación Humanística', desc: 'Todas las materias y cursos con inscritos' },
+        { id: 'general', label: 'Todo el CEA (General)', desc: 'Área Técnica y Humanística completas' }
+      ];
+      window.abrirModalAlcanceImpresionDirector('Lista de Estudiantes Registrados', esPdf, ops, (alc) => {
+        if (alc === 'actual') {
+          return esPdf ? descargarPDFLista(datos, areaObj.nombre) : imprimirLista(datos, areaObj.nombre);
+        }
+        const targetAreas = String(alc).startsWith('area:')
+          ? areas.filter(a => a.key === String(alc).slice(5))
+          : alc === 'carrera'
+            ? [areaObj]
+            : alc === 'tecnica'
+              ? areas.filter(a => a.tipo === 'tecnica')
+              : alc === 'humanistica'
+                ? areas.filter(a => a.tipo === 'humanistica')
+                : areas;
+        const prevState = { areaKey: _state.areaKey, nivel: _state.nivel, paralelo: _state.paralelo };
+        const paginasHtml = [];
+        let primerDato = null;
+        let primerAreaNombre = areaObj.nombre;
+        try {
+          targetAreas.forEach(ar => {
+            getNiveles(ar.key).forEach(nv => {
+              const pars = (typeof window.getParalelosDisponibles === 'function')
+                ? window.getParalelosDisponibles(ar.key, nv, _state.gestion, _state.semestre)
+                : ['A'];
+              pars.forEach(pr => {
+                _state.areaKey = ar.key;
+                _state.nivel = nv;
+                _state.paralelo = pr;
+                const dCurso = obtenerDatosCurso();
+                if (dCurso.filas.length) {
+                  if (!primerDato) { primerDato = dCurso; primerAreaNombre = ar.nombre; }
+                  paginasHtml.push(generarHTMLImpresion(dCurso, ar.nombre));
+                }
+              });
+            });
+          });
+        } finally {
+          _state.areaKey = prevState.areaKey;
+          _state.nivel = prevState.nivel;
+          _state.paralelo = prevState.paralelo;
+        }
+        if (!paginasHtml.length) {
+          alert('No hay estudiantes registrados para el alcance seleccionado.');
+          return;
+        }
+        if (esPdf) {
+          if (typeof window.html2pdf === 'function') {
+            const box = document.createElement('div');
+            box.innerHTML = paginasHtml.join('<div style="page-break-after:always"></div>');
+            window.html2pdf().set({
+              margin: [10, 10, 10, 15],
+              filename: `Lista_Registrados_${alc}_${_state.gestion}.pdf`,
+              image: { type: 'jpeg', quality: 0.96 },
+              html2canvas: { scale: 2, useCORS: true },
+              jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+            }).from(box).save();
+          } else {
+            descargarPDFLista(primerDato, primerAreaNombre);
+          }
+        } else {
+          imprimirHtmlDirectoLista(paginasHtml.join('<div style="page-break-after:always"></div>'));
+        }
+      });
+    };
+
     const btnPrint = _host.querySelector('#lreg-btn-print');
-    if (btnPrint) btnPrint.onclick = () => imprimirLista(datos, areaObj.nombre);
+    if (btnPrint) btnPrint.onclick = () => ejecutarListaDoc(false);
 
     const btnPdf = _host.querySelector('#lreg-btn-pdf');
-    if (btnPdf) btnPdf.onclick = () => descargarPDFLista(datos, areaObj.nombre);
+    if (btnPdf) btnPdf.onclick = () => ejecutarListaDoc(true);
   }
 
   window.renderVistaListaRegistrados = function (container, modo = 'docente', opts = {}) {

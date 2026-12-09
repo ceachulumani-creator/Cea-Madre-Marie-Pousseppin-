@@ -5460,6 +5460,11 @@ th.bth-curso-th {
   background: #f8fafc;
 }
 
+tr.gestor-row-recreo .gestor-td-periodo,
+tr.gestor-row-recreo .gestor-td-horario {
+  background: #e9ecef;
+}
+
 html.dark .gestor-td-periodo,
 html.dark .gestor-td-horario {
   background: rgba(14, 33, 19, 0.88);
@@ -7180,6 +7185,7 @@ html.dark .merge-span-display {
   align-items: center;
   padding: 4px 8px;
   font-size: 0.72rem;
+  background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
 }
 

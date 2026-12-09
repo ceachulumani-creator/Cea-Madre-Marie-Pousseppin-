@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    REGISTRO DE ASISTENCIA — REDISEÑO INTEGRAL DESDE CERO
    CEA Madre Marie Pousseppin · Desktop & Mobile Native UX
    ========================================================= */
@@ -749,12 +749,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 
 .asis .as-search-box {
   position: relative;
-  flex: 1 1 180px;
+  flex: 0 1 215px;
+  width: 215px;
   max-width: 250px;
   display: flex;
   align-items: center;
@@ -870,7 +872,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
+  margin-left: 0;
 }
 
 .asis[data-vista="lista"] .as-hscroll-nav {
@@ -888,18 +890,20 @@
   background: var(--as-surface-2);
   color: var(--as-text);
 }
-  padding: 6px 11px;
-  min-height: 32px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-size: 0.76rem;
-  font-weight: 800;
-}
 
 /* ── 6. ESTADO Y REINTENTAR ── */
 .asis .as-status-row {
   display: flex;
   align-items: center;
+  gap: 10px;
+}
+
+.asis .as-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
   gap: 10px;
 }
 
@@ -961,9 +965,22 @@
   border-radius: 22px;
   padding: 0 10px 10px;
   background: #081126;
-  scrollbar-width: thin;
-  scrollbar-color: #3b5fa8 #081229;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
   max-height: 68vh;
+}
+.asis .matriz::-webkit-scrollbar,
+.asis .lista::-webkit-scrollbar,
+html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis :is(.matriz, .lista)::-webkit-scrollbar,
+html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-content, #admin-stage-body):has(.asis)::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis :is(.matriz, .lista),
+html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-content, #admin-stage-body):has(.asis) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 .asis table {
@@ -1303,7 +1320,18 @@
 
 .asis .matriz tr.elegida td {
   background: #1b3672 !important;
-  border-color: rgba(96, 165, 250, 0.55);
+  border-color: rgba(56, 189, 248, 0.7) !important;
+  box-shadow: none !important;
+}
+.asis .matriz :is(th, td).col-eval-active {
+  background: #173473 !important;
+  border-color: rgba(56, 189, 248, 0.7) !important;
+  box-shadow: none !important;
+}
+.asis .matriz tr.elegida td.col-eval-active {
+  background: #2563eb !important;
+  border-color: #facc15 !important;
+  box-shadow: none !important;
 }
 
 /* Relleno de color sólido (opaco) en N.º, Apellidos y nombres y celda del día activo en escritorio */
@@ -1468,17 +1496,20 @@
   display: grid;
   width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 10px;
+  gap: 8px;
+  align-content: start !important;
+  align-items: start !important;
 }
 
 .asis[data-vista="lista"][data-densidad="compacta"] .lista {
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 6px;
 }
 
 .asis[data-vista="lista"][data-densidad="compacta"] .alumno {
-  padding: 7px 10px;
-  gap: 6px;
+  padding: 5px 8px;
+  gap: 4px;
+  border-radius: 10px;
 }
 
 .asis[data-vista="lista"][data-densidad="compacta"] .as-card-avatar,
@@ -1486,9 +1517,16 @@
   display: none;
 }
 
+.asis[data-vista="lista"][data-densidad="compacta"] .as-card-text strong {
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
 .asis[data-vista="lista"][data-densidad="compacta"] .as-card-actions button {
-  min-height: 32px;
-  font-size: 0.78rem;
+  min-height: 28px;
+  height: 28px;
+  padding: 2px 4px;
+  font-size: 0.76rem;
 }
 
 .asis[data-vista="lista"][data-densidad="compacta"] .as-card-actions button em {
@@ -1498,9 +1536,9 @@
 .asis .alumno {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 12px;
   background: var(--as-surface-1);
   border: 1px solid var(--as-border);
   transition: border-color 160ms ease, background-color 160ms ease;
@@ -1563,7 +1601,8 @@
 }
 
 .asis .as-card-text strong {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.22;
   font-weight: 700;
   color: #ffffff;
   overflow-wrap: anywhere;
@@ -1589,13 +1628,13 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 40px;
-  padding: 6px 4px;
-  border-radius: 10px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border-radius: 9px;
   border: 1px solid var(--as-border);
   background: var(--as-surface-2);
   color: var(--as-muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
 }
 
@@ -2785,9 +2824,31 @@
     padding: 18px 22px 22px;
     box-shadow: 0 24px 64px rgba(2, 6, 23, 0.82);
   }
-  .asis .as-sheet-handle {
+  .asis dialog.as-student-sheet.as-generating,
+body:has(.cea-print-fx) .asis dialog.as-student-sheet {
+  filter: blur(6px) brightness(0.45) !important;
+  pointer-events: none !important;
+  transition: filter 0.18s ease !important;
+}
+body:has(.cea-print-fx) :is(#docente-panel, #admin-panel) > :not(.cea-print-fx) {
+  filter: blur(4px) brightness(0.65) !important;
+  transition: filter 0.18s ease !important;
+}
+
+.asis .as-sheet-handle {
     display: none;
   }
+}
+
+.asis dialog.as-student-sheet.as-generating,
+body:has(.cea-print-fx) .asis dialog.as-student-sheet {
+  filter: blur(6px) brightness(0.45) !important;
+  pointer-events: none !important;
+  transition: filter 0.18s ease !important;
+}
+body:has(.cea-print-fx) :is(#docente-panel, #admin-panel) > :not(.cea-print-fx) {
+  filter: blur(4px) brightness(0.65) !important;
+  transition: filter 0.18s ease !important;
 }
 
 .asis .as-sheet-handle {
@@ -4390,16 +4451,32 @@
   }
 
   :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis thead th {
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-td-nombre,
   :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-td-nombre span {
-    font-size: 12px;
+    font-size: 13.5px;
     line-height: 1.3;
   }
 
-  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-card-num,
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-matriz-desktop .as-card-num {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    margin: 0 auto !important;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+  }
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis[data-vista="lista"] .as-card-num {
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
   :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-row-avatar {
     width: 24px;
     height: 24px;
@@ -4413,7 +4490,18 @@
   }
 
   :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .marcas-dia button {
-    font-size: 11px;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 0 1.5px 0 !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
   }
 
   :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lote-titulo {
@@ -4425,8 +4513,12 @@
     height: 34px;
     min-height: 34px;
     padding: 6px 12px;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.1;
+  }
+  :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock :is(button, .as-discard-btn, .guardar) {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92), 0 2px 5px rgba(0, 0, 0, 0.72) !important;
   }
 }
 @media screen and (min-width: 901px) {
@@ -4441,20 +4533,82 @@
   }
   .asis .as-matriz-desktop :is(th,td) { box-sizing: border-box; padding-inline: 6px }
   .asis .as-matriz-desktop thead {
+    position: sticky;
+    top: 0;
+    z-index: 24;
+    isolation: isolate;
     background: #081126;
-    box-shadow: 0 -6px 0 #081126, 0 5px 0 #081126;
+    box-shadow: 0 -4px 0 #081126, 0 2px 0 #081126;
   }
-  .asis .as-matriz-desktop thead th { box-shadow: none }
+  .asis .as-matriz-desktop thead::before {
+    content: "";
+    position: absolute;
+    inset: -4px 0 -2px 0;
+    background: #081126;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .asis .as-matriz-desktop thead th {
+    background-color: #0d1b3e;
+    background-clip: border-box;
+    border-width: 1.5px;
+    border-color: rgba(71, 111, 189, 0.52);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 0 0 2px #081126 !important;
+  }
   .asis .as-matriz-desktop thead :is(.dia-semana,.as-resumen-th) {
     writing-mode: horizontal-tb; transform: none; height: auto; padding: 6px 4px;
     white-space: normal; overflow-wrap: anywhere;
   }
-  .asis .as-matriz-desktop thead th.mes { padding: 4px; overflow-wrap: anywhere }
-  .asis .as-matriz-desktop thead th.fecha-activa { padding: 6px 4px }
+  .asis .as-matriz-desktop thead th.mes { padding: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal }
+  .asis .as-matriz-desktop thead th.fecha-activa {
+    padding: 6px 6px !important;
+    position: relative;
+    z-index: 25;
+    box-shadow: 0 0 0 2px #081126, inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  }
   .asis .as-matriz-desktop :is(thead tr:first-child th:first-child,tbody td:first-child) { left: 4px }
   .asis .as-matriz-desktop :is(thead tr:first-child th:nth-child(2),tbody td:nth-child(2)) { left: 52px }
-  .asis .matriz > .as-matriz-desktop :is(thead tr:first-child th, tbody td):nth-child(-n+2) {
-    box-shadow: 0 0 0 6px #081126;
+  .asis .matriz > .as-matriz-desktop thead tr:first-child th:first-child {
+    z-index: 34 !important;
+    background: #0d1b3e !important;
+    border-width: 1.5px !important;
+    border-color: rgba(71, 111, 189, 0.52) !important;
+    overflow: hidden !important;
+    box-shadow: -4px 0 0 #081126, 2px 0 0 #081126, 0 -4px 0 #081126, 0 2px 0 #081126 !important;
+  }
+  .asis .matriz > .as-matriz-desktop thead tr:first-child th:nth-child(2) {
+    z-index: 32 !important;
+    background: #0d1b3e !important;
+    border-width: 1.5px !important;
+    border-color: rgba(71, 111, 189, 0.52) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-shadow: -2px 0 0 #081126, 2px 0 0 #081126, 0 -4px 0 #081126, 0 2px 0 #081126 !important;
+  }
+  .asis .matriz > .as-matriz-desktop tbody td:first-child {
+    z-index: 8;
+    background: #0d1834;
+    text-align: center !important;
+    padding-inline: 2px !important;
+    overflow: hidden !important;
+    box-shadow: -4px 0 0 #081126, 2px 0 0 #081126, 0 2px 0 #081126, 0 -2px 0 #081126 !important;
+  }
+  .asis .as-matriz-desktop tbody td:first-child .as-card-num {
+    display: inline-grid;
+    place-items: center;
+    margin: 0 auto;
+    padding: 0 !important;
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .asis .matriz > .as-matriz-desktop tbody td:nth-child(2) {
+    z-index: 6;
+    background: #0d1834;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-shadow: -2px 0 0 #081126, 2px 0 0 #081126, 0 2px 0 #081126, 0 -2px 0 #081126 !important;
   }
   .asis .as-matriz-desktop tbody tr:nth-child(even) td { background: #1a2b53 }
   .asis .as-matriz-desktop tr[data-estado="P"] { --as-color-marca: #16a34a }
@@ -4470,22 +4624,33 @@
   }
   .asis .as-matriz-desktop .marcas-dia {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 4px;
+    padding: 2px;
     width: 100%;
     box-sizing: border-box;
   }
   .asis .as-matriz-desktop .marcas-dia button {
+    display: grid;
+    place-items: center;
     box-sizing: border-box;
-    flex: 0 0 30px;
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-    min-height: 30px;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
     padding: 0;
+    margin: 0;
+    line-height: 1;
     border-radius: 50%;
   }
-  .asis[data-vista="lista"] .as-card-info { align-items: flex-start }
-  .asis[data-vista="lista"] .as-card-num { flex-shrink: 0 }
+  .asis[data-vista="lista"] .as-card-info {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+  .asis[data-vista="lista"] .as-card-num { flex-shrink: 0; margin: 0 !important; }
+  .asis[data-vista="lista"] .as-card-text { text-align: left !important; }
   .asis[data-vista="lista"] .as-card-text strong {
     display: grid;
     gap: 2px;
@@ -4512,7 +4677,10 @@
     text-transform: capitalize;
   }
   .asis .as-matriz-desktop thead th.mes { min-height: 26px }
-  .asis .as-matriz-desktop thead tr:nth-child(2) th { padding-inline: 2px }
+  .asis .as-matriz-desktop thead tr:nth-child(2) th {
+    padding-inline: 2px !important;
+    text-overflow: clip !important;
+  }
   .asis .as-matriz-desktop thead .as-th-g-pills { gap: 4px }
   .asis .as-matriz-desktop tbody .marca-historica { padding-inline: 2px }
   .asis .as-matriz-desktop thead .as-resumen-th,
@@ -4542,27 +4710,111 @@
     border-spacing: 0;
   }
   .asis[data-densidad="compacta"] .as-matriz-desktop thead {
-    z-index: 12;
-    box-shadow: 0 2px 0 #081126;
+    z-index: 24;
+    background: #081126;
+    box-shadow: 0 -2px 0 #081126;
   }
   .asis[data-densidad="compacta"] .as-matriz-desktop :is(thead tr:first-child th:first-child,tbody td:first-child) { left: 0 }
   .asis[data-densidad="compacta"] .as-matriz-desktop :is(thead tr:first-child th:nth-child(2),tbody td:nth-child(2)) { left: 44px }
   .asis[data-densidad="compacta"] .matriz > .as-matriz-desktop :is(thead tr:first-child th, tbody td):nth-child(-n+2) {
     border-radius: 0;
-    box-shadow: none;
+  }
+  .asis[data-densidad="compacta"] .matriz > .as-matriz-desktop thead tr:first-child th:first-child {
+    z-index: 34 !important;
+    background: #0d1b3e !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+  }
+  .asis[data-densidad="compacta"] .matriz > .as-matriz-desktop thead tr:first-child th:nth-child(2) {
+    z-index: 32 !important;
+    background: #0d1b3e !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-shadow: none !important;
+  }
+  .asis[data-densidad="compacta"] .matriz > .as-matriz-desktop tbody td:first-child {
+    z-index: 8;
+    background: #0d1834;
+    overflow: hidden !important;
+    box-shadow: inset 0 -1px 0 rgba(59, 95, 168, 0.32) !important;
+  }
+  .asis[data-densidad="compacta"] .matriz > .as-matriz-desktop tbody td:nth-child(2) {
+    z-index: 6;
+    background: #0d1834;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-shadow: inset 0 -1px 0 rgba(59, 95, 168, 0.32) !important;
   }
   .asis[data-densidad="compacta"] .as-matriz-desktop tbody tr:nth-child(odd) td:nth-child(-n+2) { background: #0d1834 }
   .asis[data-densidad="compacta"] .matriz .as-matriz-desktop thead :is(.dia-semana,.as-resumen-th) {
     writing-mode: horizontal-tb;
     transform: none;
     height: auto;
-    padding: 3px 2px;
+    padding: 3px 1px;
+  }
+  .asis[data-densidad="compacta"] .matriz .as-matriz-desktop thead .as-resumen-dias-th,
+  .asis[data-densidad="compacta"] .matriz .as-matriz-desktop thead th.dia-semana {
+    writing-mode: vertical-rl !important;
+    transform: rotate(180deg) !important;
+    height: 60px !important;
+    padding: 4px 2px !important;
+    vertical-align: middle !important;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop thead th.fecha-activa {
+    padding: 4px !important;
+    border-color: #22c55e !important;
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.6) !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(2, 6, 23, 0.9), 0 2px 4px rgba(2, 6, 23, 0.55) !important;
   }
   html body :is(#docente-panel,#admin-panel) .asis[data-densidad="compacta"] .as-matriz-desktop thead th {
-    font-size: 11px !important;
+    font-size: 12px !important;
+    background-color: #0d1b3e;
+    border-width: 1.5px;
+    border-color: rgba(71, 111, 189, 0.52);
+    box-shadow: none !important;
+  }
+  html body :is(#docente-panel,#admin-panel) .asis[data-densidad="compacta"] .as-matriz-desktop thead :is(th.dia-semana:not(.fecha-activa), tr:nth-child(2) th, tr:nth-child(3) th) {
+    font-size: 12px !important;
+    letter-spacing: 0 !important;
+    padding: 3px 1px !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+  }
+  html body :is(#docente-panel,#admin-panel) .asis[data-densidad="compacta"] .as-matriz-desktop thead th.mes {
+    font-size: 12px !important;
+    letter-spacing: 0 !important;
+    padding: 4px 4px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop .as-th-g-wrap {
+    gap: 2px !important;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop .as-th-g-lbl {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop .as-th-g-pills {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 2px !important;
   }
   .asis[data-densidad="compacta"] .as-matriz-desktop .as-th-g-dias,
-  .asis[data-densidad="compacta"] .as-matriz-desktop .as-th-g-pct { padding-block: 2px }
+  .asis[data-densidad="compacta"] .as-matriz-desktop .as-th-g-pct {
+    display: inline-block !important;
+    padding: 1px 6px !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+  }
   .asis[data-densidad="compacta"] .as-matriz-desktop tbody td {
     height: 32px;
     padding-block: 2px;
@@ -4574,17 +4826,187 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .asis[data-densidad="compacta"] .as-matriz-desktop .as-td-nombre,
+  .asis[data-densidad="compacta"] .as-matriz-desktop .as-td-nombre span {
+    font-size: 13px !important;
+  }
   .asis[data-densidad="compacta"] .as-matriz-desktop .as-nom-ape::after { content: ", " }
   :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis[data-densidad="compacta"] .as-matriz-desktop .marcas-dia {
-    padding-block: 0;
+    padding: 0 !important;
+    gap: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    justify-content: center !important;
   }
   .asis[data-densidad="compacta"] .as-matriz-desktop .marcas-dia button {
-    flex-basis: 26px;
-    width: 26px;
-    height: 26px;
-    min-width: 26px;
-    min-height: 26px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    flex: 0 0 26px !important;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
     box-shadow: 0 2px 3px #020617b3, inset 0 1px 0 #ffffff24;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop td.marca-historica,
+  .asis[data-densidad="compacta"] .as-matriz-desktop tbody td:first-child,
+  .asis[data-densidad="compacta"] .as-matriz-desktop tbody td:has(.marcas-dia) {
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop td.marca-historica {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+  }
+  .asis[data-densidad="compacta"] .as-matriz-desktop .as-card-num {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    margin: 0 auto !important;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* Aprovechar la altura total de la ventana en Asistencia (escritorio >= 901px) */
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-main-stage:has(.asis), #admin-main-stage:has(.asis)) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-content:has(.asis), #admin-stage-body:has(.asis)) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 4px 12px 6px !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis.as-shell {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 8px 14px 8px !important;
+    border: 1px solid var(--as-border) !important;
+    border-radius: 20px !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .as-sticky-head {
+    width: 100% !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .as-toolbar {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .as-hscroll-nav {
+    margin-left: 0 !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis.as-shell > :not(.matriz):not(.lista):not(dialog) {
+    flex-shrink: 0;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis :is(.matriz, .lista) {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 4px !important;
+    border: 1px solid var(--as-border) !important;
+    border-radius: 18px !important;
+    overflow: auto !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis:has(.as-save-dock:not([hidden])) :is(.matriz, .lista) {
+    padding-bottom: 6px !important;
+    border-radius: 18px !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .as-save-dock:not([hidden]) {
+    margin: 4px 0 4px !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .matriz tbody tr.elegida > td {
+    background: #1e40af !important;
+    color: #ffffff !important;
+    border-color: rgba(56, 189, 248, 0.7) !important;
+    box-shadow: none !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .matriz tbody tr.elegida > td.col-eval-active {
+    background: #2563eb !important;
+    border-color: #facc15 !important;
+    box-shadow: none !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .matriz :is(.as-td-nombre, .as-nom-ape, .as-nom-pri, td:first-child, .as-card-num, .marcas-dia button) {
+    text-shadow: 0 1px 2px rgba(2, 6, 23, 0.9), 0 2px 4px rgba(2, 6, 23, 0.55) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .matriz :is(.as-card-num, .marcas-dia button) {
+    box-shadow: 0 2px 4px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(.asis, #docente-stage-topbar, #admin-stage-topbar) .pastilla-asistencia .capa-texto {
+    text-shadow: 0 1px 2px rgba(2, 6, 23, 0.9), 0 2px 4px rgba(2, 6, 23, 0.55) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(.asis, #docente-stage-topbar, #admin-stage-topbar) .pastilla-asistencia .capa-texto svg {
+    filter: drop-shadow(0 1px 2px rgba(2, 6, 23, 0.9)) !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel) .asis .matriz thead th.col-eval-active {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border-color: rgba(56, 189, 248, 0.85) !important;
+  }
+
+  /* Ventana emergente de detalle del estudiante: solo escritorio (>= 901px) */
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-name {
+    font-size: 1.12rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-sub {
+    font-size: 0.86rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-pct-card span {
+    font-size: 0.82rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-pct-card strong {
+    font-size: 1.7rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-pct-card small {
+    font-size: 0.8rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-pick-pill {
+    font-size: 0.82rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-stat span {
+    font-size: 0.84rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-stat strong {
+    font-size: 1.32rem !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet .as-sheet-body {
+    font-size: 0.94rem;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet :is(.as-sheet-head-actions button, .as-sheet-icon-btn, .as-sheet-close) {
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+  html body:is(.docente-panel-active, .admin-panel-active) .asis .as-student-sheet :is(.as-sheet-head-actions button, .as-sheet-icon-btn, .as-sheet-close) svg {
+    width: 20px !important;
+    height: 20px !important;
   }
 }
 
@@ -4594,4 +5016,24 @@
     border-color: #64748b !important;
     color: #f1f5f9 !important;
   }
+}
+
+/* CENTRADO Y ANCHO DINÁMICO EXCLUSIVO DE LA TABLA DE ASISTENCIA */
+html body :is(#docente-panel, #admin-panel) .asis .matriz {
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+html body :is(#docente-panel, #admin-panel) .asis .matriz > table {
+  width: auto !important;
+  min-width: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+html body :is(#docente-panel, #admin-panel) .asis .matriz :is(th:nth-child(2), td:nth-child(2), td.as-td-nombre) {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 320px !important;
+  white-space: nowrap !important;
 }

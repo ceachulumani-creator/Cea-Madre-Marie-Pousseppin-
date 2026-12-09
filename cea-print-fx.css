@@ -328,3 +328,12 @@
   border-radius: 9999px;
   transition: width 0.22s ease-out;
 }
+
+@media screen {
+  body:has(.cea-print-fx) > :not(.cea-print-fx),
+  body:has(.cea-print-fx) dialog[open]:not(.cea-print-fx) {
+    filter: blur(5px) brightness(0.55) !important;
+    pointer-events: none !important;
+    transition: filter 0.18s ease !important;
+  }
+}

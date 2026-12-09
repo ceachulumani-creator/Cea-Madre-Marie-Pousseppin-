@@ -2761,6 +2761,11 @@ async function guardarPaqueteDocentesAhora(paquete, revision) {
 }
 
 function autoGuardarCredencialDocente(inp) {
+  if (typeof mostrarBarraGuardarFlotanteAdmin === 'function') {
+    mostrarBarraGuardarFlotanteAdmin('Docentes y Usuarios', () => {
+      if (typeof guardarDocentesUnificados === 'function') return guardarDocentesUnificados();
+    });
+  }
   const card = inp.closest('.docente-admin-card') || inp.closest('.fila-docente-unificado') || inp.closest('tr');
   if (!card) return;
   docentesSinConfirmar = true;
@@ -2855,45 +2860,160 @@ function autoGuardarCredencialDocente(inp) {
 
 function renderDocenteCardAdmin(doc, idx, areaTipo) {
   const cardKey = doc.key || (doc.asigKey ? doc.asigKey : `doc-${areaTipo}-${idx}`);
+  const esTec = areaTipo === 'tec' || String(doc.asigKey || '').startsWith('tec');
+  const alcMap = (typeof lsGet === 'function') ? lsGet('cea_docentes_alcance', {}) : {};
+  const alc = alcMap[cardKey] || null;
+  const cantNivAlc = Array.isArray(alc?.niveles) ? alc.niveles.length : 0;
+  const cantModAlc = Array.isArray(alc?.modulos) ? alc.modulos.length : 0;
+  const tieneAlcanceCustom = (cantNivAlc > 0 || cantModAlc > 0);
+  const badgeAlc = tieneAlcanceCustom
+    ? `${cantNivAlc ? cantNivAlc + 'N' : 'T'}${cantModAlc ? '·' + cantModAlc + 'M' : ''}`
+    : 'Todos';
   return `
-    <div class="docente-admin-card docente-card-compact" data-idx="${idx}" data-area="${doc.area}" data-key="${escapeHTML(cardKey)}" data-asig="${escapeHTML(doc.asigKey || '')}" style="background:var(--bg-card);border:1.5px solid var(--border-col);border-left:4px solid var(--verde);border-radius:10px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.04);position:relative;display:flex;flex-direction:column;gap:10px">
-      <!-- Fila 1: Nombre docente + Asignación (Carrera/Materia) + Comisión + Eliminar -->
+    <div class="docente-admin-card docente-card-compact" data-idx="${idx}" data-area="${doc.area}" data-key="${escapeHTML(cardKey)}" data-asig="${escapeHTML(doc.asigKey || '')}" style="background:linear-gradient(180deg,#0d1a38 0%,#081229 100%);border:1.5px solid #2b4785;border-left:4px solid ${esTec ? '#3b82f6' : '#22c55e'};border-radius:14px;padding:14px;box-shadow:0 8px 22px rgba(2,6,23,0.42);position:relative;display:flex;flex-direction:column;gap:10px;font-family:'Lexend',sans-serif">
+      <!-- Fila 1: Nombre docente + Asignación (Carrera/Materia) + Alcance + Comisión + Eliminar -->
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
-        <input type="text" class="doc-input-nombre" value="${escapeHTML(doc.nombre)}" placeholder="Nombre del docente..." style="flex:1.4;min-width:140px;box-sizing:border-box;padding:6px 9px;font-size:0.88rem;font-weight:800;border:2px solid var(--verde);border-radius:6px;background:var(--bg-body);color:var(--text-main);font-family:inherit;outline:none" title="Nombre completo del docente" oninput="autoGuardarCredencialDocente(this)" onchange="autoGuardarCredencialDocente(this)" />
+        <input type="text" class="doc-input-nombre" value="${escapeHTML(doc.nombre)}" placeholder="Nombre del docente..." style="flex:1.4;min-width:150px;box-sizing:border-box;padding:7px 10px;font-size:0.88rem;font-weight:800;border:1.5px solid #3558a3;border-radius:8px;background:#0b1633;color:#ffffff;font-family:inherit;outline:none" title="Nombre completo del docente" oninput="autoGuardarCredencialDocente(this)" onchange="autoGuardarCredencialDocente(this)" />
         
-        <select class="doc-select-carrera" style="flex:1.2;min-width:120px;box-sizing:border-box;padding:6px 8px;font-size:0.80rem;font-weight:700;border:1.5px solid var(--border-col);border-radius:6px;background:var(--bg-body);color:var(--text-main);font-family:inherit" title="Materia o Carrera asignada" onchange="autoGuardarCredencialDocente(this)">
+        <select class="doc-select-carrera" style="flex:1.2;min-width:130px;box-sizing:border-box;padding:7px 8px;font-size:0.80rem;font-weight:700;border:1.5px solid #3558a3;border-radius:8px;background:#13254b;color:#f8fafc;font-family:inherit" title="Materia o Carrera asignada" onchange="autoGuardarCredencialDocente(this); actualizarVisibilidadBotonAlcance(this)">
           ${generarOpcionesAsignacion('todas', doc.asigKey)}
         </select>
 
-        <label for="chk-com-${idx}-${areaTipo}" style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:700;color:var(--verde-dark);cursor:pointer;user-select:none;background:var(--verde-light);padding:4px 8px;border-radius:6px;border:1px dashed var(--verde);white-space:nowrap" title="Marcar si es miembro de la comisión pedagógica">
-          <input type="checkbox" class="doc-chk-comision" id="chk-com-${idx}-${areaTipo}" ${doc.comision ? 'checked' : ''} style="width:14px;height:14px;cursor:pointer;accent-color:var(--verde);margin:0" onchange="autoGuardarCredencialDocente(this)" />
+        <button type="button" class="btn-doc-alcance" onclick="abrirModalAlcanceDocente(this)" title="Elegir niveles y módulos específicos para este docente" style="${esTec ? 'display:inline-flex;' : 'display:none;'}align-items:center;gap:6px;padding:5px 11px;border-radius:9999px;background:${tieneAlcanceCustom ? '#1d4ed8' : '#13254b'};color:#ffffff;border:1.5px solid #3b82f6;font-size:0.74rem;font-weight:800;cursor:pointer;white-space:nowrap">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Niveles / Módulos</span>
+          <strong class="doc-alcance-pill" style="background:#2563eb;color:#ffffff;padding:1px 7px;border-radius:9999px;font-size:0.68rem">${badgeAlc}</strong>
+        </button>
+
+        <label for="chk-com-${idx}-${areaTipo}" style="display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;font-weight:700;color:#e2e8f0;cursor:pointer;user-select:none;background:#13254b;padding:5px 10px;border-radius:9999px;border:1.5px solid #22c55e;white-space:nowrap" title="Marcar si es miembro de la comisión pedagógica">
+          <input type="checkbox" class="doc-chk-comision" id="chk-com-${idx}-${areaTipo}" ${doc.comision ? 'checked' : ''} style="width:14px;height:14px;cursor:pointer;accent-color:#22c55e;margin:0" onchange="autoGuardarCredencialDocente(this)" />
           <span>Comisión</span>
         </label>
 
-        <button type="button" class="btn-doc-del" onclick="eliminarDocenteCardOElemento(this)" title="Eliminar docente" style="padding:4px;width:28px;height:28px;border-radius:6px;background:rgba(220,38,38,0.1);color:#dc2626;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <button type="button" class="btn-doc-del" onclick="eliminarDocenteCardOElemento(this)" title="Eliminar docente" style="padding:0;width:30px;height:30px;border-radius:50%;background:#dc2626;color:#ffffff;border:1.5px solid #f87171;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ffffff" stroke-width="2.3" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,0.65))"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
       </div>
 
       <!-- Fila 2: Dedicada EXCLUSIVAMENTE a USUARIO -->
-      <div class="doc-fila-usuario" style="display:flex;align-items:center;gap:8px;background:var(--bg-body);border:1px solid #93c5fd;border-left:3.5px solid #2563eb;border-radius:6px;padding:6px 10px;box-sizing:border-box;width:100%">
-        <span style="font-size:0.78rem;font-weight:800;color:#1e40af;white-space:nowrap;min-width:85px;display:inline-flex;align-items:center;gap:5px">
+      <div class="doc-fila-usuario" style="display:flex;align-items:center;gap:8px;background:#0b1633;border:1px solid #254078;border-left:3.5px solid #3b82f6;border-radius:8px;padding:6px 10px;box-sizing:border-box;width:100%">
+        <span style="font-size:0.78rem;font-weight:800;color:#93c5fd;white-space:nowrap;min-width:85px;display:inline-flex;align-items:center;gap:5px">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           Usuario:
         </span>
-        <input type="text" class="doc-input-cred doc-user-inp" placeholder="Nombre de usuario" value="${escapeHTML(doc.user)}" style="flex:1;box-sizing:border-box;padding:6px 10px;font-size:0.84rem;font-family:monospace;font-weight:700;border:1.5px solid var(--border-col);border-radius:6px;background:var(--bg-card);color:var(--text-main);outline:none" title="Usuario del docente (guarda automáticamente al escribir)" oninput="autoGuardarCredencialDocente(this)" onchange="autoGuardarCredencialDocente(this)" />
+        <input type="text" class="doc-input-cred doc-user-inp" placeholder="Nombre de usuario" value="${escapeHTML(doc.user)}" style="flex:1;box-sizing:border-box;padding:6px 10px;font-size:0.84rem;font-family:'Lexend',monospace;font-weight:700;border:1.5px solid #2b4785;border-radius:6px;background:#13254b;color:#ffffff;outline:none" title="Usuario del docente (guarda automáticamente al escribir)" oninput="autoGuardarCredencialDocente(this)" onchange="autoGuardarCredencialDocente(this)" />
       </div>
 
       <!-- Fila 3: Dedicada EXCLUSIVAMENTE a CONTRASEÑA -->
-      <div class="doc-fila-password" style="display:flex;align-items:center;gap:8px;background:var(--bg-body);border:1px solid #86efac;border-left:3.5px solid var(--verde);border-radius:6px;padding:6px 10px;box-sizing:border-box;width:100%">
-        <span style="font-size:0.78rem;font-weight:800;color:var(--verde-dark);white-space:nowrap;min-width:85px;display:inline-flex;align-items:center;gap:5px">
+      <div class="doc-fila-password" style="display:flex;align-items:center;gap:8px;background:#0b1633;border:1px solid #254078;border-left:3.5px solid #22c55e;border-radius:8px;padding:6px 10px;box-sizing:border-box;width:100%">
+        <span style="font-size:0.78rem;font-weight:800;color:#86efac;white-space:nowrap;min-width:85px;display:inline-flex;align-items:center;gap:5px">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           Contraseña:
         </span>
-        <input type="${contrasenasDocentesVisibles ? 'text' : 'password'}" class="doc-input-cred doc-pass-inp" placeholder="Nueva contraseña (opcional)" value="${escapeHTML(doc.pass)}" style="flex:1;box-sizing:border-box;padding:6px 10px;font-size:0.84rem;font-family:monospace;font-weight:700;border:1.5px solid var(--border-col);border-radius:6px;background:var(--bg-card);color:var(--text-main);outline:none" title="Contraseña del docente (guarda automáticamente al escribir)" oninput="autoGuardarCredencialDocente(this)" onchange="autoGuardarCredencialDocente(this)" />
+        <input type="${contrasenasDocentesVisibles ? 'text' : 'password'}" class="doc-input-cred doc-pass-inp" placeholder="Nueva contraseña (opcional)" value="${escapeHTML(doc.pass)}" style="flex:1;box-sizing:border-box;padding:6px 10px;font-size:0.84rem;font-family:'Lexend',monospace;font-weight:700;border:1.5px solid #2b4785;border-radius:6px;background:#13254b;color:#ffffff;outline:none" title="Contraseña del docente (guarda automáticamente al escribir)" oninput="autoGuardarCredencialDocente(this)" onchange="autoGuardarCredencialDocente(this)" />
       </div>
     </div>
   `;
+}
+
+function actualizarVisibilidadBotonAlcance(sel) {
+  const card = sel?.closest('.docente-admin-card');
+  const btn = card?.querySelector('.btn-doc-alcance');
+  if (!btn) return;
+  const val = String(sel.value || '');
+  btn.style.display = val.startsWith('tec') ? 'inline-flex' : 'none';
+}
+
+function abrirModalAlcanceDocente(btn) {
+  const card = btn?.closest('.docente-admin-card');
+  if (!card) return;
+  const docKey = card.dataset.key || '';
+  const nombre = card.querySelector('.doc-input-nombre')?.value?.trim() || 'Docente';
+  const selCar = card.querySelector('.doc-select-carrera');
+  const asigKey = selCar?.value || card.dataset.asig || '';
+  const asigLabel = selCar?.options?.[selCar.selectedIndex]?.text || asigKey;
+  if (!docKey || !String(asigKey).startsWith('tec')) return;
+
+  const nivelesList = ['Técnico Básico', 'Técnico Auxiliar', 'Técnico Medio I', 'Técnico Medio II'];
+  const modulosList = ['M1', 'M2', 'M3', 'M4', 'M5'];
+  const mapa = lsGet('cea_docentes_alcance', {});
+  const actual = mapa[docKey] || { niveles: [], modulos: [] };
+  const nivSel = new Set(Array.isArray(actual.niveles) ? actual.niveles : []);
+  const modSel = new Set(Array.isArray(actual.modulos) ? actual.modulos : []);
+
+  let dlg = document.getElementById('modal-alcance-docente');
+  if (dlg) dlg.remove();
+  dlg = document.createElement('dialog');
+  dlg.id = 'modal-alcance-docente';
+  dlg.style.cssText = 'border:1.5px solid #254078;border-radius:16px;padding:0;max-width:520px;width:94vw;background:#0d1834;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6)';
+  dlg.innerHTML = `
+    <div style="padding:16px 20px;border-bottom:1px solid #1e3566;background:#0b1530;display:flex;justify-content:space-between;align-items:center;border-radius:16px 16px 0 0">
+      <div>
+        <h3 style="margin:0;font-size:1rem;font-weight:900;color:#ffffff">Alcance por Niveles y Módulos</h3>
+        <p style="margin:3px 0 0;font-size:0.78rem;color:#93c5fd">${escapeHTML(nombre)} · ${escapeHTML(asigLabel)}</p>
+      </div>
+      <button type="button" id="alc-close-x" style="background:transparent;border:1px solid #334155;color:#cbd5e1;border-radius:8px;width:30px;height:30px;font-weight:900;cursor:pointer">&times;</button>
+    </div>
+    <div style="padding:18px 20px;display:flex;flex-direction:column;gap:16px;font-size:0.84rem">
+      <div>
+        <div style="font-weight:800;color:#e0f2fe;margin-bottom:6px">Niveles Asignados <small style="color:#94a3b8;font-weight:600">(sin marcar = todos los niveles)</small></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          ${nivelesList.map(n => `
+            <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:#13234b;border:1px solid #254078;cursor:pointer;font-weight:700">
+              <input type="checkbox" class="alc-chk-niv" value="${escapeHTML(n)}" ${nivSel.has(n) ? 'checked' : ''} style="accent-color:#38bdf8;width:15px;height:15px">
+              <span>${escapeHTML(n)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:800;color:#e0f2fe;margin-bottom:6px">Módulos Asignados <small style="color:#94a3b8;font-weight:600">(sin marcar = todos los módulos)</small></div>
+        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">
+          ${modulosList.map((m, i) => `
+            <label style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:9px;background:#13234b;border:1px solid #254078;cursor:pointer;font-weight:800">
+              <input type="checkbox" class="alc-chk-mod" value="${m}" ${modSel.has(m) ? 'checked' : ''} style="accent-color:#38bdf8;width:15px;height:15px">
+              <span style="font-size:0.78rem">Mód. ${i + 1}</span>
+            </label>
+          `).join('')}
+        </div>
+        <p style="margin:8px 0 0;font-size:0.74rem;color:#93c5fd">En el Centralizador el docente podrá ver el promedio completo, pero solo editará los módulos marcados aquí.</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #1e3566">
+        <button type="button" id="alc-btn-limpiar" style="padding:7px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:700;cursor:pointer">Habilitar Todos</button>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="alc-btn-cancel" style="padding:7px 14px;border-radius:8px;border:1px solid #475569;background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer">Cancelar</button>
+          <button type="button" id="alc-btn-save" style="padding:8px 18px;border-radius:9999px;border:1.5px solid #86efac;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#ffffff;font-weight:800;cursor:pointer;text-shadow:0 2px 4px rgba(0,0,0,0.78);font-family:inherit">Guardar Alcance</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(dlg);
+  dlg.querySelector('#alc-close-x').onclick = () => dlg.close();
+  dlg.querySelector('#alc-btn-cancel').onclick = () => dlg.close();
+  dlg.querySelector('#alc-btn-limpiar').onclick = () => {
+    dlg.querySelectorAll('.alc-chk-niv, .alc-chk-mod').forEach(c => { c.checked = false; });
+  };
+  dlg.querySelector('#alc-btn-save').onclick = () => {
+    const niveles = [...dlg.querySelectorAll('.alc-chk-niv:checked')].map(c => c.value);
+    const modulos = [...dlg.querySelectorAll('.alc-chk-mod:checked')].map(c => c.value);
+    const nextMapa = lsGet('cea_docentes_alcance', {});
+    if (!niveles.length && !modulos.length) {
+      delete nextMapa[docKey];
+    } else {
+      nextMapa[docKey] = { areaKey: asigKey, nombre, niveles, modulos };
+    }
+    lsSet('cea_docentes_alcance', nextMapa);
+    const pill = btn.querySelector('.doc-alcance-pill');
+    if (pill) {
+      const custom = niveles.length > 0 || modulos.length > 0;
+      pill.textContent = custom ? `${niveles.length ? niveles.length + 'N' : 'T'}${modulos.length ? '·' + modulos.length + 'M' : ''}` : 'Todos';
+      btn.style.background = custom ? '#0284c7' : 'rgba(14,165,233,0.12)';
+      btn.style.color = custom ? '#ffffff' : '#0369a1';
+    }
+    dlg.close();
+    mostrarMsg('msg-docentes-unificados', `Alcance actualizado para ${nombre}.`, 'success');
+  };
+  dlg.showModal();
 }
 
 function generarCredencialesDocentesPorDefecto(docentes, reservados = [], version = 0) {
@@ -4340,7 +4460,10 @@ function mostrarPromptModal(mensaje, titulo = 'Editar Información', valorInicia
     const inp = document.getElementById('prompt-modal-input');
     
     if (tEl) tEl.textContent = titulo;
-    if (mEl) mEl.textContent = mensaje;
+    if (mEl) {
+      const safe = escapeHTML(mensaje).replace(/"([^"]+)"/g, '<strong style="color:#ffffff;font-weight:900">"$1"</strong>');
+      mEl.innerHTML = safe;
+    }
     if (inp) {
       inp.value = valorInicial || '';
       inp.placeholder = placeholder || '';
@@ -4907,7 +5030,7 @@ function renderPanelEdicionAccesible(turno) {
           <div style="display:flex;gap:6px">
             <button type="button" class="btn-step-action" onclick="event.stopPropagation(); agregarMateriaPersonalizada()" style="background:var(--verde-dark);color:#fff;padding:4px 10px;font-size:0.76rem" title="Añadir una nueva asignatura o especialidad">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span>+ Nueva Materia</span>
+              <span>Nueva Materia</span>
             </button>
             <button type="button" class="btn-step-action" onclick="event.stopPropagation(); restablecerColoresMaterias()" style="background:#f8fafc;color:#475569;border:1px solid #cbd5e1;padding:4px 10px;font-size:0.76rem" title="Restablecer colores a los valores oficiales">
               <span>Restablecer</span>
@@ -5651,7 +5774,7 @@ window.modoEdicionHorarioActivo = false;
 function tienePermisoEdicionHorarios() {
   const session = lsGet('cea_session', null);
   if (!session) return false;
-  if (session.role === 'director') return true;
+  if (session.role === 'director' || session.role === 'admin') return true;
   if (session.role === 'docente') {
     const uDoc = lsGet('cea_usuarios_docentes', {})[session.areaKey];
     return Boolean(uDoc && uDoc.comision === true);
@@ -6343,12 +6466,12 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
         <table class="gestor-schedule-table">
           <thead>
             <tr>
-              <th rowspan="2" class="gestor-th-corner col-periodo" style="width:28px;min-width:28px;max-width:30px;background:#ffffff!important;color:#334155!important;border:none!important;vertical-align:middle!important;">
-                <span class="gestor-th-corner-text" style="color:#334155!important;font-weight:900!important;font-size:0.65rem!important;display:block!important;text-align:center!important;">N°</span>
+              <th rowspan="2" class="gestor-th-corner col-periodo" style="width:28px;min-width:28px;max-width:30px;vertical-align:middle;">
+                <span class="gestor-th-corner-text">N°</span>
               </th>
               ${gruposTurno.map(g => `
-                <th rowspan="2" class="gestor-th-corner col-horario ${g.colHorarioClass}" style="width:50px;min-width:50px;max-width:54px;background:#ffffff!important;color:#334155!important;border:none!important;vertical-align:middle!important;">
-                  <span class="gestor-th-corner-text" style="color:#334155!important;font-weight:900!important;font-size:0.65rem!important;display:block!important;text-align:center!important;">Hora</span>
+                <th rowspan="2" class="gestor-th-corner col-horario ${g.colHorarioClass}" style="width:50px;min-width:50px;max-width:54px;vertical-align:middle;">
+                  <span class="gestor-th-corner-text">Hora</span>
                 </th>
                 ${g.dias.map((d, dIdx) => {
                   const modo = getModoDocenteDia('hum', d);
@@ -6390,8 +6513,8 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
                     if (puedeEditar) {
                       return `
                         <th class="gestor-th-track ${isEnd}" style="padding:1px;border:none!important;background:transparent!important;vertical-align:stretch;height:100%">
-                          <div class="bth-curso-select-wrap" style="position:relative;background:#ffffff!important;border:1.5px solid #94a3b8!important;border-radius:5px!important;padding:1px 0px;width:100%;height:100%;min-height:28px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;">
-                            <span class="bth-curso-label-text" style="font-family:Arial,sans-serif;font-size:0.52rem;font-weight:900;line-height:1.05;color:#334155;text-transform:uppercase;white-space:normal;word-break:break-word;overflow-wrap:break-word;text-align:center;display:block;width:100%;pointer-events:none;">${escapeHTML(c)}</span>
+                          <div class="bth-curso-select-wrap">
+                            <span class="bth-curso-label-text">${escapeHTML(c)}</span>
                             <select onchange="cambiarCursoColumnaDia('${d}', ${colIdx}, this.value)" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;" title="Cambiar grupo o nivel de esta columna">
                               <optgroup label="Grupos">
                                 ${['Avanzados', 'Aplicados', 'Complementarios', 'Especializados'].map(opt => `<option value="${opt}" ${opt === c ? 'selected' : ''}>${opt}</option>`).join('')}
@@ -6447,7 +6570,7 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
 
         html += `
           <tr class="${isRowReceso ? 'gestor-row-recreo' : (isEven ? 'gestor-row-even' : '')}">
-            <td class="gestor-td-periodo col-periodo" style="${isRowReceso ? 'background:#e9ecef;padding:4px 2px' : ''}">
+            <td class="gestor-td-periodo col-periodo" style="${isRowReceso ? 'padding:4px 2px' : ''}">
               <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
                 <span class="gestor-periodo-badge ${isRowReceso ? 'recreo' : ''}">${isRowReceso ? '' : `${p.num}º`}</span>
                 ${puedeEditar ? `
@@ -6464,7 +6587,7 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
               const hFin = pGrp.fin || (g.key === 'manana' ? '08:40' : (g.key === 'tarde' ? '14:40' : '19:40'));
 
               let gCells = `
-                <td class="gestor-td-horario col-horario ${g.colHorarioClass}" style="${isRowReceso ? 'background:#e9ecef;' : ''}${puedeEditar ? 'cursor:pointer' : ''}" ${puedeEditar ? `onclick="editarHoraPeriodoDirecto(${pIdx}, 'hum', '${g.key}', '${sedeKey}')"` : ''}>
+                <td class="gestor-td-horario col-horario ${g.colHorarioClass}" style="${puedeEditar ? 'cursor:pointer' : ''}" ${puedeEditar ? `onclick="editarHoraPeriodoDirecto(${pIdx}, 'hum', '${g.key}', '${sedeKey}')"` : ''}>
                   <div class="gestor-time-stack">
                     <span class="gestor-time-start">${hStart}</span>
                     <span class="gestor-time-end">${hFin}</span>
@@ -6553,7 +6676,7 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
               const estaEditando = (typeof _bthFilaEditandoIdx !== 'undefined' && _bthFilaEditandoIdx === idx);
 
               return `
-                <div class="bth-doc-row" style="background:#ffffff;padding:4px 8px;border-bottom:1px solid #e2e8f0;align-items:${estaEditando ? 'flex-start' : 'stretch'}">
+                <div class="bth-doc-row" style="padding:4px 8px;border-bottom:1px solid #e2e8f0;align-items:${estaEditando ? 'flex-start' : 'stretch'}">
                   <div style="height:100%;width:100%;display:flex;align-items:stretch">
                     <div class="bth-area-badge" style="background-color:${bthAreaBg} !important;background:${bthAreaBg} !important;color:${bthAreaTxt} !important;${bthAreaBorder}padding:5px 8px;border-radius:6px;font-weight:800;font-size:0.72rem;text-align:center;width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
                       ${puedeEditar ? `
@@ -6568,7 +6691,7 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
                       `}
                     </div>
                   </div>
-                  <div style="font-weight:800;color:#0f172a;padding:0 6px;font-size:0.72rem;display:flex;align-items:center;height:100%;white-space:nowrap">
+                  <div class="bth-doc-nombre-wrap" style="font-weight:800;color:#0f172a;padding:0 6px;font-size:0.72rem;display:flex;align-items:center;height:100%;white-space:nowrap">
                     <span class="bth-doc-nombre" style="white-space:nowrap">${escapeHTML(item.docente)}</span>
                   </div>
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%">
@@ -6787,7 +6910,7 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
             </td>
 
             ${hayDiasTarde ? `
-              <td class="gestor-td-horario col-horario" style="${isRowReceso ? 'background:#e9ecef;' : ''}">
+              <td class="gestor-td-horario col-horario">
                 <div class="gestor-time-stack">
                   <span class="gestor-time-start">${horaTardeInicio}</span>
                   <span class="gestor-time-end">${horaTardeFin}</span>
@@ -6803,7 +6926,7 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
             ` : ''}
 
             ${hayDiasManana ? `
-              <td class="gestor-td-horario col-horario col-horario-manana" style="${isRowReceso ? 'background:#e9ecef;' : ''}">
+              <td class="gestor-td-horario col-horario col-horario-manana">
                 <div class="gestor-time-stack">
                   <span class="gestor-time-start">${horaMananaInicio}</span>
                   <span class="gestor-time-end">${horaMananaFin}</span>
@@ -6819,7 +6942,7 @@ function renderTablaMatrizParaSede(sedeKey, turno = 'hum', esSubcentro = false) 
             ` : ''}
 
             ${hayDiasNoche ? `
-              <td class="gestor-td-horario col-horario col-horario-noche" style="${isRowReceso ? 'background:#e9ecef;' : ''}">
+              <td class="gestor-td-horario col-horario col-horario-noche">
                 <div class="gestor-time-stack">
                   <span class="gestor-time-start">${horaNocheInicio}</span>
                   <span class="gestor-time-end">${horaNocheFin}</span>
@@ -8520,25 +8643,27 @@ function abrirPopoverEdicionCelda(e, dia, periodoNum, cIdx, turno = 'hum', sedeK
     }
   }
 
-  // Posicionar el popover flotante exactamente al lado o debajo de la celda
+  // Posicionar el popover flotante en coordenadas de viewport (funciona tanto en web pública como en paneles fijos Director/Docente)
+  pop.style.position = 'fixed';
+  pop.style.zIndex = '10040';
   pop.style.display = 'block';
   if (targetEl) {
     const rect = targetEl.getBoundingClientRect();
-    const popW = 330;
-    const scrollX = window.scrollX || window.pageXOffset;
-    const scrollY = window.scrollY || window.pageYOffset;
+    const popW = pop.offsetWidth || 330;
+    const popH = pop.offsetHeight || 340;
 
-    let top = rect.bottom + scrollY + 8;
-    let left = rect.left + scrollX + (rect.width / 2) - (popW / 2);
+    let top = rect.bottom + 8;
+    let left = rect.left + (rect.width / 2) - (popW / 2);
 
     if (left < 14) left = 14;
     if (left + popW > window.innerWidth - 14) {
-      left = window.innerWidth - popW - 14;
+      left = Math.max(14, window.innerWidth - popW - 14);
     }
 
-    const popH = 340;
-    if (rect.bottom + popH > window.innerHeight && rect.top - popH > 0) {
-      top = rect.top + scrollY - popH - 8;
+    if (top + popH > window.innerHeight - 12 && rect.top - popH - 8 > 10) {
+      top = rect.top - popH - 8;
+    } else if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, window.innerHeight - popH - 12);
     }
 
     pop.style.top = `${top}px`;
@@ -9450,7 +9575,7 @@ function cargarEditorHorariosMatriz(turno = 'hum', targetContainerId = 'editor-h
               const estaEditando = (_bthFilaEditandoIdx === idx);
 
               return `
-                <div class="bth-doc-row" style="background:#ffffff;padding:4px 8px;border-bottom:1px solid #e2e8f0;align-items:${estaEditando ? 'flex-start' : 'stretch'}">
+                <div class="bth-doc-row" style="padding:4px 8px;border-bottom:1px solid #e2e8f0;align-items:${estaEditando ? 'flex-start' : 'stretch'}">
                   <div style="height:100%;width:100%;display:flex;align-items:stretch">
                     <div class="bth-area-badge" style="background-color:${bthAreaBg} !important;background:${bthAreaBg} !important;color:${bthAreaTxt} !important;${bthAreaBorder}padding:5px 8px;border-radius:6px;font-weight:800;font-size:0.72rem;text-align:center;width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
                       ${puedeEditar ? `
@@ -9465,7 +9590,7 @@ function cargarEditorHorariosMatriz(turno = 'hum', targetContainerId = 'editor-h
                       `}
                     </div>
                   </div>
-                  <div style="font-weight:800;color:#0f172a;padding:0 6px;font-size:0.72rem;display:flex;align-items:center;height:100%;white-space:nowrap">
+                  <div class="bth-doc-nombre-wrap" style="font-weight:800;color:#0f172a;padding:0 6px;font-size:0.72rem;display:flex;align-items:center;height:100%;white-space:nowrap">
                     <span class="bth-doc-nombre" style="white-space:nowrap">${escapeHTML(item.docente)}</span>
                   </div>
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%">
@@ -13318,17 +13443,18 @@ async function autoAsignarMallaPorNombre(idx, nuevoNombre) {
 async function restablecerMallaPorDefecto(idx) {
   const areas = lsGet('cea_areas_tec', AREAS_TEC_DEFAULT);
   if (!areas[idx]) return;
-  const carOficial = BASE_CARRERAS_20.find(c => c.key === areas[idx].key || c.nombre.toLowerCase() === areas[idx].nombre.toLowerCase());
-  if (carOficial) {
-    areas[idx].malla = JSON.parse(JSON.stringify(carOficial.malla));
-    lsSet('cea_areas_tec', areas);
-    cargarAreasTec();
-    mostrarMsg('msg-areas-tec', `Se restableció la malla curricular oficial de 20 módulos para "${areas[idx].nombre}".`, 'success');
-    try {
-      await enviarGoogleSheet({ action: 'guardar-carreras', carreras: areas });
-      await enviarGoogleSheet({ action: 'guardar-malla', carreraKey: areas[idx].key, malla: areas[idx].malla });
-    } catch (e) {}
-  }
+  const carOficial = BASE_CARRERAS_20.find(c => c.key === areas[idx].key || c.nombre.toLowerCase() === (areas[idx].nombre || '').toLowerCase());
+  const nuevaMalla = carOficial
+    ? JSON.parse(JSON.stringify(carOficial.malla))
+    : asegurarMallaOficialCarrera({ key: areas[idx].key, nombre: areas[idx].nombre });
+  areas[idx].malla = nuevaMalla;
+  lsSet('cea_areas_tec', areas);
+  cargarAreasTec();
+  mostrarMsg('msg-areas-tec', `Se restableció la malla curricular oficial de 20 módulos para "${areas[idx].nombre}".`, 'success');
+  try {
+    await enviarGoogleSheet({ action: 'guardar-carreras', carreras: areas });
+    await enviarGoogleSheet({ action: 'guardar-malla', carreraKey: areas[idx].key, malla: areas[idx].malla });
+  } catch (e) {}
 }
 
 function cargarAreasTec() {
@@ -13342,38 +13468,11 @@ function cargarAreasTec() {
 function conmutarSubvistaMallas(sub) {
   const vTec = document.getElementById('subvista-mallas-tecnicas');
   const vHum = document.getElementById('subvista-mallas-humanistica');
-  const btnTec = document.getElementById('btn-subtab-malla-tec');
-  const btnHum = document.getElementById('btn-subtab-malla-hum');
-
-  if (sub === 'humanistica') {
-    if (vTec) vTec.style.display = 'none';
-    if (vHum) vHum.style.display = 'block';
-    if (btnTec) {
-      btnTec.style.background = 'var(--bg-body)';
-      btnTec.style.color = 'var(--text-main)';
-      btnTec.style.border = '1.5px solid var(--border-col)';
-    }
-    if (btnHum) {
-      btnHum.style.background = 'var(--verde-dark)';
-      btnHum.style.color = '#fff';
-      btnHum.style.border = 'none';
-    }
-    if (typeof cargarMaterias === 'function') cargarMaterias();
-  } else {
-    if (vTec) vTec.style.display = 'block';
-    if (vHum) vHum.style.display = 'none';
-    if (btnTec) {
-      btnTec.style.background = 'var(--verde-dark)';
-      btnTec.style.color = '#fff';
-      btnTec.style.border = 'none';
-    }
-    if (btnHum) {
-      btnHum.style.background = 'var(--bg-body)';
-      btnHum.style.color = 'var(--text-main)';
-      btnHum.style.border = '1.5px solid var(--border-col)';
-    }
-    if (typeof cargarAreasTec === 'function') cargarAreasTec();
-  }
+  if (vTec) vTec.style.display = 'block';
+  if (vHum) vHum.style.display = 'block';
+  if (typeof cargarAreasTec === 'function') cargarAreasTec();
+  if (typeof cargarMaterias === 'function') cargarMaterias();
+  if (sub === 'humanistica' && vHum) vHum.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function asegurarMallaOficialCarrera(a) {
@@ -13395,17 +13494,47 @@ function asegurarMallaOficialCarrera(a) {
 function toggleMallaAccordionAdmin(idx) {
   const acc = document.getElementById(`malla-accordion-admin-${idx}`);
   const btn = document.getElementById(`btn-toggle-malla-${idx}`);
+  const card = acc?.closest('.carrera-admin-card');
   if (!acc) return;
   const isHidden = acc.style.display === 'none' || acc.style.display === '';
   acc.style.display = isHidden ? 'block' : 'none';
+  if (card) card.classList.toggle('is-editing', isHidden);
   if (btn) {
     btn.classList.toggle('abierto', isHidden);
-    const span = btn.querySelector('span');
-    if (span) {
-      span.textContent = isHidden ? 'Cerrar Edición' : 'Editar Carrera';
+    if (isHidden) {
+      btn.style.cssText = 'background:#2563eb;color:#ffffff;border:1.5px solid #93c5fd;border-radius:9999px;padding:7px 14px;cursor:pointer;font-weight:800;font-size:0.82rem;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s ease';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ffffff" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Cerrar Edición</span>';
+    } else {
+      btn.style.cssText = 'width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;background:#2563eb;color:#ffffff;border:1.5px solid #93c5fd;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all 0.2s ease;box-shadow:0 3px 10px rgba(37,99,235,0.35)';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
     }
   }
 }
+
+function mostrarBarraGuardarFlotanteAdmin(titulo, onGuardar) {
+  let bar = document.getElementById('admin-floating-save-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'admin-floating-save-bar';
+    bar.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:2147482000;background:linear-gradient(135deg,#0b1633 0%,#13254b 100%);border:1.5px solid #38bdf8;border-radius:9999px;padding:10px 20px;box-shadow:0 16px 40px rgba(2,6,23,0.72);display:flex;align-items:center;gap:14px;color:#ffffff;font-family:\'Lexend\',sans-serif;max-width:94vw';
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML = `
+    <div>
+      <strong style="display:block;font-size:0.86rem;color:#ffffff">${escapeHTML(titulo)}</strong>
+      <span style="font-size:0.74rem;color:#93c5fd">Tienes cambios pendientes por guardar</span>
+    </div>
+    <button type="button" id="admin-flt-save-btn" style="padding:8px 16px;border-radius:9999px;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);border:1.5px solid #86efac;color:#ffffff;font-weight:800;font-size:0.82rem;cursor:pointer;font-family:inherit">Guardar cambios</button>
+    <button type="button" id="admin-flt-close-btn" style="width:28px;height:28px;border-radius:50%;background:#1e3a8a;border:1px solid #60a5fa;color:#ffffff;font-weight:800;cursor:pointer">×</button>
+  `;
+  bar.style.display = 'flex';
+  bar.querySelector('#admin-flt-close-btn').onclick = () => { bar.style.display = 'none'; };
+  bar.querySelector('#admin-flt-save-btn').onclick = async () => {
+    bar.style.display = 'none';
+    if (typeof onGuardar === 'function') await onGuardar();
+  };
+}
+window.mostrarBarraGuardarFlotanteAdmin = mostrarBarraGuardarFlotanteAdmin;
 
 function renderAreasTecAdminList(areas) {
   const c = document.getElementById('areas-tec-list');
@@ -13464,9 +13593,8 @@ function renderAreasTecAdminList(areas) {
 
         <div style="display:inline-flex;align-items:center;gap:8px">
           <button type="button" class="btn-toggle-malla-accordion" id="btn-toggle-malla-${i}" onclick="toggleMallaAccordionAdmin(${i})" title="Editar carrera y desplegar los 20 módulos oficiales"
-            style="background:var(--verde);color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:0.84rem;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s ease">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <span>Editar Carrera</span>
+            style="width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;background:#2563eb;color:#ffffff;border:1.5px solid #93c5fd;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all 0.2s ease;box-shadow:0 3px 10px rgba(37,99,235,0.35)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
         </div>
       </div>
@@ -13480,8 +13608,8 @@ function renderAreasTecAdminList(areas) {
           <input type="hidden" value="var(--verde)" id="atec-col-${i}" />
 
           <button type="button" onclick="restablecerMallaPorDefecto(${i})" title="Restablecer a los 20 módulos oficiales por defecto"
-            style="background:var(--verde-dark);color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:0.82rem;display:inline-flex;align-items:center;gap:6px">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            style="background:#2563eb;color:#ffffff;border:1.5px solid #93c5fd;border-radius:9999px;padding:8px 14px;cursor:pointer;font-weight:800;font-size:0.82rem;display:inline-flex;align-items:center;gap:6px">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ffffff" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
             <span>Malla por defecto</span>
           </button>
           <button type="button" onclick="eliminarAreaTec(${i})" title="Quitar Carrera"
@@ -13599,6 +13727,7 @@ async function agregarAreaTec() {
 let _timerAutoGuardarAreasTec = null;
 
 function autoGuardarAreasTecDebounced() {
+  mostrarBarraGuardarFlotanteAdmin('Carreras y Mallas', () => guardarAreasTec());
   clearTimeout(_timerAutoGuardarAreasTec);
   _timerAutoGuardarAreasTec = setTimeout(async () => {
     try {
@@ -13816,8 +13945,8 @@ function cargarDocumentosOficialesAdmin() {
             </button>
           </div>
 
-          <div style="padding:0 14px">
-            <div style="margin-bottom:8px">
+        <div style="padding:0 14px">
+          <div style="margin-bottom:8px">
             <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--verde-dark);margin-bottom:3px">Título del Documento *</label>
             <input type="text" class="inp-doc-din-titulo" value="${escT}" placeholder="Ej: Reglamento Interno Institucional (CEA)" style="width:100%;box-sizing:border-box;padding:8px 10px;font-size:0.90rem;font-weight:700;border:1.5px solid #86efac;border-radius:8px;background:var(--bg-body);color:var(--text-main);font-family:inherit" />
           </div>
@@ -13832,8 +13961,9 @@ function cargarDocumentosOficialesAdmin() {
             <input type="url" class="inp-doc-din-url" value="${escU}" placeholder="https://drive.google.com/..." oninput="actualizarTestLinkDocCard(this)" style="width:100%;box-sizing:border-box;padding:8px 10px;font-size:0.84rem;border:1.5px solid #86efac;border-radius:8px;background:var(--bg-body);color:var(--text-main);font-family:inherit" />
           </div>
         </div>
+        </div>
 
-        <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+        <div style="padding:0 14px 14px;display:flex;gap:8px;align-items:center;margin-top:6px">
           <a href="${hasUrl ? escU : '#'}" target="_blank" rel="noopener" class="btn-test-link-din" style="flex:1;text-align:center;padding:7px 12px;background:${hasUrl ? 'var(--verde)' : '#94a3b8'};color:#fff;border-radius:6px;text-decoration:none;font-weight:700;font-size:0.80rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;pointer-events:${hasUrl ? 'auto' : 'none'};opacity:${hasUrl ? '1' : '0.5'}">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             <span>Probar Enlace PDF</span>
@@ -17690,15 +17820,36 @@ let estadoFiltroSede = 'todas';
 window.estadoFiltroSede = estadoFiltroSede;
 let textoBusquedaInscripciones = '';
 
+function capitalizarInicialesEs(str) {
+  if (!str) return '';
+  return String(str)
+    .trim()
+    .toLowerCase()
+    .replace(/\b([a-záéíóúüñ])/g, m => m.toUpperCase());
+}
+window.capitalizarInicialesEs = capitalizarInicialesEs;
+
 function formatearFechaNacimientoConEdad(fnac, edad) {
   if (!fnac) return '';
-  let str = String(fnac).trim();
-  let dStr = str;
-  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-    const parts = str.split('T')[0].split('-');
-    dStr = `${parts[2]}/${parts[1]}/${parts[0]}`;
-  } else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(str)) {
-    dStr = str;
+  const str = String(fnac).trim();
+  let dStr = '';
+  const ymd = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if (ymd) {
+    dStr = `${String(ymd[3]).padStart(2, '0')}/${String(ymd[2]).padStart(2, '0')}/${ymd[1]}`;
+  } else if (dmy) {
+    const anio = dmy[3].length === 2 ? `19${dmy[3]}` : dmy[3];
+    dStr = `${String(dmy[1]).padStart(2, '0')}/${String(dmy[2]).padStart(2, '0')}/${anio}`;
+  } else {
+    const parsed = new Date(str);
+    if (!isNaN(parsed.getTime())) {
+      const dd = String(parsed.getDate()).padStart(2, '0');
+      const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+      const yyyy = parsed.getFullYear();
+      dStr = `${dd}/${mm}/${yyyy}`;
+    } else {
+      dStr = str.split(/[T\s]/)[0];
+    }
   }
   const edadNum = (edad !== undefined && edad !== null && edad !== '') ? edad : (typeof calcularEdad === 'function' ? calcularEdad(fnac) : null);
   const edadTexto = edadNum ? ` (${edadNum} años)` : '';
@@ -17974,15 +18125,21 @@ function cargarInscripciones() {
     if (elSem2) elSem2.textContent = sem2Count;
     if (elAnio) elAnio.textContent = total;
 
-    // Conteos en los botones de filtro por semestre
+    // Conteos en los botones / selector de filtro por semestre
     const countSemTodos = document.getElementById('count-sem-todos');
     const countSem1 = document.getElementById('count-sem-1');
     const countSem2 = document.getElementById('count-sem-2');
     if (countSemTodos) countSemTodos.textContent = total;
     if (countSem1) countSem1.textContent = sem1Count;
     if (countSem2) countSem2.textContent = sem2Count;
+    const optSemTodos = document.getElementById('opt-sem-todos');
+    const optSem1 = document.getElementById('opt-sem-1');
+    const optSem2 = document.getElementById('opt-sem-2');
+    if (optSemTodos) optSemTodos.textContent = `Todo el Año (${total})`;
+    if (optSem1) optSem1.textContent = `1er Semestre (${sem1Count})`;
+    if (optSem2) optSem2.textContent = `2do Semestre (${sem2Count})`;
 
-    // 3. Actualizar conteos en las pestañas de filtrado de área (pills)
+    // 3. Actualizar conteos en las pestañas / selector de filtrado de área
     const pTotal = document.getElementById('count-pill-todas');
     const pTec = document.getElementById('count-pill-tec');
     const pHum = document.getElementById('count-pill-hum');
@@ -17994,6 +18151,22 @@ function cargarInscripciones() {
     if (pHum) pHum.textContent = humCount;
     if (pPrim) pPrim.textContent = humPrimCount;
     if (pSec) pSec.textContent = humSecCount;
+    const optAreaTodas = document.getElementById('opt-area-todas');
+    const optAreaTec = document.getElementById('opt-area-tec');
+    const optAreaHum = document.getElementById('opt-area-hum');
+    const optAreaPrim = document.getElementById('opt-area-prim');
+    const optAreaSec = document.getElementById('opt-area-sec');
+    if (optAreaTodas) optAreaTodas.textContent = `Vista Global / Todas (${total})`;
+    if (optAreaTec) optAreaTec.textContent = `Área Técnica Tecnológica (${tecCount})`;
+    if (optAreaHum) optAreaHum.textContent = `Área Humanística (${humCount})`;
+    if (optAreaPrim) optAreaPrim.textContent = `Primaria (${humPrimCount})`;
+    if (optAreaSec) optAreaSec.textContent = `Secundaria (${humSecCount})`;
+    if (typeof actualizarLabelInscAreaDropdown === 'function') actualizarLabelInscAreaDropdown();
+
+    // 3.1 Renderizar Gráficos Inline en Preinscripciones (Distribución Área, Carreras Técnicas, Humanística & Sedes)
+    if (typeof renderizarGraficosInlinePreinscripciones === 'function') {
+      renderizarGraficosInlinePreinscripciones(insGestion, { total, tecCount, humCount, humPrimCount, humSecCount });
+    }
 
     // Actualizar también la pestaña superior y el badge de subpestaña Pre-Inscripciones Recibidas
     const badgeSubtabInsc = document.getElementById('badge-count-subtab-insc');
@@ -18064,6 +18237,18 @@ function cargarInscripciones() {
       if (estadoFiltroInscripciones === 'humanistica') return esHum;
       if (estadoFiltroInscripciones === 'primaria') return esPrim;
       if (estadoFiltroInscripciones === 'secundaria') return esSec;
+      if (estadoFiltroInscripciones && estadoFiltroInscripciones.startsWith('tec:')) {
+        const sub = estadoFiltroInscripciones.slice(4);
+        if (!esTec) return false;
+        if (sub === 'gastronomia') return carrera.includes('gastronom') || carrera.includes('cocina');
+        if (sub === 'confeccion') return carrera.includes('confeccion') || carrera.includes('confección') || carrera.includes('textil');
+        return carrera.includes(sub);
+      }
+      if (estadoFiltroInscripciones && estadoFiltroInscripciones.startsWith('hum:')) {
+        const sub = estadoFiltroInscripciones.slice(4);
+        if (!esHum) return false;
+        return carrera.includes(sub);
+      }
       return true; // 'todas'
     });
 
@@ -18107,7 +18292,7 @@ function cargarInscripciones() {
       const semestreBadge = renderBadgeSemestre(item.semestre || (clasificarSemestreRegistro(item) === 'sem1' ? '1er Semestre' : '2do Semestre'));
       const fnacStr = String(item.fechaNacimiento != null ? item.fechaNacimiento : '').trim();
       const edadCalc = item.edad || (fnacStr ? calcularEdad(fnacStr) : null);
-      const nombreEscaped = escapeHTML(String(item.nombre || '—'));
+      const nombreEscaped = escapeHTML(capitalizarInicialesEs(String(item.nombre || '—')));
       const ciStr = String(item.ci != null ? item.ci : '').trim();
       const ciEscaped = escapeHTML(ciStr || '—');
       const carreraEscaped = escapeHTML(String(item.carrera || 'No especificado'));
@@ -18119,10 +18304,10 @@ function cargarInscripciones() {
       const sedeVal = String(item.sede || 'Sede Central (Centro de Chulumani)').trim();
       const esCentral = sedeVal.toLowerCase().includes('central') && !sedeVal.toLowerCase().includes('subcentro');
       const badgeSede = esCentral
-        ? `<span style="display:inline-block;padding:2px 8px;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:4px;font-size:0.75rem;font-weight:700">Sede Central</span>`
-        : `<span style="display:inline-block;padding:2px 8px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;border-radius:4px;font-size:0.75rem;font-weight:700">${escapeHTML(sedeVal)}</span>`;
+        ? `<span class="badge-sede-central">Sede Central</span>`
+        : `<span class="badge-sede-sub">${escapeHTML(sedeVal)}</span>`;
 
-      const comVal = String(item.comunidad || '').trim();
+      const comVal = capitalizarInicialesEs(String(item.comunidad || '').trim());
       const comHTML = comVal
         ? `<strong style="font-size:0.83rem;color:var(--text-main)">${escapeHTML(comVal)}</strong>`
         : `<span style="color:var(--text-sec);font-style:italic">—</span>`;
@@ -18140,7 +18325,6 @@ function cargarInscripciones() {
           <td>${badgeArea}</td>
           <td>
             <strong>${carreraEscaped}</strong>
-            ${badgeNivel}
           </td>
           <td>${badgeSede}</td>
           <td>${comHTML}</td>
@@ -18155,14 +18339,16 @@ function cargarInscripciones() {
             <strong style="color:var(--text-main);font-size:0.83rem">${fechaInfo.fechaStr}</strong>
             ${fechaInfo.horaStr ? `<div style="font-size:0.75rem;color:var(--text-sec);margin-top:2px">${fechaInfo.horaStr}</div>` : ''}
           </td>
-          <td style="text-align:center">
-            ${item.id && ['director', 'admin'].includes(getSession()?.role) ? `<label style="display:inline-flex;align-items:center;gap:5px;font-weight:700;margin-right:6px">
-              <input type="checkbox" data-inscripcion-id="${escapeHTML(String(item.id))}" ${item.estadoInscripcion === 'INSCRITO' ? 'checked' : ''}
-                onchange="cambiarEstadoInscripcion(this)" aria-label="Inscrito: ${nombreEscaped}"> Inscrito
-            </label>` : ''}
-            <button type="button" class="btn-doc-del" onclick="eliminarInscripcionPorCI('${encodeURIComponent(ciStr)}', '${encodeURIComponent(String(item.nombre || ''))}')" title="Eliminar pre-inscripción">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
+          <td class="insc-td-accion" style="text-align:center;white-space:nowrap">
+            <div class="insc-accion-row">
+              ${item.id && ['director', 'admin'].includes(getSession()?.role) ? `<label class="insc-check-label">
+                <input type="checkbox" class="insc-check-round" data-inscripcion-id="${escapeHTML(String(item.id))}" ${item.estadoInscripcion === 'INSCRITO' ? 'checked' : ''}
+                  onchange="cambiarEstadoInscripcion(this)" aria-label="Inscrito: ${nombreEscaped}"><span>Inscrito</span>
+              </label>` : ''}
+              <button type="button" class="btn-doc-del" onclick="eliminarInscripcionPorCI('${encodeURIComponent(ciStr)}', '${encodeURIComponent(String(item.nombre || ''))}')" title="Eliminar pre-inscripción">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -18173,10 +18359,84 @@ function cargarInscripciones() {
   }
 }
 
+let _inscAreaHoverTimer = null;
+
+function actualizarLabelInscAreaDropdown() {
+  const lbl = document.getElementById('insc-area-dropdown-label');
+  const menu = document.getElementById('insc-area-dropdown-menu');
+  if (!lbl || !menu) return;
+  const activeBtn = menu.querySelector(`[data-filter="${CSS.escape(estadoFiltroInscripciones || 'todas')}"]`);
+  if (activeBtn) {
+    lbl.textContent = activeBtn.textContent.trim();
+  }
+}
+
+function toggleInscAreaDropdown(e) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById('insc-area-dropdown-menu');
+  const btn = document.getElementById('insc-area-dropdown-btn');
+  if (!menu) return;
+  const willOpen = menu.hidden;
+  menu.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+  if (!willOpen) {
+    menu.querySelectorAll('.insc-dd-group.is-submenu-open').forEach(g => g.classList.remove('is-submenu-open'));
+  }
+}
+window.toggleInscAreaDropdown = toggleInscAreaDropdown;
+
+function iniciarHoverSubmenuArea(groupEl) {
+  if (!groupEl) return;
+  clearTimeout(_inscAreaHoverTimer);
+  const menu = document.getElementById('insc-area-dropdown-menu');
+  if (menu) {
+    menu.querySelectorAll('.insc-dd-group.is-submenu-open').forEach(g => {
+      if (g !== groupEl) g.classList.remove('is-submenu-open');
+    });
+  }
+  groupEl.classList.add('is-submenu-open');
+}
+window.iniciarHoverSubmenuArea = iniciarHoverSubmenuArea;
+
+function cancelarHoverSubmenuArea(groupEl) {
+  clearTimeout(_inscAreaHoverTimer);
+  if (groupEl) groupEl.classList.remove('is-submenu-open');
+}
+window.cancelarHoverSubmenuArea = cancelarHoverSubmenuArea;
+
+function seleccionarFiltroAreaDropdown(tipo, btnEl) {
+  clearTimeout(_inscAreaHoverTimer);
+  const menu = document.getElementById('insc-area-dropdown-menu');
+  const triggerBtn = document.getElementById('insc-area-dropdown-btn');
+  if (menu) {
+    menu.querySelectorAll('.is-active').forEach(el => el.classList.remove('is-active'));
+    if (btnEl) btnEl.classList.add('is-active');
+    menu.querySelectorAll('.insc-dd-group.is-submenu-open').forEach(g => g.classList.remove('is-submenu-open'));
+    menu.hidden = true;
+  }
+  if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
+  filtrarInscripciones(tipo, null);
+  actualizarLabelInscAreaDropdown();
+}
+window.seleccionarFiltroAreaDropdown = seleccionarFiltroAreaDropdown;
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('insc-area-dropdown');
+  const menu = document.getElementById('insc-area-dropdown-menu');
+  const btn = document.getElementById('insc-area-dropdown-btn');
+  if (wrap && menu && !menu.hidden && !wrap.contains(e.target)) {
+    menu.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    menu.querySelectorAll('.insc-dd-group.is-submenu-open').forEach(g => g.classList.remove('is-submenu-open'));
+  }
+});
+
 function filtrarInscripciones(tipo, btn) {
   estadoFiltroInscripciones = tipo;
   window.estadoFiltroInscripciones = tipo;
-  const areaDetectada = (tipo === 'tecnica') ? 'tecnica' : ((tipo === 'humanistica' || tipo === 'primaria' || tipo === 'secundaria') ? 'humanistica' : 'todas');
+  const areaDetectada = (tipo === 'tecnica' || String(tipo).startsWith('tec:'))
+    ? 'tecnica'
+    : ((tipo === 'humanistica' || tipo === 'primaria' || tipo === 'secundaria' || String(tipo).startsWith('hum:')) ? 'humanistica' : 'todas');
   window.areaImpresionReporte = areaDetectada;
   areaImpresionReporte = areaDetectada;
   const container = document.getElementById('insc-filter-buttons');
@@ -18194,24 +18454,213 @@ function buscarInscripciones(q) {
 }
 
 function exportarInscripcionesCSV() {
-  const ins = lsGet('cea_inscripciones', []);
-  if (!ins.length) {
-    mostrarAlertaModal('No hay pre-inscripciones registradas actualmente para exportar.', 'Exportar Datos', 'warning');
-    return;
-  }
-  let csv = '\uFEFF#;Nombre Completo;Cedula (CI);Fecha Nacimiento;Area;Nivel o Carrera;Semestre;Gestion;Telefono;Observaciones;Fecha Registro\n';
-  ins.forEach((item, idx) => {
-    const sanitize = (str) => `"${String(str != null ? str : '').replace(/"/g, '""')}"`;
-    const sem = item.semestre || (clasificarSemestreRegistro(item) === 'sem1' ? '1er Semestre' : '2do Semestre');
-    const gest = item.gestion || new Date().getFullYear();
-    csv += `${idx + 1};${sanitize(item.nombre)};${sanitize(item.ci)};${sanitize(item.fechaNacimiento)};${sanitize(item.area)};${sanitize(item.carrera)};${sanitize(sem)};${sanitize(gest)};${sanitize(item.telefono)};${sanitize(item.observaciones)};${sanitize(item.fecha)}\n`;
+  const raw = lsGet('cea_inscripciones', []);
+  const gestSel = document.getElementById('admin-topbar-gestion')?.value || document.getElementById('filtro-gestion-select')?.value || estadoFiltroGestion || '2026';
+  const semSel = estadoFiltroSemestre || 'todos';
+  const sedeSel = estadoFiltroSede || 'todas';
+  const areaSel = estadoFiltroInscripciones || 'todas';
+  const q = String(textoBusquedaInscripciones || '').trim().toLowerCase();
+
+  const filtradas = raw.filter(item => {
+    if (!item) return false;
+    const itemGest = String(item.gestion || new Date().getFullYear());
+    if (gestSel !== 'todas' && itemGest !== String(gestSel)) return false;
+    if (semSel !== 'todos' && clasificarSemestreRegistro(item) !== semSel) return false;
+    if (sedeSel !== 'todas' && String(item.sede || 'Sede Central (Centro de Chulumani)').trim() !== sedeSel) return false;
+
+    const area = String(item.area || '').toLowerCase();
+    const carrera = String(item.carrera || '').toLowerCase();
+    const nombre = String(item.nombre || '').toLowerCase();
+    const ci = String(item.ci || '').toLowerCase();
+    const tel = String(item.telefono || '').toLowerCase();
+    const com = String(item.comunidad || '').toLowerCase();
+    if (q && !(nombre.includes(q) || ci.includes(q) || carrera.includes(q) || tel.includes(q) || area.includes(q) || com.includes(q))) return false;
+
+    const esTec = area.includes('tec') || (!area.includes('hum') && (
+      carrera.includes('sistemas') || carrera.includes('secretariado') ||
+      carrera.includes('belleza') || carrera.includes('confeccion') ||
+      carrera.includes('gastronom') || carrera.includes('agropecuaria')
+    ));
+    const esHum = area.includes('hum') || carrera.includes('aprendizajes') || carrera.includes('primaria') || carrera.includes('secundaria');
+    const esPrim = esHum && (carrera.includes('elementales') || carrera.includes('avanzados') || carrera.includes('primaria'));
+    const esSec = esHum && !esPrim;
+
+    if (areaSel === 'tecnica') return esTec;
+    if (areaSel === 'humanistica') return esHum;
+    if (areaSel === 'primaria') return esPrim;
+    if (areaSel === 'secundaria') return esSec;
+    if (areaSel.startsWith('tec:')) {
+      const sub = areaSel.slice(4);
+      if (!esTec) return false;
+      if (sub === 'gastronomia') return carrera.includes('gastronom') || carrera.includes('cocina');
+      if (sub === 'confeccion') return carrera.includes('confeccion') || carrera.includes('confección') || carrera.includes('textil');
+      return carrera.includes(sub);
+    }
+    if (areaSel.startsWith('hum:')) return esHum && carrera.includes(areaSel.slice(4));
+    return true;
   });
 
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  if (!filtradas.length) {
+    mostrarAlertaModal('No hay pre-inscripciones que coincidan con los filtros actuales para exportar.', 'Exportar Datos', 'warning');
+    return;
+  }
+
+  const directorNom = document.getElementById('display-director-nombre')?.textContent?.trim() || 'José Luis Alanoca Mamani';
+  const fechaHoy = new Date().toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const semLabel = semSel === 'sem1' ? '1er Semestre' : (semSel === 'sem2' ? '2do Semestre' : 'Todo el Año');
+  const gestLabel = gestSel === 'todas' ? 'Historial' : String(gestSel);
+  const sedeLabel = sedeSel === 'todas' ? 'Todas las Sedes' : sedeSel;
+  const headerCols = ['N°', 'Apellidos y Nombres', 'Cédula de Identidad', 'F. Nacimiento', 'Edad', 'Área', 'Carrera / Nivel', 'Sede', 'Semestre', 'Celular'];
+
+  const hojasMap = new Map();
+  filtradas.forEach(item => {
+    const car = String(item.carrera || 'General').trim();
+    if (!hojasMap.has(car)) hojasMap.set(car, []);
+    hojasMap.get(car).push(item);
+  });
+
+  const formatFnacEdad = item => {
+    const rawF = item.fechaNacimiento || '';
+    const fnacTxt = rawF ? (formatearFechaNacimientoConEdad(rawF, item.edad).split(' (')[0] || '') : '';
+    const edadVal = item.edad || (rawF && typeof calcularEdad === 'function' ? calcularEdad(rawF) : '') || '';
+    return { fnacTxt, edadVal };
+  };
+
+  const construirBloqueHoja = (tituloGrupo, items) => {
+    items.sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'));
+    const aoa = [];
+    const merges = [];
+    const rowsMeta = [];
+
+    aoa.push(['CENTRO DE EDUCACIÓN ALTERNATIVA «MADRE MARIE POUSSEPIN»']);
+    merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: 9 } });
+    rowsMeta[0] = { hpt: 22 };
+
+    aoa.push([`NÓMINA DE PRE-INSCRIPCIONES — ${String(tituloGrupo).toUpperCase()}`]);
+    merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: 9 } });
+    rowsMeta[1] = { hpt: 19 };
+
+    aoa.push(['CEA:', 'Madre Marie Poussepin', '', 'Director/a:', directorNom, '', 'Gestión:', gestLabel, 'Semestre:', semLabel]);
+    merges.push({ s: { r: 2, c: 1 }, e: { r: 2, c: 2 } });
+    merges.push({ s: { r: 2, c: 4 }, e: { r: 2, c: 5 } });
+    rowsMeta[2] = { hpt: 18 };
+
+    aoa.push(['Especialidad:', tituloGrupo, '', 'Sede:', sedeLabel, '', 'Fecha:', fechaHoy, 'Total:', items.length]);
+    merges.push({ s: { r: 3, c: 1 }, e: { r: 3, c: 2 } });
+    merges.push({ s: { r: 3, c: 4 }, e: { r: 3, c: 5 } });
+    rowsMeta[3] = { hpt: 18 };
+    aoa.push([]);
+    aoa.push(headerCols);
+    rowsMeta[5] = { hpt: 20 };
+
+    items.forEach((item, idx) => {
+      const { fnacTxt, edadVal } = formatFnacEdad(item);
+      const nom = capitalizarInicialesEs(String(item.nombre || '—'));
+      const areaTxt = String(item.area || '').toLowerCase().includes('tec') ? 'Técnica' : 'Humanística';
+      const semTxt = item.semestre || (clasificarSemestreRegistro(item) === 'sem1' ? '1er Semestre' : '2do Semestre');
+      const sedeTxt = String(item.sede || 'Sede Central').trim();
+      aoa.push([
+        idx + 1,
+        nom,
+        item.ci || '',
+        fnacTxt,
+        edadVal,
+        areaTxt,
+        item.carrera || '',
+        sedeTxt,
+        semTxt,
+        item.telefono || ''
+      ]);
+    });
+    return { aoa, merges, rowsMeta };
+  };
+
+  if (typeof XLSX !== 'undefined' && XLSX.utils && typeof XLSX.writeFile === 'function') {
+    const wb = XLSX.utils.book_new();
+    const nombresUsados = new Set();
+    const bordeSuave = {
+      top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+    };
+    const stTitulo = { fill: { fgColor: { rgb: '063B17' } }, font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 11 }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+    const stSub = { fill: { fgColor: { rgb: '0C5825' } }, font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 9.5 }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+    const stLbl = { fill: { fgColor: { rgb: 'E8F5E9' } }, font: { bold: true, color: { rgb: '063B17' }, sz: 9 }, border: bordeSuave, alignment: { vertical: 'center', wrapText: true } };
+    const stVal = { fill: { fgColor: { rgb: 'FFFFFF' } }, font: { bold: false, color: { rgb: '0F172A' }, sz: 9 }, border: bordeSuave, alignment: { vertical: 'center', wrapText: true } };
+    const stTh = (izq) => ({ fill: { fgColor: { rgb: '063B17' } }, font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 9 }, border: bordeSuave, alignment: { horizontal: izq ? 'left' : 'center', vertical: 'center', wrapText: true } });
+    const stTd = (esPar, izq) => ({ fill: { fgColor: { rgb: esPar ? 'E8F0EB' : 'FFFFFF' } }, font: { bold: esPar, color: { rgb: '0F172A' }, sz: 9 }, border: bordeSuave, alignment: { horizontal: izq ? 'left' : 'center', vertical: 'center', wrapText: true } });
+
+    const agregarHojaEstilizada = (tituloGrupo, items, nombreBase) => {
+      const { aoa, merges, rowsMeta } = construirBloqueHoja(tituloGrupo, items);
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [
+        { wch: 5.5 }, { wch: 32 }, { wch: 15 }, { wch: 13 },
+        { wch: 6.5 }, { wch: 13 }, { wch: 24 }, { wch: 18 },
+        { wch: 14 }, { wch: 13 }
+      ];
+      ws['!margins'] = { left: 0.3, right: 0.3, top: 0.35, bottom: 0.35, header: 0.15, footer: 0.15 };
+      ws['!pageSetup'] = { paperSize: 1, orientation: 'landscape', fitToWidth: 1, fitToHeight: 0, horizontalCentered: true };
+      ws['!printOptions'] = { horizontalCentered: true, verticalCentered: false };
+      ws['!merges'] = merges;
+      ws['!rows'] = rowsMeta;
+
+      const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:J1');
+      let enTabla = false;
+      let idxAlumno = 0;
+      for (let r = range.s.r; r <= range.e.r; r++) {
+        const v0 = ws[XLSX.utils.encode_cell({ r, c: 0 })]?.v;
+        if (v0 === 'N°') { enTabla = true; idxAlumno = 0; }
+        for (let c = 0; c <= 9; c++) {
+          const addr = XLSX.utils.encode_cell({ r, c });
+          if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+          if (r === 0) ws[addr].s = stTitulo;
+          else if (r === 1) ws[addr].s = stSub;
+          else if (r === 2 || r === 3) {
+            const esLbl = [0, 3, 6, 8].includes(c);
+            ws[addr].s = esLbl ? stLbl : stVal;
+          } else if (r === 5) ws[addr].s = stTh(c === 1);
+          else if (enTabla && r > 5) {
+            ws[addr].s = stTd(idxAlumno % 2 === 1, c === 1 || c === 6);
+          }
+        }
+        if (enTabla && r > 5) idxAlumno++;
+      }
+
+      let hoja = String(nombreBase || 'Preinscripciones').replace(/[\\/?*[\]:]/g, '').slice(0, 31) || 'Preinscripciones';
+      let n = 2;
+      while (nombresUsados.has(hoja)) hoja = `${hoja.slice(0, 28)} ${n++}`;
+      nombresUsados.add(hoja);
+      XLSX.utils.book_append_sheet(wb, ws, hoja);
+    };
+
+    agregarHojaEstilizada('Resumen General', [...filtradas], 'General');
+    Array.from(hojasMap.entries()).sort((a, b) => a[0].localeCompare(b[0], 'es')).forEach(([car, items]) => {
+      agregarHojaEstilizada(car, items, car);
+    });
+
+    XLSX.writeFile(wb, `Pre_Inscripciones_CEA_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    mostrarToastLive(`Excel generado con ${filtradas.length} registro(s).`);
+    return;
+  }
+
+  // Fallback HTML .xls si XLSX no está cargado
+  const filas = filtradas.map((item, idx) => {
+    const { fnacTxt, edadVal } = formatFnacEdad(item);
+    const nom = capitalizarInicialesEs(String(item.nombre || '—'));
+    const areaTxt = String(item.area || '').toLowerCase().includes('tec') ? 'Técnica' : 'Humanística';
+    const semTxt = item.semestre || (clasificarSemestreRegistro(item) === 'sem1' ? '1er Semestre' : '2do Semestre');
+    const sedeTxt = String(item.sede || 'Sede Central').trim();
+    const bg = idx % 2 === 1 ? '#e8f0eb' : '#ffffff';
+    const td = `border:1px solid #cbd5e1;padding:6px 8px;background:${bg};color:#0f172a;`;
+    return `<tr><td style="${td}text-align:center">${idx + 1}</td><td style="${td}">${escapeHTML(nom)}</td><td style="${td}text-align:center">${escapeHTML(item.ci || '')}</td><td style="${td}text-align:center">${escapeHTML(fnacTxt)}</td><td style="${td}text-align:center">${escapeHTML(String(edadVal))}</td><td style="${td}text-align:center">${areaTxt}</td><td style="${td}">${escapeHTML(item.carrera || '')}</td><td style="${td}">${escapeHTML(sedeTxt)}</td><td style="${td}text-align:center">${escapeHTML(semTxt)}</td><td style="${td}text-align:center">${escapeHTML(item.telefono || '')}</td></tr>`;
+  }).join('');
+  const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:10pt"><tr><td colspan="10" style="background:#063b17;color:#fff;font-weight:700;text-align:center;padding:8px">CENTRO DE EDUCACIÓN ALTERNATIVA «MADRE MARIE POUSSEPIN»</td></tr><tr><td colspan="10" style="background:#0c5825;color:#fff;font-weight:700;text-align:center;padding:6px">NÓMINA DE PRE-INSCRIPCIONES (${gestLabel} — ${semLabel})</td></tr><tr>${headerCols.map(h => `<th style="background:#063b17;color:#fff;border:1px solid #063b17;padding:7px">${h}</th>`).join('')}</tr>${filas}</table></body></html>`;
+  const blob = new Blob(['\uFEFF' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Pre_Inscripciones_CEA_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `Pre_Inscripciones_CEA_${new Date().toISOString().slice(0, 10)}.xls`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -18447,18 +18896,18 @@ function actualizarContenidoDashboardVisual() {
       const pctEPA = humCount > 0 ? Math.round((epaCount / humCount) * 100) : 0;
       const pctESA = humCount > 0 ? Math.round((esaCount / humCount) * 100) : 0;
       slices = [
-        { label: 'EPA Primaria Adultos', count: epaCount, color: 'var(--verde-dark)', pct: pctEPA },
-        { label: 'ESA Secundaria (BTH)', count: esaCount, color: 'var(--verde-dark)', pct: pctESA }
+        { label: 'EPA Primaria Adultos', count: epaCount, color: '#38bdf8', pct: pctEPA },
+        { label: 'ESA Secundaria (BTH)', count: esaCount, color: '#2563eb', pct: pctESA }
       ];
       legendHTML = `
         <div class="dash-donut-legend-item">
           <span class="dash-donut-legend-name">
-            <span style="width:10px;height:10px;border-radius:50%;background:#059669;display:inline-block"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:#38bdf8;display:inline-block"></span>
             EPA — Educación Primaria de Adultos (1° – 6°)
           </span>
           <span class="dash-donut-legend-stats">
             <span>${epaCount}</span>
-            <span class="dash-donut-pct-badge" style="background:#059669">${pctEPA}%</span>
+            <span class="dash-donut-pct-badge" style="background:#0284c7">${pctEPA}%</span>
           </span>
         </div>
         <div class="dash-donut-legend-item">
@@ -18478,28 +18927,28 @@ function actualizarContenidoDashboardVisual() {
       const pctTec = totalGeneral > 0 ? (tecCount / totalGeneral) * 100 : 50;
       const pctHum = totalGeneral > 0 ? (humCount / totalGeneral) * 100 : 50;
       slices = [
-        { label: 'Área Técnica (ETTP)', count: tecCount, color: 'var(--verde-dark)', pct: pctTec },
-        { label: 'Área Humanística (EPJA)', count: humCount, color: 'var(--verde-dark)', pct: pctHum }
+        { label: 'Área Técnica (ETTP)', count: tecCount, color: '#2563eb', pct: pctTec },
+        { label: 'Área Humanística (EPJA)', count: humCount, color: '#38bdf8', pct: pctHum }
       ];
       legendHTML = `
         <div class="dash-donut-legend-item">
           <span class="dash-donut-legend-name">
-            <span style="width:10px;height:10px;border-radius:50%;background:#059669;display:inline-block"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:#2563eb;display:inline-block"></span>
             Área Técnica Productiva (6 Carreras Oficiales)
           </span>
           <span class="dash-donut-legend-stats">
             <span>${tecCount}</span>
-            <span class="dash-donut-pct-badge" style="background:#059669">${Math.round(pctTec)}%</span>
+            <span class="dash-donut-pct-badge" style="background:#2563eb">${Math.round(pctTec)}%</span>
           </span>
         </div>
         <div class="dash-donut-legend-item">
           <span class="dash-donut-legend-name">
-            <span style="width:10px;height:10px;border-radius:50%;background:#2563eb;display:inline-block"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:#38bdf8;display:inline-block"></span>
             Área Humanística (EPA Primaria + ESA Secundaria)
           </span>
           <span class="dash-donut-legend-stats">
             <span>${humCount}</span>
-            <span class="dash-donut-pct-badge" style="background:#2563eb">${Math.round(pctHum)}%</span>
+            <span class="dash-donut-pct-badge" style="background:#0284c7">${Math.round(pctHum)}%</span>
           </span>
         </div>
       `;
@@ -18729,10 +19178,10 @@ function actualizarContenidoDashboardVisual() {
       }).join('');
 
       return `
-        <div style="background:var(--bg-card);border:1px solid var(--border-col);border-radius:10px;padding:12px 14px;margin-bottom:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid var(--border-col);padding-bottom:5px">
-            <strong style="font-size:0.85rem;color:var(--verde-dark)">${titulo}</strong>
-            <span style="font-size:0.75rem;background:var(--verde-light);color:var(--verde-dark);padding:2px 8px;border-radius:10px;font-weight:700">
+        <div class="dash-level-group-box" style="border-radius:10px;padding:12px 14px;margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(59,130,246,0.28);padding-bottom:5px">
+            <strong style="font-size:0.85rem;color:#93c5fd">${titulo}</strong>
+            <span style="font-size:0.75rem;background:rgba(37,99,235,0.25);color:#93c5fd;padding:2px 8px;border-radius:10px;font-weight:700">
               ${subTotal} estudiantes (${pctSub}% de Hum.)
             </span>
           </div>
@@ -18754,18 +19203,18 @@ function actualizarContenidoDashboardVisual() {
     const pctHum = totalGeneral > 0 ? (100 - pctTec) : 50;
     ratioBar.innerHTML = `
       <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:800;margin-bottom:6px">
-        <span style="color:#059669;display:flex;align-items:center;gap:6px">
-          <span style="width:10px;height:10px;border-radius:50%;background:#059669;display:inline-block"></span>
+        <span style="color:#60a5fa;display:flex;align-items:center;gap:6px">
+          <span style="width:10px;height:10px;border-radius:50%;background:#2563eb;display:inline-block"></span>
           Área Técnica: ${tecCount} (${pctTec}%)
         </span>
-        <span style="color:#2563eb;display:flex;align-items:center;gap:6px">
-          <span style="width:10px;height:10px;border-radius:50%;background:#2563eb;display:inline-block"></span>
+        <span style="color:#38bdf8;display:flex;align-items:center;gap:6px">
+          <span style="width:10px;height:10px;border-radius:50%;background:#38bdf8;display:inline-block"></span>
           Área Humanística: ${humCount} (${pctHum}%)
         </span>
       </div>
-      <div style="width:100%;height:16px;border-radius:10px;overflow:hidden;display:flex;border:1px solid var(--border-col);background:var(--bg-body)">
-        <div style="width:${pctTec}%;background:linear-gradient(90deg, #059669, #10b981);transition:width 0.6s ease" title="Técnica ${pctTec}%"></div>
-        <div style="width:${pctHum}%;background:linear-gradient(90deg, #2563eb, #38bdf8);transition:width 0.6s ease" title="Humanística ${pctHum}%"></div>
+      <div style="width:100%;height:16px;border-radius:10px;overflow:hidden;display:flex;border:1px solid rgba(59,130,246,0.35);background:#0f172a">
+        <div style="width:${pctTec}%;background:linear-gradient(90deg, #1d4ed8, #3b82f6);transition:width 0.6s ease" title="Técnica ${pctTec}%"></div>
+        <div style="width:${pctHum}%;background:linear-gradient(90deg, #0284c7, #38bdf8);transition:width 0.6s ease" title="Humanística ${pctHum}%"></div>
       </div>
     `;
   }
@@ -18866,30 +19315,166 @@ function cerrarModalOpcionesImpresion() {
 }
 window.cerrarModalOpcionesImpresion = cerrarModalOpcionesImpresion;
 
+function renderizarGraficosInlinePreinscripciones(registros, resumen) {
+  const cont = document.getElementById('insc-inline-charts-panel');
+  if (!cont) return;
+  const total = resumen.total || 0;
+  const tec = resumen.tecCount || 0;
+  const hum = resumen.humCount || 0;
+  const prim = resumen.humPrimCount || 0;
+  const sec = resumen.humSecCount || 0;
+
+  const pctTec = total > 0 ? Math.round((tec / total) * 100) : 0;
+  const pctHum = total > 0 ? (100 - pctTec) : 0;
+
+  // Donut SVG (r=34 -> C ≈ 213.63)
+  const C = 213.63;
+  const dashTec = total > 0 ? (tec / total) * C : 0;
+  const dashHum = total > 0 ? (hum / total) * C : 0;
+
+  // Conteo de carreras técnicas
+  const carrerasMap = [
+    { key: 'Agropecuaria', match: ['agropecuaria'], color: '#10b981' },
+    { key: 'Sistemas Informáticos', match: ['sistemas'], color: '#8b5cf6' },
+    { key: 'Gastronomía', match: ['gastronom'], color: '#f59e0b' },
+    { key: 'Belleza Integral', match: ['belleza'], color: '#f43f5e' },
+    { key: 'Confección Textil', match: ['confeccion', 'confección'], color: '#06b6d4' },
+    { key: 'Secretariado Ejecutivo', match: ['secretariado'], color: '#3b82f6' }
+  ];
+  const countsTec = carrerasMap.map(c => {
+    const n = (registros || []).filter(r => {
+      const car = String(r.carrera || '').toLowerCase();
+      return c.match.some(m => car.includes(m));
+    }).length;
+    return { ...c, count: n };
+  }).sort((a, b) => b.count - a.count);
+
+  const maxTec = Math.max(1, ...countsTec.map(c => c.count));
+
+  // Sedes
+  let centralCount = 0;
+  let subCount = 0;
+  (registros || []).forEach(r => {
+    const s = String(r.sede || 'Sede Central').toLowerCase();
+    if (s.includes('central') && !s.includes('subcentro')) centralCount++;
+    else subCount++;
+  });
+  const pctCentral = total > 0 ? Math.round((centralCount / total) * 100) : 0;
+  const pctSub = total > 0 ? (100 - pctCentral) : 0;
+  const pctPrim = hum > 0 ? Math.round((prim / hum) * 100) : 0;
+  const pctSec = hum > 0 ? (100 - pctPrim) : 0;
+
+  cont.innerHTML = `
+    <div class="insc-chart-card">
+      <div class="insc-chart-head">
+        <h4>Distribución por Área</h4>
+        <span class="insc-chart-pill">${total} total</span>
+      </div>
+      <div class="insc-donut-row">
+        <svg class="insc-donut-svg" viewBox="0 0 90 90" width="84" height="84" aria-hidden="true">
+          <circle cx="45" cy="45" r="34" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="11"/>
+          ${total > 0 ? `
+            <circle cx="45" cy="45" r="34" fill="none" stroke="#3b82f6" stroke-width="11"
+              stroke-dasharray="${dashTec} ${C}" transform="rotate(-90 45 45)" stroke-linecap="butt"/>
+            <circle cx="45" cy="45" r="34" fill="none" stroke="#10b981" stroke-width="11"
+              stroke-dasharray="${dashHum} ${C}" stroke-dashoffset="-${dashTec}" transform="rotate(-90 45 45)" stroke-linecap="butt"/>
+          ` : ''}
+          <text x="45" y="44" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">${total}</text>
+          <text x="45" y="56" text-anchor="middle" fill="#93c5fd" font-size="7.5" font-weight="700">REGISTROS</text>
+        </svg>
+        <div class="insc-donut-legend">
+          <div class="insc-leg-item">
+            <span class="insc-leg-dot" style="background:#3b82f6"></span>
+            <span class="insc-leg-lbl">Área Técnica</span>
+            <strong class="insc-leg-val">${tec} (${pctTec}%)</strong>
+          </div>
+          <div class="insc-leg-item">
+            <span class="insc-leg-dot" style="background:#10b981"></span>
+            <span class="insc-leg-lbl">Área Humanística</span>
+            <strong class="insc-leg-val">${hum} (${pctHum}%)</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insc-chart-card">
+      <div class="insc-chart-head">
+        <h4>Carreras Técnicas (ETTP)</h4>
+        <span class="insc-chart-pill">${tec} inscritos</span>
+      </div>
+      <div class="insc-bars-list">
+        ${countsTec.map(c => {
+          const w = Math.round((c.count / maxTec) * 100);
+          return `
+            <div class="insc-bar-row">
+              <div class="insc-bar-meta">
+                <span>${c.key}</span>
+                <strong>${c.count}</strong>
+              </div>
+              <div class="insc-bar-track">
+                <div class="insc-bar-fill" style="width:${c.count > 0 ? Math.max(6, w) : 0}%;background:${c.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="insc-chart-card">
+      <div class="insc-chart-head">
+        <h4>Humanística y Sedes</h4>
+        <span class="insc-chart-pill">Resumen</span>
+      </div>
+      <div class="insc-bars-list">
+        <div class="insc-bar-row">
+          <div class="insc-bar-meta">
+            <span>Primaria (EPA)</span>
+            <strong>${prim} (${pctPrim}%)</strong>
+          </div>
+          <div class="insc-bar-track">
+            <div class="insc-bar-fill" style="width:${prim > 0 ? Math.max(6, pctPrim) : 0}%;background:#38bdf8"></div>
+          </div>
+        </div>
+        <div class="insc-bar-row">
+          <div class="insc-bar-meta">
+            <span>Secundaria (ESA / BTH)</span>
+            <strong>${sec} (${pctSec}%)</strong>
+          </div>
+          <div class="insc-bar-track">
+            <div class="insc-bar-fill" style="width:${sec > 0 ? Math.max(6, pctSec) : 0}%;background:#a855f7"></div>
+          </div>
+        </div>
+        <div class="insc-bar-row" style="margin-top:4px;padding-top:6px;border-top:1px dashed rgba(148,163,184,0.2)">
+          <div class="insc-bar-meta">
+            <span>Sede Central</span>
+            <strong>${centralCount} (${pctCentral}%)</strong>
+          </div>
+          <div class="insc-bar-track">
+            <div class="insc-bar-fill" style="width:${centralCount > 0 ? Math.max(6, pctCentral) : 0}%;background:#22c55e"></div>
+          </div>
+        </div>
+        <div class="insc-bar-row">
+          <div class="insc-bar-meta">
+            <span>Subcentros / Anexos</span>
+            <strong>${subCount} (${pctSub}%)</strong>
+          </div>
+          <div class="insc-bar-track">
+            <div class="insc-bar-fill" style="width:${subCount > 0 ? Math.max(6, pctSub) : 0}%;background:#facc15"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function actualizarEstiloTipoReporte() {
   const radioNom = document.getElementById('opt-rep-nominal');
   const lblNom = document.getElementById('lbl-opt-rep-nominal');
   const lblEst = document.getElementById('lbl-opt-rep-estadisticas');
   if (!lblNom || !lblEst) return;
-  if (radioNom && radioNom.checked) {
-    lblNom.style.background = 'var(--verde-light, #dcfce7)';
-    lblNom.style.borderColor = 'var(--verde, #16a34a)';
-    const stNom = lblNom.querySelector('strong');
-    if (stNom) stNom.style.color = 'var(--verde-dark, #166534)';
-    lblEst.style.background = 'var(--bg-card, #ffffff)';
-    lblEst.style.borderColor = 'var(--border-col, #e2e8f0)';
-    const stEst = lblEst.querySelector('strong');
-    if (stEst) stEst.style.color = 'var(--text-main, #0f172a)';
-  } else {
-    lblEst.style.background = 'var(--verde-light, #dcfce7)';
-    lblEst.style.borderColor = 'var(--verde, #16a34a)';
-    const stEst = lblEst.querySelector('strong');
-    if (stEst) stEst.style.color = 'var(--verde-dark, #166534)';
-    lblNom.style.background = 'var(--bg-card, #ffffff)';
-    lblNom.style.borderColor = 'var(--border-col, #e2e8f0)';
-    const stNom = lblNom.querySelector('strong');
-    if (stNom) stNom.style.color = 'var(--text-main, #0f172a)';
-  }
+  const nomChecked = Boolean(radioNom && radioNom.checked);
+  lblNom.classList.toggle('is-selected', nomChecked);
+  lblEst.classList.toggle('is-selected', !nomChecked);
 }
 
 function confirmarImpresionDesdeModal() {
@@ -19796,7 +20381,10 @@ function mostrarConfirmModal(mensaje, titulo = 'Confirmación Requerida', btnCon
     const iconBox = document.getElementById('confirm-modal-icon-box');
 
     if (tEl) tEl.textContent = titulo;
-    if (mEl) mEl.textContent = mensaje;
+    if (mEl) {
+      const safe = escapeHTML(mensaje).replace(/"([^"]+)"/g, '<strong style="color:#ffffff;font-weight:900">"$1"</strong>');
+      mEl.innerHTML = safe;
+    }
     if (btnOk) {
       btnOk.textContent = btnConfirmTexto;
       btnOk.style.background = esPeligroso ? '#dc2626' : 'var(--verde-dark)';
@@ -19845,7 +20433,10 @@ function mostrarAlertaModal(mensaje, titulo = 'Aviso del Sistema', tipo = 'info'
     const iconBox = document.getElementById('alert-modal-icon-box');
 
     if (tEl) tEl.textContent = titulo;
-    if (mEl) mEl.textContent = mensaje;
+    if (mEl) {
+      const safe = escapeHTML(mensaje).replace(/"([^"]+)"/g, '<strong style="color:#ffffff;font-weight:900">"$1"</strong>');
+      mEl.innerHTML = safe;
+    }
     if (iconBox) {
       if (tipo === 'warning') {
         iconBox.style.background = '#fef3c7';
@@ -21097,6 +21688,7 @@ async function adminLogin(event) {
     credencialesDocentesActuales.clear();
     const nuevaSesion = {
       role, token, user: acceso.user || user, name: acceso.name || user,
+      cuentaKey: acceso.cuentaKey || acceso.docKey || '',
       areaKey: acceso.areaKey, comision: acceso.comision === true || /^(si|true)$/i.test(String(acceso.comision))
     };
     lsSet('cea_session', nuevaSesion);
@@ -24450,9 +25042,8 @@ function cargarKardexDocentesAdmin() {
         </td>
         <td style="padding:12px 14px;text-align:center">
           <div style="display:inline-flex;gap:8px;align-items:center">
-            <button type="button" class="btn-kardex-editar" onclick="abrirEditorKardex('${d.id}', true)" title="Editar Kardex de ${escapeHTML(d.nombre)}" style="background:var(--verde);color:#ffffff;border:none;padding:7px 14px;font-size:0.82rem;font-weight:800;display:inline-flex;align-items:center;gap:6px;border-radius:6px;cursor:pointer">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ffffff" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              <span>Editar</span>
+            <button type="button" class="btn-kardex-editar" onclick="abrirEditorKardex('${d.id}', true)" title="Editar Kardex de ${escapeHTML(d.nombre)}" style="width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;background:#2563eb;color:#ffffff;border:1.5px solid #93c5fd;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(37,99,235,0.35)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
             <button type="button" class="btn-kardex-imprimir" onclick="prepararEImprimirKardex('${d.id}', 1)" title="Imprimir Kárdex (Diseño 1 Oficial)" style="background:#b45309;color:#ffffff;border:none;padding:7px 11px;font-size:0.80rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;border-radius:6px;cursor:pointer">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" stroke-width="2.3"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>

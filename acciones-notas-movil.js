@@ -383,14 +383,14 @@
     d.className='criterios-dialog notas-movil-pdf-listo calif-dialogo-exportar';d.dataset.notasMovilUi='true';
     d.setAttribute('aria-label','PDF listo');
     d.innerHTML=`
-      <header><h3>PDF listo</h3><button type="button" data-cerrar aria-label="Cerrar" style="width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border-radius:50%;background:#dc2626;border:1.5px solid #fca5a5;color:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.45)"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
+      <header><h3 style="text-shadow:0 1.5px 3px rgba(0,0,0,.85),0 2px 5px rgba(0,0,0,.6)">PDF listo</h3><button type="button" data-cerrar aria-label="Cerrar" style="width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;background:#dc2626;border:1.5px solid #fca5a5;color:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.45)"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
       <p data-archivo>${esc(nombre)}</p>
       <div class="calif-exportar-archivo" style="display:flex;flex-direction:column;gap:8px">
-        <a href="${url}" target="_blank" rel="noopener" data-archivo-listo class="btn-abrir-pdf-listo">
+        <a href="${url}" target="_blank" rel="noopener" data-archivo-listo class="btn-abrir-pdf-listo" style="text-shadow:0 1.5px 3px rgba(0,0,0,.85),0 2px 5px rgba(0,0,0,.6)">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h2"/></svg>
           <span>Abrir PDF</span>
         </a>
-        ${movil()?`<button type="button" data-compartir-wa style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid #4ade80;background:#16a34a;color:#ffffff;font-weight:800;font-size:13.5px;cursor:pointer"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>Compartir</span></button>`:''}
+        <button type="button" data-compartir-wa style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid #4ade80;background:#16a34a;color:#ffffff;font-weight:800;font-size:13.5px;text-shadow:0 1.5px 3px rgba(0,0,0,.85),0 2px 5px rgba(0,0,0,.6);cursor:pointer"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>Compartir</span></button>
       </div>
     `;
     const btnWa=d.querySelector('[data-compartir-wa]');

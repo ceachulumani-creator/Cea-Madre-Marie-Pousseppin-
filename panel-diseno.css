@@ -494,7 +494,7 @@
       border-radius: 14px !important;
       margin-bottom: 12px !important;
     }
-    body.admin-panel-active .calif-actions-bar--simplified .btn-calif {
+    body.admin-panel-active .calif-actions-bar--simplified .btn-calif:not(.btn-calif-publish):not(.calif-btn-check-modulo) {
       min-height: 40px !important;
       border-radius: 10px !important;
     }
@@ -676,17 +676,34 @@
       min-height: 38px !important;
       max-width: 240px !important;
     }
-    body.admin-panel-active #admin-stage-topbar :is(.btn-topbar-guardar, .calif-guardar-destacado, .btn-topbar-imprimir, .btn-topbar-pdf),
-    body.admin-panel-active :is(.btn-calif, .btn-submit, .btn-afi-card-edit) {
+    body.admin-panel-active #admin-stage-topbar :is(.btn-topbar-guardar, .calif-guardar-destacado, .btn-topbar-imprimir, .btn-topbar-pdf):not(.btn-calif-publish):not([data-publicar-registro]):not([data-publicar-boletin]),
+    body.admin-panel-active :is(.btn-calif, .btn-submit, .btn-afi-card-edit):not(.btn-calif-publish):not(.calif-btn-check-modulo):not([data-publicar-registro]):not([data-publicar-boletin]) {
       min-height: 40px !important;
       padding: 8px 16px !important;
-      border-radius: 11px !important;
+      border-radius: 9999px !important;
       font-size: 0.85rem !important;
       font-weight: 800 !important;
       display: inline-flex !important;
       align-items: center !important;
       gap: 7px !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(2, 6, 23, 0.34) !important;
+    }
+    body:is(.admin-panel-active, .docente-panel-active) :is(.btn-calif-publish, [data-publicar-registro], [data-publicar-boletin], .boletin-publicacion .btn-calif-publish, .boletin-publicacion button, button[onclick*="publicarNotas"], button[onclick*="publicarRegistro"], button[onclick*="publicarTodos"], .btn-topbar-imprimir, .btn-topbar-pdf, .btn-topbar-guardar, .calif-guardar-destacado) {
+      border-radius: 9999px !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65) !important;
+      font-weight: 800 !important;
+    }
+    body:is(.admin-panel-active, .docente-panel-active) button.calif-btn-check-modulo {
+      flex: 0 0 36px !important;
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      max-width: 36px !important;
+      max-height: 36px !important;
+      padding: 0 !important;
+      border-radius: 9999px !important;
+      aspect-ratio: 1 / 1 !important;
     }
     body.admin-panel-active #admin-stage-topbar :is(.btn-topbar-guardar, .calif-guardar-destacado) {
       background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
@@ -696,11 +713,13 @@
     body.admin-panel-active #admin-stage-topbar .btn-topbar-imprimir {
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
       border: 1.5px solid #93c5fd !important;
+      border-radius: 9999px !important;
       color: #ffffff !important;
     }
     body.admin-panel-active #admin-stage-topbar .btn-topbar-pdf {
-      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
-      border: 1.5px solid #7dd3fc !important;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+      border: 1.5px solid #fca5a5 !important;
+      border-radius: 9999px !important;
       color: #ffffff !important;
     }
     body.admin-panel-active .calif-sheet-header-banner--compact {
@@ -767,21 +786,34 @@
     }
     body.admin-panel-active .calif-afiliacion-table tr.fila-estudiante-afiliacion td:last-child { margin-left: auto !important; }
     body.admin-panel-active .btn-afi-card-edit {
-      background: #182e60 !important;
-      border: 1.5px solid #60a5fa !important;
+      background: #38bdf8 !important;
+      border: 1.5px solid #7dd3fc !important;
       color: #ffffff !important;
-      padding: 6px 12px !important;
-      min-height: 34px !important;
-      border-radius: 9px !important;
-      font-size: 0.78rem !important;
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      min-height: 28px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: none !important;
     }
     body.admin-panel-active .btn-afi-card-del {
-      background: rgba(220, 38, 38, 0.18) !important;
-      border: 1.5px solid rgba(248, 113, 113, 0.5) !important;
-      color: #fca5a5 !important;
-      padding: 6px 8px !important;
-      min-height: 34px !important;
-      border-radius: 9px !important;
+      background: #dc2626 !important;
+      border: 1.5px solid #f87171 !important;
+      color: #ffffff !important;
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      min-height: 28px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: none !important;
       cursor: pointer !important;
     }
 

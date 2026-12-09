@@ -7,6 +7,7 @@
   const LS_TRABAJOS_KEY = 'cea_trabajos_tracker_v1';
   const LS_COMUNICADOS_KEY = 'cea_comunicados_hist_v1';
   const LS_DOCS_OVERRIDES = 'cea_lista_docs_overrides_v1';
+  const LS_DOCS_FISICOS = 'cea_docs_fisicos_v1';
   const LS_DOCS_GENERO = 'cea_lista_docs_genero_v1';
   const LS_RIESGO_ESTADOS = 'cea_riesgo_estados_v1';
 
@@ -216,41 +217,80 @@
     }
     const hum = (typeof window.MATERIAS_HUMANISTICA === 'object' && window.MATERIAS_HUMANISTICA)
       ? window.MATERIAS_HUMANISTICA
-      : {
-          'hum-cn': { nombre: 'Ciencias Naturales' },
-          'hum-mat': { nombre: 'Matemática' },
-          'hum-cs': { nombre: 'Ciencias Sociales' },
-          'hum-len': { nombre: 'Lenguaje y Comunicación' }
-        };
-    Object.keys(hum).forEach(k => {
-      if (!seen.has(k)) {
-        seen.add(k);
-        out.push({ key: k, nombre: hum[k]?.nombre || hum[k]?.titulo || k, tipo: 'humanistica' });
-      }
-    });
+      : [
+          { clase: 'hum-cn', area: 'Ciencias Naturales' },
+          { clase: 'hum-mat', area: 'Matemática' },
+          { clase: 'hum-cs', area: 'Ciencias Sociales' },
+          { clase: 'hum-len', area: 'Lenguaje y Comunicación' }
+        ];
+    if (Array.isArray(hum)) {
+      hum.forEach(m => {
+        const k = m?.clase || m?.key;
+        if (k && !seen.has(k)) {
+          seen.add(k);
+          out.push({ key: k, nombre: m.area || m.nombre || m.titulo || k, tipo: 'humanistica' });
+        }
+      });
+    } else {
+      Object.keys(hum).forEach(k => {
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push({ key: k, nombre: hum[k]?.area || hum[k]?.nombre || hum[k]?.titulo || k, tipo: 'humanistica' });
+        }
+      });
+    }
     return out;
   }
 
   function isAreaHumanistica(areaKey) {
-    return String(areaKey || '').toLowerCase().startsWith('hum');
+    return areaKey === '__HUMANISTICA__' || String(areaKey || '').toLowerCase().startsWith('hum');
   }
 
   function getAreaLabel(areaKey) {
+    if (areaKey === '__GENERAL__') return 'General (Todo el CEA)';
+    if (areaKey === '__TECNICA__') return 'Área Técnica Tecnológica';
+    if (areaKey === '__HUMANISTICA__') return 'Área Educación Humanística';
     const found = getAreasCatalog().find(a => a.key === areaKey);
     return found ? found.nombre : (areaKey || 'Área General');
   }
 
+  function getTargetAreas(areaKey) {
+    const all = getAreasCatalog();
+    if (!areaKey || areaKey === '__GENERAL__') return all;
+    if (areaKey === '__TECNICA__') return all.filter(a => a.tipo === 'tecnica');
+    if (areaKey === '__HUMANISTICA__') return all.filter(a => a.tipo === 'humanistica');
+    const found = all.find(a => a.key === areaKey);
+    return found ? [found] : all;
+  }
+
+  function renderOpcionesAreasJerarquico(selectedKey, incluirGeneral = true) {
+    const areas = getAreasCatalog();
+    const tec = areas.filter(a => a.tipo === 'tecnica');
+    const hum = areas.filter(a => a.tipo === 'humanistica');
+    return `
+      ${incluirGeneral ? `<option value="__GENERAL__" ${selectedKey === '__GENERAL__' ? 'selected' : ''}>General (Todo el CEA)</option>` : ''}
+      ${tec.length ? `<optgroup label="Área Técnica Tecnológica">
+        ${incluirGeneral ? `<option value="__TECNICA__" ${selectedKey === '__TECNICA__' ? 'selected' : ''}>Área Técnica (Todas las Carreras)</option>` : ''}
+        ${tec.map(a => `<option value="${esc(a.key)}" ${a.key === selectedKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+      </optgroup>` : ''}
+      ${hum.length ? `<optgroup label="Área Educación Humanística">
+        ${incluirGeneral ? `<option value="__HUMANISTICA__" ${selectedKey === '__HUMANISTICA__' ? 'selected' : ''}>Área Humanística (Todas las Materias)</option>` : ''}
+        ${hum.map(a => `<option value="${esc(a.key)}" ${a.key === selectedKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+      </optgroup>` : ''}
+    `;
+  }
+
   function getNivelesForArea(areaKey) {
-    if (isAreaHumanistica(areaKey)) {
-      if (Array.isArray(window.NIVELES_HUMANISTICA_OFICIALES) && window.NIVELES_HUMANISTICA_OFICIALES.length) {
-        return window.NIVELES_HUMANISTICA_OFICIALES.map(n => n.nivel || n);
-      }
-      return NIVELES_HUM_FALLBACK;
-    }
-    if (Array.isArray(window.NIVELES_TECNICOS_OFICIALES) && window.NIVELES_TECNICOS_OFICIALES.length) {
-      return window.NIVELES_TECNICOS_OFICIALES.map(n => n.nivel || n);
-    }
-    return NIVELES_TEC_FALLBACK;
+    const humNivs = (Array.isArray(window.NIVELES_HUMANISTICA_OFICIALES) && window.NIVELES_HUMANISTICA_OFICIALES.length)
+      ? window.NIVELES_HUMANISTICA_OFICIALES.map(n => n.nivel || n)
+      : NIVELES_HUM_FALLBACK;
+    const tecNivs = (Array.isArray(window.NIVELES_TECNICOS_OFICIALES) && window.NIVELES_TECNICOS_OFICIALES.length)
+      ? window.NIVELES_TECNICOS_OFICIALES.map(n => n.nivel || n)
+      : NIVELES_TEC_FALLBACK;
+    if (areaKey === '__GENERAL__') return Array.from(new Set([...tecNivs, ...humNivs]));
+    if (areaKey === '__TECNICA__') return tecNivs;
+    if (isAreaHumanistica(areaKey)) return humNivs;
+    return tecNivs;
   }
 
   function getCentralizador(areaKey, nivel, gestion, semestre, paralelo) {
@@ -577,7 +617,7 @@
       try {
         const safeName = String(title || 'Documento').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
         await window.html2pdf().set({
-          margin: isPlanilla ? [7, 5, 10, 5] : (landscape ? [7, 10, 10, 10] : [8, 10, 10, 14]),
+          margin: isPlanilla ? [7, 5, 10, 5] : (landscape ? [10, 10, 10, 10] : [10, 12, 10, 14]),
           filename: safeName,
           image: { type: 'jpeg', quality: 0.96 },
           html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
@@ -614,10 +654,10 @@
     const extraCss = (useCalifPrintCss && !isPlanilla) ? '<link rel="stylesheet" href="calificaciones-impresion.css?v=74.01">' : '';
     const pageCss = isPlanilla
       ? `@page{size:letter landscape;margin:7mm 5mm 10mm 5mm}html,body{margin:0;padding:0;width:269.4mm;max-width:269.4mm}`
-      : `@page{size:letter ${orient};margin:${customPageMargin || (useCalifPrintCss ? (landscape ? '7mm 10mm 10mm 10mm' : '7mm 8mm 10mm 15mm') : '0')}}html,body{margin:0;padding:0}`;
+      : `@page{size:letter ${orient};margin:${customPageMargin || (landscape ? '10mm 10mm 10mm 10mm' : '10mm 12mm 10mm 14mm')}}html,body{margin:0;padding:0}`;
     const sheetReset = isPlanilla
       ? `.ph-sheet{padding:0!important;width:269.4mm!important;min-height:auto!important;box-shadow:none!important;margin:0!important}`
-      : (customPageMargin ? `.ph-sheet{padding:0!important;width:100%!important;min-height:auto!important;box-shadow:none!important;margin:0!important}` : `.ph-sheet{box-shadow:none!important;margin:0!important}`);
+      : `.ph-sheet{padding:0!important;width:100%!important;min-height:auto!important;box-shadow:none!important;margin:0!important}`;
     frame.srcdoc = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${esc(title)}</title><base href="${esc(document.baseURI)}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800;900&display=swap">${extraCss}<link rel="stylesheet" href="panel-herramientas.css?v=19"><style>${pageCss}html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Lexend',Arial,sans-serif}${sheetReset}.criterios-print-pagina{break-after:page!important;page-break-after:always!important}.criterios-print-pagina:last-child{break-after:auto!important;page-break-after:auto!important}.ph-asist-section+.ph-asist-section{break-before:page;page-break-before:always}.criterios-print-registro tr:not(.criterios-print-par)>td.criterios-print-total{background:#fefce8!important;border-color:#ca8a04!important;color:#713f12!important}.criterios-print-registro tr.criterios-print-par>td{background:#e3f2e8!important;border-color:#3d8458!important;font-weight:700!important}.criterios-print-registro tr.criterios-print-par>td.nombre{background:#d5ecdd!important;border-left:2pt solid #3d8458!important}.criterios-print-registro tr.criterios-print-par>td.criterios-print-total{background:#fef08a!important;border-color:#ca8a04!important;color:#713f12!important}.criterios-print-registro th.criterios-print-total-th:last-child{background:#fde047!important;border-color:#ca8a04!important;color:#713f12!important}</style></head><body>${sheetHtml}</body></html>`;
     document.body.appendChild(frame);
   }
@@ -689,7 +729,9 @@
   const _dirState = {
     gestion: '',
     semestre: '',
-    areaKey: '',
+    areaKey: '__GENERAL__',
+    avanceAreaFilter: 'todas',
+    avanceExpanded: {},
     docFilter: 'todos',
     cert: {
       tipo: 'constancia',
@@ -735,6 +777,8 @@
   /* =========================================================
      PANEL DOCENTE (5 HERRAMIENTAS)
      ========================================================= */
+  const SVG_PRINT_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>';
+  const SVG_DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
   function renderDocFilterBar(printBtnId) {
     const areas = getAreasCatalog();
     const niveles = getNivelesForArea(_docState.areaKey);
@@ -747,7 +791,7 @@
         <div class="calif-topbar-selects">
           ${_docState.isDirector ? `
           <select class="calif-filter-select calif-topbar-select" aria-label="Carrera o Área" onchange="const s=document.getElementById('ph-doc-area');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
-            ${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _docState.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+            ${renderOpcionesAreasJerarquico(_docState.areaKey, true)}
           </select>` : ''}
           <select class="calif-filter-select calif-topbar-select" aria-label="Nivel" onchange="const s=document.getElementById('ph-doc-nivel');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
             ${niveles.map(n => `<option value="${esc(n)}" ${n === _docState.nivel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
@@ -759,8 +803,8 @@
         </div>
         <div class="calif-estado-planilla"></div>
         ${printBtnId ? `
-        <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${typeof window.html2pdf === 'function' ? '' : 'hidden'} onclick="this.closest('header')?.fuenteAccionesCalif?.descargarPdf?.()">PDF</button>
-        <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="document.getElementById('${printBtnId}')?.click()">Imprimir</button>
+        <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${_docState.isDirector ? 'data-no-print-fx="1"' : ''} ${typeof window.html2pdf === 'function' ? '' : 'hidden'} onclick="this.closest('header')?.fuenteAccionesCalif?.descargarPdf?.()">${SVG_DOWNLOAD_ICON} PDF</button>
+        <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" ${_docState.isDirector ? 'data-no-print-fx="1"' : ''} onclick="document.getElementById('${printBtnId}')?.click()">${SVG_PRINT_ICON} Imprimir</button>
         ` : ''}
       </template>
       <div class="ph-filters" style="display:none !important" hidden>
@@ -768,7 +812,7 @@
         <div class="ph-field">
           <label>Carrera / Área</label>
           <select id="ph-doc-area">
-            ${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _docState.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+            ${renderOpcionesAreasJerarquico(_docState.areaKey, true)}
           </select>
         </div>` : ''}
         <div class="ph-field">
@@ -813,61 +857,161 @@
     if (sSem) sSem.onchange = () => { _docState.semestre = sSem.value; rerender(); };
   }
 
+  function agruparPorCarreraYNivel(lista) {
+    const cars = new Map();
+    (lista || []).forEach(item => {
+      const carNom = item.areaNombre || item.area || 'General';
+      const nivNom = item.nivel || 'General';
+      if (!cars.has(carNom)) cars.set(carNom, new Map());
+      const nivs = cars.get(carNom);
+      if (!nivs.has(nivNom)) nivs.set(nivNom, []);
+      nivs.get(nivNom).push(item);
+    });
+    return cars;
+  }
+
+  function abrirModalAlcanceImpresionDirector(titulo, esPdf, opciones, onSelect) {
+    window.limpiarCeaPrintFx?.();
+    requestAnimationFrame(() => window.limpiarCeaPrintFx?.());
+    document.getElementById('ph-dir-scope-modal')?.remove();
+    const areasCat = getAreasCatalog();
+    const tecList = areasCat.filter(a => a.tipo === 'tecnica');
+    const humList = areasCat.filter(a => a.tipo === 'humanistica');
+    const actualOp = (opciones || []).find(o => o.id === 'actual');
+    let subGrupoAbierto = '';
+
+    const modal = document.createElement('div');
+    modal.id = 'ph-dir-scope-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,0.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px';
+
+    const renderContenido = () => {
+      const icono = esPdf ? SVG_DOWNLOAD_ICON : SVG_PRINT_ICON;
+      const mainPillStyle = esPdf
+        ? 'width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 18px;border-radius:9999px;font-family:inherit;font-size:0.86rem;font-weight:800;cursor:pointer;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);color:#ffffff;box-shadow:0 4px 12px rgba(220,38,38,0.32);text-align:center;'
+        : 'width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 18px;border-radius:9999px;font-family:inherit;font-size:0.86rem;font-weight:800;cursor:pointer;border:1.5px solid #93c5fd;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);color:#ffffff;box-shadow:0 4px 12px rgba(37,99,235,0.32);text-align:center;';
+      const subBase = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:9999px;font-family:inherit;font-size:0.78rem;font-weight:700;cursor:pointer;border:1.5px solid #3558a3;background:#13254b;color:#e2e8f0;white-space:nowrap;text-align:center;';
+      const subTodos = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 15px;border-radius:9999px;font-family:inherit;font-size:0.79rem;font-weight:900;cursor:pointer;border:1.5px solid #4ade80;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#ffffff;box-shadow:0 3px 10px rgba(22,163,74,0.35);white-space:nowrap;text-align:center;';
+
+      const renderSubBloque = (tipoSub, listaSub) => {
+        if (subGrupoAbierto !== tipoSub) return '';
+        return `
+          <div style="margin:2px 0 6px;padding:10px 12px;border:1px solid ${esPdf ? 'rgba(248,113,113,0.4)' : 'rgba(96,165,250,0.4)'};background:#081229;border-radius:12px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center">
+            <button type="button" data-alcance="${tipoSub}" style="${subTodos}">${icono} Todos</button>
+            ${listaSub.map(a => `<button type="button" data-alcance="area:${esc(a.key)}" style="${subBase}">${esc(a.nombre)}</button>`).join('')}
+          </div>`;
+      };
+
+      modal.innerHTML = `
+        <div style="width:fit-content;min-width:min(280px, 100%);max-width:min(92vw, 520px);max-height:88vh;overflow-y:auto;background:#0b1633;border:1.5px solid #3558a3;border-radius:18px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,0.72);color:#f8fafc;font-family:'Lexend',sans-serif;text-align:center">
+          <div style="position:relative;display:flex;justify-content:center;align-items:center;padding:0 36px;margin-bottom:8px">
+            <strong style="font-size:1.0rem;color:#ffffff;text-align:center">${esc(titulo)} — ${esPdf ? 'PDF' : 'Imprimir'}</strong>
+            <button type="button" data-close style="position:absolute;right:0;background:#13254b;border:1px solid #3558a3;color:#cbd5e1;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:800;flex-shrink:0">×</button>
+          </div>
+          <p style="margin:0 0 14px;font-size:0.79rem;color:#93c5fd;text-align:center">${actualOp?.desc ? esc(actualOp.desc) : 'Selecciona una opción:'}</p>
+          <div style="display:flex;flex-direction:column;gap:9px;width:fit-content;min-width:190px;max-width:100%;margin:0 auto">
+            <button type="button" data-alcance="actual" style="${mainPillStyle}">${icono}<span>Actual</span></button>
+            <button type="button" data-expand="tecnica" style="${mainPillStyle}">${icono}<span>Área Técnica</span></button>
+            ${renderSubBloque('tecnica', tecList)}
+            <button type="button" data-expand="humanistica" style="${mainPillStyle}">${icono}<span>Área Humanística</span></button>
+            ${renderSubBloque('humanistica', humList)}
+            <button type="button" data-alcance="general" style="${mainPillStyle}">${icono}<span>Todo</span></button>
+          </div>
+        </div>`;
+    };
+
+    renderContenido();
+    document.body.appendChild(modal);
+    modal.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (ev.target.closest('[data-close]')) { modal.remove(); return; }
+      const expBtn = ev.target.closest('[data-expand]');
+      if (expBtn) {
+        const g = expBtn.getAttribute('data-expand');
+        subGrupoAbierto = (subGrupoAbierto === g) ? '' : g;
+        renderContenido();
+        return;
+      }
+      const btn = ev.target.closest('[data-alcance]');
+      if (btn) {
+        const id = btn.getAttribute('data-alcance');
+        modal.remove();
+        window.activarCeaPrintFx?.(esPdf ? 'pdf' : 'imprimir', id !== 'actual', null);
+        if (typeof onSelect === 'function') onSelect(id);
+      }
+    });
+  }
+  window.abrirModalAlcanceImpresionDirector = abrirModalAlcanceImpresionDirector;
+
   // 1. RESUMEN DE RIESGO ACADÉMICO (Integrado con Boletín Centralizador y Afiliación)
   function renderRiesgoAcademico(container, ctx) {
     const doc = getDocenteActual(ctx);
-    const data = getCentralizador(_docState.areaKey, _docState.nivel, _docState.gestion, _docState.semestre, _docState.paralelo);
-    const centEsts = data.estudiantes || [];
-    const afilEsts = getEstudiantes(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre);
-    const mods = data.modulos || [];
-
-    // Unificar nómina de Centralizador + Afiliación para no perder ningún estudiante
-    const ests = centEsts.length ? [...centEsts] : [...afilEsts];
-    if (centEsts.length && afilEsts.length) {
-      const seen = new Set(centEsts.map(e => normStr(e.ci || fullName(e))));
-      afilEsts.forEach(a => {
-        const k = normStr(a.ci || fullName(a));
-        if (k && !seen.has(k)) {
-          seen.add(k);
-          ests.push(a);
-        }
-      });
-    }
+    const targetAreas = _docState.isDirector ? getTargetAreas(_docState.areaKey) : [{ key: _docState.areaKey, nombre: getAreaLabel(_docState.areaKey), tipo: isAreaHumanistica(_docState.areaKey) ? 'humanistica' : 'tecnica' }];
+    const multiArea = targetAreas.length > 1;
 
     let riesgoMap = {};
     try { riesgoMap = JSON.parse(localStorage.getItem(LS_RIESGO_ESTADOS) || '{}'); } catch (e) { riesgoMap = {}; }
-    const courseKey = `${_docState.areaKey}|${_docState.nivel}|${_docState.gestion}|${_docState.semestre}`;
 
-    const rows = ests.map((e, i) => {
-      const notas = Array.isArray(e.notas) ? e.notas : [];
-      const validas = notas.filter(Number.isFinite);
-      const prom = typeof e.promedio === 'number' && !isNaN(e.promedio)
-        ? Math.round(e.promedio)
-        : (validas.length ? Math.round(validas.reduce((a, b) => a + b, 0) / validas.length) : null);
-      const reprobados = [];
-      const sinNota = [];
-      mods.forEach((m, idx) => {
-        const val = notas[idx];
-        const mShort = `mod ${idx + 1}`;
-        if (val == null || val === '') sinNota.push(mShort);
-        else if (Number(val) < 51) reprobados.push(`${mShort} (${val})`);
+    const recopilarRiesgo = (areasList, nivelesList) => {
+      const list = [];
+      let modsOut = [];
+      areasList.forEach(a => {
+        const nivsArea = nivelesList || getNivelesForArea(a.key);
+        const validNivs = getNivelesForArea(a.key);
+        nivsArea.forEach(nv => {
+          if (!validNivs.includes(nv)) return;
+          const data = getCentralizador(a.key, nv, _docState.gestion, _docState.semestre, _docState.paralelo);
+          const centEsts = data.estudiantes || [];
+          const afilEsts = getEstudiantes(a.key, nv, _docState.paralelo, _docState.gestion, _docState.semestre);
+          const mList = data.modulos || [];
+          if (mList.length > modsOut.length) modsOut = mList;
+          const ests = centEsts.length ? [...centEsts] : [...afilEsts];
+          if (centEsts.length && afilEsts.length) {
+            const seen = new Set(centEsts.map(e => normStr(e.ci || fullName(e))));
+            afilEsts.forEach(af => {
+              const k = normStr(af.ci || fullName(af));
+              if (k && !seen.has(k)) { seen.add(k); ests.push(af); }
+            });
+          }
+          const cKey = `${a.key}|${nv}|${_docState.gestion}|${_docState.semestre}`;
+          ests.forEach((e, i) => {
+            const notas = Array.isArray(e.notas) ? e.notas : [];
+            const validas = notas.filter(Number.isFinite);
+            const prom = typeof e.promedio === 'number' && !isNaN(e.promedio)
+              ? Math.round(e.promedio)
+              : (validas.length ? Math.round(validas.reduce((acc, b) => acc + b, 0) / validas.length) : null);
+            const reprobados = [];
+            const sinNota = [];
+            mList.forEach((m, idx) => {
+              const val = notas[idx];
+              const mShort = `mod ${idx + 1}`;
+              if (val == null || val === '') sinNota.push(mShort);
+              else if (Number(val) < 51) reprobados.push(`${mShort} (${val})`);
+            });
+            const sid = normStr(e.ci || fullName(e));
+            const manualEst = riesgoMap[`${cKey}|${sid}`];
+            const calcEst = typeof window.estadoCentralizadorCalif === 'function' ? window.estadoCentralizadorCalif(e) : '';
+            const estUpper = String(manualEst || calcEst || (prom == null ? 'PENDIENTE' : (prom >= 51 ? 'PROMOVIDO' : 'POSTERGADO'))).toUpperCase();
+            const estado = toSentenceCase(estUpper);
+            let cat = 'aprobado';
+            let estCls = 'est-green';
+            if (estUpper === 'NO INCORPORADO' || estUpper === 'RETIRADO' || estUpper === 'PENDIENTE') {
+              cat = 'sin_nota';
+              estCls = 'est-amber';
+            } else if (estUpper === 'POSTERGADO' || estUpper === 'REPROBADO' || (!manualEst && (prom < 51 || reprobados.length > 0))) {
+              cat = 'riesgo';
+              estCls = 'est-red';
+            }
+            list.push({
+              idx: i, est: e, sid, areaKey: a.key, areaNombre: a.nombre, nivel: nv, courseKey: cKey,
+              nombre: fullName(e), ci: e.ci || 'S/N', notas, prom, reprobados, sinNota, estado, estUpper, cat, estCls
+            });
+          });
+        });
       });
-      const sid = normStr(e.ci || fullName(e));
-      const manualEst = riesgoMap[`${courseKey}|${sid}`];
-      const calcEst = typeof window.estadoCentralizadorCalif === 'function' ? window.estadoCentralizadorCalif(e) : '';
-      const estUpper = String(manualEst || calcEst || (prom == null ? 'PENDIENTE' : (prom >= 51 ? 'PROMOVIDO' : 'POSTERGADO'))).toUpperCase();
-      const estado = toSentenceCase(estUpper);
-      let cat = 'aprobado';
-      let estCls = 'est-green';
-      if (estUpper === 'NO INCORPORADO' || estUpper === 'RETIRADO' || estUpper === 'PENDIENTE') {
-        cat = 'sin_nota';
-        estCls = 'est-amber';
-      } else if (estUpper === 'POSTERGADO' || estUpper === 'REPROBADO' || (!manualEst && (prom < 51 || reprobados.length > 0))) {
-        cat = 'riesgo';
-        estCls = 'est-red';
-      }
-      return { idx: i, est: e, sid, nombre: fullName(e), ci: e.ci || 'S/N', notas, prom, reprobados, sinNota, estado, estUpper, cat, estCls };
-    });
+      return { rows: list, mods: modsOut };
+    };
+
+    const { rows, mods } = recopilarRiesgo(targetAreas, [_docState.nivel]);
 
     const enRiesgo = rows.filter(r => r.cat === 'riesgo');
     const sinNotas = rows.filter(r => r.cat === 'sin_nota');
@@ -911,7 +1055,7 @@
                 ${visibles.map((r, i) => `
                   <tr>
                     <td>${i + 1}</td>
-                    <td><strong>${esc(r.nombre)}</strong></td>
+                    <td><strong>${esc(r.nombre)}</strong>${multiArea ? `<div style="font-size:0.72rem;color:#93c5fd">${esc(r.areaNombre)}</div>` : ''}</td>
                     <td>${esc(r.ci)}</td>
                     ${mods.map((_, idx) => {
                       const v = r.notas[idx];
@@ -921,7 +1065,7 @@
                     }).join('')}
                     <td style="text-align:center"><strong>${r.prom ?? '-'}</strong></td>
                     <td>
-                      <select class="ph-riesgo-estado-sel ${r.estCls}" data-sid="${esc(r.sid)}">
+                      <select class="ph-riesgo-estado-sel ${r.estCls}" data-sid="${esc(r.sid)}" data-ckey="${esc(r.courseKey)}">
                         ${['Pendiente', 'Promovido', 'Promovido excelente', 'Postergado', 'No incorporado', 'Retirado'].map(op => `<option value="${esc(op)}" ${r.estado === op ? 'selected' : ''}>${esc(op)}</option>`).join('')}
                       </select>
                     </td>
@@ -945,7 +1089,8 @@
     container.querySelectorAll('.ph-riesgo-estado-sel').forEach(sel => {
       sel.onchange = () => {
         const sid = sel.getAttribute('data-sid');
-        riesgoMap[`${courseKey}|${sid}`] = sel.value.toUpperCase();
+        const ck = sel.getAttribute('data-ckey') || courseKey;
+        riesgoMap[`${ck}|${sid}`] = sel.value.toUpperCase();
         try { localStorage.setItem(LS_RIESGO_ESTADOS, JSON.stringify(riesgoMap)); } catch (e) {}
         renderRiesgoAcademico(container, ctx);
       };
@@ -976,38 +1121,102 @@
         window.renderVistaHerramientaDocente(container, 'citacion_participante', ctx);
       };
     });
-    const buildRiesgoHtml = () => {
-      const reg = buildRegistroObj(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre, doc.name, 'RESUMEN DE RIESGO ACADÉMICO');
+    const buildRiesgoHtmlAlcance = (alcance = 'actual') => {
+      const allCat = getAreasCatalog();
+      let areasPrint = targetAreas;
+      let nivsPrint = [_docState.nivel];
+      if (String(alcance).startsWith('area:')) {
+        const ak = String(alcance).slice(5);
+        areasPrint = allCat.filter(a => a.key === ak);
+        nivsPrint = null;
+      } else if (alcance === 'carrera') {
+        areasPrint = targetAreas.slice(0, 1);
+        nivsPrint = null;
+      } else if (alcance === 'tecnica') {
+        areasPrint = allCat.filter(a => a.tipo === 'tecnica');
+        nivsPrint = null;
+      } else if (alcance === 'humanistica') {
+        areasPrint = allCat.filter(a => a.tipo === 'humanistica');
+        nivsPrint = null;
+      } else if (alcance === 'general') {
+        areasPrint = allCat;
+        nivsPrint = null;
+      }
+      const { rows: rPrint, mods: mPrint } = alcance === 'actual'
+        ? { rows: visibles, mods }
+        : recopilarRiesgo(areasPrint, nivsPrint);
+      const areaParaSheet = areasPrint.length === 1 ? areasPrint[0].key : '__GENERAL__';
+      const reg = buildRegistroObj(areaParaSheet, alcance === 'actual' ? _docState.nivel : 'Todos los Niveles', _docState.paralelo, _docState.gestion, _docState.semestre, doc.name, 'RESUMEN DE RIESGO ACADÉMICO');
+      const gruposRiesgo = agruparPorCarreraYNivel(rPrint);
+      const bloquesRiesgoHtml = gruposRiesgo.size
+        ? [...gruposRiesgo.entries()].map(([carNom, nivsMap]) => `
+            <div style="margin-top:10px;page-break-inside:avoid">
+              <div style="background:#0b532f;color:#ffffff;padding:4px 8px;border-radius:5px;font-weight:800;font-size:8.6pt;margin-bottom:4px">${esc(carNom)}</div>
+              ${[...nivsMap.entries()].map(([nivNom, listaNiv]) => `
+                <div style="font-weight:800;font-size:8pt;color:#063b17;margin:5px 0 3px">${esc(nivNom)} (${listaNiv.length} participantes)</div>
+                <table class="ph-sheet-table ph-sheet-table-green" style="margin-bottom:6px;font-size:7.8pt">
+                  <thead><tr><th style="padding:2.5pt 3pt">N°</th><th style="padding:2.5pt 4pt">Apellidos y Nombres</th><th style="padding:2.5pt 3pt">C.I.</th>${mPrint.map((_, idx) => `<th style="padding:2.5pt 3pt">M${idx + 1}</th>`).join('')}<th style="padding:2.5pt 3pt">Prom.</th><th style="padding:2.5pt 4pt">Estado</th><th style="padding:2.5pt 4pt">Observaciones</th></tr></thead>
+                  <tbody>
+                    ${listaNiv.map((r, i) => `<tr><td style="text-align:center;padding:2pt 3pt">${i + 1}</td><td style="padding:2pt 4pt">${esc(toTitleCase(r.nombre))}</td><td style="text-align:center;padding:2pt 3pt">${esc(r.ci)}</td>${mPrint.map((_, idx) => {
+                      const v = r.notas[idx];
+                      const n = (v == null || v === '') ? '-' : Math.round(Number(v));
+                      return `<td style="text-align:center;padding:2pt 3pt">${n}</td>`;
+                    }).join('')}<td style="text-align:center;padding:2pt 3pt"><strong>${r.prom ?? '-'}</strong></td><td style="text-align:center;padding:2pt 4pt">${esc(r.estado)}</td><td style="padding:2pt 4pt">${esc([...r.reprobados, ...r.sinNota].join(', ') || 'al día')}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              `).join('')}
+            </div>`).join('')
+        : '<p style="text-align:center;padding:12px">Sin registros.</p>';
       return `<div class="ph-sheet">
           ${getCabeceraOficialHTML(reg, 'RESUMEN DE RIESGO ACADÉMICO', 'SEGUIMIENTO ACADÉMICO —', 'ASUNTO')}
-          <table class="ph-sheet-table ph-sheet-table-green" style="margin-top:6px;font-size:8pt">
-            <thead><tr><th style="padding:2.5pt 3pt">N°</th><th style="padding:2.5pt 4pt">Apellidos y Nombres</th><th style="padding:2.5pt 3pt">C.I.</th>${mods.map((_, idx) => `<th style="padding:2.5pt 3pt">M${idx + 1}</th>`).join('')}<th style="padding:2.5pt 3pt">Prom.</th><th style="padding:2.5pt 4pt">Estado</th><th style="padding:2.5pt 4pt">Observaciones</th></tr></thead>
-            <tbody>
-              ${visibles.map((r, i) => `<tr><td style="text-align:center;padding:2pt 3pt">${i + 1}</td><td style="padding:2pt 4pt">${esc(toTitleCase(r.nombre))}</td><td style="text-align:center;padding:2pt 3pt">${esc(r.ci)}</td>${mods.map((_, idx) => {
-                const v = r.notas[idx];
-                const n = (v == null || v === '') ? '-' : Math.round(Number(v));
-                return `<td style="text-align:center;padding:2pt 3pt">${n}</td>`;
-              }).join('')}<td style="text-align:center;padding:2pt 3pt"><strong>${r.prom ?? '-'}</strong></td><td style="text-align:center;padding:2pt 4pt">${esc(r.estado)}</td><td style="padding:2pt 4pt">${esc([...r.reprobados, ...r.sinNota].join(', ') || 'al día')}</td></tr>`).join('') || `<tr><td colspan="${6 + mods.length}" style="text-align:center">sin registros.</td></tr>`}
-            </tbody>
-          </table>
+          ${bloquesRiesgoHtml}
           <div style="margin-top:12px">${getFirmasOficialesHTML(reg, 'DOCENTE')}</div>
         </div>`;
     };
-    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => downloadSheetPdf('Resumen_de_Riesgo_Academico', buildRiesgoHtml(), false, true, '10mm 10mm 10mm 15mm');
+    const ejecutarRiesgoDoc = (esPdf) => {
+      if (!_docState.isDirector) {
+        const h = buildRiesgoHtmlAlcance('actual');
+        return esPdf ? downloadSheetPdf('Resumen_de_Riesgo_Academico', h, false, true, '10mm 10mm 10mm 15mm') : printSheetHtml('Resumen de Riesgo Académico', h, false, true, '10mm 10mm 10mm 15mm');
+      }
+      const ops = [
+        { id: 'actual', label: 'Solo vista actual', desc: `${getAreaLabel(_docState.areaKey)} · ${_docState.nivel}` },
+        ...(targetAreas.length === 1 ? [{ id: 'carrera', label: `Toda la Carrera / Materia (${targetAreas[0].nombre})`, desc: 'Todos los niveles de la selección actual' }] : []),
+        { id: 'tecnica', label: 'Toda el Área Técnica Tecnológica', desc: 'Todas las carreras técnicas y niveles' },
+        { id: 'humanistica', label: 'Toda el Área Educación Humanística', desc: 'Todas las materias y cursos' },
+        { id: 'general', label: 'Todo el CEA (General)', desc: 'Área Técnica y Humanística completas' }
+      ];
+      abrirModalAlcanceImpresionDirector('Resumen de Riesgo', esPdf, ops, (alc) => {
+        const h = buildRiesgoHtmlAlcance(alc);
+        if (esPdf) downloadSheetPdf('Resumen_de_Riesgo_' + alc, h, false, true, '10mm 10mm 10mm 15mm');
+        else printSheetHtml('Resumen de Riesgo Académico', h, false, true, '10mm 10mm 10mm 15mm');
+      });
+    };
+    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => ejecutarRiesgoDoc(true);
     const printBtn = container.querySelector('#ph-riesgo-print');
     if (printBtn) {
-      printBtn.onclick = () => printSheetHtml('Resumen de Riesgo Académico', buildRiesgoHtml(), false, true, '10mm 10mm 10mm 15mm');
+      printBtn.onclick = () => ejecutarRiesgoDoc(false);
     }
   }
 
   // 2. GENERADOR DE CITACIÓN A PARTICIPANTE
   function renderCitacionParticipante(container, ctx) {
     const doc = getDocenteActual(ctx);
-    const ests = getEstudiantes(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre);
+    const targetAreas = _docState.isDirector ? getTargetAreas(_docState.areaKey) : [{ key: _docState.areaKey, nombre: getAreaLabel(_docState.areaKey) }];
+    const estsMap = new Map();
+    targetAreas.forEach(a => {
+      const validNivs = getNivelesForArea(a.key);
+      if (!validNivs.includes(_docState.nivel)) return;
+      getEstudiantes(a.key, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre).forEach(e => {
+        const k = `${fullName(e)}__${e.ci || ''}`;
+        if (!estsMap.has(k)) estsMap.set(k, { ...e, _areaKey: a.key, _areaNombre: a.nombre });
+      });
+    });
+    const ests = Array.from(estsMap.values());
     const c = _docState.citacion;
 
     function buildSheet() {
-      const reg = buildRegistroObj(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre, doc.name, '');
+      const areaParaSheet = (targetAreas.length === 1 ? targetAreas[0].key : (ests[0]?._areaKey || _docState.areaKey));
+      const reg = buildRegistroObj(areaParaSheet, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre, doc.name, '');
       return `
         <div class="ph-sheet">
           ${getCabeceraOficialHTML(reg, 'CITACIÓN ACADÉMICA OFICIAL', 'COMUNICACIÓN AL PARTICIPANTE / TUTOR —', 'OCULTAR')}
@@ -1056,7 +1265,7 @@
               <label>Seleccionar Estudiante</label>
               <select id="ph-cit-sel">
                 <option value="">-- Elegir estudiante --</option>
-                ${ests.map((e, idx) => `<option value="${idx}" style="font-weight:${(idx + 1) % 2 === 0 ? '700' : '400'};background:${(idx + 1) % 2 === 0 ? '#f0fdf4' : '#ffffff'}">${esc(fullName(e))}</option>`).join('')}
+                ${ests.map((e, idx) => `<option value="${idx}">${esc(fullName(e))}${targetAreas.length > 1 ? ` — ${esc(e._areaNombre)}` : ''}</option>`).join('')}
               </select>
             </div>
             <div class="ph-field" style="margin-bottom:10px">
@@ -1114,7 +1323,7 @@
         const q = normStr(inSearch.value);
         const filtered = ests.map((e, idx) => ({ e, idx })).filter(({ e }) => !q || normStr(fullName(e)).includes(q));
         sel.innerHTML = `<option value="">-- Elegir estudiante (${filtered.length}) --</option>` +
-          filtered.map(({ e, idx }, pos) => `<option value="${idx}" style="font-weight:${(pos + 1) % 2 === 0 ? '700' : '400'};background:${(pos + 1) % 2 === 0 ? '#f0fdf4' : '#ffffff'}">${esc(fullName(e))}</option>`).join('');
+          filtered.map(({ e, idx }) => `<option value="${idx}">${esc(fullName(e))}${targetAreas.length > 1 ? ` — ${esc(e._areaNombre)}` : ''}</option>`).join('');
       };
     }
     if (sel) sel.onchange = () => {
@@ -1757,33 +1966,36 @@
   // 5. ACTA DE NOTAS / CIERRE DE MÓDULO (DISEÑO BOLETÍN CENTRALIZADOR CON BORDES REDONDEADOS)
   function renderActaNotas(container, ctx) {
     const doc = getDocenteActual(ctx);
-    const data = getCentralizador(_docState.areaKey, _docState.nivel, _docState.gestion, _docState.semestre, _docState.paralelo);
-    let ests = data.estudiantes || [];
-    if (ests.length === 0) {
-      ests = getEstudiantes(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre);
-    }
 
-    let promovidos = 0, postergados = 0, sinNota = 0, retirados = 0;
-    const rows = ests.map((e, i) => {
-      const prom = typeof e.promedio === 'number' && !isNaN(e.promedio) ? Math.round(e.promedio) : null;
-      const calcEst = typeof window.estadoCentralizadorCalif === 'function' ? window.estadoCentralizadorCalif(e) : '';
-      let estTxt = String(calcEst || (prom >= 51 ? 'PROMOVIDO' : (prom != null ? 'POSTERGADO' : 'PENDIENTE'))).toUpperCase();
-      if (estTxt === 'APROBADO') estTxt = 'PROMOVIDO';
-      const estColor = typeof window.colorEstadoCalif === 'function'
-        ? window.colorEstadoCalif(estTxt)
-        : (estTxt.startsWith('PROMOVIDO') ? '#166534' : (estTxt === 'POSTERGADO' ? '#991b1b' : '#64748b'));
-      let estBg = '#f1f5f9';
-      let estBorder = '#94a3b8';
-      if (estTxt.startsWith('PROMOVIDO')) { estBg = '#dcfce7'; estBorder = '#22c55e'; promovidos++; }
-      else if (estTxt === 'POSTERGADO' || estTxt === 'REPROBADO') { estBg = '#fee2e2'; estBorder = '#ef4444'; postergados++; }
-      else if (estTxt === 'RETIRADO') retirados++;
-      else { sinNota++; }
-      return { n: i + 1, nombre: fullName(e), ci: e.ci || 'S/N', prom, estTxt, estColor, estBg, estBorder };
-    });
+    const buildActaCursoHtml = (areaKeyArg, nivelArg, paraleloArg) => {
+      const data = getCentralizador(areaKeyArg, nivelArg, _docState.gestion, _docState.semestre, paraleloArg);
+      let ests = data.estudiantes || [];
+      if (ests.length === 0) {
+        ests = getEstudiantes(areaKeyArg, nivelArg, paraleloArg, _docState.gestion, _docState.semestre);
+      }
 
-    function buildSheet() {
-      const reg = buildRegistroObj(_docState.areaKey, _docState.nivel, _docState.paralelo, _docState.gestion, _docState.semestre, doc.name, 'ACTA OFICIAL DE CIERRE DE NOTAS');
-      return `
+      let promovidos = 0, postergados = 0, sinNota = 0, retirados = 0;
+      const rows = ests.map((e, i) => {
+        const prom = typeof e.promedio === 'number' && !isNaN(e.promedio) ? Math.round(e.promedio) : null;
+        const calcEst = typeof window.estadoCentralizadorCalif === 'function' ? window.estadoCentralizadorCalif(e) : '';
+        let estTxt = String(calcEst || (prom >= 51 ? 'PROMOVIDO' : (prom != null ? 'POSTERGADO' : 'PENDIENTE'))).toUpperCase();
+        if (estTxt === 'APROBADO') estTxt = 'PROMOVIDO';
+        const estColor = typeof window.colorEstadoCalif === 'function'
+          ? window.colorEstadoCalif(estTxt)
+          : (estTxt.startsWith('PROMOVIDO') ? '#166534' : (estTxt === 'POSTERGADO' ? '#991b1b' : '#64748b'));
+        let estBg = '#f1f5f9';
+        let estBorder = '#94a3b8';
+        if (estTxt.startsWith('PROMOVIDO')) { estBg = '#dcfce7'; estBorder = '#22c55e'; promovidos++; }
+        else if (estTxt === 'POSTERGADO' || estTxt === 'REPROBADO') { estBg = '#fee2e2'; estBorder = '#ef4444'; postergados++; }
+        else if (estTxt === 'RETIRADO') retirados++;
+        else { sinNota++; }
+        return { n: i + 1, nombre: fullName(e), ci: e.ci || 'S/N', prom, estTxt, estColor, estBg, estBorder };
+      });
+
+      const reg = buildRegistroObj(areaKeyArg, nivelArg, paraleloArg, _docState.gestion, _docState.semestre, doc.name, 'ACTA OFICIAL DE CIERRE DE NOTAS');
+      return {
+        tieneEsts: rows.length > 0,
+        html: `
         <div class="ph-sheet">
           ${getCabeceraOficialHTML(reg, 'ACTA OFICIAL DE CIERRE DE NOTAS', 'CENTRALIZADOR DE CIERRE —', 'ASUNTO')}
           <div class="ph-acta-resumen" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 8px;font-size:8.4pt;text-align:center">
@@ -1825,20 +2037,78 @@
             </tbody>
           </table>
           <div style="margin-top:18px">${getFirmasOficialesHTML(reg, 'DOCENTE')}</div>
-        </div>`;
-    }
+        </div>`
+      };
+    };
+
+    const targetAreas = _docState.isDirector ? getTargetAreas(_docState.areaKey) : [{ key: _docState.areaKey, nombre: getAreaLabel(_docState.areaKey) }];
+    const buildPreviewHtml = () => {
+      const sheets = [];
+      targetAreas.forEach(a => {
+        if (!getNivelesForArea(a.key).includes(_docState.nivel)) return;
+        const res = buildActaCursoHtml(a.key, _docState.nivel, _docState.paralelo);
+        if (res.tieneEsts || targetAreas.length === 1) sheets.push(res.html);
+      });
+      return sheets.join('<div style="page-break-after:always;height:14px"></div>') || buildActaCursoHtml(_docState.areaKey, _docState.nivel, _docState.paralelo).html;
+    };
+
+    const buildActaAlcanceHtml = (alcance = 'actual') => {
+      if (alcance === 'actual') return buildPreviewHtml();
+      const allCat = getAreasCatalog();
+      let areasList = [];
+      let soloNivelActual = false;
+      if (String(alcance).startsWith('area:')) {
+        const ak = String(alcance).slice(5);
+        areasList = allCat.filter(a => a.key === ak);
+      } else if (alcance === 'carrera') {
+        areasList = targetAreas.slice(0, 1);
+      } else if (alcance === 'tecnica') {
+        areasList = allCat.filter(a => a.tipo === 'tecnica');
+      } else if (alcance === 'humanistica') {
+        areasList = allCat.filter(a => a.tipo === 'humanistica');
+      } else {
+        areasList = allCat;
+      }
+      const sheets = [];
+      areasList.forEach(a => {
+        const nivs = soloNivelActual ? [_docState.nivel] : getNivelesForArea(a.key);
+        nivs.forEach(nv => {
+          const res = buildActaCursoHtml(a.key, nv, _docState.paralelo);
+          if (res.tieneEsts) sheets.push(res.html);
+        });
+      });
+      return sheets.join('<div style="page-break-after:always"></div>') || buildPreviewHtml();
+    };
 
     container.innerHTML = `
       <div class="ph-wrap">
         <button type="button" id="ph-acta-print" hidden>Imprimir / PDF</button>
         ${renderDocFilterBar('ph-acta-print')}
-        <div class="ph-sheet-stage" id="ph-acta-preview">${buildSheet()}</div>
+        <div class="ph-sheet-stage" id="ph-acta-preview">${buildPreviewHtml()}</div>
       </div>`;
 
     bindDocFilterBar(container, () => renderActaNotas(container, ctx));
+    const ejecutarActaDoc = (esPdf) => {
+      if (!_docState.isDirector) {
+        const h = buildPreviewHtml();
+        return esPdf ? downloadSheetPdf('Acta_de_Notas', h, false, true, '10mm 15mm 10mm 20mm') : printSheetHtml('Acta de Notas', h, false, true, '10mm 15mm 10mm 20mm');
+      }
+      const ops = [
+        { id: 'actual', label: 'Solo curso seleccionado', desc: `${getAreaLabel(_docState.areaKey)} · ${_docState.nivel}` },
+        ...(targetAreas.length === 1 ? [{ id: 'carrera', label: `Todos los niveles de ${targetAreas[0].nombre}`, desc: 'Incluye todos los niveles/cursos de esta carrera o materia' }] : []),
+        { id: 'tecnica', label: 'Todos los niveles — Área Técnica Tecnológica', desc: 'Todas las carreras técnicas y niveles con inscritos' },
+        { id: 'humanistica', label: 'Todos los niveles — Área Educación Humanística', desc: 'Todas las materias y cursos humanísticos con inscritos' },
+        { id: 'general', label: 'Todo el CEA (General)', desc: 'Área Técnica y Humanística completas' }
+      ];
+      abrirModalAlcanceImpresionDirector('Acta de Notas / Cierre', esPdf, ops, (alc) => {
+        const h = buildActaAlcanceHtml(alc);
+        if (esPdf) downloadSheetPdf('Acta_de_Notas_' + alc, h, false, true, '10mm 15mm 10mm 20mm');
+        else printSheetHtml('Acta de Notas', h, false, true, '10mm 15mm 10mm 20mm');
+      });
+    };
     const pBtn = container.querySelector('#ph-acta-print');
-    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => downloadSheetPdf('Acta_de_Notas', buildSheet(), false, true, '10mm 15mm 10mm 20mm');
-    if (pBtn) pBtn.onclick = () => printSheetHtml('Acta de Notas', buildSheet(), false, true, '10mm 15mm 10mm 20mm');
+    container.querySelector('template.calif-acciones-superiores').descargarPdf = () => ejecutarActaDoc(true);
+    if (pBtn) pBtn.onclick = () => ejecutarActaDoc(false);
   }
 
   // 5. SEGUIMIENTO DE TRABAJOS
@@ -2007,7 +2277,8 @@
       citacion_participante: renderCitacionParticipante,
       planilla_blanco: renderPlanillaBlanco,
       asistencia_blanco: renderAsistenciaBlanco,
-      acta_notas: renderActaNotas
+      acta_notas: renderActaNotas,
+      entrega_docs: (cont) => renderDirEntregaDocs(cont, ctx)
     };
     const fn = map[subTab] || renderRiesgoAcademico;
     fn(container, ctx);
@@ -2042,13 +2313,17 @@
     if (s) s.onchange = () => { _dirState.semestre = s.value; rerender(); };
   }
 
-  // 1. TABLA DE AVANCE DOCENTE POR CARRERA Y NIVEL
+  // 1. TABLA DE AVANCE DOCENTE JERÁRQUICA POR CARRERA / ÁREA Y NIVELES
   function renderDirAvance(container) {
     const areas = getAreasCatalog();
-    const rows = [];
-    let totEst = 0, totConNota = 0;
+    const grupos = [];
+    let totEst = 0, totConNota = 0, totNivelesActivos = 0;
 
     areas.forEach(a => {
+      if (_dirState.avanceAreaFilter === 'tecnica' && a.tipo !== 'tecnica') return;
+      if (_dirState.avanceAreaFilter === 'humanistica' && a.tipo !== 'humanistica') return;
+      const nivelesRows = [];
+      let areaEst = 0, areaConNota = 0;
       getNivelesForArea(a.key).forEach(n => {
         const data = getCentralizador(a.key, n, _dirState.gestion, _dirState.semestre, 'TODOS');
         const ests = data.estudiantes || [];
@@ -2059,69 +2334,157 @@
           if (validas.length > 0 || Number.isFinite(e.promedio)) conNota++;
         });
         const pct = ests.length ? Math.round((conNota / ests.length) * 100) : 0;
-        totEst += ests.length;
-        totConNota += conNota;
-        rows.push({ area: a.nombre, nivel: n, total: ests.length, conNota, pendientes: ests.length - conNota, pct });
+        areaEst += ests.length;
+        areaConNota += conNota;
+        totNivelesActivos++;
+        nivelesRows.push({ nivel: n, total: ests.length, conNota, pendientes: ests.length - conNota, pct });
+      });
+      if (areaEst === 0) return;
+      totEst += areaEst;
+      totConNota += areaConNota;
+      grupos.push({
+        key: a.key,
+        nombre: a.nombre,
+        tipo: a.tipo,
+        total: areaEst,
+        conNota: areaConNota,
+        pendientes: areaEst - areaConNota,
+        pct: areaEst ? Math.round((areaConNota / areaEst) * 100) : 0,
+        niveles: nivelesRows
       });
     });
 
     const pctGlobal = totEst ? Math.round((totConNota / totEst) * 100) : 0;
+    const gruposTec = grupos.filter(g => g.tipo === 'tecnica');
+    const gruposHum = grupos.filter(g => g.tipo === 'humanistica');
+
+    const renderTablaGrupo = (lista, tituloGrupo) => {
+      if (!lista.length) return '';
+      return `
+        <div class="ph-card">
+          <h3 class="ph-card-title">
+            <span>${esc(tituloGrupo)}</span>
+            <span style="font-size:0.76rem;color:#93c5fd;font-weight:700">Haz clic en una carrera/materia para ver sus niveles</span>
+          </h3>
+          <div class="ph-table-wrap">
+            <table class="ph-table ph-table-avance-jer">
+              <thead><tr><th>Carrera / Área y Nivel</th><th style="text-align:center">Niveles</th><th style="text-align:center">Inscritos</th><th style="text-align:center">Con Nota</th><th style="text-align:center">Pendientes</th><th>Avance</th></tr></thead>
+              <tbody>
+                ${lista.map(g => {
+                  const abierto = !!_dirState.avanceExpanded[g.key];
+                  const cls = g.pct < 40 ? 'low' : (g.pct < 80 ? 'mid' : '');
+                  const parentRow = `
+                    <tr class="ph-av-parent-row ${abierto ? 'is-open' : ''}" data-av-key="${esc(g.key)}" style="cursor:pointer">
+                      <td>
+                        <span class="ph-av-caret">${abierto ? '−' : '+'}</span>
+                        <strong>${esc(g.nombre)}</strong>
+                      </td>
+                      <td style="text-align:center"><span class="ph-badge ph-badge-blue">${g.niveles.length}</span></td>
+                      <td style="text-align:center"><strong>${g.total}</strong></td>
+                      <td style="text-align:center"><strong>${g.conNota}</strong></td>
+                      <td style="text-align:center"><strong>${g.pendientes}</strong></td>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <div class="ph-prog"><div class="ph-prog-fill ${cls}" style="width:${g.pct}%"></div></div>
+                          <strong>${g.pct}%</strong>
+                        </div>
+                      </td>
+                    </tr>`;
+                  const childRows = abierto ? g.niveles.map(nv => {
+                    const nCls = nv.pct < 40 ? 'low' : (nv.pct < 80 ? 'mid' : '');
+                    return `
+                      <tr class="ph-av-child-row">
+                        <td style="padding-left:32px">└ ${esc(nv.nivel)}</td>
+                        <td style="text-align:center">—</td>
+                        <td style="text-align:center">${nv.total}</td>
+                        <td style="text-align:center">${nv.conNota}</td>
+                        <td style="text-align:center">${nv.pendientes}</td>
+                        <td>
+                          <div style="display:flex;align-items:center;gap:8px">
+                            <div class="ph-prog"><div class="ph-prog-fill ${nCls}" style="width:${nv.pct}%"></div></div>
+                            <span>${nv.pct}%</span>
+                          </div>
+                        </td>
+                      </tr>`;
+                  }).join('') : '';
+                  return parentRow + childRows;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    };
 
     container.innerHTML = `
       <div class="ph-wrap">
         <div class="ph-header ph-header-dir">
           <div>
             <h2 class="ph-header-title">Tabla de Avance de Calificaciones</h2>
-            <p class="ph-header-sub">Seguimiento porcentual del llenado de notas por carrera y nivel</p>
+            <p class="ph-header-sub">Avance general por carrera/materia; selecciona una fila para desplegar sus niveles</p>
           </div>
           <div class="ph-actions">
             <button type="button" class="ph-btn ph-btn-ghost-white" id="ph-av-print">Imprimir Tabla</button>
           </div>
         </div>
-        ${renderDirPeriodBar()}
+        <div class="ph-filters">
+          <div class="ph-field" style="max-width:150px">
+            <label>Gestión</label>
+            <select id="ph-dir-gestion">
+              ${['2024', '2025', '2026', '2027'].map(g => `<option value="${g}" ${g === _dirState.gestion ? 'selected' : ''}>${g}</option>`).join('')}
+            </select>
+          </div>
+          <div class="ph-field" style="max-width:170px">
+            <label>Semestre</label>
+            <select id="ph-dir-semestre">
+              <option value="Primer Semestre" ${_dirState.semestre === 'Primer Semestre' ? 'selected' : ''}>Primer Semestre</option>
+              <option value="Segundo Semestre" ${_dirState.semestre === 'Segundo Semestre' ? 'selected' : ''}>Segundo Semestre</option>
+            </select>
+          </div>
+          <div class="ph-field" style="max-width:230px">
+            <label>Área</label>
+            <select id="ph-av-area-filter">
+              <option value="todas" ${_dirState.avanceAreaFilter === 'todas' ? 'selected' : ''}>General (Técnica y Humanística)</option>
+              <option value="tecnica" ${_dirState.avanceAreaFilter === 'tecnica' ? 'selected' : ''}>Solo Área Técnica Tecnológica</option>
+              <option value="humanistica" ${_dirState.avanceAreaFilter === 'humanistica' ? 'selected' : ''}>Solo Área Educación Humanística</option>
+            </select>
+          </div>
+        </div>
         <div class="ph-kpis">
-          <div class="ph-kpi"><div class="ph-kpi-label">Cursos Activos</div><div class="ph-kpi-val">${rows.length}</div></div>
+          <div class="ph-kpi"><div class="ph-kpi-label">Carreras / Materias</div><div class="ph-kpi-val">${grupos.length}</div></div>
+          <div class="ph-kpi"><div class="ph-kpi-label">Cursos Activos</div><div class="ph-kpi-val">${totNivelesActivos}</div></div>
           <div class="ph-kpi"><div class="ph-kpi-label">Total Participantes</div><div class="ph-kpi-val">${totEst}</div></div>
           <div class="ph-kpi ph-kpi-green"><div class="ph-kpi-label">Con Notas</div><div class="ph-kpi-val">${totConNota}</div></div>
           <div class="ph-kpi ph-kpi-blue"><div class="ph-kpi-label">Avance Global</div><div class="ph-kpi-val">${pctGlobal}%</div></div>
         </div>
-        <div class="ph-card">
-          ${rows.length === 0 ? '<div class="ph-empty">No se encontraron estudiantes registrados en esta gestión/semestre.</div>' : `
-          <div class="ph-table-wrap">
-            <table class="ph-table">
-              <thead><tr><th>Carrera / Área</th><th>Nivel</th><th>Inscritos</th><th>Con Nota</th><th>Pendientes</th><th>Avance</th></tr></thead>
-              <tbody>
-                ${rows.map(r => {
-                  const cls = r.pct < 40 ? 'low' : (r.pct < 80 ? 'mid' : '');
-                  return `<tr>
-                    <td><strong>${esc(r.area)}</strong></td>
-                    <td>${esc(r.nivel)}</td>
-                    <td>${r.total}</td>
-                    <td>${r.conNota}</td>
-                    <td>${r.pendientes}</td>
-                    <td>
-                      <div style="display:flex;align-items:center;gap:8px">
-                        <div class="ph-prog"><div class="ph-prog-fill ${cls}" style="width:${r.pct}%"></div></div>
-                        <strong>${r.pct}%</strong>
-                      </div>
-                    </td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>`}
-        </div>
+        ${grupos.length === 0 ? '<div class="ph-card"><div class="ph-empty">No se encontraron estudiantes registrados en esta gestión/semestre.</div></div>' : (
+          renderTablaGrupo(gruposTec, 'Área Técnica Tecnológica') +
+          renderTablaGrupo(gruposHum, 'Área Educación Humanística')
+        )}
       </div>`;
 
     bindDirPeriodBar(container, () => renderDirAvance(container));
+    const avFilter = container.querySelector('#ph-av-area-filter');
+    if (avFilter) avFilter.onchange = () => { _dirState.avanceAreaFilter = avFilter.value; renderDirAvance(container); };
+    container.querySelectorAll('.ph-av-parent-row[data-av-key]').forEach(tr => {
+      tr.onclick = () => {
+        const k = tr.getAttribute('data-av-key');
+        if (!k) return;
+        _dirState.avanceExpanded[k] = !_dirState.avanceExpanded[k];
+        renderDirAvance(container);
+      };
+    });
     const pBtn = container.querySelector('#ph-av-print');
     if (pBtn) pBtn.onclick = () => {
+      const printRows = grupos.flatMap(g => [
+        `<tr style="background:#f1f5f9"><td><strong>${esc(g.nombre)}</strong></td><td>General (${g.niveles.length} niveles)</td><td style="text-align:center"><strong>${g.total}</strong></td><td style="text-align:center"><strong>${g.conNota}</strong></td><td style="text-align:center"><strong>${g.pendientes}</strong></td><td style="text-align:center"><strong>${g.pct}%</strong></td></tr>`,
+        ...g.niveles.map(nv => `<tr><td style="padding-left:18px">—</td><td>${esc(nv.nivel)}</td><td style="text-align:center">${nv.total}</td><td style="text-align:center">${nv.conNota}</td><td style="text-align:center">${nv.pendientes}</td><td style="text-align:center">${nv.pct}%</td></tr>`)
+      ]).join('');
       const html = `<div class="ph-sheet">
         ${sheetHeaderHtml('Control de Avance de Calificaciones — Gestión ' + _dirState.gestion + ' / Sem. ' + _dirState.semestre)}
         <div class="ph-sheet-doc-title">TABLA DE AVANCE DE REGISTRO DE NOTAS</div>
         <table class="ph-sheet-table ph-sheet-table-green">
           <thead><tr><th>Carrera / Área</th><th>Nivel</th><th>Inscritos</th><th>Con Nota</th><th>Pendientes</th><th>Avance</th></tr></thead>
-          <tbody>${rows.map(r => `<tr><td>${esc(r.area)}</td><td>${esc(r.nivel)}</td><td style="text-align:center">${r.total}</td><td style="text-align:center">${r.conNota}</td><td style="text-align:center">${r.pendientes}</td><td style="text-align:center"><strong>${r.pct}%</strong></td></tr>`).join('')}</tbody>
+          <tbody>${printRows}</tbody>
         </table>
       </div>`;
       printSheetHtml('Tabla de Avance', html, false, false);
@@ -2219,66 +2582,99 @@
     };
   }
 
-  // 3. ENTREGA DE DOCUMENTOS INSTITUCIONAL
-  function renderDirEntregaDocs(container) {
-    const areas = getAreasCatalog();
-    let overrides = {};
-    try { overrides = JSON.parse(localStorage.getItem(LS_DOCS_OVERRIDES) || '{}'); } catch (e) { overrides = {}; }
+  // 3. ENTREGA DE DOCUMENTOS INSTITUCIONAL (DIRECTOR Y DOCENTE)
+  function renderDirEntregaDocs(container, ctx = null) {
+    const esDocente = !!(ctx && !ctx.isDirector);
+    const gest = esDocente ? _docState.gestion : _dirState.gestion;
+    const sem = esDocente ? _docState.semestre : _dirState.semestre;
+    const areaSel = esDocente ? (_docState.areaKey || '') : (_dirState.areaKey || '__GENERAL__');
 
-    const allRows = [];
-    areas.forEach(a => {
-      if (_dirState.areaKey && _dirState.areaKey !== a.key) return;
-      getNivelesForArea(a.key).forEach(n => {
-        const ests = getEstudiantes(a.key, n, 'TODOS', _dirState.gestion, _dirState.semestre);
-        ests.forEach(e => {
-          const ci = e.ci || '';
-          const ov = overrides[ci] || overrides[fullName(e)] || {};
-          const ciOk = ov.ci !== undefined ? !!ov.ci : !!ci;
-          const certOk = ov.certNacimiento !== undefined ? !!ov.certNacimiento : !!e.certNacimiento;
-          const fotoOk = ov.foto !== undefined ? !!ov.foto : !!e.foto;
-          const completo = ciOk && certOk && fotoOk;
-          allRows.push({
-            area: a.nombre, nivel: n, nombre: fullName(e), ci: ci || 'S/N',
-            ciOk, certOk, fotoOk, completo
+    let overrides = {};
+    try { overrides = JSON.parse(localStorage.getItem(LS_DOCS_FISICOS) || '{}'); } catch (e) { overrides = {}; }
+
+    const recopilarDocs = (areasList) => {
+      const list = [];
+      areasList.forEach(a => {
+        getNivelesForArea(a.key).forEach(n => {
+          const ests = getEstudiantes(a.key, n, esDocente ? _docState.paralelo : 'TODOS', gest, sem);
+          ests.forEach(e => {
+            const ci = e.ci || '';
+            const sid = normStr(ci || fullName(e));
+            const ov = overrides[sid] || overrides[ci] || overrides[fullName(e)] || {};
+            const ciOk = ov.ci !== undefined ? !!ov.ci : !!ci;
+            const certOk = ov.certNacimiento !== undefined ? !!ov.certNacimiento : !!e.certNacimiento;
+            const fotoOk = ov.foto !== undefined ? !!ov.foto : !!e.foto;
+            const completo = ciOk && certOk && fotoOk;
+            list.push({
+              sid, areaKey: a.key, area: a.nombre, nivel: n, nombre: fullName(e), ci: ci || 'S/N',
+              ciOk, certOk, fotoOk, completo
+            });
           });
         });
       });
-    });
+      return list;
+    };
 
+    const areas = getTargetAreas(areaSel);
+    const allRows = recopilarDocs(areas);
     const filtered = allRows.filter(r => {
       if (_dirState.docFilter === 'completo') return r.completo;
       if (_dirState.docFilter === 'pendiente') return !r.completo;
       return true;
     });
     const compCount = allRows.filter(r => r.completo).length;
+    const pendCount = allRows.length - compCount;
+    const pctComp = allRows.length ? Math.round((compCount / allRows.length) * 100) : 0;
 
     container.innerHTML = `
       <div class="ph-wrap">
+        <template class="calif-acciones-superiores">
+          <div class="calif-topbar-selects">
+            ${!esDocente ? `
+            <select class="calif-filter-select calif-topbar-select" aria-label="Carrera o Materia" onchange="const s=document.getElementById('ph-docs-area');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+              ${renderOpcionesAreasJerarquico(areaSel, true)}
+            </select>` : ''}
+            <select class="calif-filter-select calif-topbar-select" aria-label="Estado Documental" onchange="const s=document.getElementById('ph-docs-status');if(s){s.value=this.value;s.dispatchEvent(new Event('change'));}">
+              <option value="todos" ${_dirState.docFilter === 'todos' ? 'selected' : ''}>Todos (${allRows.length})</option>
+              <option value="completo" ${_dirState.docFilter === 'completo' ? 'selected' : ''}>Completos (${compCount})</option>
+              <option value="pendiente" ${_dirState.docFilter === 'pendiente' ? 'selected' : ''}>Pendientes (${pendCount})</option>
+            </select>
+          </div>
+          <div class="calif-estado-planilla"></div>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" ${!esDocente ? 'data-no-print-fx="1"' : ''} onclick="window.__phDocsPdf?.()">${SVG_DOWNLOAD_ICON} PDF</button>
+          <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" ${!esDocente ? 'data-no-print-fx="1"' : ''} onclick="document.getElementById('ph-doc-print')?.click()">${SVG_PRINT_ICON} Imprimir</button>
+        </template>
         <div class="ph-header ph-header-dir">
           <div>
             <h2 class="ph-header-title">Control de Entrega de Documentos</h2>
-            <p class="ph-header-sub">Verificación institucional de C.I., Certificado de Nacimiento y Fotografía</p>
+            <p class="ph-header-sub">Haz clic en cualquier fila para resaltarla y en cada pastilla (C.I., Cert. Nac., Foto) para cambiar su estado</p>
           </div>
           <div class="ph-actions">
-            <button type="button" class="ph-btn ph-btn-ghost-white" id="ph-doc-print">Imprimir Reporte</button>
+            <button type="button" class="ph-btn ph-btn-ghost-white" id="ph-doc-print" ${!esDocente ? 'data-no-print-fx="1"' : ''}>Imprimir Reporte</button>
           </div>
         </div>
         <div class="ph-filters">
+          ${!esDocente ? `
           <div class="ph-field">
-            <label>Filtrar Carrera</label>
+            <label>Área / Carrera / Materia</label>
             <select id="ph-docs-area">
-              <option value="">Todas las Carreras</option>
-              ${areas.map(a => `<option value="${esc(a.key)}" ${a.key === _dirState.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+              ${renderOpcionesAreasJerarquico(areaSel, true)}
             </select>
-          </div>
-          <div class="ph-field" style="max-width:190px">
+          </div>` : ''}
+          <div class="ph-field" style="max-width:210px">
             <label>Estado Documental</label>
             <select id="ph-docs-status">
               <option value="todos" ${_dirState.docFilter === 'todos' ? 'selected' : ''}>Todos (${allRows.length})</option>
-              <option value="completo" ${_dirState.docFilter === 'completo' ? 'selected' : ''}>Completo (${compCount})</option>
-              <option value="pendiente" ${_dirState.docFilter === 'pendiente' ? 'selected' : ''}>Pendiente (${allRows.length - compCount})</option>
+              <option value="completo" ${_dirState.docFilter === 'completo' ? 'selected' : ''}>Completos (${compCount})</option>
+              <option value="pendiente" ${_dirState.docFilter === 'pendiente' ? 'selected' : ''}>Pendientes (${pendCount})</option>
             </select>
           </div>
+        </div>
+        <div class="ph-kpis">
+          <div class="ph-kpi"><div class="ph-kpi-label">Total Revisados</div><div class="ph-kpi-val">${allRows.length}</div></div>
+          <div class="ph-kpi ph-kpi-green"><div class="ph-kpi-label">Completos</div><div class="ph-kpi-val">${compCount}</div></div>
+          <div class="ph-kpi ph-kpi-amber"><div class="ph-kpi-label">Pendientes</div><div class="ph-kpi-val">${pendCount}</div></div>
+          <div class="ph-kpi ph-kpi-blue"><div class="ph-kpi-label">Cumplimiento</div><div class="ph-kpi-val">${pctComp}%</div></div>
         </div>
         <div class="ph-card">
           ${filtered.length === 0 ? '<div class="ph-empty">No hay registros para los filtros seleccionados.</div>' : `
@@ -2286,16 +2682,17 @@
             <table class="ph-table">
               <thead><tr><th>N°</th><th>Participante</th><th>C.I.</th><th>Carrera / Nivel</th><th>Fotoc. C.I.</th><th>Cert. Nac.</th><th>Foto</th><th>Estado</th></tr></thead>
               <tbody>
-                ${filtered.map((r, i) => `<tr>
-                  <td>${i + 1}</td>
-                  <td><strong>${esc(r.nombre)}</strong></td>
-                  <td>${esc(r.ci)}</td>
-                  <td>${esc(r.area)} <span style="color:#64748b">(${esc(r.nivel)})</span></td>
-                  <td>${r.ciOk ? '<span class="ph-badge ph-badge-green">Sí</span>' : '<span class="ph-badge ph-badge-red">Falta</span>'}</td>
-                  <td>${r.certOk ? '<span class="ph-badge ph-badge-green">Sí</span>' : '<span class="ph-badge ph-badge-red">Falta</span>'}</td>
-                  <td>${r.fotoOk ? '<span class="ph-badge ph-badge-green">Sí</span>' : '<span class="ph-badge ph-badge-red">Falta</span>'}</td>
-                  <td>${r.completo ? '<span class="ph-badge ph-badge-green">Completo</span>' : '<span class="ph-badge ph-badge-amber">Pendiente</span>'}</td>
-                </tr>`).join('')}
+                ${filtered.map((r, i) => `
+                  <tr class="${_dirState.docSelectedSid === r.sid ? 'ph-row-selected' : ''}" data-doc-row="${esc(r.sid)}" style="cursor:pointer">
+                    <td>${i + 1}</td>
+                    <td><strong>${esc(r.nombre)}</strong></td>
+                    <td>${esc(r.ci)}</td>
+                    <td>${esc(r.area)} <span class="ph-doc-nivel-sub">(${esc(r.nivel)})</span></td>
+                    <td><button type="button" class="ph-badge ph-badge-toggle ${r.ciOk ? 'ph-badge-green' : 'ph-badge-red'}" data-doc-sid="${esc(r.sid)}" data-doc-field="ci" data-doc-def="${r.ciOk ? '1' : '0'}" title="Clic para cambiar Fotocopia C.I.">${r.ciOk ? 'Sí' : 'Falta'}</button></td>
+                    <td><button type="button" class="ph-badge ph-badge-toggle ${r.certOk ? 'ph-badge-green' : 'ph-badge-red'}" data-doc-sid="${esc(r.sid)}" data-doc-field="certNacimiento" data-doc-def="${r.certOk ? '1' : '0'}" title="Clic para cambiar Certificado de Nacimiento">${r.certOk ? 'Sí' : 'Falta'}</button></td>
+                    <td><button type="button" class="ph-badge ph-badge-toggle ${r.fotoOk ? 'ph-badge-green' : 'ph-badge-red'}" data-doc-sid="${esc(r.sid)}" data-doc-field="foto" data-doc-def="${r.fotoOk ? '1' : '0'}" title="Clic para cambiar Fotografía">${r.fotoOk ? 'Sí' : 'Falta'}</button></td>
+                    <td>${r.completo ? '<span class="ph-badge ph-badge-green">Completo</span>' : '<span class="ph-badge ph-badge-amber">Pendiente</span>'}</td>
+                  </tr>`).join('')}
               </tbody>
             </table>
           </div>`}
@@ -2304,34 +2701,136 @@
 
     const sA = container.querySelector('#ph-docs-area');
     const sF = container.querySelector('#ph-docs-status');
-    if (sA) sA.onchange = () => { _dirState.areaKey = sA.value; renderDirEntregaDocs(container); };
-    if (sF) sF.onchange = () => { _dirState.docFilter = sF.value; renderDirEntregaDocs(container); };
-    const pBtn = container.querySelector('#ph-doc-print');
-    if (pBtn) pBtn.onclick = () => {
-      const html = `<div class="ph-sheet">
-        ${sheetHeaderHtml('Control Institucional de Documentos — Gestión ' + _dirState.gestion)}
+    if (sA) sA.onchange = () => { _dirState.areaKey = sA.value; renderDirEntregaDocs(container, ctx); };
+    if (sF) sF.onchange = () => { _dirState.docFilter = sF.value; renderDirEntregaDocs(container, ctx); };
+
+    container.querySelectorAll('tr[data-doc-row]').forEach(tr => {
+      tr.onclick = (ev) => {
+        if (ev.target.closest('button[data-doc-field]')) return;
+        const sid = tr.getAttribute('data-doc-row') || '';
+        _dirState.docSelectedSid = (_dirState.docSelectedSid === sid) ? '' : sid;
+        container.querySelectorAll('tr[data-doc-row]').forEach(row => {
+          row.classList.toggle('ph-row-selected', row.getAttribute('data-doc-row') === _dirState.docSelectedSid);
+        });
+      };
+    });
+
+    container.querySelectorAll('button[data-doc-field]').forEach(btn => {
+      btn.onclick = (ev) => {
+        ev.stopPropagation();
+        const sid = btn.getAttribute('data-doc-sid');
+        const field = btn.getAttribute('data-doc-field');
+        if (!sid || !field) return;
+        const curVal = btn.getAttribute('data-doc-def') === '1';
+        const rowMatch = allRows.find(x => x.sid === sid);
+        const curObj = overrides[sid] || {
+          ci: rowMatch ? rowMatch.ciOk : false,
+          certNacimiento: rowMatch ? rowMatch.certOk : false,
+          foto: rowMatch ? rowMatch.fotoOk : false
+        };
+        curObj[field] = !curVal;
+        overrides[sid] = curObj;
+        _dirState.docSelectedSid = sid;
+        try { localStorage.setItem(LS_DOCS_FISICOS, JSON.stringify(overrides)); } catch (e) {}
+        renderDirEntregaDocs(container, ctx);
+      };
+    });
+
+    const buildDocsPrintHtml = (alcance = 'actual') => {
+      const allCat = getAreasCatalog();
+      let listaPrint = filtered;
+      if (alcance !== 'actual') {
+        const arList = String(alcance).startsWith('area:')
+          ? allCat.filter(a => a.key === String(alcance).slice(5))
+          : alcance === 'tecnica'
+            ? allCat.filter(a => a.tipo === 'tecnica')
+            : alcance === 'humanistica'
+              ? allCat.filter(a => a.tipo === 'humanistica')
+              : alcance === 'carrera'
+                ? areas.slice(0, 1)
+                : allCat;
+        listaPrint = recopilarDocs(arList).filter(r => {
+          if (_dirState.docFilter === 'completo') return r.completo;
+          if (_dirState.docFilter === 'pendiente') return !r.completo;
+          return true;
+        });
+      }
+      const gruposDocs = agruparPorCarreraYNivel(listaPrint);
+      const bloquesDocsHtml = gruposDocs.size
+        ? [...gruposDocs.entries()].map(([carNom, nivsMap]) => `
+            <div style="margin-top:10px">
+              <div style="background:#0b532f;color:#ffffff;padding:4px 8px;border-radius:5px;font-weight:800;font-size:8.8pt;margin-bottom:4px">${esc(carNom)}</div>
+              ${[...nivsMap.entries()].map(([nivNom, listaNiv]) => `
+                <div style="font-weight:800;font-size:8.1pt;color:#063b17;margin:5px 0 3px">${esc(nivNom)} (${listaNiv.length} participantes)</div>
+                <table class="ph-sheet-table ph-sheet-table-green" style="margin-bottom:6px">
+                  <thead><tr><th>N°</th><th>Participante</th><th>C.I.</th><th>Fotoc. C.I.</th><th>Cert. Nac.</th><th>Foto</th><th>Estado</th></tr></thead>
+                  <tbody>${listaNiv.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(r.nombre)}</td><td style="text-align:center">${esc(r.ci)}</td><td style="text-align:center">${r.ciOk ? 'Sí' : 'No'}</td><td style="text-align:center">${r.certOk ? 'Sí' : 'No'}</td><td style="text-align:center">${r.fotoOk ? 'Sí' : 'No'}</td><td style="text-align:center">${r.completo ? 'Completo' : 'Pendiente'}</td></tr>`).join('')}</tbody>
+                </table>
+              `).join('')}
+            </div>`).join('')
+        : '<p style="text-align:center;padding:12px">Sin registros.</p>';
+      return `<div class="ph-sheet">
+        ${sheetHeaderHtml('Control Institucional de Documentos — Gestión ' + gest)}
         <div class="ph-sheet-doc-title">REPORTE DE ENTREGA DE DOCUMENTOS</div>
-        <table class="ph-sheet-table ph-sheet-table-green">
-          <thead><tr><th>N°</th><th>Participante</th><th>C.I.</th><th>Carrera / Nivel</th><th>C.I.</th><th>Cert. Nac.</th><th>Foto</th><th>Estado</th></tr></thead>
-          <tbody>${filtered.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(r.nombre)}</td><td style="text-align:center">${esc(r.ci)}</td><td>${esc(r.area)} (${esc(r.nivel)})</td><td style="text-align:center">${r.ciOk ? 'Sí' : 'No'}</td><td style="text-align:center">${r.certOk ? 'Sí' : 'No'}</td><td style="text-align:center">${r.fotoOk ? 'Sí' : 'No'}</td><td style="text-align:center">${r.completo ? 'Completo' : 'Pendiente'}</td></tr>`).join('')}</tbody>
-        </table>
+        ${bloquesDocsHtml}
       </div>`;
-      printSheetHtml('Entrega de Documentos', html, false, false);
     };
+
+    const ejecutarDocsPrint = (esPdf) => {
+      if (esDocente) {
+        const h = buildDocsPrintHtml('actual');
+        return esPdf ? downloadSheetPdf('Entrega_de_Documentos', h, false, false) : printSheetHtml('Entrega de Documentos', h, false, false);
+      }
+      const ops = [
+        { id: 'actual', label: 'Solo vista / filtro actual', desc: `${getAreaLabel(areaSel)} (${filtered.length} registros)` },
+        ...(areas.length === 1 ? [{ id: 'carrera', label: `Toda la Carrera / Materia (${areas[0].nombre})`, desc: 'Todos los niveles de la selección actual' }] : []),
+        { id: 'tecnica', label: 'Toda el Área Técnica Tecnológica', desc: 'Todas las carreras técnicas' },
+        { id: 'humanistica', label: 'Toda el Área Educación Humanística', desc: 'Todas las materias humanísticas' },
+        { id: 'general', label: 'Todo el CEA (General)', desc: 'Todos los participantes de Técnica y Humanística' }
+      ];
+      abrirModalAlcanceImpresionDirector('Entrega de Documentos', esPdf, ops, (alc) => {
+        const h = buildDocsPrintHtml(alc);
+        if (esPdf) downloadSheetPdf('Entrega_de_Documentos_' + alc, h, false, false);
+        else printSheetHtml('Entrega de Documentos', h, false, false);
+      });
+    };
+    window.__phDocsPdf = () => ejecutarDocsPrint(true);
+    const pBtn = container.querySelector('#ph-doc-print');
+    if (pBtn) pBtn.onclick = () => ejecutarDocsPrint(false);
   }
 
   // 4. GENERADOR DE CERTIFICADOS Y CONSTANCIAS
   function renderDirCertificados(container) {
-    const areas = getAreasCatalog();
     const cs = _dirState.cert;
+    if (!cs.areaKey) cs.areaKey = '__GENERAL__';
     const nivs = getNivelesForArea(cs.areaKey);
-    const data = getCentralizador(cs.areaKey, cs.nivel, _dirState.gestion, _dirState.semestre, 'TODOS');
-    let ests = data.estudiantes || [];
-    if (ests.length === 0) {
-      ests = getEstudiantes(cs.areaKey, cs.nivel, 'TODOS', _dirState.gestion, _dirState.semestre);
-    }
-    const mods = data.modulos || [];
+    if (!nivs.includes(cs.nivel)) cs.nivel = nivs[0] || '';
+    const targetAreas = getTargetAreas(cs.areaKey);
+    const estsMap = new Map();
+    let modsRef = [];
+    targetAreas.forEach(a => {
+      const validNivs = getNivelesForArea(a.key);
+      if (!validNivs.includes(cs.nivel)) return;
+      const data = getCentralizador(a.key, cs.nivel, _dirState.gestion, _dirState.semestre, 'TODOS');
+      let lista = data.estudiantes || [];
+      if (lista.length === 0) lista = getEstudiantes(a.key, cs.nivel, 'TODOS', _dirState.gestion, _dirState.semestre);
+      if (!modsRef.length && data.modulos?.length) modsRef = data.modulos;
+      lista.forEach(e => {
+        const k = `${fullName(e)}__${e.ci || ''}`;
+        if (!estsMap.has(k)) {
+          estsMap.set(k, {
+            ...e,
+            _areaKey: a.key,
+            _areaNombre: a.nombre,
+            _modulos: data.modulos || []
+          });
+        }
+      });
+    });
+    const ests = Array.from(estsMap.values());
     const selEst = ests[Number(cs.estKey)] || ests[0] || null;
+    const mods = selEst?._modulos?.length ? selEst._modulos : modsRef;
+    const areaNombreCert = selEst?._areaNombre || getAreaLabel(cs.areaKey);
 
     const titulos = {
       constancia: 'CONSTANCIA DE ESTUDIOS',
@@ -2373,8 +2872,8 @@
             <p style="text-align:center;margin:0 0 16px">Con Cédula de Identidad N° <strong>${esc(ci)}</strong></p>
             <p style="margin:12px 0;text-align:justify">
               ${cs.tipo === 'conclusion'
-                ? `Ha concluido satisfactoriamente el nivel <strong>${esc(cs.nivel)}</strong> en la especialidad/área de <strong>${esc(getAreaLabel(cs.areaKey))}</strong> durante la Gestión <strong>${esc(_dirState.gestion)}</strong>.`
-                : `Se encuentra legalmente inscrito(a) en la especialidad/área de <strong>${esc(getAreaLabel(cs.areaKey))}</strong>, nivel <strong>${esc(cs.nivel)}</strong>, correspondiente al <strong>${esc(_dirState.semestre)}° Semestre — Gestión ${esc(_dirState.gestion)}</strong>.`}
+                ? `Ha concluido satisfactoriamente el nivel <strong>${esc(cs.nivel)}</strong> en la especialidad/área de <strong>${esc(areaNombreCert)}</strong> durante la Gestión <strong>${esc(_dirState.gestion)}</strong>.`
+                : `Se encuentra legalmente inscrito(a) en la especialidad/área de <strong>${esc(areaNombreCert)}</strong>, nivel <strong>${esc(cs.nivel)}</strong>, correspondiente al <strong>${esc(_dirState.semestre)}° Semestre — Gestión ${esc(_dirState.gestion)}</strong>.`}
             </p>
             <p style="margin:10px 0;text-align:justify">${esc(cs.observacion)}</p>
             ${notasHtml}
@@ -2412,7 +2911,7 @@
             <div class="ph-field" style="margin-bottom:10px">
               <label>Carrera / Área</label>
               <select id="ph-cert-area">
-                ${areas.map(a => `<option value="${esc(a.key)}" ${a.key === cs.areaKey ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}
+                ${renderOpcionesAreasJerarquico(cs.areaKey, true)}
               </select>
             </div>
             <div class="ph-field" style="margin-bottom:10px">
@@ -2569,7 +3068,6 @@
     ensureDirDefaults();
     const map = {
       dir_avance_docente: renderDirAvance,
-      dir_estadisticas_carrera: renderDirEstadisticas,
       dir_entrega_docs: renderDirEntregaDocs,
       dir_certificados: renderDirCertificados,
       dir_comunicados: renderDirComunicados

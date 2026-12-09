@@ -1938,7 +1938,7 @@
   padding: 14px 10px;
   box-shadow: 0 4px 16px rgba(6, 59, 23, 0.08);
   position: sticky;
-  top: 80px;
+  top: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -4220,11 +4220,11 @@ body.docente-logged-in #docente-panel > #docente-comision-horarios-card {
 tr.estudiante-fila-seleccionada,
 tr.estudiante-fila-seleccionada > td {
   background-color: #fef08a !important;
-  outline: 2px solid #ca8a04 !important;
+  outline: none !important;
   color: #0f172a !important;
 }
 tr.estudiante-fila-seleccionada td:first-child {
-  border-left: 4px solid #ca8a04 !important;
+  border-left: 3px solid #38bdf8 !important;
 }
 
 /* OCULTAR BARRA FLOTANTE INFERIOR DEL KÁRDEX EN TODAS LAS VISTAS */
@@ -5534,7 +5534,9 @@ dialog[open]{position:fixed;inset:0;margin:auto!important}
 
 /* El registro con criterios sustituye la tabla base, conservada para el guardado. */
 #docente-planilla-container.calif-con-criterios .calif-registro-base,
-#docente-planilla-container.calif-con-criterios .calif-mobile-grades {display:none!important}
+#docente-planilla-container.calif-con-criterios .calif-mobile-grades,
+#admin-planilla-container.calif-con-criterios .calif-registro-base,
+#admin-planilla-container.calif-con-criterios .calif-mobile-grades {display:none!important}
 .criterios-panel {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .criterios-tabla-wrap {max-height:none;border:0;border-radius:0;overflow:auto;box-shadow:none}
 .criterios-registro tbody td {border:0!important}

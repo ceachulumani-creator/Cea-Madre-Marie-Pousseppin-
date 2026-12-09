@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -36,7 +36,7 @@
   <title>CEA Madre Marie Poussepín | Educación de Adultos en Chulumani</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="cea-print-fx.css?v=8" />
+  <link rel="stylesheet" href="cea-print-fx.css?v=10" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&display=swap" />
   <meta name="description" content="Centro de Educación Alternativa Madre Marie Poussepín en Chulumani, Sud Yungas, La Paz. Bachillerato Humanístico (EPA/ESA) y Carreras Técnicas con Certificación Progresiva ministerial oficial. Formación gratuita y de calidad para jóvenes y adultos." />
   <meta name="keywords" content="CEA Madre Marie Poussepin, Chulumani, Educacion Alternativa, Bachillerato Adultos, Carreras Tecnicas, EPA, ESA, ETA, Bolivia, Sud Yungas" />
@@ -100,7 +100,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=2026.425" />
-  <link rel="stylesheet" href="calificaciones.css?v=74.30" />
+  <link rel="stylesheet" href="calificaciones.css?v=74.33" />
   <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29" />
   <script>
     document.documentElement.classList.remove('dark', 'dark-mode');
@@ -6217,67 +6217,49 @@
         </button>
       </div>
 
-      <!-- ================= PESTAÑA 1: CARRERAS Y MALLAS ================= -->
+      <!-- ================= PESTAÑA 1: CARRERAS Y MALLAS (2 COLUMNAS) ================= -->
       <div id="admin-group-carreras" class="admin-tab-content">
-        <!-- Subpestañas Internas: Área Técnica vs Bachillerato Humanístico -->
-        <div style="display:flex;gap:10px;margin-bottom:18px;border-bottom:2px solid var(--border-col);padding-bottom:12px;flex-wrap:wrap">
-          <button type="button" class="btn-submit" id="btn-subtab-malla-tec" onclick="conmutarSubvistaMallas('tecnica')" style="background:var(--verde-dark);font-size:0.88rem;padding:9px 20px;border-radius:8px;display:inline-flex;align-items:center;gap:8px">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-            <span>Carreras Técnicas y Mallas Curriculares (ETA)</span>
-          </button>
-          <button type="button" class="btn-submit" id="btn-subtab-malla-hum" onclick="conmutarSubvistaMallas('humanistica')" style="background:var(--bg-body);color:var(--text-main);border:1.5px solid var(--border-col);font-size:0.88rem;padding:9px 20px;border-radius:8px;display:inline-flex;align-items:center;gap:8px">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>Bachillerato Humanístico: EPA y ESA (Ciclos y Materias)</span>
-          </button>
-        </div>
-
+        <h2 style="margin:0 0 14px 0;color:#ffffff;font-size:1.22rem;font-weight:900;letter-spacing:0.01em">Carreras Técnicas y Mallas Curriculares</h2>
+        <div class="admin-carreras-cols">
         <!-- SUBVISTA 1: ÁREAS TÉCNICAS Y MALLAS DE 20 MÓDULOS -->
         <div id="subvista-mallas-tecnicas" style="display:block">
           <div class="admin-panel" id="panel-areas-tec">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px">
-              <div>
-                <h3 style="margin:0 0 6px 0;display:flex;align-items:center;gap:8px">
-                  <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                  Carreras Técnicas y Mallas Curriculares Oficiales
-                </h3>
-                <p style="color:var(--text-sec);font-size:0.88rem;margin:0">
-                  Haz clic en <strong>"Desplegar Malla Curricular"</strong> de cualquier carrera para ver y editar sus 20 módulos oficiales (Básico, Auxiliar, Medio I y Medio II).
-                </p>
-              </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+              <h3 style="margin:0;display:flex;align-items:center;gap:8px">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                Técnica Tecnológica
+              </h3>
             </div>
 
             <!-- Formulario para Añadir Carrera -->
-            <div style="background:var(--verde-light);padding:18px;border-radius:12px;border:2px solid var(--verde);margin-bottom:20px">
-              <h4 style="margin:0 0 8px 0;color:var(--verde-dark);display:flex;align-items:center;gap:8px;font-size:1.02rem">
-                <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
-                Añadir Carrera Técnica (Con Malla Curricular Automática)
+            <div style="background:var(--verde-light);padding:14px 16px;border-radius:12px;border:2px solid var(--verde);margin-bottom:16px">
+              <h4 style="margin:0 0 10px 0;color:var(--verde-dark);display:flex;align-items:center;gap:8px;font-size:0.96rem">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+                Añadir o Seleccionar Carrera
               </h4>
-              <p style="font-size:0.88rem;color:var(--text-sec);margin-bottom:14px">
-                Elige una carrera de la lista desplegable o escribe su nombre para autocompletar. Al seleccionarla, sus 20 módulos se vincularán automáticamente.
-              </p>
 
               <datalist id="lista-carreras-oficiales-sugerencias">
                 <!-- Rellenado dinámicamente por app.js -->
               </datalist>
 
-              <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:14px;align-items:end">
+              <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:12px;align-items:end">
                 <div class="form-group" style="margin:0">
-                  <label style="font-weight:700;color:var(--verde-dark)">1. Seleccionar de la Lista Desplegable:</label>
-                  <select id="select-carrera-oficial" style="width:100%;padding:10px 12px;border:2px solid var(--border-col);border-radius:8px;background:var(--bg-card);color:var(--text-main);font-weight:700;font-family:inherit" onchange="sincronizarBusquedaConSelect()">
+                  <label style="font-weight:700;color:var(--verde-dark)">Seleccionar Carrera:</label>
+                  <select id="select-carrera-oficial" style="width:100%;padding:9px 12px;border:2px solid var(--border-col);border-radius:8px;background:var(--bg-card);color:var(--text-main);font-weight:700;font-family:inherit" onchange="sincronizarBusquedaConSelect()">
                     <!-- Rellenado por app.js -->
                   </select>
                 </div>
 
                 <div class="form-group" style="margin:0">
-                  <label style="font-weight:700;color:var(--verde-dark)">2. O Escribir Nombre (Con Sugerencias):</label>
-                  <input type="text" id="input-carrera-buscar" list="lista-carreras-oficiales-sugerencias" placeholder="Escribe para buscar (ej: Gastronomía, Sistemas)..." style="width:100%;padding:10px 12px;border:2px solid var(--border-col);border-radius:8px;background:var(--bg-card);color:var(--text-main);font-weight:700;font-family:inherit" oninput="verificarSugerenciaEnTiempoReal()" onchange="verificarSugerenciaEnTiempoReal()" />
+                  <label style="font-weight:700;color:var(--verde-dark)">O Escribir Nombre:</label>
+                  <input type="text" id="input-carrera-buscar" list="lista-carreras-oficiales-sugerencias" placeholder="Ej: Gastronomía, Sistemas..." style="width:100%;padding:9px 12px;border:2px solid var(--border-col);border-radius:8px;background:var(--bg-card);color:var(--text-main);font-weight:700;font-family:inherit" oninput="verificarSugerenciaEnTiempoReal()" onchange="verificarSugerenciaEnTiempoReal()" />
                 </div>
               </div>
 
-              <div style="margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                <button class="btn-submit" style="padding:10px 22px;font-size:0.9rem;background:var(--verde-dark);display:inline-flex;align-items:center;gap:6px" onclick="agregarCarreraDesdeSeleccionOBusqueda()">
-                  <svg class="svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
-                  Añadir Carrera al Sitio Web
+              <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <button class="btn-submit" style="padding:9px 18px;font-size:0.86rem;background:#2563eb;color:#ffffff;display:inline-flex;align-items:center;gap:6px" onclick="agregarCarreraDesdeSeleccionOBusqueda()">
+                  <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+                  Añadir Carrera
                 </button>
                 <div class="form-msg" id="msg-autocompletar-info" style="margin-top:0;display:none"></div>
               </div>
@@ -6298,24 +6280,18 @@
         </div>
 
         <!-- SUBVISTA 2: BACHILLERATO HUMANÍSTICO (EPA Y ESA) -->
-        <div id="subvista-mallas-humanistica" style="display:none">
+        <div id="subvista-mallas-humanistica" style="display:block">
           <div class="admin-panel" style="border-left:4px solid var(--verde)">
             <h3 style="color:var(--verde-dark);display:flex;align-items:center;gap:8px;margin-top:0">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              Gestión Curricular de Bachillerato Humanístico (EPA y ESA)
+              Gestión Curricular de Bachillerato Humanístico
             </h3>
-            <p style="color:var(--text-sec);font-size:0.88rem;margin-bottom:16px">
-              Estructura curricular de Educación Primaria de Adultos (EPA: Elementales y Avanzados) y Educación Secundaria de Adultos (ESA: Aplicados, Complementarios y Especializados).
-            </p>
 
-            <div style="background:var(--verde-light);padding:18px;border-radius:12px;border:2px solid var(--verde);margin-bottom:20px">
-              <h4 style="margin:0 0 8px 0;color:var(--verde-dark);font-size:1.02rem;display:flex;align-items:center;gap:8px">
+            <div style="background:var(--verde-light);padding:14px 16px;border-radius:12px;border:2px solid var(--verde);margin-bottom:16px">
+              <h4 style="margin:0 0 10px 0;color:var(--verde-dark);font-size:0.96rem;display:flex;align-items:center;gap:8px">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                Asignaturas Oficiales y Docentes de Humanística
+                Asignaturas Oficiales
               </h4>
-              <p style="font-size:0.88rem;color:var(--text-sec);margin-bottom:14px">
-                Asignaturas del currículo base que se imparten en turnos y periodos semanales:
-              </p>
               <div id="materias-hum-list"></div>
               <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
                 <button type="button" class="btn-adm-add" onclick="agregarMateria()">+ Agregar asignatura</button>
@@ -6324,6 +6300,7 @@
               <div class="form-msg" id="msg-materias"></div>
             </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -6343,13 +6320,13 @@
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <button type="button" class="btn-adm-add" onclick="agregarNuevoDocenteFila('hum')" style="padding:8px 14px;background:var(--verde-dark);color:#fff;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:none">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                + Nuevo Docente Humanística
+                Nuevo Docente Humanística
               </button>
               <button type="button" class="btn-adm-add" onclick="agregarNuevoDocenteFila('tec')" style="padding:8px 14px;background:#1e40af;color:#fff;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:none">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                + Nuevo Docente Área Técnica
+                Nuevo Docente Área Técnica
               </button>
-              <button type="button" class="btn-adm-add" id="btn-credenciales-por-defecto" onclick="abrirCredencialesDocentesPorDefecto()" style="padding:10px 14px;background:var(--verde-dark);color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer">Usuarios y contraseñas por defecto</button>
+              <button type="button" class="btn-adm-add" id="btn-credenciales-por-defecto" onclick="abrirCredencialesDocentesPorDefecto()" style="padding:10px 16px;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);color:#ffffff;border:1.5px solid #93c5fd;border-radius:9999px;font-weight:800;cursor:pointer">Usuarios y contraseñas por defecto</button>
               <!-- Switch y Botón interactivo de Mostrar contraseñas -->
               <div id="btn-toggle-mostrar-pass-wrapper" onclick="toggleMostrarContrasenasDocentes(null, event)" style="display:inline-flex;align-items:center;gap:10px;padding:7px 16px;background:var(--bg-body);border:1.5px solid var(--verde);border-radius:8px;cursor:pointer;user-select:none;box-shadow:0 1px 3px rgba(0,0,0,0.06);transition:all 0.2s" title="Haga clic aquí para mostrar u ocultar todas las contraseñas">
                 <span id="icono-ojo-pass" style="display:inline-flex;align-items:center;color:var(--verde-dark)">
@@ -6740,42 +6717,126 @@
       <div id="admin-group-inscripciones" class="admin-tab-content" style="display:none">
         
         <!-- SUB-BARRA DE NAVEGACIÓN: PRE-INSCRIPCIONES VS MENSAJES Y CONSULTAS -->
-        <div style="display:flex;gap:10px;margin-bottom:18px;border-bottom:2px solid var(--border-col);padding-bottom:12px;flex-wrap:wrap">
-          <button type="button" class="btn-submit" id="btn-subtab-admin-preinsc" onclick="conmutarSubvistaInscripciones('inscritos')" style="background:var(--verde-dark);font-size:0.88rem;padding:9px 20px;border-radius:8px;display:inline-flex;align-items:center;gap:8px">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        <div class="insc-subtabs-top" style="display:flex;gap:8px;margin-bottom:8px;border-bottom:1px solid var(--border-col);padding-bottom:8px;flex-wrap:wrap">
+          <button type="button" class="btn-submit" id="btn-subtab-admin-preinsc" onclick="conmutarSubvistaInscripciones('inscritos')" style="background:var(--verde-dark);font-size:0.80rem;padding:6px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
             <span>Pre-Inscripciones Recibidas (<span id="badge-count-subtab-insc">0</span>)</span>
           </button>
-          <button type="button" class="btn-submit" id="btn-subtab-admin-mensajes" onclick="conmutarSubvistaInscripciones('mensajes')" style="background:var(--bg-card);color:var(--text-main);border:1.5px solid var(--border-col);font-size:0.88rem;padding:9px 20px;border-radius:8px;display:inline-flex;align-items:center;gap:8px">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <button type="button" class="btn-submit" id="btn-subtab-admin-mensajes" onclick="conmutarSubvistaInscripciones('mensajes')" style="background:var(--bg-card);color:var(--text-main);border:1.5px solid var(--border-col);font-size:0.80rem;padding:6px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span>Mensajes y Consultas Web (<span id="badge-count-subtab-msg">0</span>)</span>
           </button>
         </div>
 
         <div class="admin-panel" id="panel-inscripciones">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+          <!-- BARRA DE NAVEGACIÓN Y FILTROS ESTÁTICA SUPERIOR (Sticky) -->
+          <div class="insc-toolbar insc-sticky-nav" id="insc-sticky-nav">
+            <div class="insc-topbar-single-row">
+              <!-- Filtro Gestión oculto por compatibilidad JS (ya está en la barra superior) -->
+              <select id="filtro-gestion-select" onchange="cambiarFiltroGestion(this.value)" style="display:none">
+                <option value="todas">Todas las Gestiones (Historial)</option>
+                <option value="2026" selected>Gestión 2026 (Actual)</option>
+              </select>
+
+              <!-- 1. Lista desplegable Semestre -->
+              <select id="filtro-semestre-select" class="calif-filter-select calif-topbar-select insc-topbar-select" aria-label="Filtrar por semestre" onchange="filtrarPorSemestre(this.value, null)">
+                <option value="todos" id="opt-sem-todos" selected>Todo el Año (0)</option>
+                <option value="sem1" id="opt-sem-1">1er Semestre (0)</option>
+                <option value="sem2" id="opt-sem-2">2do Semestre (0)</option>
+              </select>
+
+              <!-- 2. Lista desplegable personalizada Vista Global / Área / Nivel (con submenú tras 2s) -->
+              <div class="insc-area-dropdown" id="insc-area-dropdown">
+                <button type="button" class="insc-area-dropdown-btn" id="insc-area-dropdown-btn" onclick="toggleInscAreaDropdown(event)" aria-haspopup="true" aria-expanded="false">
+                  <span id="insc-area-dropdown-label">Vista Global / Todas (0)</span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="insc-area-dropdown-menu" id="insc-area-dropdown-menu" hidden>
+                  <button type="button" class="insc-dd-item is-active" data-filter="todas" onclick="seleccionarFiltroAreaDropdown('todas', this)">
+                    <span id="opt-area-todas">Vista Global / Todas (0)</span>
+                  </button>
+
+                  <div class="insc-dd-group" onmouseenter="iniciarHoverSubmenuArea(this)" onmouseleave="cancelarHoverSubmenuArea(this)">
+                    <button type="button" class="insc-dd-item insc-dd-has-sub" data-filter="tecnica" onclick="seleccionarFiltroAreaDropdown('tecnica', this)">
+                      <span id="opt-area-tec">Área Técnica Tecnológica (0)</span>
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <div class="insc-dd-submenu">
+                      <div class="insc-dd-subhead">Carreras Técnicas (ETTP)</div>
+                      <button type="button" class="insc-dd-subitem" data-filter="tec:agropecuaria" onclick="seleccionarFiltroAreaDropdown('tec:agropecuaria', this)">Agropecuaria</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="tec:sistemas" onclick="seleccionarFiltroAreaDropdown('tec:sistemas', this)">Sistemas Informáticos</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="tec:gastronomia" onclick="seleccionarFiltroAreaDropdown('tec:gastronomia', this)">Gastronomía y Alimentación</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="tec:belleza" onclick="seleccionarFiltroAreaDropdown('tec:belleza', this)">Belleza Integral</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="tec:confeccion" onclick="seleccionarFiltroAreaDropdown('tec:confeccion', this)">Confección Textil</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="tec:secretariado" onclick="seleccionarFiltroAreaDropdown('tec:secretariado', this)">Secretariado Ejecutivo</button>
+                    </div>
+                  </div>
+
+                  <div class="insc-dd-group" onmouseenter="iniciarHoverSubmenuArea(this)" onmouseleave="cancelarHoverSubmenuArea(this)">
+                    <button type="button" class="insc-dd-item insc-dd-has-sub" data-filter="humanistica" onclick="seleccionarFiltroAreaDropdown('humanistica', this)">
+                      <span id="opt-area-hum">Área Humanística (0)</span>
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <div class="insc-dd-submenu">
+                      <div class="insc-dd-subhead">Cursos Humanísticos (EPJA)</div>
+                      <button type="button" class="insc-dd-subitem" data-filter="hum:elementales" onclick="seleccionarFiltroAreaDropdown('hum:elementales', this)">Aprendizajes Elementales (1° – 3°)</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="hum:avanzados" onclick="seleccionarFiltroAreaDropdown('hum:avanzados', this)">Aprendizajes Avanzados (4° – 6°)</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="hum:aplicados" onclick="seleccionarFiltroAreaDropdown('hum:aplicados', this)">Aprendizajes Aplicados (1° – 2°)</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="hum:complementarios" onclick="seleccionarFiltroAreaDropdown('hum:complementarios', this)">Aprendizajes Complementarios (3° – 4°)</button>
+                      <button type="button" class="insc-dd-subitem" data-filter="hum:especializados" onclick="seleccionarFiltroAreaDropdown('hum:especializados', this)">Aprendizajes Especializados (5° – 6°)</button>
+                    </div>
+                  </div>
+
+                  <button type="button" class="insc-dd-item" data-filter="primaria" onclick="seleccionarFiltroAreaDropdown('primaria', this)">
+                    <span id="opt-area-prim">Primaria (0)</span>
+                  </button>
+                  <button type="button" class="insc-dd-item" data-filter="secundaria" onclick="seleccionarFiltroAreaDropdown('secundaria', this)">
+                    <span id="opt-area-sec">Secundaria (0)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3. Lista desplegable Sedes / Subcentros -->
+              <select id="filtro-sede-select" class="calif-filter-select calif-topbar-select insc-topbar-select" aria-label="Filtrar por sede o subcentro" onchange="cambiarFiltroSede(this.value)">
+                <option value="todas">Todas las Sedes / Subcentros</option>
+              </select>
+
+              <!-- Buscador + Botones de Acción a la derecha -->
+              <div class="insc-topbar-right-actions">
+                <div class="insc-search-box">
+                  <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="buscar-inscripciones-input" placeholder="Buscar estudiante, CI, carrera..." oninput="buscarInscripciones(this.value)" />
+                </div>
+                <button type="button" class="btn-export-csv-modern btn-export-pill" onclick="exportarInscripcionesCSV()" title="Exportar pre-inscripciones a Excel (.xlsx)">
+                  <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Exportar</span>
+                </button>
+                <button type="button" class="btn-guardar-pdf-modern" onclick="ejecutarImpresionReporteOrganizado(detectarAreaActivaPreinscripciones(), true, false)" title="Guardar nómina oficial en PDF">
+                  <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+                  <span>PDF</span>
+                </button>
+                <button type="button" class="btn-print-report-modern" onclick="abrirModalOpcionesImpresion()" title="Imprimir reporte oficial según el área seleccionada">
+                  <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  <span>Imprimir</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
             <div>
-              <h3 style="margin:0;display:flex;align-items:center;gap:8px">
-                <svg class="svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              <h3 style="margin:0;display:flex;align-items:center;gap:8px;font-size:1.05rem">
+                <svg class="svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
                 Pre-Inscripciones Recibidas (Gestión 2026)
               </h3>
-              <p style="color:var(--text-sec);font-size:0.88rem;margin:4px 0 0 0">
+              <p style="color:var(--text-sec);font-size:0.82rem;margin:2px 0 0 0">
                 Organizadas por Área Técnica y Área Humanística (con desglose de Primaria y Secundaria / Cursos complementarios).
               </p>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button type="button" class="btn-export-csv-modern" onclick="exportarInscripcionesCSV()" title="Exportar pre-inscripciones a Excel / CSV">
-                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Exportar CSV</span>
-              </button>
-              <button type="button" class="btn-print-report-modern" onclick="abrirModalOpcionesImpresion()" title="Imprimir reporte organizado de pre-inscripciones">
-                <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span>Imprimir Reporte</span>
-              </button>
             </div>
           </div>
 
           <!-- OPCIONES DE SALIDA AL POSTULANTE (PDF Y WHATSAPP) -->
-          <div style="background:var(--bg-card);border:2px solid var(--border-col);border-radius:10px;padding:12px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <div class="insc-salida-card" style="background:var(--bg-card);border:2px solid var(--border-col);border-radius:10px;padding:10px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
             <div style="display:flex;align-items:center;gap:8px">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--verde-dark)"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
               <strong style="font-size:0.9rem;color:var(--verde-dark)">Opciones de Salida al Postulante (Pre-Inscripción Web):</strong>
@@ -6836,132 +6897,65 @@
           </div>
 
           <!-- DESGLOSE Y ORGANIZACIÓN POR SEMESTRE Y GESTIÓN ANUAL -->
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;margin-bottom:20px">
-            <div style="background:var(--bg-card);border:1.5px solid #7dd3fc;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm)">
-              <div style="background:#e0f2fe;color:#0369a1;padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <div class="insc-semestres-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;margin-bottom:14px">
+            <div class="insc-semestre-card sem-1">
+              <div class="insc-sem-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </div>
-              <div>
-                <span style="font-size:0.78rem;font-weight:700;color:#0369a1;text-transform:uppercase;display:block">1er Semestre 2026</span>
-                <strong style="font-size:1.35rem;color:var(--text-main)" id="kpi-insc-sem1">0</strong>
-                <span style="font-size:0.75rem;color:var(--text-sec);display:block">Inscritos en periodo 1</span>
-              </div>
-            </div>
-
-            <div style="background:var(--bg-card);border:1.5px solid #fcd34d;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm)">
-              <div style="background:#fef3c7;color:#92400e;padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </div>
-              <div>
-                <span style="font-size:0.78rem;font-weight:700;color:#92400e;text-transform:uppercase;display:block">2do Semestre 2026</span>
-                <strong style="font-size:1.35rem;color:var(--text-main)" id="kpi-insc-sem2">0</strong>
-                <span style="font-size:0.75rem;color:var(--text-sec);display:block">Inscritos en periodo 2</span>
+              <div class="insc-sem-info">
+                <span class="insc-sem-title">1er Semestre 2026</span>
+                <div class="insc-sem-val-row">
+                  <strong class="insc-sem-num" id="kpi-insc-sem1">0</strong>
+                  <span class="insc-sem-sub">Inscritos periodo 1</span>
+                </div>
               </div>
             </div>
 
-            <div style="background:var(--bg-card);border:1.5px solid var(--verde);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm)">
-              <div style="background:var(--verde-light);color:var(--verde-dark);padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <div class="insc-semestre-card sem-2">
+              <div class="insc-sem-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </div>
-              <div>
-                <span style="font-size:0.78rem;font-weight:700;color:var(--verde-dark);text-transform:uppercase;display:block">Total Anual (Gestión 2026)</span>
-                <strong style="font-size:1.35rem;color:var(--text-main)" id="kpi-insc-anio">0</strong>
-                <span style="font-size:0.75rem;color:var(--text-sec);display:block">Consolidado general del año</span>
+              <div class="insc-sem-info">
+                <span class="insc-sem-title">2do Semestre 2026</span>
+                <div class="insc-sem-val-row">
+                  <strong class="insc-sem-num" id="kpi-insc-sem2">0</strong>
+                  <span class="insc-sem-sub">Inscritos periodo 2</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="insc-semestre-card sem-anual">
+              <div class="insc-sem-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div class="insc-sem-info">
+                <span class="insc-sem-title">Total Anual (Gestión 2026)</span>
+                <div class="insc-sem-val-row">
+                  <strong class="insc-sem-num" id="kpi-insc-anio">0</strong>
+                  <span class="insc-sem-sub">Consolidado anual</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- FILTROS POR PESTAÑAS / BOTONES Y BUSCADOR -->
-          <div class="insc-toolbar">
-            <div style="display:flex;flex-direction:column;gap:8px;width:100%">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                  <!-- Filtro por Gestión (Año 2024 a 2040) -->
-                  <div class="filtro-gestion-group" style="display:inline-flex;align-items:center;gap:6px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:4px 10px;">
-                    <label for="filtro-gestion-select" style="font-size:0.8rem;font-weight:700;color:var(--text-sec);display:flex;align-items:center;gap:4px;">
-                      <svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                      Gestión:
-                    </label>
-                    <select id="filtro-gestion-select" onchange="cambiarFiltroGestion(this.value)">
-                      <option value="todas">Todas las Gestiones (Historial)</option>
-                      <option value="2026" selected>Gestión 2026 (Actual)</option>
-                    </select>
-                  </div>
-
-                  <!-- Filtro por Semestre -->
-                  <div class="filtro-semestre-group">
-                    <button type="button" class="btn-sem-filter active" id="btn-filtro-sem-todos" onclick="filtrarPorSemestre('todos', this)">
-                      Todo el Año (<span id="count-sem-todos">0</span>)
-                    </button>
-                    <button type="button" class="btn-sem-filter" id="btn-filtro-sem-1" onclick="filtrarPorSemestre('sem1', this)">
-                      1er Semestre (<span id="count-sem-1">0</span>)
-                    </button>
-                    <button type="button" class="btn-sem-filter" id="btn-filtro-sem-2" onclick="filtrarPorSemestre('sem2', this)">
-                      2do Semestre (<span id="count-sem-2">0</span>)
-                    </button>
-                  </div>
-                  <!-- Filtro Moderno por Sede / Subcentro -->
-                  <div class="filtro-sede-moderno-container">
-                    <span class="filtro-sede-badge-icon" title="Filtrar por Sede o Subcentro">
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                    </span>
-                    <label for="filtro-sede-select" class="filtro-sede-label-text">
-                      Sede:
-                    </label>
-                    <select id="filtro-sede-select" class="filtro-sede-select-custom" onchange="cambiarFiltroSede(this.value)">
-                      <option value="todas">Todas las Sedes / Subcentros</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="insc-search-box" style="margin-left:auto">
-                  <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                  <input type="text" id="buscar-inscripciones-input" placeholder="Buscar estudiante, CI, carrera o lugar..." oninput="buscarInscripciones(this.value)" />
-                </div>
-              </div>
-
-              <!-- Filtros por Área y Nivel (Sticky siempre visible al hacer scroll) -->
-              <div style="position:sticky;top:60px;z-index:45;background:var(--bg-card);padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,0.06);border:1px solid var(--border-col);margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-                <div class="insc-filters-pills" id="insc-filter-buttons">
-                  <button type="button" class="insc-pill-btn active" data-filter="todas" onclick="filtrarInscripciones('todas', this)">
-                    Vista Global / Todas (<span id="count-pill-todas">0</span>)
-                  </button>
-                  <button type="button" class="insc-pill-btn pill-tec" data-filter="tecnica" onclick="filtrarInscripciones('tecnica', this)">
-                    Área Técnica Tecnológica (<span id="count-pill-tec">0</span>)
-                  </button>
-                  <button type="button" class="insc-pill-btn pill-hum" data-filter="humanistica" onclick="filtrarInscripciones('humanistica', this)">
-                    Área Humanística (<span id="count-pill-hum">0</span>)
-                  </button>
-                  <button type="button" class="insc-pill-btn pill-prim" data-filter="primaria" onclick="filtrarInscripciones('primaria', this)">
-                    Primaria (<span id="count-pill-prim">0</span>)
-                  </button>
-                  <button type="button" class="insc-pill-btn pill-sec" data-filter="secundaria" onclick="filtrarInscripciones('secundaria', this)">
-                    Secundaria (<span id="count-pill-sec">0</span>)
-                  </button>
-                </div>
-                <button type="button" class="btn-print-report-modern" onclick="abrirModalOpcionesImpresion()" style="padding:7px 14px;font-size:0.83rem;margin-left:auto" title="Imprimir reporte oficial según el área seleccionada">
-                  <svg class="svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                  <span>Imprimir Reporte</span>
-                </button>
-              </div>
-            </div>
-          </div>
+          <!-- GRÁFICOS Y DISTRIBUCIÓN EN TIEMPO REAL -->
+          <div id="insc-inline-charts-panel" class="insc-inline-charts-grid"></div>
 
           <div class="tabla-wrapper">
             <table class="tabla tabla-insc-moderna" id="tabla-inscripciones">
               <thead>
                 <tr>
-                  <th style="width:38px">#</th>
+                  <th style="width:36px">#</th>
                   <th>Nombre y Apellidos</th>
                   <th>Cédula (CI)</th>
                   <th>Área</th>
-                  <th>Nivel / Carrera</th>
+                  <th>Carrera / Nivel</th>
                   <th>Sede / Subcentro</th>
                   <th>¿De dónde vienes?</th>
                   <th>Semestre</th>
-                  <th>Teléfono / WhatsApp</th>
+                  <th style="white-space:nowrap">Celular</th>
                   <th>Fecha</th>
-                  <th style="width:75px;text-align:center">Acción</th>
+                  <th style="width:120px;text-align:center;white-space:nowrap">Acción</th>
                 </tr>
               </thead>
               <tbody id="inscripciones-tbody">
@@ -7224,9 +7218,9 @@
               </h3>
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-              <button type="button" class="btn-adm-add" onclick="abrirModalNuevoDocumentoDinamicoAdmin()" style="font-size:0.86rem;padding:8px 16px;background:#ffffff;color:var(--verde-dark);border-radius:8px;display:inline-flex;align-items:center;gap:6px;border:none;cursor:pointer;font-weight:800">
+              <button type="button" class="btn-adm-add" onclick="abrirModalNuevoDocumentoDinamicoAdmin()" style="font-size:0.86rem;padding:8px 16px;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);color:#ffffff;border-radius:9999px;display:inline-flex;align-items:center;gap:6px;border:1.5px solid #93c5fd;cursor:pointer;font-weight:800">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>+ Añadir Documento Oficial</span>
+                <span>Añadir Documento Oficial</span>
               </button>
               <button type="button" class="btn-submit" onclick="guardarTodosLosDocumentosOficialesAdmin()" style="font-size:0.86rem;padding:8px 18px;background:var(--verde-dark);color:#ffffff;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-weight:800;border:1.5px solid rgba(255,255,255,0.4)">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -7240,7 +7234,7 @@
             </p>
 
             <!-- CONTENEDOR DINÁMICO DE DOCUMENTOS OFICIALES -->
-            <div id="contenedor-admin-documentos-dinamicos" class="documentos-admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:16px;margin-bottom:24px">
+            <div id="contenedor-admin-documentos-dinamicos" class="documentos-admin-grid" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px;margin-bottom:24px">
               <!-- Rellenado dinámicamente por app.js con sincronización exacta con inicio -->
             </div>
             <div class="form-msg" id="msg-documentos-admin-din"></div>
@@ -8044,32 +8038,22 @@
         Selecciona una de las 2 opciones:
       </label>
 
-      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px">
-        <!-- OPCIÓN 1: IMPRIMIR COMPLETO CON NOMBRES -->
-        <label id="lbl-opt-rep-nominal" onclick="if(window.seleccionarOpcionImpresionDirecta) window.seleccionarOpcionImpresionDirecta('nominal')" style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--verde-light);border:2px solid var(--verde);border-radius:10px;cursor:pointer;transition:all 0.2s ease">
-          <input type="radio" name="opt_report_tipo" id="opt-rep-nominal" value="nominal" checked style="margin-top:3px;accent-color:var(--verde);width:19px;height:19px" onchange="actualizarEstiloTipoReporte()" />
-          <div style="flex:1">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
-              <strong style="font-size:0.96rem;color:var(--verde-dark)">1. Imprimir Completo con Nombres</strong>
-              <span style="background:var(--verde-dark);color:#ffffff;font-size:0.72rem;padding:2px 8px;border-radius:20px;font-weight:800">HOJAS NECESARIAS</span>
-            </div>
-            <span style="font-size:0.80rem;color:var(--text-sec);display:block;margin-top:4px;line-height:1.35">
-              Nómina completa con la lista detallada de estudiantes (Apellidos, Nombres, C.I., Celular, Carrera y Turno), métricas y porcentajes, en las hojas que sean necesarias.
-            </span>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+        <!-- OPCIÓN 1: COMPLETO CON NOMBRES -->
+        <label id="lbl-opt-rep-nominal" onclick="if(window.seleccionarOpcionImpresionDirecta) window.seleccionarOpcionImpresionDirecta('nominal')" style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--verde-light);border:2px solid var(--verde);border-radius:10px;cursor:pointer;transition:all 0.2s ease">
+          <input type="radio" name="opt_report_tipo" id="opt-rep-nominal" value="nominal" checked style="accent-color:var(--verde);width:18px;height:18px" onchange="actualizarEstiloTipoReporte()" />
+          <div style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong style="font-size:0.95rem;color:var(--verde-dark)">1. Completo con nombres</strong>
+            <span style="background:var(--verde-dark);color:#ffffff;font-size:0.70rem;padding:2px 9px;border-radius:20px;font-weight:800">NÓMINA</span>
           </div>
         </label>
 
-        <!-- OPCIÓN 2: IMPRIMIR SOLO 1 HOJA -->
-        <label id="lbl-opt-rep-estadisticas" onclick="if(window.seleccionarOpcionImpresionDirecta) window.seleccionarOpcionImpresionDirecta('estadisticas')" style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--bg-card);border:2px solid var(--border-col);border-radius:10px;cursor:pointer;transition:all 0.2s ease">
-          <input type="radio" name="opt_report_tipo" id="opt-rep-estadisticas" value="estadisticas" style="margin-top:3px;accent-color:var(--verde);width:19px;height:19px" onchange="actualizarEstiloTipoReporte()" />
-          <div style="flex:1">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
-              <strong style="font-size:0.96rem;color:var(--text-main)">2. Imprimir Solo 1 Hoja</strong>
-              <span style="background:#15803d;color:#ffffff;font-size:0.72rem;padding:2px 8px;border-radius:20px;font-weight:800">1 SOLA HOJA COMPLETA</span>
-            </div>
-            <span style="font-size:0.80rem;color:var(--text-sec);display:block;margin-top:4px;line-height:1.35">
-              Documento institucional ejecutivo ajustado exactamente a 1 sola página sin nombres. Cuadro de métricas, porcentajes por especialidad y firma oficial del Director.
-            </span>
+        <!-- OPCIÓN 2: CONSOLIDADO (1 HOJA) -->
+        <label id="lbl-opt-rep-estadisticas" onclick="if(window.seleccionarOpcionImpresionDirecta) window.seleccionarOpcionImpresionDirecta('estadisticas')" style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg-card);border:2px solid var(--border-col);border-radius:10px;cursor:pointer;transition:all 0.2s ease">
+          <input type="radio" name="opt_report_tipo" id="opt-rep-estadisticas" value="estadisticas" style="accent-color:var(--verde);width:18px;height:18px" onchange="actualizarEstiloTipoReporte()" />
+          <div style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong style="font-size:0.95rem;color:var(--text-main)">2. Consolidado</strong>
+            <span style="background:#15803d;color:#ffffff;font-size:0.70rem;padding:2px 9px;border-radius:20px;font-weight:800">1 HOJA</span>
           </div>
         </label>
       </div>
@@ -9558,38 +9542,38 @@
 <link rel="stylesheet" href="panel-local.css?v=12"><script src="panel-local.js?v=19"></script>
 <script src="cea-cache.js?v=73.67"></script>
 <script src="cea-persistencia.js?v=74.37"></script>
-<link rel="stylesheet" href="firma-docente.css?v=74.55" />
+<link rel="stylesheet" href="firma-docente.css?v=74.61" />
 <script src="vendor/perfect-freehand-1.2.2.js"></script>
 <script src="firma-foto-motor.js?v=3"></script>
-<script src="firma-foto.js?v=7"></script>
-<script src="firma-docente.js?v=74.55"></script>
-    <link rel="stylesheet" href="asistencia.css?v=34">
+<script src="firma-foto.js?v=9"></script>
+<script src="firma-docente.js?v=74.59"></script>
+    <link rel="stylesheet" href="asistencia.css?v=57">
     <script src="asistencia-pdf.js?v=18"></script>
-    <script src="asistencia.js?v=53"></script>
-<script src="calificaciones.js?v=75.40"></script>
-    <script src="criterios-evaluacion.js?v=74.19"></script>
+    <script src="asistencia.js?v=70"></script>
+<script src="calificaciones.js?v=75.87"></script>
+    <script src="criterios-evaluacion.js?v=74.24"></script>
 <script src="boletin-pdf.js?v=73.67"></script>
 <link rel="stylesheet" href="mosaic-fotos.css?v=7" />
-<script src="mosaic-fotos.js?v=12"></script>
+<script src="mosaic-fotos.js?v=17"></script>
 <link rel="stylesheet" href="lista-registrados.css?v=14" />
-<script src="lista-registrados.js?v=22"></script>
+<script src="lista-registrados.js?v=27"></script>
 <link rel="stylesheet" href="membretado.css?v=14" />
 <script src="membretado.js?v=17"></script>
 <link rel="stylesheet" href="panel-herramientas.css?v=22" />
-<script src="panel-herramientas.js?v=32"></script>
+<script src="panel-herramientas.js?v=40"></script>
 <script src="consulta-calificaciones.js?v=74.66"></script>
-<script src="app.js?v=74.46"></script>
+<script src="app.js?v=74.50"></script>
 <link rel="stylesheet" href="panel-academico.css?v=74.00" />
 <link rel="stylesheet" href="notas-movil.css?v=74.3" />
 <script src="panel-academico.js?v=74.19"></script>
 <link rel="stylesheet" href="acciones-notas-movil.css?v=74.35" />
-<script src="acciones-notas-movil.js?v=75.38"></script>
+<script src="acciones-notas-movil.js?v=75.40"></script>
 <link rel="stylesheet" href="modulos-notas.css?v=74.10" />
-<link rel="stylesheet" href="docente-ui-redesign.css?v=18" />
-<link rel="stylesheet" href="panel-diseno.css?v=8" />
+<link rel="stylesheet" href="docente-ui-redesign.css?v=21" />
+<link rel="stylesheet" href="panel-diseno.css?v=11" />
 <link rel="stylesheet" href="panel-design-system.css?v=16" />
-<link rel="stylesheet" href="llenar-notas-compacto.css?v=36" />
-<link rel="stylesheet" href="director-panel.css?v=21" />
+<link rel="stylesheet" href="llenar-notas-compacto.css?v=59" />
+<link rel="stylesheet" href="director-panel.css?v=70" />
 <link rel="stylesheet" href="academico-telefono.css?v=28" />
 <script src="cea-save-fx.js?v=10"></script>
 <script src="modulos-notas.js?v=74.14"></script>
@@ -9597,7 +9581,7 @@
 <script src="vendor/ScrollTrigger.min.js?v=3.15.1"></script>
 <script src="vendor/lenis.min.js?v=1.3.29"></script>
 <script src="motion-system.js?v=2"></script>
-<script src="cea-print-fx.js?v=8" defer></script>
+<script src="cea-print-fx.js?v=9" defer></script>
 <script>
 // Sobrescribir manejarFormInscripcion con respuesta instantánea y descarga de PDF garantizada
 /* ─── MODAL DE VALIDACIÓN DE DATOS FALTANTES (SOLO MÓVIL, AUTO-CIERRA EN 5s) ─── */
