@@ -256,6 +256,9 @@
   gap: 5px;
   min-width: 0;
 }
+.asis .filtros label[hidden] {
+  display: none !important;
+}
 
 .asis .filtros label span {
   font-size: 0.7rem;

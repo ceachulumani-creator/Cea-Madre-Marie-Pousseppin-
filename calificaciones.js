@@ -6154,9 +6154,9 @@
     if (!container._fichaEstListener) {
       container._fichaEstListener = true;
       container.addEventListener('click', e => {
-        const celdaNum = e.target.closest?.('td.td-num, td.movil-numero, .as-notas-card .as-card-num, .criterios-registro tbody tr td.criterios-identidad:first-child');
+        const celdaNum = e.target.closest?.('td.td-num, td.movil-numero, .as-notas-card .as-card-num, .criterios-mob-card .as-card-num, .criterios-mob-card .criterios-mob-identidad, .criterios-registro tbody tr td.criterios-identidad:first-child');
         if (!celdaNum) return;
-        const tr = celdaNum.closest('tr, [data-movil-fila]');
+        const tr = celdaNum.closest('tr, [data-movil-fila], [data-fila-criterios]');
         if (!tr) return;
         let idx = -1;
         if (tr.dataset.filaRegistro != null) idx = Number(tr.dataset.filaRegistro);
@@ -6264,6 +6264,17 @@
   window.estadoCentralizadorMovil = (indice, editable) => {
     const estudiante = _centralizadorActivoDatos?.estudiantes[indice];
     return estudiante ? controlEstadoCentralizador(estudiante, indice, editable ? 'movil' : '') : '';
+  };
+  window.datosEstudianteBoletinMovil = indice => {
+    const est = _centralizadorActivoDatos?.estudiantes?.[indice];
+    if (!est) return null;
+    const curso = _centralizadorActivoDatos;
+    return {
+      ...est,
+      nivel: curso?.nivel || '',
+      paralelo: curso?.paralelo || 'A',
+      moduloNombres: (curso?.modulos || []).map(m => m.nombre || m.moduloNombre || m.codigo || '')
+    };
   };
 
   const boletinesEnCalculo = new WeakSet();
@@ -7012,9 +7023,10 @@
     const wrap=tabla.closest('.calif-table-responsive');if(!wrap||wrap.previousElementSibling?.classList.contains('calif-mobile-grades'))return;
     const rows=[...tabla.querySelectorAll('tbody tr')].filter(r=>r.querySelector('.calif-input-nota'));if(!rows.length)return;
     const panel=document.createElement('section');panel.className='calif-mobile-grades';panel.dataset.vista='completo';
-    const labels={ser:'Ser',saber:'Saber',hacer:'Hacer',decidir:'Decidir',proceso:'Proceso',producto:'Producto',autoevaluacion:'Autoevaluación'};
+    const labels={ser:'SER',saber:'SAB',hacer:'HAC',decidir:'DEC',proceso:'PROC',producto:'PROD',autoevaluacion:'AUT'};
+    const fullLabels={ser:'Ser',saber:'Saber',hacer:'Hacer',decidir:'Decidir',proceso:'Proceso',producto:'Producto',autoevaluacion:'Autoevaluación'};
     const campos=[...rows[0].querySelectorAll('.calif-input-nota')].map(i=>({key:i.dataset.col,max:i.max}));
-    const prioridad = ['saber','hacer','proceso','producto','ser','decidir','autoevaluacion'];
+    const prioridad = ['ser','saber','hacer','proceso','producto','decidir','autoevaluacion'];
     campos.sort((a,b) => prioridad.indexOf(a.key) - prioridad.indexOf(b.key));
     panel.innerHTML='<div class="as-notas-lista" role="list" aria-label="Registro de evaluación móvil"></div>';
     const lista=panel.querySelector('.as-notas-lista'),pares=[];
@@ -7026,7 +7038,7 @@
       card.className = 'as-notas-card';
       card.setAttribute('role', 'listitem');
       card.dataset.movilFila = row.dataset.filaRegistro;
-      card.innerHTML='<div class="as-notas-card-head"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+escapeHTML(nombre)+'">'+(idx+1)+'</button><div class="as-notas-identidad" title="'+escapeHTML(nombre)+'"><strong>'+escapeHTML(nombres || apellidos)+'</strong>'+(nombres && apellidos ? '<small>'+escapeHTML(apellidos)+'</small>' : '')+'</div><span class="movil-nota-final"></span></div><div class="as-notas-dims">'+campos.map(c=>'<label class="as-notas-dim" data-campo-dim="'+c.key+'"><span class="as-notas-dim-lbl">'+labels[c.key]+' <em>('+c.max+')</em></span><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+labels[c.key])+'" placeholder="–"></label>').join('')+'<div class="movil-observacion"></div></div>';
+      card.innerHTML='<div class="as-notas-card-head"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+escapeHTML(nombre)+'">'+(idx+1)+'</button><div class="as-notas-identidad" title="'+escapeHTML(nombre)+'"><strong>'+escapeHTML(nombres || apellidos)+'</strong>'+(nombres && apellidos ? '<small>'+escapeHTML(apellidos)+'</small>' : '')+'</div><div class="movil-observacion"></div><span class="movil-nota-final"></span></div><div class="as-notas-dims" style="--dims-count:'+campos.length+'">'+campos.map(c=>'<label class="as-notas-dim" data-campo-dim="'+c.key+'"><span class="as-notas-dim-lbl" data-short="'+labels[c.key]+'" data-full="'+fullLabels[c.key]+'"><span class="lbl-txt">'+labels[c.key]+'</span><em>('+c.max+')</em></span><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+fullLabels[c.key])+'" placeholder="–"></label>').join('')+'</div>';
       const notas=[...card.querySelectorAll('.movil-nota')];
       notas.forEach(input=>{
         const original=row.querySelector('.calif-input-nota[data-col="'+input.dataset.campo+'"]');pares.push({input,original});
@@ -7039,13 +7051,22 @@
       if(!card)return;
       const total=row.querySelector('.calif-cell-total')?.textContent.trim()||'–',circulo=card.querySelector('.movil-nota-final'),estado=!Number.isFinite(Number(total))?'pendiente':Number(total)>=51?'aprobado':'postergado';circulo.textContent=total;circulo.dataset.estado=estado;card.dataset.estado=estado;
       const origen=row.querySelector('.calif-obs-trigger')?.parentElement||row.querySelector('.calif-badge-obs')?.parentElement;
+      const obsTxt=(origen?.querySelector('.calif-badge-obs')?.textContent||'').trim();
+      card.dataset.obs=/RETIRADO|ABANDONO|NO INCORPORADO/i.test(obsTxt)?'retirado':'';
       const html=(origen?.innerHTML||'').replaceAll('calif-opciones-obs-','movil-calif-opciones-obs-'),destino=card.querySelector('.movil-observacion');if(destino.dataset.html!==html){destino.innerHTML=html;destino.dataset.html=html;}
     }
     function sincronizar(){
       if(!panel.isConnected){observador.disconnect();return;}
       pares.forEach(({input,original})=>{if(document.activeElement!==input)input.value=original.value;input.disabled=original.disabled;input.readOnly=original.readOnly;});rows.forEach((row,idx)=>sincronizarFila(row,lista.children[idx]));
     }
-    function seleccionar(e){const card=e.target.closest('.as-notas-card');if(!card)return;lista.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));card.classList.add('row-eval-active');if(e.target.matches('.movil-nota')){window.asegurarNotaMovil?.(e.target);requestAnimationFrame(()=>window.asegurarNotaMovil?.(e.target));}}
+    function seleccionar(e){
+      const card=e.target.closest('.as-notas-card');if(!card)return;
+      if(e.type==='click'&&e.target.closest('.as-notas-identidad')){
+        const exp=card.classList.toggle('is-expanded');
+        card.querySelectorAll('.as-notas-dim-lbl').forEach(lbl=>{const txt=lbl.querySelector('.lbl-txt');if(txt)txt.textContent=exp?lbl.dataset.full:lbl.dataset.short;});
+      }
+      lista.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));card.classList.add('row-eval-active');if(e.target.matches('.movil-nota')){window.asegurarNotaMovil?.(e.target);requestAnimationFrame(()=>window.asegurarNotaMovil?.(e.target));}
+    }
     panel.addEventListener('focusin',seleccionar);panel.addEventListener('click',seleccionar);
     panel.addEventListener('keydown',e=>{
       if(!e.target.matches('.movil-nota')||!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Enter'].includes(e.key))return;
@@ -8783,7 +8804,7 @@ ${firmasRegistro(registro)}
     const destinos = [
       ['inicio', 'Inicio', 'HOME'],
       ...(director ? [] : [['asistencia', 'Asistencia', 'CLOCK']]),
-      ['registro', 'Notas', 'EDIT'], ['boletin', 'Boletines', 'BOOK'], ['menu', 'Más', 'FOLDER']
+      ['registro', 'Valoración', 'EDIT'], ['boletin', 'Boletines', 'BOOK'], ['menu', 'Más', 'FOLDER']
     ];
     return '<nav class="cea-tabs-telefono" aria-label="Navegación académica">' + destinos.map(([id, titulo, icono]) =>
       `<button type="button" ${vista === id ? 'aria-current="page"' : ''} data-destino="${id}" onclick="window.irASeccionMovilCEA('${id}')">${getSvgIcon(icono)}<span>${titulo}</span></button>`

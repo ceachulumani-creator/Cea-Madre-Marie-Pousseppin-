@@ -130,17 +130,17 @@
       pdfBtn.title = 'Descargar PDF';
       pdfBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 18v-6m-3 3 3 3 3-3"/></svg>';
       pdfBtn.onclick = opcionesPDF;
-      ribbon.querySelector('.notas-movil-criterios').append(pdfBtn);
       const selects=ribbon.querySelector('.notas-movil-selectores');
       if (f.nivel) {
         const campo = copiarSelect(f.nivel,'Nivel','nivel');
-        if (ctx.tipo === 'boletin') campo.querySelector('select').dataset.nativo = 'true';
         selects.append(campo);
       }
       if(f.paralelo)selects.append(copiarSelect(f.paralelo,'Paralelo','paralelo'));
       else if(ctx.tipo==='registro' && f.paralelos.length)selects.append(listaBotones(f.paralelos,'Paralelo','paralelo',window.estadoNotasMovil?.().registro?.paralelo));
       if(ctx.tipo==='registro'&&f.modulos.length)selects.append(listaBotones(f.modulos,'Módulo','modulo',window.estadoNotasMovil?.().registro?.moduloCodigo));
-      if (ctx.tipo === 'registro') selects.querySelectorAll('select').forEach(select => {
+      if (ctx.tipo === 'boletin') selects.append(pdfBtn);
+      else ribbon.querySelector('.notas-movil-criterios').append(pdfBtn);
+      selects.querySelectorAll('select').forEach(select => {
         select.dataset.nativo = 'true';
         const abrir = ev => {
           if (select.disabled) return;
@@ -531,53 +531,287 @@
     if(afiliacion)agregar('Afiliación de estudiantes',()=>afiliacion.click());
     document.body.append(d);window.mostrarDialogoAcademico?window.mostrarDialogoAcademico(d):d.showModal();
   }
+  function nombreDivididoBoletin(idx, nomTxt) {
+    const d = window.datosEstudianteBoletinMovil?.(idx);
+    if (d?.nombres && (d.paterno || d.materno)) {
+      return { pri: String(d.nombres).trim(), ape: [d.paterno, d.materno].filter(Boolean).join(' ').trim() };
+    }
+    const partes = String(nomTxt || '').trim().split(/\s+/).filter(Boolean);
+    if (partes.length >= 3) return { pri: partes.slice(2).join(' '), ape: partes.slice(0, 2).join(' ') };
+    if (partes.length === 2) return { pri: partes[1], ape: partes[0] };
+    return { pri: nomTxt, ape: '' };
+  }
+  function abrirSelectorEstadoBoletin(ctrl, select) {
+    if (!select || select.disabled || !select.options.length) return;
+    document.querySelector('dialog.boletin-estado-dialog')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'as-select-dialog boletin-estado-dialog';
+    dlg.innerHTML = '<div class="as-select-head"><h3>Seleccionar estado</h3><button type="button" class="as-select-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="as-select-list"></div>';
+    dlg.querySelector('.as-select-close').onclick = () => dlg.close();
+    dlg.onclick = ev => { if (ev.target === dlg) dlg.close(); };
+    dlg.addEventListener('close', () => dlg.remove());
+    const lista = dlg.querySelector('.as-select-list');
+    for (const opt of select.options) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'as-select-opt' + (opt.selected ? ' is-active' : '');
+      btn.disabled = opt.disabled;
+      btn.innerHTML = '<span>' + esc(opt.textContent) + '</span>' + (opt.selected ? '<i>✓</i>' : '');
+      btn.onclick = () => {
+        dlg.close();
+        select.value = opt.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        programar();
+      };
+      lista.append(btn);
+    }
+    document.body.append(dlg);
+    window.mostrarDialogoAcademico ? window.mostrarDialogoAcademico(dlg) : dlg.showModal();
+  }
+  function abrirFichaBoletinMovil(idx, heads, prom, card, row, origen) {
+    const d = window.datosEstudianteBoletinMovil?.(idx);
+    const nomTxt = row.cells[1].textContent.replace(/\s+/g, ' ').trim();
+    const { pri, ape } = nombreDivididoBoletin(idx, nomTxt);
+    const inis = ((pri[0] || '') + (ape[0] || '')).toUpperCase() || '?';
+    const promVal = card.querySelector('[data-valor-promedio], .movil-nota-final')?.textContent?.trim() || '–';
+    const promNum = Number(promVal);
+    const promEst = Number.isFinite(promNum) ? (promNum >= 51 ? 'aprobado' : 'postergado') : 'pendiente';
+    const obsTxt = (card.querySelector('.movil-observacion .calif-badge-obs')?.textContent || 'PENDIENTE').trim();
+    const estadoCls = /PROMOVIDO|APROBADO/i.test(obsTxt) ? 'is-ok' : /POSTERGADO|REPROBADO/i.test(obsTxt) ? 'is-bad' : 'is-pend';
+    const cuantos = Math.max(0, prom - 2);
+    const inputsOrigen = [...row.querySelectorAll('.cen-digital-nota-input:not([data-promedio-boletin])')];
+    const modsHtml = Array.from({ length: cuantos }, (_, i) => {
+      const modNom = d?.moduloNombres?.[i] || heads[2 + i]?.textContent.replace(/\s+/g, ' ').trim() || ('Módulo ' + (i + 1));
+      const inp = card.querySelector('.movil-centralizador-nota[data-columna="' + i + '"]');
+      const rawVal = inp ? inp.value : (card.querySelectorAll('.boletin-mob-val')[i]?.textContent?.trim() || row.cells[2 + i]?.textContent?.trim() || '');
+      const valMostrar = rawVal !== '' ? rawVal : '–';
+      return '<div class="calif-sheet-crit-row" data-sheet-mod="' + i + '"><span>' + esc(modNom) + '</span><div class="boletin-sheet-val-wrap"><span class="boletin-sheet-nota-box">' + esc(valMostrar) + '</span><input type="number" min="0" max="100" step="1" inputmode="numeric" class="boletin-sheet-nota-input" data-sheet-col="' + i + '" value="' + esc(rawVal === '–' || rawVal === '-' ? '' : rawVal) + '" placeholder="–" aria-label="' + esc(modNom) + '"><span class="boletin-sheet-sobre">/ 100</span></div></div>';
+    }).join('');
+    document.querySelector('dialog.calif-student-sheet')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'as-student-sheet calif-student-sheet boletin-student-sheet';
+    dlg.setAttribute('aria-label', 'Detalle de boletín del estudiante');
+    const icoLapiz = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    dlg.innerHTML = '<header class="as-sheet-head"><div class="as-sheet-user"><span class="as-sheet-avatar" aria-hidden="true">' + esc(inis) + '</span><div><h3 class="as-sheet-name"><span class="as-sheet-nom-pri">' + esc(pri) + '</span>' + (ape ? '<span class="as-sheet-nom-ape">' + esc(ape) + '</span>' : '') + '</h3><p class="as-sheet-sub">' + esc([d?.nivel, d?.paralelo ? 'Paralelo ' + d.paralelo : ''].filter(Boolean).join(' · ') || 'Boletín centralizador') + '</p></div></div><div class="as-sheet-head-actions"><button type="button" class="boletin-sheet-edit-btn" data-boletin-sheet-edit aria-pressed="false" aria-label="Editar notas y promedio" title="Editar notas y promedio">' + icoLapiz + '</button><button type="button" class="as-sheet-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></header><div class="as-sheet-body"><div class="calif-sheet-final-bar ' + estadoCls + '"><div class="boletin-sheet-prom-left"><span>Promedio Final</span><span class="calif-sheet-obs-pill">' + esc(obsTxt) + '</span></div><div class="boletin-sheet-prom-right"><span class="movil-nota-final" data-estado="' + promEst + '">' + esc(promVal) + '</span><input type="number" min="0" max="100" step="1" inputmode="numeric" class="boletin-sheet-prom-input" value="' + esc(promVal === '–' || promVal === '-' ? '' : promVal) + '" placeholder="–" aria-label="Promedio final"></div></div><div class="calif-sheet-dim-box"><div class="calif-sheet-dim-head"><strong>Módulos</strong><span>' + cuantos + '</span></div><div class="calif-sheet-crit-list">' + (modsHtml || '<p class="calif-sheet-sin-crit">Sin módulos registrados</p>') + '</div></div></div>';
+    document.body.append(dlg);
+    dlg.querySelector('.as-sheet-close').onclick = () => dlg.close();
+    dlg.onclose = () => dlg.remove();
+    dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+    const syncPromVisual = valTxt => {
+      const n = Number(valTxt), est = Number.isFinite(n) && valTxt !== '' && valTxt !== '–' && valTxt !== '-' ? (n >= 51 ? 'aprobado' : 'postergado') : 'pendiente';
+      const circ = dlg.querySelector('.boletin-sheet-prom-right .movil-nota-final');
+      if (circ) { circ.textContent = valTxt || '–'; circ.dataset.estado = est; }
+    };
+    const editBtn = dlg.querySelector('[data-boletin-sheet-edit]');
+    editBtn.onclick = () => {
+      const activo = dlg.classList.toggle('is-editing');
+      editBtn.setAttribute('aria-pressed', String(activo));
+      if (activo) {
+        const activador = origen?.querySelector('thead [data-activar-promedios]');
+        if (activador && !origen.classList.contains('boletin-promedios-editables')) activador.click();
+        dlg.querySelector('.boletin-sheet-nota-input, .boletin-sheet-prom-input')?.focus();
+      }
+    };
+    dlg.querySelectorAll('.boletin-sheet-nota-input').forEach(inp => {
+      const colIdx = Number(inp.dataset.sheetCol);
+      inp.onfocus = () => inp.select();
+      inp.oninput = () => {
+        if (inp.value !== '' && Number.isFinite(Number(inp.value)) && Number(inp.value) >= 0 && Number(inp.value) <= 100) inp.value = Math.round(Number(inp.value));
+        const box = inp.closest('.boletin-sheet-val-wrap')?.querySelector('.boletin-sheet-nota-box');
+        if (box) box.textContent = inp.value !== '' ? inp.value : '–';
+        const mobInp = card.querySelector('.movil-centralizador-nota[data-columna="' + colIdx + '"]');
+        const origInp = inputsOrigen[colIdx];
+        if (mobInp) {
+          mobInp.value = inp.value;
+          mobInp.dispatchEvent(new Event('input', { bubbles: true }));
+        } else if (origInp) {
+          origInp.value = inp.value;
+          if (origInp.id.startsWith('cen-input-') && window.editarNotaBoletinMovil) Promise.resolve(window.editarNotaBoletinMovil(origInp, inp.value)).then(() => programar()).catch(e => aviso(e.message));
+          else origInp.dispatchEvent(new Event(origInp.hasAttribute('oninput') ? 'input' : 'change', { bubbles: true }));
+        }
+        requestAnimationFrame(() => {
+          const nuevoProm = card.querySelector('[data-valor-promedio], .movil-nota-final')?.textContent?.trim() || '–';
+          syncPromVisual(nuevoProm);
+          const promInp = dlg.querySelector('.boletin-sheet-prom-input');
+          if (promInp && document.activeElement !== promInp) promInp.value = nuevoProm === '–' || nuevoProm === '-' ? '' : nuevoProm;
+        });
+      };
+    });
+    const promInp = dlg.querySelector('.boletin-sheet-prom-input');
+    if (promInp) {
+      promInp.onfocus = () => promInp.select();
+      promInp.onchange = promInp.oninput = () => {
+        if (promInp.value !== '' && Number.isFinite(Number(promInp.value)) && Number(promInp.value) >= 0 && Number(promInp.value) <= 100) promInp.value = Math.round(Number(promInp.value));
+        const origProm = row.querySelector('[data-promedio-boletin]');
+        const mobProm = card.querySelector('[data-promedio-boletin]');
+        if (origProm) {
+          origProm.value = promInp.value;
+          origProm.dispatchEvent(new Event('change', { bubbles: true }));
+        } else if (mobProm) {
+          mobProm.value = promInp.value;
+          mobProm.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        syncPromVisual(promInp.value !== '' ? promInp.value : '–');
+        programar();
+      };
+    }
+    window.mostrarDialogoAcademico ? window.mostrarDialogoAcademico(dlg) : dlg.showModal();
+  }
   function boletinMovil(ctx){
     const origen=ctx.root.querySelector('table.cen-digital-table,table.calif-revisar-table-clean');if(!origen)return;
     if(actual.tabla!==origen){
       ctx.root.querySelector('.boletin-tabla-movil')?.remove();
       const heads=[...origen.querySelectorAll('thead th')],prom=heads.findIndex(th=>/^PROMEDIO/i.test(th.textContent.trim())),cuantos=Math.max(0,prom-2);
-      const cont=document.createElement('div');cont.className='movil-planilla-scroll boletin-tabla-movil';cont.dataset.notasMovilUi='true';
-      cont.innerHTML='<table class="movil-planilla" aria-label="Boletín centralizador móvil" style="width:'+(348+cuantos*52+(heads.length>prom+2?76:0))+'px"><thead><tr><th class="movil-numero">N°</th><th class="movil-nombre">Estudiantes</th>'+heads.slice(2,prom).map(th=>'<th class="movil-dimension"><span title="'+esc(th.textContent.trim())+'">'+esc(th.textContent.replace(/\s+/g,' ').trim())+'</span></th>').join('')+'<th class="movil-observacion">Estado</th>'+(heads.length>prom+2?'<th class="movil-subido">Notas subidas</th>':'')+'<th class="movil-final"><span>Promedio final</span></th></tr></thead><tbody></tbody></table>';
-      const encabezado = cont.querySelector('thead .movil-final span');
-      const activador = heads[prom]?.querySelector('[data-activar-promedios]');
-      if (activador) encabezado.replaceChildren(activador.cloneNode(true));
-      cont.querySelector('table').classList.toggle('boletin-promedios-editables', origen.classList.contains('boletin-promedios-editables'));
-      const cuerpo=cont.querySelector('tbody'),espejos=[];
-      [...origen.querySelectorAll('tbody tr')].filter(row=>row.cells.length>prom+1).forEach((row,idx)=>{
-        const tr=document.createElement('tr');tr.dataset.filaBoletinMovil=idx;
-        tr.innerHTML='<td class="movil-numero">'+esc(row.cells[0].textContent.trim())+'</td><td class="movil-nombre" title="'+esc(row.cells[1].textContent)+'"><span>'+esc(row.cells[1].textContent)+'</span></td>'+Array(cuantos).fill('<td class="movil-dimension"></td>').join('')+'<td class="movil-observacion"></td>'+(heads.length>prom+2?'<td class="movil-subido"></td>':'')+'<td class="movil-final"><span class="movil-nota-final"></span></td>';
-        for (let i=0; i<cuantos; i++) tr.cells[i+2].dataset.etiqueta = heads[i+2].textContent.trim();
-        tr.querySelector('.movil-final').dataset.etiqueta = 'Promedio';
-        row.querySelectorAll('.cen-digital-nota-input:not([data-promedio-boletin])').forEach((input,i)=>{const copia=input.cloneNode();copia.removeAttribute('id');copia.removeAttribute('style');copia.removeAttribute('oninput');copia.className='movil-centralizador-nota';copia.dataset.columna=i;copia.oninput=()=>{if(copia.value!==''&&Number.isFinite(Number(copia.value))&&Number(copia.value)>=0&&Number(copia.value)<=100)copia.value=Math.round(Number(copia.value));input.value=copia.value;if(input.id.startsWith('cen-input-')&&window.editarNotaBoletinMovil)Promise.resolve(window.editarNotaBoletinMovil(input,copia.value)).then(()=>{if(input.isConnected)copia.value=input.value;programar();}).catch(e=>aviso(e.message));else input.dispatchEvent(new Event(input.hasAttribute('oninput')?'input':'change',{bubbles:true}));copia.value=input.value;programar();};copia.onfocus=()=>copia.select();tr.cells[i+2].append(copia);espejos.push({input,copia});});
-        if(!row.querySelector('.cen-digital-nota-input:not([data-promedio-boletin])'))for(let i=0;i<cuantos;i++)tr.cells[i+2].textContent=row.cells[i+2].textContent.trim();
-        const celdaPromedio = tr.querySelector('.movil-final');
-        celdaPromedio.innerHTML = window.controlPromedioBoletinMovil(idx);
-        const celdaEstado = tr.querySelector('.movil-observacion');
-        celdaEstado.dataset.estadoBoletinFila = idx;
-        celdaEstado.dataset.estadoBoletinVista = row.cells[prom+1].querySelector('.boletin-estado-control select') ? 'movil' : '';
-        celdaEstado.innerHTML = window.estadoCentralizadorMovil(idx, celdaEstado.dataset.estadoBoletinVista === 'movil');
-        const check=row.cells[prom+2]?.querySelector('input[type=checkbox]');if(check){const label=document.createElement('label'),copia=check.cloneNode();copia.removeAttribute('onchange');copia.removeAttribute('data-subida-course');copia.removeAttribute('data-subida-est');copia.onchange=()=>{check.checked=copia.checked;check.dispatchEvent(new Event('change',{bubbles:true}));};label.append(copia,' Subido');tr.querySelector('.movil-subido').append(label);}
-        cuerpo.append(tr);
+      const cont=document.createElement('section');cont.className='calif-mobile-grades boletin-tabla-movil';cont.dataset.notasMovilUi='true';
+      cont.innerHTML='<div class="as-notas-lista" role="list" aria-label="Boletín centralizador móvil"></div>';
+      cont.classList.toggle('boletin-promedios-editables', origen.classList.contains('boletin-promedios-editables'));
+      const lista=cont.querySelector('.as-notas-lista'),espejos=[];
+      const filasOrigen=[...origen.querySelectorAll('tbody tr')].filter(row=>row.cells.length>prom+1);
+      filasOrigen.forEach((row,idx)=>{
+        const nomTxt=row.cells[1].textContent.replace(/\s+/g,' ').trim();
+        const { pri, ape } = nombreDivididoBoletin(idx, nomTxt);
+        const card=document.createElement('article');
+        card.className='as-notas-card';
+        card.setAttribute('role','listitem');
+        card.dataset.filaBoletinMovil=idx;
+        const dEst = window.datosEstudianteBoletinMovil?.(idx);
+        const dimsHtml=Array.from({length:cuantos},(_,i)=>{
+          const full=dEst?.moduloNombres?.[i] || heads[i+2].textContent.replace(/\s+/g,' ').trim();
+          const corto='M'+(i+1);
+          return '<label class="as-notas-dim" data-mod-col="'+i+'"><span class="as-notas-dim-lbl" data-short="'+corto+'" data-full="'+esc(full)+'"><span class="lbl-txt">'+corto+'</span></span><span class="boletin-mob-slot"></span></label>';
+        }).join('');
+        card.innerHTML='<div class="as-notas-card-head"><button type="button" class="as-card-num" aria-label="Ver módulos de '+esc(nomTxt)+'">'+esc(row.cells[0].textContent.trim())+'</button><div class="as-notas-identidad" title="'+esc(nomTxt)+'"><strong>'+esc(pri)+'</strong>'+(ape?'<small>'+esc(ape)+'</small>':'')+'</div><div class="movil-observacion"></div><div class="boletin-mob-final"></div></div><div class="as-notas-dims" style="--dims-count:'+Math.max(1,cuantos)+'">'+dimsHtml+'</div>'+(heads.length>prom+2?'<div class="boletin-mob-subido"></div>':'');
+        const slots=[...card.querySelectorAll('.boletin-mob-slot')];
+        const inputsOrigen=[...row.querySelectorAll('.cen-digital-nota-input:not([data-promedio-boletin])')];
+        if(inputsOrigen.length){
+          inputsOrigen.forEach((input,i)=>{
+            const copia=input.cloneNode();copia.removeAttribute('id');copia.removeAttribute('style');copia.removeAttribute('oninput');
+            copia.className='movil-nota movil-centralizador-nota';copia.dataset.columna=i;
+            copia.oninput=()=>{
+              if(copia.value!==''&&Number.isFinite(Number(copia.value))&&Number(copia.value)>=0&&Number(copia.value)<=100)copia.value=Math.round(Number(copia.value));
+              input.value=copia.value;
+              if(input.id.startsWith('cen-input-')&&window.editarNotaBoletinMovil)Promise.resolve(window.editarNotaBoletinMovil(input,copia.value)).then(()=>{if(input.isConnected)copia.value=input.value;programar();}).catch(e=>aviso(e.message));
+              else input.dispatchEvent(new Event(input.hasAttribute('oninput')?'input':'change',{bubbles:true}));
+              copia.value=input.value;programar();
+            };
+            copia.onfocus=()=>copia.select();
+            slots[i]?.replaceWith(copia);
+            espejos.push({input,copia});
+          });
+        }else{
+          for(let i=0;i<cuantos;i++){
+            const span=document.createElement('span');span.className='boletin-mob-val';span.textContent=row.cells[i+2].textContent.trim();
+            slots[i]?.replaceWith(span);
+          }
+        }
+        const celdaPromedio=card.querySelector('.boletin-mob-final');
+        celdaPromedio.innerHTML=window.controlPromedioBoletinMovil(idx);
+        celdaPromedio.querySelectorAll('.movil-nota-final,.promedio-boletin-num,.cen-promedio-val').forEach(el=>el.classList.add('movil-nota-final'));
+        if(!celdaPromedio.querySelector('.movil-nota-final')){const sp=document.createElement('span');sp.className='movil-nota-final';sp.dataset.valorPromedio='';celdaPromedio.prepend(sp);}
+        const celdaEstado=card.querySelector('.movil-observacion');
+        celdaEstado.dataset.estadoBoletinFila=idx;
+        celdaEstado.dataset.estadoBoletinVista=row.cells[prom+1].querySelector('.boletin-estado-control select')?'movil':'';
+        celdaEstado.innerHTML=window.estadoCentralizadorMovil(idx,celdaEstado.dataset.estadoBoletinVista==='movil');
+        const check=row.cells[prom+2]?.querySelector('input[type=checkbox]');
+        if(check){
+          const label=document.createElement('label'),copia=check.cloneNode();
+          copia.removeAttribute('onchange');copia.removeAttribute('data-subida-course');copia.removeAttribute('data-subida-est');
+          copia.onchange=()=>{check.checked=copia.checked;check.dispatchEvent(new Event('change',{bubbles:true}));};
+          label.append(copia,' Notas subidas');
+          card.querySelector('.boletin-mob-subido').append(label);
+        }
+        lista.append(card);
       });
-      if(!cuerpo.children.length)cuerpo.innerHTML='<tr><td colspan="'+heads.length+'">No hay estudiantes en este paralelo.</td></tr>';
-      cont.addEventListener('focusin',e=>{const fila=e.target.closest('tbody tr');if(fila){cuerpo.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));fila.classList.add('row-eval-active');window.asegurarNotaMovil?.(e.target);requestAnimationFrame(()=>window.asegurarNotaMovil?.(e.target));}});
-      cont.addEventListener('keydown',e=>{if(!e.target.matches('.movil-centralizador-nota')||!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Enter'].includes(e.key))return;const inputs=[...cont.querySelectorAll('tr:not([hidden]) .movil-centralizador-nota')],vertical=['ArrowDown','ArrowUp','Enter'].includes(e.key),grupo=vertical?inputs.filter(i=>i.dataset.columna===e.target.dataset.columna):inputs;const destino=grupo[grupo.indexOf(e.target)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)];e.preventDefault();if(destino){destino.focus({preventScroll:true});destino.select();window.asegurarNotaMovil?.(destino);}});
-      origen.after(cont);actual.tabla=origen;actual.espejos=espejos;actual.prom=prom;actual.cuantos=cuantos;actual.cuerpo=cuerpo;
+      if(!lista.children.length)lista.innerHTML='<div class="criterios-mob-empty"><p>No hay estudiantes en este paralelo.</p></div>';
+      const interceptarEstado = e => {
+        const ctrl = e.target.closest('.boletin-estado-control');
+        if (!ctrl) return;
+        const sel = ctrl.querySelector('select');
+        if (!sel || sel.disabled) return;
+        e.preventDefault();
+        abrirSelectorEstadoBoletin(ctrl, sel);
+      };
+      cont.addEventListener('mousedown', interceptarEstado);
+      cont.addEventListener('touchstart', interceptarEstado, { passive: false });
+      cont.addEventListener('click',e=>{
+        const card=e.target.closest('.as-notas-card');if(!card)return;
+        const idx=Number(card.dataset.filaBoletinMovil);
+        if(e.target.closest('.as-card-num')){
+          abrirFichaBoletinMovil(idx, heads, prom, card, filasOrigen[idx], origen);
+          return;
+        }
+        if(e.target.closest('.as-notas-identidad')){
+          const exp=card.classList.toggle('is-expanded');
+          card.querySelectorAll('.as-notas-dim-lbl').forEach(lbl=>{const txt=lbl.querySelector('.lbl-txt');if(txt)txt.textContent=exp?lbl.dataset.full:lbl.dataset.short;});
+        }
+        lista.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));
+        card.classList.add('row-eval-active');
+      });
+      cont.addEventListener('focusin',e=>{const card=e.target.closest('.as-notas-card');if(card){lista.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));card.classList.add('row-eval-active');window.asegurarNotaMovil?.(e.target);requestAnimationFrame(()=>window.asegurarNotaMovil?.(e.target));}});
+      cont.addEventListener('keydown',e=>{if(!e.target.matches('.movil-centralizador-nota')||!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Enter'].includes(e.key))return;const inputs=[...cont.querySelectorAll('.as-notas-card:not([hidden]) .movil-centralizador-nota')],vertical=['ArrowDown','ArrowUp','Enter'].includes(e.key),grupo=vertical?inputs.filter(i=>i.dataset.columna===e.target.dataset.columna):inputs;const destino=grupo[grupo.indexOf(e.target)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)];e.preventDefault();if(destino){destino.focus({preventScroll:true});destino.select();window.asegurarNotaMovil?.(destino);}});
+      origen.after(cont);actual.tabla=origen;actual.espejos=espejos;actual.prom=prom;actual.cuantos=cuantos;actual.cuerpo=lista;
       marcar(origen,'boletin-tabla-origen-movil');
     }
     actual.espejos.forEach(({input,copia})=>{if(document.activeElement!==copia)copia.value=input.value;copia.readOnly=input.readOnly;copia.disabled=input.disabled;});
     [...origen.querySelectorAll('tbody tr')].filter(row=>row.cells.length>actual.prom+1).forEach((row,i)=>{
-      const tr=actual.cuerpo.children[i];if(!tr)return;
-      if(tr.hidden!==row.hidden)tr.hidden=row.hidden;
-      const celda = row.cells[actual.prom], circulo = tr.querySelector('[data-valor-promedio]');
-      const valor = celda.querySelector('[data-valor-promedio]')?.textContent ?? celda.textContent.trim();
-      if (circulo.textContent !== valor) circulo.textContent = valor;
-      circulo.dataset.estado = Number.isFinite(Number(valor)) ? (Number(valor)>=51?'aprobado':'postergado') : 'pendiente';
-      const campo = tr.querySelector('[data-promedio-boletin]');
-      if (document.activeElement !== campo) campo.value = valor === '-' ? '' : valor;
-      if(!row.querySelector('.cen-digital-nota-input:not([data-promedio-boletin])'))for(let c=0;c<actual.cuantos;c++){const texto=row.cells[c+2].textContent.trim();if(tr.cells[c+2].textContent!==texto)tr.cells[c+2].textContent=texto;}
-      const check=row.querySelector('input[type=checkbox]'),copia=tr.querySelector('input[type=checkbox]');if(check&&copia){copia.checked=check.checked;copia.disabled=check.disabled;}
+      const card=actual.cuerpo.children[i];if(!card||!card.classList.contains('as-notas-card'))return;
+      if(card.hidden!==row.hidden)card.hidden=row.hidden;
+      const celda=row.cells[actual.prom],circulo=card.querySelector('[data-valor-promedio], .movil-nota-final');
+      const valor=celda.querySelector('[data-valor-promedio]')?.textContent??celda.textContent.trim();
+      if(circulo){
+        if(circulo.textContent!==valor)circulo.textContent=valor;
+        const est=Number.isFinite(Number(valor))?(Number(valor)>=51?'aprobado':'postergado'):'pendiente';
+        circulo.dataset.estado=est;
+        card.dataset.estado=est;
+      }
+      const obsTxt=(card.querySelector('.movil-observacion .calif-badge-obs')?.textContent||'').trim();
+      card.dataset.obs=/RETIRADO|ABANDONO|NO INCORPORADO/i.test(obsTxt)?'retirado':'';
+      const campo=card.querySelector('[data-promedio-boletin]');
+      if(campo&&document.activeElement!==campo)campo.value=valor==='-'?'':valor;
+      if(!row.querySelector('.cen-digital-nota-input:not([data-promedio-boletin])')){
+        const vals=card.querySelectorAll('.boletin-mob-val');
+        for(let c=0;c<actual.cuantos;c++){const texto=row.cells[c+2].textContent.trim();if(vals[c]&&vals[c].textContent!==texto)vals[c].textContent=texto;}
+      }
+      const check=row.querySelector('input[type=checkbox]'),copia=card.querySelector('.boletin-mob-subido input[type=checkbox]');if(check&&copia){copia.checked=check.checked;copia.disabled=check.disabled;}
     });
+  }
+  function posicionarSliderNav(nav, animarDesdePrevio = false) {
+    if (!nav || !nav.isConnected) return;
+    let bg = nav.querySelector('.cea-nav-bg');
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.className = 'cea-nav-bg';
+      bg.setAttribute('aria-hidden', 'true');
+      bg.innerHTML = '<div class="cea-nav-notch-track"><span class="cea-nav-wing"></span><svg class="cea-nav-notch" viewBox="0 0 112 58" preserveAspectRatio="none"><path d="M0,0 C22,0 26,30 56,30 C86,30 90,0 112,0 L112,58 L0,58 Z"/></svg><span class="cea-nav-wing"></span></div>';
+      nav.prepend(bg);
+    }
+    let slider = nav.querySelector('.cea-nav-slider');
+    if (!slider) {
+      slider = document.createElement('span');
+      slider.className = 'cea-nav-slider';
+      slider.setAttribute('aria-hidden', 'true');
+      nav.prepend(slider);
+    }
+    const activo = nav.querySelector('button[aria-current="page"]');
+    if (!activo) { slider.style.opacity = '0'; return; }
+    const cx = activo.offsetLeft + activo.offsetWidth / 2;
+    const track = bg.querySelector('.cea-nav-notch-track');
+    const aplicarPos = pos => {
+      slider.style.opacity = '1';
+      slider.style.transform = 'translateX(' + (pos - 24).toFixed(1) + 'px)';
+      if (track) track.style.transform = 'translateX(' + (pos - 56).toFixed(1) + 'px)';
+    };
+    const prev = window.__ceaNavPrevX;
+    window.__ceaNavPrevX = cx;
+    if (animarDesdePrevio && Number.isFinite(prev) && Math.abs(prev - cx) > 1) {
+      slider.style.transition = 'none';
+      if (track) track.style.transition = 'none';
+      aplicarPos(prev);
+      void nav.offsetWidth;
+      slider.style.transition = '';
+      if (track) track.style.transition = '';
+    }
+    aplicarPos(cx);
   }
   function actualizarNavegacion(ctx) {
     const docente = document.body.classList.contains('docente-panel-active');
@@ -597,6 +831,7 @@
         nav.querySelector(`[data-destino="${seccion}"]`)?.setAttribute('aria-current','page');
         nav.dataset.clave = clave;
       }
+      posicionarSliderNav(nav, false);
       return;
     }
     nav?.remove();
@@ -606,6 +841,7 @@
     nav.dataset.clave=clave;
     nav.dataset.rol=rol;
     nav.dataset.notasMovilUi='true';
+    requestAnimationFrame(() => posicionarSliderNav(nav, true));
   }
 
   function actualizar(){

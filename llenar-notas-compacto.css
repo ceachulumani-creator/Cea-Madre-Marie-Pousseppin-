@@ -1722,7 +1722,7 @@ dialog.modulos-notas-dialogo .traslado-campos {
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-stage-topbar, #admin-stage-topbar) > .panel-ventana-controles,
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage, #docente-stage-topbar, #admin-stage-topbar) .boletin-publicacion,
   html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) :is(.calif-thin-stats-bar, .calif-stats-pills),
-  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-summary-inline-controls:not(:has(.criterios-tabla-wrap)),
+  html body:is(.docente-panel-active, .admin-panel-active):is(.docente-logged-in, .admin-panel-active) :is(#docente-panel, #admin-panel, #admin-content, #admin-main-stage) .calif-summary-inline-controls:not(:has(.criterios-tabla-wrap, .criterios-mob-shell)),
   html body:is(.docente-panel-active, .admin-panel-active) .movil-planilla-tools {
     display: none !important;
   }
@@ -2584,4 +2584,22 @@ html body :is(.firma-docente-dialogo, .firma-foto-dialogo, .firma-docente-config
 }
 html body :is(.firma-docente-dialogo, .firma-foto-dialogo, .firma-docente-config) :is(.firma-foto-papel, .firma-muestra-papel, [data-vista-firma]) :is(.calif-print-cargo, .calif-print-detalle) {
   color: #93c5fd !important;
+}
+@media screen {
+  html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-panel, #admin-panel) :is(button.calif-obs-trigger, label.boletin-estado-control) .calif-badge-obs {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
+@layer panel-academico-pantalla {
+  @media screen {
+    html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-panel, #admin-panel) :is(button.calif-obs-trigger, label.boletin-estado-control) .calif-badge-obs {
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+  }
 }
