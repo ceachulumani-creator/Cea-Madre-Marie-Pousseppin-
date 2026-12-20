@@ -4,6 +4,8 @@ import { timingSafeEqual } from "node:crypto";
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 1, prepare: false });
 const esperado = Deno.env.get("CEA_RESPALDO_TOKEN");
 const libro = Deno.env.get("CEA_RESPALDO_LIBRO");
+// Apagado por defecto: solo se reactiva si se define CEA_RESPALDO_SHEETS_ACTIVO="true".
+const respaldoActivo = Deno.env.get("CEA_RESPALDO_SHEETS_ACTIVO") === "true";
 
 Deno.serve(async request => {
   const recibido = request.headers.get("authorization") ?? "";
@@ -13,6 +15,12 @@ Deno.serve(async request => {
   const b = encoder.encode(credencial);
   if (!esperado || !libro || a.length !== b.length || !timingSafeEqual(a, b)) {
     return new Response(null, { status: 403 });
+  }
+  if (!respaldoActivo) {
+    return Response.json(
+      { ok: false, desactivado: true, message: "Respaldo a Google Sheets desactivado temporalmente." },
+      { status: 423, headers: { "Cache-Control": "no-store" } }
+    );
   }
   if (request.method !== "POST") return new Response(null, { status: 405 });
   try {

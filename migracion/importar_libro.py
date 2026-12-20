@@ -1,6 +1,8 @@
 """Inventario local: python importar_libro.py libro.xlsx
 Importación privada tras aplicar la migración SQL: añadir --importar y definir
 CEA_MIGRATION_DATABASE_URL con una conexión administrativa a PostgreSQL.
+Para promover esa copia exacta a la base operativa (cea_operacion) en una sola
+transacción atómica con cotejo total, añadir también --promover.
 Dependencias: openpyxl y psycopg[binary].
 """
 import argparse
@@ -42,7 +44,7 @@ def filas(hoja, cache):
             yield next(c.row for c in fila if c.value is not None), celdas
 
 
-def ejecutar(ruta, importar):
+def ejecutar(ruta, importar, promover):
     original = ruta.read_bytes()
     identificador = hashlib.sha256(original).hexdigest()
     libro = openpyxl.load_workbook(BytesIO(original), read_only=True)
@@ -75,7 +77,67 @@ def ejecutar(ruta, importar):
                         if origen != destino:
                             raise ValueError(f"Diferencia en hoja {hoja.title} tras {total} filas")
                         total += 1
-                print(hoja.title, total)
+                print("Importada:", hoja.title, total, "filas")
+            if promover:
+                db.execute("select revision from cea_operacion.version_libro for update")
+                trigger_activo = db.execute("""
+                    select exists(
+                      select 1 from pg_trigger t
+                      join pg_class c on c.oid = t.tgrelid
+                      join pg_namespace n on n.oid = c.relnamespace
+                      where n.nspname = 'cea_operacion'
+                        and c.relname = 'filas'
+                        and t.tgname = 'respaldo_al_guardar'
+                        and t.tgenabled <> 'D'
+                    )
+                """).fetchone()[0]
+                if trigger_activo:
+                    print("AVISO: el trigger respaldo_al_guardar sigue activo. "
+                          "Aplica la migración 20261220000100_desactivar_respaldo_sheets.sql para apagar Google Sheets.")
+                db.execute("delete from cea_operacion.filas")
+                db.execute("delete from cea_operacion.hojas")
+                db.execute("""
+                    insert into cea_operacion.hojas (nombre, posicion, visibilidad, libro_origen)
+                    select nombre, posicion, visibilidad, libro
+                    from cea_importacion.hojas
+                    where libro = %s
+                    order by posicion
+                """, (identificador,))
+                db.execute("""
+                    insert into cea_operacion.filas (hoja, numero, celdas)
+                    select hoja, numero, celdas
+                    from cea_importacion.filas
+                    where libro = %s
+                    order by hoja, numero
+                """, (identificador,))
+                diffs_hojas = db.execute("""
+                    (select nombre, posicion, visibilidad from cea_importacion.hojas where libro = %s
+                     except
+                     select nombre, posicion, visibilidad from cea_operacion.hojas)
+                    union all
+                    (select nombre, posicion, visibilidad from cea_operacion.hojas
+                     except
+                     select nombre, posicion, visibilidad from cea_importacion.hojas where libro = %s)
+                """, (identificador, identificador)).fetchall()
+                if diffs_hojas:
+                    raise ValueError(f"Diferencias en hojas tras promover: {diffs_hojas[:5]}")
+                diffs_filas = db.execute("""
+                    select count(*) from (
+                      (select hoja, numero, celdas from cea_importacion.filas where libro = %s
+                       except all
+                       select hoja, numero, celdas from cea_operacion.filas)
+                      union all
+                      (select hoja, numero, celdas from cea_operacion.filas
+                       except all
+                       select hoja, numero, celdas from cea_importacion.filas where libro = %s)
+                    ) d
+                """, (identificador, identificador)).fetchone()[0]
+                if diffs_filas != 0:
+                    raise ValueError(f"Se detectaron {diffs_filas} filas distintas tras promover; transacción revertida.")
+                revision = db.execute("select revision from cea_operacion.version_libro").fetchone()[0]
+                total_hojas = db.execute("select count(*) from cea_operacion.hojas").fetchone()[0]
+                total_filas = db.execute("select count(*) from cea_operacion.filas").fetchone()[0]
+                print(f"Promoción exacta confirmada: {total_hojas} hojas, {total_filas} filas, revisión {revision}.")
     finally:
         libro.close()
         cache.close()
@@ -85,5 +147,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("libro", type=Path)
     parser.add_argument("--importar", action="store_true")
+    parser.add_argument("--promover", action="store_true",
+                        help="Reemplaza cea_operacion con la copia exacta verificada (requiere --importar).")
     args = parser.parse_args()
-    ejecutar(args.libro, args.importar)
+    if args.promover and not args.importar:
+        parser.error("--promover requiere --importar")
+    ejecutar(args.libro, args.importar, args.promover)

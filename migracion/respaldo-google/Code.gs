@@ -14,7 +14,27 @@ function prepararCopiaCEA() {
   }
 }
 
+function respaldoSheetsActivoCEA_() {
+  return PropertiesService.getScriptProperties().getProperty('CEA_RESPALDO_SHEETS_ACTIVO') === 'true';
+}
+
+// Apaga el respaldo en segundo plano sin eliminar este script ni la hoja de cálculo.
+function pausarRespaldoCEA() {
+  PropertiesService.getScriptProperties().setProperty('CEA_RESPALDO_SHEETS_ACTIVO', 'false');
+  let eliminados = 0;
+  for (const t of ScriptApp.getProjectTriggers()) {
+    if (t.getHandlerFunction() === 'sincronizarRespaldoCEA') {
+      ScriptApp.deleteTrigger(t);
+      eliminados++;
+    }
+  }
+  console.log('Respaldo a Google Sheets pausado. Activadores eliminados: ' + eliminados);
+}
+
 function activarRespaldoCEA() {
+  if (!respaldoSheetsActivoCEA_()) {
+    throw Error('El respaldo a Google Sheets está desactivado (define CEA_RESPALDO_SHEETS_ACTIVO=true para reactivarlo).');
+  }
   sincronizarRespaldoCEA();
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'sincronizarRespaldoCEA')) {
     ScriptApp.newTrigger('sincronizarRespaldoCEA').timeBased().everyMinutes(5).create();
@@ -22,6 +42,10 @@ function activarRespaldoCEA() {
 }
 
 function sincronizarRespaldoCEA() {
+  if (!respaldoSheetsActivoCEA_()) {
+    console.log('Respaldo a Google Sheets omitido: está desactivado.');
+    return;
+  }
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {

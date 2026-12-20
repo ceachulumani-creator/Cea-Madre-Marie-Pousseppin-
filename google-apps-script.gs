@@ -185,8 +185,17 @@ function eliminarDocentePersistenteCEA(ss, codigo) {
 const NOMBRE_HOJA_CALCULO = "BD_OFICIAL_CEA_MADRE_MARIE_POUSSEPIN";
 const SPREADSHEET_ID_MANUAL = ""; // Opcional: ID de la hoja del sistema institucional si se desea fijar manualmente
 
+function flushCEA() {
+  if (typeof libroSupabaseCEA !== 'undefined' && libroSupabaseCEA) return;
+  if (typeof usarSupabaseCEA === 'function' && usarSupabaseCEA()) return;
+  SpreadsheetApp.flush();
+}
+
 function obtenerSpreadsheetPrincipal() {
   if (typeof libroSupabaseCEA !== 'undefined' && libroSupabaseCEA) return libroSupabaseCEA;
+  if (typeof usarSupabaseCEA === 'function' && usarSupabaseCEA()) {
+    throw new Error('Modo Supabase activo: el acceso directo a Google Sheets está desactivado.');
+  }
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('CEA_SPREADSHEET_ID') || SPREADSHEET_ID_MANUAL;
   if (id) return SpreadsheetApp.openById(id);
@@ -3394,6 +3403,10 @@ function guardarMediaEnDrive(urlMedia, titulo) {
   if (!urlMedia || typeof urlMedia !== "string" || urlMedia.indexOf("data:") !== 0) {
     return urlMedia;
   }
+  if (typeof usarSupabaseCEA === 'function' && usarSupabaseCEA()) {
+    Logger.log("Modo Supabase activo: se omitió la subida a Google Drive (pendiente configurar Supabase Storage).");
+    return urlMedia;
+  }
   try {
     var folderName = "CEA_Archivos_Publicaciones";
     var folders = DriveApp.getFoldersByName(folderName);
@@ -3754,7 +3767,7 @@ function firmaDocenteCEA(ss, auth, cambio) {
   if (!hoja.getLastRow()) hoja.appendRow(['Clave docente', 'Preferencias', 'Firma 1', 'Firma 2', 'Firma 3']);
   const celdas = Array.from({length:3}, (_, i) => firmas[i] ? JSON.stringify(firmas[i]) : '');
   hoja.getRange(indice >= 0 ? indice + 1 : hoja.getLastRow() + 1, 1, 1, 5).setValues([[clave, JSON.stringify(guardada), ...celdas]]);
-  SpreadsheetApp.flush();
+  flushCEA();
   return {...guardada, firmas, tiposFirma, areaKey:auth.areaKey};
 }
 
@@ -3953,7 +3966,7 @@ function guardarEstadosBoletinCEA(ss, data, auth) {
     const capacidad = hoja.getMaxRows();
     if (fin >= capacidad) hoja.insertRowsAfter(capacidad, fin + 1 - capacidad);
     hoja.getRange(inicio + 1, 1, fin - inicio + 1, 3).setValues(filas.slice(inicio, fin + 1));
-    SpreadsheetApp.flush();
+    flushCEA();
   }
   return lote ? {status:'success', confirmados:entradas.length}
     : {status:'success', clave:entradas[0][0], estado:entradas[0][2]};
@@ -4122,7 +4135,7 @@ function ejecutarPostCEA(e) {
         confirmadas.push({id: planilla.registro.id, detalles: planilla.detalles, fechaModificacion: new Date().toISOString()});
       }
       for(const p of ajustesCriterios)for(const ajuste of p.ajustes)persistirCriteriosEvaluacionCEA(ss,ajuste.preparado,p.data,ajuste.auth);
-      SpreadsheetApp.flush();
+      flushCEA();
       if(operationId)cache.put(cacheKey,JSON.stringify({boletinGuardado:confirmadas.map(p=>String(p.id))}),21600);
       backups = null;
       return responseJSON({status: 'success', confirmadas});
@@ -4148,7 +4161,7 @@ function ejecutarPostCEA(e) {
       sheet.getRange(1, 16).setValue('ID_Inscripcion');
       sheet.getRange(sheet.getLastRow(), 16).setValue(result.id);
     }
-    SpreadsheetApp.flush();
+    flushCEA();
     if (['guardar-docentes', 'guardar-docentes-completo'].includes(data.action)) {
       const filas = ss.getSheetByName('Docentes').getDataRange().getValues().slice(1);
       const confirmados = {};
@@ -4177,7 +4190,7 @@ function ejecutarPostCEA(e) {
         backups.forEach(item => {
           if (versionHojaCEA(ss, item.name) !== item.version) escribirTablaCEA(ss, item.name, item.rows);
         });
-        SpreadsheetApp.flush();
+        flushCEA();
       } catch (rollbackError) {
         return responseJSON({status: 'error', code: 'RECUPERACION', message: 'La escritura falló y necesita revisión en Sheets. Conserva esta pantalla y revisa el historial de versiones.'});
       }
@@ -4221,7 +4234,7 @@ function guardarPerfilEspecialidadCEA(ss, data, auth) {
   try {
     escribirTablaCEA(ss, 'Director_y_Textos', nuevos);
     if (indice > 0) escribirTablaCEA(ss, 'Carreras_Tecnicas', filas);
-    SpreadsheetApp.flush();
+    flushCEA();
     const guardado = textos.getDataRange().getValues().find(f => f[0] === clave);
     exigirCEA(guardado && guardado[1] === JSON.stringify(perfil), 'No se confirmó el perfil de la especialidad.');
     if (indice > 0) {
@@ -4249,7 +4262,7 @@ function guardarNombreDocenteCEA(ss, data, auth) {
   const anterior = filas[indice][1];
   try {
     hoja.getRange(indice + 1, 2).setValue(nombre);
-    SpreadsheetApp.flush();
+    flushCEA();
     exigirCEA(String(hoja.getRange(indice + 1, 2).getValue()) === nombre, 'No se confirmó el nombre. Vuelve a guardar.');
   } catch (error) {
     hoja.getRange(indice + 1, 2).setValue(anterior);
@@ -4303,7 +4316,7 @@ function cambiarClaveCEA(ss, data, auth) {
     try {
       escribirTablaCEA(ss, 'Usuarios_Docentes', rows);
       if (cambiarNombre) escribirTablaCEA(ss, 'Docentes', nombres);
-      SpreadsheetApp.flush();
+      flushCEA();
     } catch (error) {
       escribirTablaCEA(ss, 'Usuarios_Docentes', cuentasAntes);
       if (cambiarNombre) escribirTablaCEA(ss, 'Docentes', nombresAntes);
@@ -4337,7 +4350,7 @@ function confirmarInscripcionCEA(ss, data, auth) {
   const fecha = data.inscrito ? (fila[16] === estado && fila[17] ? fila[17] : new Date().toISOString()) : '';
   hoja.getRange(1, 16, 1, 3).setValues([['ID_Inscripcion', 'Estado_Inscripcion', 'Fecha_Confirmacion']]);
   hoja.getRange(indice + 1, 16, 1, 3).setValues([[String(data.id), estado, fecha]]);
-  SpreadsheetApp.flush();
+  flushCEA();
   fila[16] = estado;
   fila[17] = fecha;
   return {status: 'success', id: String(data.id), ...estadoInscripcionCEA(fila)};
@@ -4530,7 +4543,7 @@ function publicarBoletinCursoCEA(ss, data, auth) {
     hoja.getRange(nro,fechaCol).setValue(fecha);
   });
   // Publicar para consulta no modifica el estado de edición ni los bloqueos.
-  SpreadsheetApp.flush();
+  flushCEA();
   const solicitados = new Set(seleccion.map(({fila})=>String(fila[0])));
   const confirmados = hoja.getDataRange().getValues().slice(1).filter(fila=>solicitados.has(String(fila[0])) && fila[estadoCol-1] === 'PUBLICADO').map(fila=>String(fila[0]));
   exigirCEA(confirmados.length === solicitados.size,'No se confirmó la publicación de todas las planillas.');
@@ -4924,7 +4937,7 @@ function persistirCriteriosEvaluacionCEA(ss, preparado, data, auth) {
     if(inicio+eventos.length-1>historial.getMaxRows())historial.insertRowsAfter(historial.getMaxRows(),inicio+eventos.length-1-historial.getMaxRows());
     historial.getRange(inicio,1,eventos.length,6).setValues(eventos);
   }
-  SpreadsheetApp.flush();
+  flushCEA();
   const confirmado=leerCriteriosEvaluacionCEA(ss,id,auth);
   exigirCEA(confirmado.revision===revision && hashCEA(confirmado.criterios)===hashCEA(preparado.criterios) && hashCEA(confirmado.notas)===hashCEA(preparado.notas), 'No se confirmo el guardado de todos los criterios.');
 }
@@ -5315,10 +5328,10 @@ function actualizarMatriculasCEA(ss, data, auth) {
       rango.setValues(nuevas.map(f=>Array.from({length:ancho},(_,i)=>f[i]??'')));
     }
     guardarPapeleraMatriculasCEA(ss, Array.from(byId.values()));
-    SpreadsheetApp.flush();
+    flushCEA();
   } catch (error) {
     applied.reverse().forEach(item => item.range.setValues(item.original));
-    SpreadsheetApp.flush();
+    flushCEA();
     throw error;
   }
   const saved = leerMatriculasCEA(ss).filter(est => permisoAreaCEA(auth, est.areaKey, true));
@@ -5546,7 +5559,7 @@ function asistenciaCEA(ss, data) {
     if (!hoja.getLastRow()) hoja.appendRow(['Clave','Área','Nivel','Módulo','Gestión','Semestre','Paralelo','Fecha','Marcas por matrícula']);
     if (indice >= 0) hoja.getRange(indice+1,9).setValue(JSON.stringify(marcas));
     else hoja.appendRow([clave,...partes.map(v => "'"+v),JSON.stringify(marcas)]);
-    SpreadsheetApp.flush();
+    flushCEA();
   }
   return {status:'success',clave,marcas};
 }

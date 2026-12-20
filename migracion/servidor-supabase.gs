@@ -1,6 +1,7 @@
 // Adaptador para ejecutar las reglas de Code.gs contra una revisión de Supabase.
-// Se instala junto a las reglas académicas. El modo de producción se mantiene
-// desactivado hasta comparar las respuestas y actualizar el corte de datos.
+// Con la propiedad CEA_BASE_PRINCIPAL='supabase', Supabase es la única base activa
+// y el respaldo a Google Sheets queda desactivado (sin eliminar archivos ni tablas).
+// Para volver a Google Sheets en el futuro, cambia CEA_BASE_PRINCIPAL a 'sheets'.
 let libroSupabaseCEA = null;
 
 function usarSupabaseCEA() {
@@ -171,7 +172,13 @@ class RangoSupabaseCEA {
         const columna = this.columna+j;
         const anterior = actuales.get(columna);
         if (dato === '' || dato == null) { actuales.delete(columna); return; }
-        if (anterior && RangoSupabaseCEA.valor(anterior) === dato) return;
+        const valorAnterior = anterior ? RangoSupabaseCEA.valor(anterior) : undefined;
+        const sinCambios = anterior && (
+          valorAnterior instanceof Date && dato instanceof Date
+            ? valorAnterior.getTime() === dato.getTime()
+            : valorAnterior === dato
+        );
+        if (sinCambios) return;
         const formato = this.formato || anterior?.formato || 'General';
         if (dato instanceof Date) {
           actuales.set(columna,{columna,formato,tipo:'d',valor:dato.toISOString()});
