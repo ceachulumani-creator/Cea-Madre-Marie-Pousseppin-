@@ -21710,7 +21710,7 @@ async function adminLogin(event) {
   estadoAccesoInstitucional('Iniciando sesión…');
   let token;
   try {
-    const acceso = await ceaPersistencia.request({action: 'login', user, pass}, 25000);
+    const acceso = await ceaPersistencia.request({action: 'login', user, pass, incluirDatos: true}, 25000);
     const role = acceso.role === 'admin' ? 'director' : acceso.role;
     if (!acceso.token || !['director', 'docente'].includes(role)) {
       throw new Error(acceso.message || 'No se pudo validar el acceso.');

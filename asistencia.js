@@ -93,7 +93,8 @@ window.anticiparAsistencia = (cursos, gestion, semestre) => {
       if (!historialLocal(c)) await leerCurso(c, token).catch(() => {});
     }
   };
-  for (let i = 0; i < Math.min(3, pendientes.length); i++) void correr();
+  // Precarga secuencial suave (concurrencia 1) para no bloquear clics al cambiar de Valoración a Asistencia.
+  void correr();
 };
 
 function reduceMotion() {

@@ -1,5 +1,5 @@
 import postgres from "npm:postgres@3.4.7";
-import { installGlobals, LibroSupabaseCEA } from "./shims.ts";
+import { installGlobals, LibroSupabaseCEA, type SnapshotLibro } from "./shims.ts";
 
 // Instala globales compatibles con google-apps-script.gs antes de cargar las reglas.
 installGlobals();
@@ -54,61 +54,61 @@ async function leerSnapshot(tx: any) {
   return cachedSnapshot;
 }
 
+function esAccionSoloLectura(esGet: boolean, rawBody: string): boolean {
+  if (esGet) return true;
+  try {
+    const parsed = JSON.parse(rawBody || "{}");
+    const act = String(parsed?.action || "");
+    return (
+      act.startsWith("obtener") ||
+      act.startsWith("consultar") ||
+      act === "verificar-qr-inscripcion" ||
+      act === "login"
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+function ejecutarEnMemoria(esGet: boolean, rawBody: string, snapshot: SnapshotLibro) {
+  const libro = new LibroSupabaseCEA(snapshot);
+  g.libroSupabaseCEA = libro;
+  let salida: any;
+  try {
+    salida = esGet ? g.doGet({}) : g.doPost({ postData: { contents: rawBody } });
+  } finally {
+    g.libroSupabaseCEA = null;
+  }
+  const content = salida && typeof salida.getContent === "function" ? salida.getContent() : JSON.stringify(salida);
+  let parsedResp: any = null;
+  try {
+    parsedResp = JSON.parse(content);
+  } catch (_) {
+    parsedResp = null;
+  }
+  return { libro, content, parsedResp };
+}
+
 async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Response> {
   return await withMutex(async () => {
     const start = Date.now();
     try {
-      const hasSecret = Boolean(Deno.env.get("CEA_SESSION_SECRET"));
-      if (!hasSecret) {
-        // Fallback reversible en memoria solo si aún no se configuró el secreto oficial.
-        console.warn("api-cea: CEA_SESSION_SECRET no configurado en Secrets de Supabase.");
+      const soloLectura = esAccionSoloLectura(esGet, rawBody);
+
+      // Lecturas rápidas: sin transacción BEGIN/COMMIT innecesaria ni bloqueo FOR UPDATE.
+      if (soloLectura) {
+        const snapshot = await leerSnapshot(sql);
+        const { libro, content, parsedResp } = ejecutarEnMemoria(esGet, rawBody, snapshot);
+        if (parsedResp && parsedResp.status === "success") {
+          libro.ejecutarConfirmaciones();
+        }
+        return respondJson(content, 200);
       }
 
       const resultado = await sql.begin(async (tx) => {
-        // En GET no bloqueamos revisiones; en POST bloqueamos para atomicidad total en escrituras.
-        let snapshot;
-        if (esGet) {
-          snapshot = await leerSnapshot(tx);
-        } else {
-          let esSoloLectura = false;
-          try {
-            const parsed = JSON.parse(rawBody || "{}");
-            const act = String(parsed?.action || "");
-            esSoloLectura =
-              act.startsWith("obtener") ||
-              act.startsWith("consultar") ||
-              act === "verificar-qr-inscripcion" ||
-              act === "login";
-          } catch (_) {
-            esSoloLectura = false;
-          }
-          if (!esSoloLectura) {
-            await tx`select revision::text from cea_operacion.version_libro for update`;
-          }
-          snapshot = await leerSnapshot(tx);
-        }
-
-        const libro = new LibroSupabaseCEA(snapshot);
-        g.libroSupabaseCEA = libro;
-
-        let salida: any;
-        try {
-          if (esGet) {
-            salida = g.doGet({});
-          } else {
-            salida = g.doPost({ postData: { contents: rawBody } });
-          }
-        } finally {
-          g.libroSupabaseCEA = null;
-        }
-
-        const content = salida && typeof salida.getContent === "function" ? salida.getContent() : JSON.stringify(salida);
-        let parsedResp: any = null;
-        try {
-          parsedResp = JSON.parse(content);
-        } catch (_) {
-          parsedResp = null;
-        }
+        await tx`select revision::text from cea_operacion.version_libro for update`;
+        const snapshot = await leerSnapshot(tx);
+        const { libro, content, parsedResp } = ejecutarEnMemoria(false, rawBody, snapshot);
 
         if (parsedResp && parsedResp.status === "success") {
           const { nuevas, cambios } = libro.cambios();
