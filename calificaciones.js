@@ -6275,6 +6275,7 @@
     return JSON.stringify([curso.carreraKey, curso.nivelNombre, curso.gestion, curso.semestre, curso.paralelo,
       String(estudiante.ci || estudiante.rude || estudiante.nombreCompleto).trim().toUpperCase()].map(v => String(v).trim()));
   }
+  window.claveEstadoCentralizador = claveEstadoCentralizador;
 
   function estadoCentralizador(estudiante) {
     return estudiante.estadoEnCalculo || estudiante.estadoManual || resultadoBoletinCalif(estudiante);

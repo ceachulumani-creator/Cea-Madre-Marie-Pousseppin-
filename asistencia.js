@@ -35,21 +35,27 @@ function leerHorasTomaAsis() {
   }
 }
 
-function guardarHoraTomaAsis(c, fIso, estId, estado) {
-  if (!c || !fIso || !estId) return;
+function guardarHorasTomaBatchAsis(c, fIso, cambiosLote) {
+  if (!c || !fIso || !cambiosLote?.length) return;
   const mapa = leerHorasTomaAsis();
-  const k = [claveCurso(c), String(fIso), String(estId).trim()].join('|');
-  if (estado) {
-    const ahora = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    mapa[k] = `${pad(ahora.getHours())}:${pad(ahora.getMinutes())}:${pad(ahora.getSeconds())}`;
-  } else {
-    delete mapa[k];
+  const pref = claveCurso(c) + '|' + String(fIso) + '|';
+  const ahora = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const horaTxt = `${pad(ahora.getHours())}:${pad(ahora.getMinutes())}:${pad(ahora.getSeconds())}`;
+  for (const { id, estado } of cambiosLote) {
+    if (!id) continue;
+    const k = pref + String(id).trim();
+    if (estado) mapa[k] = horaTxt;
+    else delete mapa[k];
   }
   try {
     if (typeof window.lsSet === 'function') window.lsSet('cea_asistencia_horas_toma', mapa);
     else localStorage.setItem('cea_asistencia_horas_toma', JSON.stringify(mapa));
   } catch (_) {}
+}
+
+function guardarHoraTomaAsis(c, fIso, estId, estado) {
+  guardarHorasTomaBatchAsis(c, fIso, [{ id: estId, estado }]);
 }
 
 function historialLocal(c) {
@@ -294,8 +300,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         rutaBack.setAttribute('d', dB + 'L 0,1 Z');
       }
     }
-    const quieto = Math.abs(fluidObjetivo - fluidActual) < 0.002 && (fluidActual <= 0.001 || fluidActual >= 0.999);
+    const quieto = Math.abs(fluidObjetivo - fluidActual) < 0.002;
     if (quieto) {
+      fluidActual = fluidObjetivo;
       fluidRaf = 0;
       fluidLastTs = 0;
       return;
@@ -985,11 +992,23 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   function marcar(lote, botonOrigen = null, ev = null) {
     if (ocupado) return;
+    const cambiosHora = [];
+    const diasCache = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+    const cantFechas = Object.keys(diasCache).length;
+    const totalDias = Math.max(1, cantFechas);
+    const { pesos: pesosCache } = leerPeriodoAsis();
+    const calcPctRapido = tot => {
+      const suma = (tot[0] || 0) * (pesosCache.P / 100)
+        + (tot[1] || 0) * (pesosCache.A / 100)
+        + (tot[2] || 0) * (pesosCache.F / 100)
+        + (tot[3] || 0) * (pesosCache.L / 100);
+      return Math.min(100, Math.max(0, Math.round((suma / totalDias) * 100)));
+    };
     for (const { id, estado } of lote) {
       const anterior = marcas[id] || '';
       if (anterior === estado) continue;
       if (estado) marcas[id] = estado; else delete marcas[id];
-      guardarHoraTomaAsis(contexto, fecha.value, id, estado);
+      cambiosHora.push({ id, estado });
       const par = filas.get(id);
       if (!par) continue;
       for (const fila of [par.movil, par.escritorio].filter(Boolean)) {
@@ -1018,14 +1037,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         }
         const diasTrab = Number(celdas[inicio].textContent) + Number(celdas[inicio + 1].textContent);
         celdas[inicio + 4].textContent = diasTrab;
-        const cantFechas = Object.keys({ ...historial, [fecha.value]: marcas }).length;
-        const totalDias = Math.max(1, cantFechas);
         const totNums = [0, 1, 2, 3].map(k => Number(celdas[inicio + k].textContent) || 0);
-        const pctVal = calcularPorcentajeAsis(totNums, totalDias);
+        const pctVal = calcPctRapido(totNums);
         celdas[inicio + 5].textContent = pctVal + '%';
         celdas[inicio + 5].classList.toggle('is-reprobado-pct', cantFechas > 0 && pctVal < 51);
       }
     }
+    if (cambiosHora.length) guardarHorasTomaBatchAsis(contexto, fecha.value, cambiosHora);
     if (botonOrigen) animarBoton(botonOrigen, ev, lote[0]?.estado || '');
     const lotePendiente = cambios();
     if (lotePendiente.length) borradores.set(claveBorrador(), lotePendiente);
@@ -1615,12 +1633,32 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     return [a?.areaKey || 'gen', nivel.value || 'gen', gestion, semestre, paralelo.value || 'A'].join('|');
   }
 
+  let _cacheHorariosRaw = null;
+  const _cacheDiasHorario = new Map();
+  let _cachePeriodoRaw = null;
+  let _cachePeriodoMap = new Map();
+  let _medidorCanvasCtx = null;
+
+  function invalidarCachePeriodoAsis() {
+    _cachePeriodoRaw = null;
+    _cachePeriodoMap.clear();
+  }
+
   function obtenerDiasDesdeHorarioAsis(areaKey, niv) {
+    const rawHm = localStorage.getItem('cea_horarios_matriz') || '';
+    const rawHr = localStorage.getItem('cea_horarios') || '';
+    const rawKey = rawHm + '\x00' + rawHr;
+    if (_cacheHorariosRaw !== rawKey) {
+      _cacheHorariosRaw = rawKey;
+      _cacheDiasHorario.clear();
+    }
+    const cacheKey = `${areaKey || ''}|${niv || ''}`;
+    if (_cacheDiasHorario.has(cacheKey)) return _cacheDiasHorario.get(cacheKey);
     const mapDias = { LUNES: 1, MARTES: 2, MIERCOLES: 3, JUEVES: 4, VIERNES: 5, SABADO: 6 };
     const encontrados = new Set();
     try {
-      const hm = window.lsGet?.('cea_horarios_matriz', null) || JSON.parse(localStorage.getItem('cea_horarios_matriz') || 'null');
-      const hr = window.lsGet?.('cea_horarios', null) || JSON.parse(localStorage.getItem('cea_horarios') || 'null');
+      const hm = rawHm ? JSON.parse(rawHm) : null;
+      const hr = rawHr ? JSON.parse(rawHr) : null;
       const fuentes = [hm, hr].filter(Boolean);
       const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
       const aNorm = norm(areaKey), nNorm = norm(niv);
@@ -1641,7 +1679,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       };
       fuentes.forEach(recorrer);
     } catch (_) {}
-    return encontrados.size ? [...encontrados].sort((a, b) => a - b) : [1, 2, 3, 4, 5];
+    const res = encontrados.size ? [...encontrados].sort((a, b) => a - b) : [1, 2, 3, 4, 5];
+    _cacheDiasHorario.set(cacheKey, res);
+    return res;
   }
 
   const formatoDMY = iso => /^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))
@@ -1650,8 +1690,23 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   function leerPeriodoAsis() {
     const a = cursos[modulo.value];
-    const all = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_periodo_config', {}) : null) || {};
-    const saved = all[clavePeriodoAsis()] || {};
+    const rawCfg = localStorage.getItem('cea_asistencia_periodo_config') || '';
+    const rawHm = localStorage.getItem('cea_horarios_matriz') || '';
+    const rawHr = localStorage.getItem('cea_horarios') || '';
+    const rawFull = rawCfg + '\x00' + rawHm + '\x00' + rawHr;
+    if (_cachePeriodoRaw !== rawFull) {
+      _cachePeriodoRaw = rawFull;
+      _cachePeriodoMap.clear();
+    }
+    const clave = clavePeriodoAsis();
+    if (_cachePeriodoMap.has(clave)) return _cachePeriodoMap.get(clave);
+    let all = {};
+    try {
+      all = (rawCfg ? JSON.parse(rawCfg) : (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_periodo_config', {}) : {})) || {};
+    } catch (_) {
+      all = {};
+    }
+    const saved = all[clave] || {};
     const diasHorario = obtenerDiasDesdeHorarioAsis(a?.areaKey, nivel.value);
     const tieneRango = Boolean(saved.inicio && saved.fin);
     const pDef = { P: 100, A: 70, F: 0, L: 80 };
@@ -1661,7 +1716,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       F: Number.isFinite(Number(saved.pesos?.F)) ? Math.min(100, Math.max(0, Number(saved.pesos.F))) : pDef.F,
       L: Number.isFinite(Number(saved.pesos?.L)) ? Math.min(100, Math.max(0, Number(saved.pesos.L))) : pDef.L
     };
-    return {
+    const out = {
       inicio: saved.inicio || '',
       fin: saved.fin || '',
       dias: (saved.manualDias && Array.isArray(saved.dias) && saved.dias.length) ? saved.dias : diasHorario,
@@ -1675,6 +1730,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       criterioTitulo: String(saved.criterioTitulo || 'Asistencia').trim() || 'Asistencia',
       diasHorario
     };
+    _cachePeriodoMap.set(clave, out);
+    return out;
   }
 
   function calcularPorcentajeAsis(totales, totalDias) {
@@ -1744,6 +1801,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     all[clavePeriodoAsis()] = next;
     if (typeof window.lsSet === 'function') window.lsSet('cea_asistencia_periodo_config', all);
     else localStorage.setItem('cea_asistencia_periodo_config', JSON.stringify(all));
+    invalidarCachePeriodoAsis();
     return leerPeriodoAsis();
   }
 
@@ -2071,7 +2129,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       if (!tabla.isConnected || !matriz.getClientRects().length) return;
       const etiqueta = tabla.querySelector('.as-td-nombre span');
       const estilo = etiqueta && getComputedStyle(etiqueta);
-      const medidor = document.createElement('canvas').getContext('2d');
+      const medidor = _medidorCanvasCtx || (_medidorCanvasCtx = document.createElement('canvas').getContext('2d'));
       if (estilo) medidor.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
       const ancho = [...tabla.querySelectorAll('.as-td-nombre')].reduce((maximo, el) => {
         const ape = el.querySelector('.as-nom-ape')?.textContent || '';
@@ -2213,15 +2271,17 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     statusEl.textContent = '';
     root.querySelectorAll('.guardar').forEach(b => { b.disabled = true; b.classList.add('is-loading'); });
     window.ceaSaveFx?.startMorph?.(btnOrigen);
+    let necesitaRepintar = false;
     try {
       const r = await enviarGoogleSheet({ action: 'guardar-asistencia', ...contexto, cambios: listaCambios });
       if (r.pendienteLocal) r.marcas = { ...marcas };
       if ((!r.pendienteLocal && r.status !== 'success') || !r.marcas) throw Error('Guardado sin confirmar.');
+      const mismasMarcas = Object.keys(marcas).length === Object.keys(r.marcas).length
+        && Object.keys(marcas).every(k => marcas[k] === r.marcas[k]);
       borradores.delete(claveBorrador());
       originales = r.marcas;
       marcas = { ...originales };
-      recalcularFiltroSnapshot();
-      aplicarFiltrosDOM();
+      necesitaRepintar = !mismasMarcas;
       historial = { ...(historialLocal(contexto) || historial), [fecha.value]: originales };
       if (cuenta === cuentaCache) cursosEnMemoria.set(claveCurso(contexto), historial);
       ocupado = false;
@@ -2252,8 +2312,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
           Boolean(r.pendienteLocal)
         );
       }
+      if (!necesitaRepintar) {
+        const diasAct = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+        publicarPorcentajesParaCriterios(Object.keys(diasAct).sort(), diasAct);
+      }
     } catch (e) {
       ocupado = false;
+      necesitaRepintar = true;
       window.ceaSaveFx?.failed?.(btnOrigen);
       dock?.classList.remove('as-dock-celebrating');
       statusEl.textContent = 'No se pudo guardar. Pulsa Reintentar.';
@@ -2261,7 +2326,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       root.querySelectorAll('.guardar').forEach(b => b.classList.remove('is-loading'));
     }
     modulo.disabled = paralelo.disabled = fecha.disabled = false;
-    pintar();
+    if (necesitaRepintar) {
+      pintar();
+    } else {
+      recalcularFiltroSnapshot();
+      aplicarFiltrosDOM();
+      actualizarControles();
+    }
   }
 
   let temporizador, loteSolicitado;
@@ -3542,7 +3613,13 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   elegirNivel();
   sincronizarSelectsTopbarAsis();
-  setTimeout(() => { sincronizarSelectsTopbarAsis(); actualizarControles(); }, 0);
+  if (!getTopbar()?.querySelector('.asis-top-fecha-txt')) {
+    requestAnimationFrame(() => {
+      if (!root.isConnected) return;
+      sincronizarSelectsTopbarAsis();
+      actualizarControles();
+    });
+  }
 
   if (!pantallaMovil.matches && !reduceMotion() && window.gsap) {
     window.gsap.fromTo(root, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out', clearProps: 'transform,opacity' });
@@ -3550,14 +3627,27 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 };
 
 window.ceaObtenerResumenAsistenciaGlobal = function(cursos, gestion, semestre, opciones = {}) {
-  const token = (typeof window.lsGet === 'function' ? window.lsGet('cea_session', null) : null)?.token || '';
+  const sesionActual = (typeof window.lsGet === 'function' ? window.lsGet('cea_session', null) : null) || null;
+  const token = sesionActual?.token || '';
+  const esDirectorSesion = sesionActual?.role === 'director' || sesionActual?.role === 'admin';
   if (token) activarCuenta(token);
   const cfgAll = (typeof window.lsGet === 'function' ? window.lsGet('cea_asistencia_periodo_config', {}) : null) || {};
+  const estadosBoletin = (typeof window.lsGet === 'function' ? window.lsGet('cea_calificaciones_estado_boletin', {}) : null) || {};
 
   const calcular = () => {
     const gruposMap = new Map();
     const fechasUnicasCEA = new Set();
     const todosCursos = [];
+    const cacheEstudiantesCurso = new Map();
+    const leerEstudiantesCursoCache = (areaKey, nivel, par) => {
+      const k = `${areaKey}|${nivel}|${par === null ? '__ALL__' : (par || 'A')}`;
+      if (cacheEstudiantesCurso.has(k)) return cacheEstudiantesCurso.get(k);
+      const lista = (typeof window.obtenerEstudiantesParaCurso === 'function')
+        ? (window.obtenerEstudiantesParaCurso(areaKey, nivel, par, gestion, semestre) || [])
+        : [];
+      cacheEstudiantesCurso.set(k, lista);
+      return lista;
+    };
 
     (cursos || []).forEach(c => {
       const paralelos = (typeof window.getParalelosDisponibles === 'function')
@@ -3583,8 +3673,7 @@ window.ceaObtenerResumenAsistenciaGlobal = function(cursos, gestion, semestre, o
     const pendientes = [];
 
     const registrarParticipantesBase = (item, retiradosSet) => {
-      if (typeof window.obtenerEstudiantesParaCurso !== 'function') return;
-      const lista = window.obtenerEstudiantesParaCurso(item.areaKey, item.nivel, item.paralelo, gestion, semestre) || [];
+      const lista = leerEstudiantesCursoCache(item.areaKey, item.nivel, item.paralelo);
       lista.forEach(est => {
         const eid = String(est.id || est.matriculaId || est.ci || est.nombreCompleto || '').trim();
         if (!eid) return;
@@ -3616,28 +3705,25 @@ window.ceaObtenerResumenAsistenciaGlobal = function(cursos, gestion, semestre, o
       let ret = 0;
       pars.forEach(p => {
         const retSet = new Set();
-        if (typeof window.obtenerDatosCentralizadorNivel === 'function') {
-          const d = window.obtenerDatosCentralizadorNivel(areaKey, nivel, gestion, semestre, p);
-          (d?.estudiantes || []).forEach(est => {
-            const st = String(est.estadoEnCalculo || est.estadoManual || est.estadoParticipante || '').toUpperCase();
-            if (/^(RETIRADO|ABANDONO|NO INCORPORADO)/.test(st)) {
-              ret++;
-              [est.id, est.matriculaId, est.ci, est.nombreCompleto].forEach(v => {
-                if (v) retSet.add(String(v).trim().toUpperCase());
-              });
-            }
-          });
-        } else if (typeof window.obtenerEstudiantesParaCurso === 'function') {
-          window.obtenerEstudiantesParaCurso(areaKey, nivel, p, gestion, semestre).forEach(est => {
-            const st = String(est.estadoParticipante || est.estado || '').toUpperCase();
-            if (/^(RETIRADO|ABANDONO|NO INCORPORADO)/.test(st)) {
-              ret++;
-              [est.id, est.matriculaId, est.ci, est.nombreCompleto].forEach(v => {
-                if (v) retSet.add(String(v).trim().toUpperCase());
-              });
-            }
-          });
-        }
+        const estsPar = leerEstudiantesCursoCache(areaKey, nivel, p);
+        estsPar.forEach(est => {
+          let st = String(est.estadoParticipante || est.estado || '').toUpperCase();
+          if (typeof window.claveEstadoCentralizador === 'function') {
+            const nombreComp = est.nombreCompleto || [est.paterno, est.materno, est.nombres].filter(Boolean).join(' ').trim();
+            const estKey = window.claveEstadoCentralizador(
+              { carreraKey: areaKey, nivelNombre: nivel, gestion: String(gestion), semestre: String(semestre), paralelo: String(p || 'A').toUpperCase() },
+              { ci: est.ci || '', rude: est.rude || '', nombreCompleto: nombreComp }
+            );
+            const manual = String(estadosBoletin[estKey] || '').toUpperCase();
+            if (manual) st = manual;
+          }
+          if (/^(RETIRADO|ABANDONO|NO INCORPORADO)/.test(st)) {
+            ret++;
+            [est.id, est.matriculaId, est.ci, est.nombreCompleto].forEach(v => {
+              if (v) retSet.add(String(v).trim().toUpperCase());
+            });
+          }
+        });
         retiradosPorCurso.set([areaKey, nivel, p].join('|'), retSet);
       });
       return ret;
@@ -3661,9 +3747,7 @@ window.ceaObtenerResumenAsistenciaGlobal = function(cursos, gestion, semestre, o
       const g = gruposMap.get(keyGrupo);
       const nivKey = item.nivel;
       if (!g.nivelesMap.has(nivKey)) {
-        const estsNiv = (typeof window.obtenerEstudiantesParaCurso === 'function')
-          ? window.obtenerEstudiantesParaCurso(item.areaKey, item.nivel, null, gestion, semestre)
-          : [];
+        const estsNiv = leerEstudiantesCursoCache(item.areaKey, item.nivel, null);
         const retNiv = contarRetiradosNivel(item.areaKey, item.nivel);
         const varNiv = estsNiv.filter(e => e.genero === 'M').length;
         const mujNiv = estsNiv.length - varNiv;
@@ -3690,7 +3774,7 @@ window.ceaObtenerResumenAsistenciaGlobal = function(cursos, gestion, semestre, o
       const retSetCurso = retiradosPorCurso.get([item.areaKey, item.nivel, item.paralelo].join('|')) || new Set();
       registrarParticipantesBase(item, retSetCurso);
       const hist = historialLocal(item);
-      if (!hist && token && navigator.onLine) {
+      if (!hist && token && navigator.onLine && !esDirectorSesion) {
         pendientes.push(item);
         return;
       }

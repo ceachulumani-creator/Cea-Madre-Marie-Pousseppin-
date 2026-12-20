@@ -10,6 +10,7 @@
     'guardar-paralelos': 'ParalelosCEA'
   };
   let queue = Promise.resolve();
+  let asistenciaQueue = Promise.resolve();
   let pending = 0;
   let revisions = {};
   const noteVersions = new Map();
@@ -100,8 +101,10 @@
     const noteAction = ['guardar-calificaciones-registro', 'cambiar-estado-calificaciones', 'cambiar-bloqueo-calificaciones'].includes(payload.action);
     const tokenEnCola = lsGet('cea_session', null)?.token || '';
     if (tokenEnCola && payload.action !== 'login' && !tokenEnCola.startsWith('token_provisional_')) payload.token = payload.token || tokenEnCola;
+    const esAsistenciaRapida = payload.action === 'guardar-asistencia';
+    const colaActual = esAsistenciaRapida ? asistenciaQueue : queue;
     pending++;
-    const task = queue.then(async () => {
+    const task = colaActual.then(async () => {
       if (collection) payload.baseVersion = revisions[collection];
       if (noteAction) payload.baseVersion = noteVersions.has(id) ? noteVersions.get(id) : null;
       try {
@@ -118,7 +121,7 @@
           throw Object.assign(Error('Guardado en este dispositivo. Pendiente de sincronización.'),{code:'PENDIENTE_LOCAL'});
         }
         if (encolable && !navigator.onLine) return await diferir();
-        const urgente = noteAction || payload.action === 'actualizar-matriculas';
+        const urgente = noteAction || payload.action === 'actualizar-matriculas' || esAsistenciaRapida;
         let result;
         let reintentoRed = false;
         for (let intento = 0; ; intento++) {
@@ -166,7 +169,8 @@
       }
     });
     // La cola continúa después de un error. Cada llamador recibe su rechazo.
-    queue = task.catch(() => {});
+    if (esAsistenciaRapida) asistenciaQueue = task.catch(() => {});
+    else queue = task.catch(() => {});
     if (!readOnly && !guardadoNotas && payload.action !== 'guardar-asistencia' && payload.action !== 'visita') {
       window.ceaSaveFx?.seguirEscritura(task);
     }

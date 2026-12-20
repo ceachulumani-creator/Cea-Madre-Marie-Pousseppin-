@@ -2353,6 +2353,7 @@
       return p + layerLead + uprightSlope + balancedGravity + (isBack ? 0 : topTrickle) + deepWave;
     }
 
+    let fluidMedidaTs = 0, fluidW = 260, fluidH = 40;
     function animarFluidoDoc(ts = performance.now()) {
       const shellEl = stage.querySelector('.asis-doc-shell');
       if (!shellEl?.isConnected) {
@@ -2363,12 +2364,17 @@
       }
       const dt = fluidLastTs ? Math.min(0.05, Math.max(0.001, (ts - fluidLastTs) / 1000)) : 0.016;
       fluidLastTs = ts;
-      const visiblePill = [
-        document.querySelector('#admin-stage-topbar .asis-top-fecha.pastilla-asistencia'),
-        shellEl.querySelector('.fecha-larga.pastilla-asistencia')
-      ].find(b => b && b.offsetWidth > 0);
-      const wReal = visiblePill?.offsetWidth || 260;
-      const hReal = visiblePill?.offsetHeight || 40;
+      if (ts - fluidMedidaTs > 600) {
+        fluidMedidaTs = ts;
+        const visiblePill = [
+          document.querySelector('#admin-stage-topbar .asis-top-fecha.pastilla-asistencia'),
+          shellEl.querySelector('.fecha-larga.pastilla-asistencia')
+        ].find(b => b && b.offsetWidth > 0);
+        fluidW = visiblePill?.offsetWidth || 260;
+        fluidH = visiblePill?.offsetHeight || 40;
+      }
+      const wReal = fluidW;
+      const hReal = fluidH;
       const kAncho = Math.max(0.30, Math.min(1.25, 320 / wReal));
       const kAlto = Math.max(0.65, Math.min(1.45, hReal / 68));
 
@@ -2402,6 +2408,12 @@
           rutaMid.setAttribute('d', dM + 'L 0,1 Z');
           rutaBack.setAttribute('d', dB + 'L 0,1 Z');
         }
+      }
+      if (Math.abs(fluidObjetivo - fluidActual) < 0.002) {
+        fluidActual = fluidObjetivo;
+        fluidRaf = 0;
+        fluidLastTs = 0;
+        return;
       }
       fluidRaf = requestAnimationFrame(animarFluidoDoc);
     }
