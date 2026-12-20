@@ -198,8 +198,420 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
   }
   function tablaCriteriosMovil(s,dimensiones){
     const cs=dim=>grupo(s,dim);
-    const cantidad=dimensiones.reduce((n,dim)=>n+cs(dim).length+1,0),ancho=164+cantidad*38+144+40;
-    return '<div class="criterios-tabla-wrap movil-planilla-scroll" tabindex="0" aria-label="Notas de estudiantes; desliza horizontalmente"><table class="criterios-tabla criterios-registro movil-planilla" style="width:'+ancho+'px" aria-label="Registro móvil con criterios"><colgroup><col style="width:36px"><col style="width:128px">'+Array(cantidad).fill('<col style="width:38px">').join('')+'<col style="width:144px"><col style="width:40px"></colgroup><thead><tr><th rowspan="2" class="criterios-identidad movil-numero">N°</th><th rowspan="2" class="criterios-identidad movil-nombre">Estudiantes</th>'+dimensiones.map(dim=>'<th class="movil-grupo" colspan="'+(cs(dim).length+1)+'">'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')<button type="button" data-accion="nuevo" data-dimension="'+dim+'" aria-label="Añadir criterio de '+titulo(dim)+'">+</button></th>').join('')+'<th rowspan="2" class="movil-observacion">Observación</th><th rowspan="2" class="movil-final"><span>Nota final</span></th></tr><tr>'+dimensiones.map(dim=>cs(dim).map(c=>'<th class="movil-criterio" data-criterio-cabecera="'+esc(c.id)+'" tabindex="0" title="'+esc(c.titulo)+'"><span>'+esc(c.titulo)+'</span></th>').join('')+'<th class="movil-promedio" data-promedio-dimension="'+dim+'" tabindex="0"><span>'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')</span></th>').join('')+'</tr></thead><tbody>'+s.detalles.map((d,i)=>{const ap=[d.paterno,d.materno].filter(Boolean).join(' '),nom=esc(nombre(d)),estadoNum=numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado';return '<tr data-fila-criterios="'+esc(d.id)+'" class="'+(s.filaActiva===String(d.id)?'criterio-fila-activa':'')+'"><td class="criterios-identidad movil-numero"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+nom+'">'+(i+1)+'</button></td><td class="criterios-identidad movil-nombre" title="'+nom+'"><strong>'+esc(d.nombres||ap||nombre(d))+'</strong>'+(d.nombres&&ap?'<small>'+esc(ap)+'</small>':'')+'</td>'+dimensiones.map(dim=>cs(dim).map(c=>'<td class="criterio-nota-celda">'+inputNota(s,d,c)+'</td>').join('')+'<td class="criterio-promedio movil-promedio" data-preview="'+esc(key(d.id,dim))+'">'+resultado(s,d,dim)+'</td>').join('')+'<td class="criterios-observacion movil-observacion" data-observacion-detalle="'+esc(d.id)+'">'+observacion(s,d)+'</td><td class="movil-final"><span class="movil-nota-final" data-numeral-detalle="'+esc(d.id)+'" data-estado="'+estadoNum+'">'+esc(numeral(s,d))+'</span></td></tr>';}).join('')+'</tbody></table></div>';
+    const cantidad=dimensiones.reduce((n,dim)=>n+cs(dim).length+1,0),ancho=174+cantidad*38+144+40;
+    return '<div class="criterios-tabla-wrap movil-planilla-scroll" tabindex="0" aria-label="Notas de estudiantes; desliza horizontalmente"><table class="criterios-tabla criterios-registro movil-planilla" style="width:'+ancho+'px" aria-label="Registro móvil con criterios"><colgroup><col style="width:46px"><col style="width:128px">'+Array(cantidad).fill('<col style="width:38px">').join('')+'<col style="width:144px"><col style="width:40px"></colgroup><thead><tr><th rowspan="2" class="criterios-identidad movil-numero">N°</th><th rowspan="2" class="criterios-identidad movil-nombre">Estudiantes</th>'+dimensiones.map(dim=>'<th class="movil-grupo" colspan="'+(cs(dim).length+1)+'">'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')<button type="button" data-accion="nuevo" data-dimension="'+dim+'" aria-label="Añadir criterio de '+titulo(dim)+'">+</button></th>').join('')+'<th rowspan="2" class="movil-observacion">Observación</th><th rowspan="2" class="movil-final"><span>Nota final</span></th></tr><tr>'+dimensiones.map(dim=>cs(dim).map(c=>'<th class="movil-criterio" data-criterio-cabecera="'+esc(c.id)+'" tabindex="0" title="'+esc(c.titulo)+'"><span>'+esc(c.titulo)+'</span></th>').join('')+'<th class="movil-promedio" data-promedio-dimension="'+dim+'" tabindex="0"><span>'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')</span></th>').join('')+'</tr></thead><tbody>'+s.detalles.map((d,i)=>{const ap=[d.paterno,d.materno].filter(Boolean).join(' '),nom=esc(nombre(d)),estadoNum=numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado';return '<tr data-fila-criterios="'+esc(d.id)+'" class="'+(s.filaActiva===String(d.id)?'criterio-fila-activa':'')+'"><td class="criterios-identidad movil-numero"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+nom+'">'+(i+1)+'</button></td><td class="criterios-identidad movil-nombre" title="'+nom+'"><strong>'+esc(d.nombres||ap||nombre(d))+'</strong>'+(d.nombres&&ap?'<small>'+esc(ap)+'</small>':'')+'</td>'+dimensiones.map(dim=>cs(dim).map(c=>'<td class="criterio-nota-celda">'+inputNota(s,d,c)+'</td>').join('')+'<td class="criterio-promedio movil-promedio" data-preview="'+esc(key(d.id,dim))+'">'+resultado(s,d,dim)+'</td>').join('')+'<td class="criterios-observacion movil-observacion" data-observacion-detalle="'+esc(d.id)+'">'+observacion(s,d)+'</td><td class="movil-final"><span class="movil-nota-final" data-numeral-detalle="'+esc(d.id)+'" data-estado="'+estadoNum+'">'+esc(numeral(s,d))+'</span></td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  function asegurarClipCriterios() {
+    if (document.getElementById('svg-clip-criterios')) return;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.id = 'svg-clip-criterios';
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.style.cssText = 'position:absolute;pointer-events:none;';
+    svg.innerHTML = `<defs>
+      <clipPath id="critClipBack_dim" clipPathUnits="objectBoundingBox"><path id="critRutaBack_dim" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="critClipMid_dim" clipPathUnits="objectBoundingBox"><path id="critRutaMid_dim" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="critClipFront_dim" clipPathUnits="objectBoundingBox"><path id="critRutaFront_dim" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="critClipBack_crit" clipPathUnits="objectBoundingBox"><path id="critRutaBack_crit" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="critClipMid_crit" clipPathUnits="objectBoundingBox"><path id="critRutaMid_crit" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="critClipFront_crit" clipPathUnits="objectBoundingBox"><path id="critRutaFront_crit" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+    </defs>`;
+    document.body.append(svg);
+  }
+  const fluidoCrit = { dimActual: 0, dimObj: 0, critActual: 0, critObj: 0, fase: 3.2, raf: 0, lastTs: 0 };
+  function lanzarBurbujasCrit(selector, pct, cantidad) {
+    if (pct <= 2) return;
+    const btn = document.querySelector(selector);
+    if (!btn || !btn.offsetWidth) return;
+    const maxFill = Math.max(8, Math.min(96, pct * 0.96));
+    const maxRise = Math.max(18, (btn.offsetHeight || 40) - 8);
+    for (let i = 0; i < cantidad; i++) {
+      const b = document.createElement('span');
+      b.className = 'soda-bubble-5';
+      const size = 3 + Math.random() * 3.2;
+      const dur = 1.05 + Math.random() * 0.6;
+      b.style.width = size.toFixed(1) + 'px';
+      b.style.height = size.toFixed(1) + 'px';
+      b.style.left = (2 + Math.random() * (maxFill - 3)).toFixed(1) + '%';
+      b.style.setProperty('--drift', ((Math.random() - 0.5) * 12).toFixed(1) + 'px');
+      b.style.setProperty('--rise', maxRise + 'px');
+      b.style.setProperty('--dur', dur.toFixed(2) + 's');
+      b.style.animationDelay = (Math.random() * 0.3).toFixed(2) + 's';
+      btn.appendChild(b);
+      setTimeout(() => b.remove(), (dur + 0.4) * 1000);
+    }
+  }
+  function frenteXCrit(p, y, env, kAncho, kAlto, layerType, fase) {
+    const isBack = layerType === 'Back', isMid = layerType === 'Mid';
+    const layerLead = (isBack ? 0.075 : isMid ? 0.038 : 0) * env * kAncho;
+    const f = fase + (isBack ? 2.1 : isMid ? 1.05 : 0);
+    const uprightSlope = (y - 0.5) * 0.09 * env * kAncho;
+    const balancedGravity = (Math.pow(y, 1.45) - 0.42) * 0.09 * env * kAncho;
+    const topTrickle = 0.018 * Math.pow(1 - y, 1.65) * kAncho;
+    const deepWave = (Math.sin(y * Math.PI * 2.2 * kAlto + f * 0.90) * 0.022 + Math.cos(y * Math.PI * 3.8 * kAlto - f * 0.58) * 0.009) * env * kAncho;
+    return p + layerLead + uprightSlope + balancedGravity + (isBack ? 0 : topTrickle) + deepWave;
+  }
+  function pintarRutaFluido(sufijo, p, pillSelector) {
+    const rF = document.getElementById('critRutaFront_' + sufijo);
+    const rM = document.getElementById('critRutaMid_' + sufijo);
+    const rB = document.getElementById('critRutaBack_' + sufijo);
+    if (!rF || !rM || !rB) return;
+    if (p <= 0.001) {
+      const empty = 'M 0,0 L 0,0 L 0,1 L 0,1 Z';
+      rF.setAttribute('d', empty); rM.setAttribute('d', empty); rB.setAttribute('d', empty);
+      return;
+    }
+    if (p >= 0.999) {
+      const full = 'M 0,0 L 1,0 L 1,1 L 0,1 Z';
+      rF.setAttribute('d', full); rM.setAttribute('d', full); rB.setAttribute('d', full);
+      return;
+    }
+    const pill = document.querySelector(pillSelector);
+    const wReal = pill?.offsetWidth || 240, hReal = pill?.offsetHeight || 40;
+    const kAncho = Math.max(0.30, Math.min(1.25, 320 / wReal));
+    const kAlto = Math.max(0.65, Math.min(1.45, hReal / 68));
+    const env = Math.sin(p * Math.PI);
+    let dF = 'M 0,0 ', dM = 'M 0,0 ', dB = 'M 0,0 ';
+    for (let i = 0; i <= 24; i++) {
+      const y = i / 24;
+      dF += 'L ' + Math.max(0, Math.min(1, frenteXCrit(p, y, env, kAncho, kAlto, 'Front', fluidoCrit.fase))).toFixed(4) + ',' + y.toFixed(4) + ' ';
+      dM += 'L ' + Math.max(0, Math.min(1, frenteXCrit(p, y, env, kAncho, kAlto, 'Mid', fluidoCrit.fase))).toFixed(4) + ',' + y.toFixed(4) + ' ';
+      dB += 'L ' + Math.max(0, Math.min(1, frenteXCrit(p, y, env, kAncho, kAlto, 'Back', fluidoCrit.fase))).toFixed(4) + ',' + y.toFixed(4) + ' ';
+    }
+    rF.setAttribute('d', dF + 'L 0,1 Z');
+    rM.setAttribute('d', dM + 'L 0,1 Z');
+    rB.setAttribute('d', dB + 'L 0,1 Z');
+  }
+  function animarFluidoCriterios(ts = performance.now()) {
+    const shell = document.querySelector('.criterios-mob-shell');
+    if (!shell || !shell.isConnected) {
+      fluidoCrit.raf = 0; fluidoCrit.lastTs = 0;
+      return;
+    }
+    const dt = fluidoCrit.lastTs ? Math.min(0.05, Math.max(0.001, (ts - fluidoCrit.lastTs) / 1000)) : 0.016;
+    fluidoCrit.lastTs = ts;
+    fluidoCrit.dimActual += (fluidoCrit.dimObj - fluidoCrit.dimActual) * (1 - Math.exp(-3.6 * dt));
+    fluidoCrit.critActual += (fluidoCrit.critObj - fluidoCrit.critActual) * (1 - Math.exp(-3.6 * dt));
+    fluidoCrit.fase += dt * 1.15;
+    pintarRutaFluido('dim', fluidoCrit.dimActual, '.criterios-mob-pill[data-mob-abrir="dimension"]');
+    pintarRutaFluido('crit', fluidoCrit.critActual, '.criterios-mob-pill[data-mob-abrir="criterio"]');
+    fluidoCrit.raf = requestAnimationFrame(animarFluidoCriterios);
+  }
+  function actualizarFluidoCriterios(dimPct, critPct) {
+    asegurarClipCriterios();
+    const nDim = Math.max(0, Math.min(1, (dimPct || 0) / 100));
+    const nCrit = Math.max(0, Math.min(1, (critPct || 0) / 100));
+    if (nDim > fluidoCrit.dimObj + 0.005) lanzarBurbujasCrit('.criterios-mob-pill[data-mob-abrir="dimension"]', dimPct, 8);
+    if (nCrit > fluidoCrit.critObj + 0.005) lanzarBurbujasCrit('.criterios-mob-pill[data-mob-abrir="criterio"]', critPct, 8);
+    fluidoCrit.dimObj = nDim;
+    fluidoCrit.critObj = nCrit;
+    if (!fluidoCrit.raf) fluidoCrit.raf = requestAnimationFrame(animarFluidoCriterios);
+  }
+  function capaLiquidaHTML(sufijo, contenidoHtml) {
+    return `<span class="capa-texto">${contenidoHtml}</span>
+      <span class="capa-liquida-back-5" style="clip-path:url(#critClipBack_${sufijo});-webkit-clip-path:url(#critClipBack_${sufijo});" aria-hidden="true"></span>
+      <span class="capa-liquida-mid-5" style="clip-path:url(#critClipMid_${sufijo});-webkit-clip-path:url(#critClipMid_${sufijo});" aria-hidden="true"><span class="capa-texto texto-blanco">${contenidoHtml}</span></span>
+      <span class="capa-liquida-front-5" style="clip-path:url(#critClipFront_${sufijo});-webkit-clip-path:url(#critClipFront_${sufijo});" aria-hidden="true"><span class="capa-texto texto-blanco">${contenidoHtml}</span></span>`;
+  }
+  function valorBaseMovil(s, d, crit, dimMax) {
+    if (crit) {
+      const v = s.notas.get(key(d.id, crit.id));
+      if (v === '' || v == null) return null;
+      return s.data.sobre100 ? Number(v) : (Number(v) * 100 / dimMax);
+    }
+    const m = media(s, d.id, s.dimension);
+    const val = m.valor ?? (d[s.dimension] !== '' && d[s.dimension] != null ? Number(d[s.dimension]) : null);
+    return val == null ? null : (val * 100 / dimMax);
+  }
+  function categoriaCriterioMovil(s, d, crit, dimMax) {
+    const pct = valorBaseMovil(s, d, crit, dimMax);
+    if (pct == null) return 'pendiente';
+    if (pct < 51) return 'bajo';
+    if (pct >= 90) return 'destacado';
+    return 'aprobado';
+  }
+  function notaColorMovil(s, d, crit, dimMax) {
+    const pct = valorBaseMovil(s, d, crit, dimMax);
+    if (pct == null) return '';
+    if (pct < 51) return 'rojo';
+    if (pct <= 61) return 'celeste';
+    return 'verde';
+  }
+  function porcentajeDimensionMovil(s, dim) {
+    const cs = grupo(s, dim), total = s.detalles.length || 0;
+    if (!cs.length || !total) return 0;
+    let llenas = 0;
+    for (const c of cs) {
+      for (const d of s.detalles) {
+        const v = s.notas.get(key(d.id, c.id));
+        if (v !== '' && v != null) llenas++;
+      }
+    }
+    return Math.round((llenas / (cs.length * total)) * 100);
+  }
+  function metricasMovilCriterios(s) {
+    const dimMax = limites(s.registro.tipo)[s.dimension];
+    const critList = grupo(s, s.dimension);
+    const crit = critList.find(c => c.id === s.criterioId) || critList[0] || null;
+    if (crit) s.criterioId = crit.id; else s.criterioId = null;
+    const total = s.detalles.length || 0;
+    const critEval = (crit && total) ? s.detalles.filter(d => { const v = s.notas.get(key(d.id, crit.id)); return v !== '' && v != null; }).length : 0;
+    const conteos = { bajo: 0, aprobado: 0, destacado: 0, pendiente: 0 };
+    for (const d of s.detalles) conteos[categoriaCriterioMovil(s, d, crit, dimMax)]++;
+    return {
+      dimMax, critList, crit,
+      dimFill: porcentajeDimensionMovil(s, s.dimension),
+      critFill: total ? Math.round((critEval / total) * 100) : 0,
+      conteos
+    };
+  }
+  function estudiantesVisiblesMovil(s, crit, dimMax) {
+    const q = String(s.movilBusqueda || '').trim().toLowerCase();
+    const filtro = s.movilFiltro || 'todos';
+    return s.detalles.filter(d => {
+      if (q) {
+        const txt = (nombre(d) + ' ' + (d.ci || '')).toLowerCase();
+        if (!txt.includes(q)) return false;
+      }
+      if (filtro !== 'todos' && categoriaCriterioMovil(s, d, crit, dimMax) !== filtro) return false;
+      return true;
+    });
+  }
+  function claveNotasRapidas(s, dimMax) {
+    return 'cea_notas_rapidas_v2_' + (s.data.sobre100 ? '100' : String(dimMax));
+  }
+  function notasRapidasMovil(s, dimMax) {
+    const maxNota = s.data.sobre100 ? 100 : dimMax;
+    const defaults = s.data.sobre100
+      ? [40, 51, 65, 77]
+      : [Math.round(maxNota * 0.4), Math.round(maxNota * 0.51), Math.round(maxNota * 0.65), Math.round(maxNota * 0.77)];
+    try {
+      const saved = JSON.parse(localStorage.getItem(claveNotasRapidas(s, dimMax)) || 'null');
+      if (Array.isArray(saved) && saved.length === 4 && saved.every(n => Number.isFinite(Number(n)) && n >= 0 && n <= maxNota)) {
+        return saved.map(n => Math.round(Number(n)));
+      }
+    } catch (_) {}
+    return defaults;
+  }
+  function editarNotaRapidaMovil(s, idx, dimMax) {
+    const maxNota = s.data.sobre100 ? 100 : dimMax;
+    const actuales = notasRapidasMovil(s, dimMax);
+    document.querySelector('dialog.criterios-mob-rapida-dlg')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'criterios-dialog criterios-mob-rapida-dlg';
+    dlg.innerHTML = `<form><h3>Editar nota rápida</h3><label>Valor (0 a ${maxNota})<input type="number" name="val" min="0" max="${maxNota}" step="1" inputmode="numeric" required value="${actuales[idx]}"></label><div><button type="button" data-cancelar>Cancelar</button><button type="submit">Guardar</button></div></form>`;
+    document.body.append(dlg);
+    dlg.querySelector('[data-cancelar]').onclick = () => dlg.close();
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      const v = Math.max(0, Math.min(maxNota, Math.round(Number(dlg.querySelector('input').value))));
+      actuales[idx] = v;
+      try { localStorage.setItem(claveNotasRapidas(s, dimMax), JSON.stringify(actuales)); } catch (_) {}
+      dlg.close();
+      dibujar(s);
+    };
+    abrirDialogoCriterios(dlg);
+    dlg.querySelector('input')?.select();
+  }
+  function criteriosMovilUI(s, dimensiones) {
+    if (!s.movilVista) s.movilVista = 'tarjetas';
+    if (!s.movilFiltro) s.movilFiltro = 'todos';
+    if (!s.movilRayoAlcance) s.movilRayoAlcance = 'visibles';
+    const { dimMax, crit, dimFill, critFill, conteos } = metricasMovilCriterios(s);
+    const filtrados = estudiantesVisiblesMovil(s, crit, dimMax);
+    const icoChev = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+    const icoLupa = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    const icoRayo = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
+    const icoGrid = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>';
+    const icoCrit = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="4.5" r="1.8"/><circle cx="18.5" cy="8.5" r="1.8"/><circle cx="18.5" cy="15.5" r="1.8"/><circle cx="5.5" cy="8.5" r="1.8"/><circle cx="5.5" cy="15.5" r="1.8"/><path d="M12 9.5V6.3M14.2 10.7l2.7-1.4M14.2 13.3l2.7 1.4M9.8 10.7 7.1 9.3M9.8 13.3l-2.7 1.4"/></svg>';
+    const filtrosDef = [
+      ['bajo', 'Bajo / Postergado', conteos.bajo, '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>'],
+      ['aprobado', 'Promovido', conteos.aprobado, '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>'],
+      ['destacado', 'Destacado', conteos.destacado, '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.1 13.8-3.1-1.7-3.1 1.7.6-3.5-2.5-2.4 3.5-.5L12 6.2l1.5 3.2 3.5.5-2.5 2.4.6 3.5z"/></svg>'],
+      ['pendiente', 'Pendientes', conteos.pendiente, '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a2 2 0 0 1 2 2v14H7V6a2 2 0 0 1 2-2z"/><path d="M9 4V2h6v2"/><circle cx="15" cy="15" r="3"/><path d="M15 13.7V15l1 .8"/></svg>']
+    ];
+    const selMulti = s.movilMultiSel && s.movilSeleccionados ? s.movilSeleccionados.size : 0;
+    const rapidasHtml = s.movilRayoAbierto ? `<div class="criterios-mob-rayo-bar" role="region" aria-label="Notas rápidas">
+      ${crit ? `<div class="criterios-mob-rayo-pills">
+        ${notasRapidasMovil(s, dimMax).map((v, idx) => `<button type="button" class="criterios-mob-rayo-pill" data-mob-rayo-val="${v}" data-mob-rayo-idx="${idx}">${v}</button>`).join('')}
+      </div>` : '<p class="criterios-mob-rayo-empty">Añade un criterio con <b>+</b> para usar notas rápidas.</p>'}
+    </div>` : '';
+    const multiBarHtml = s.movilMultiSel ? `<div class="criterios-mob-multibar">
+      <span><strong>${selMulti}</strong> seleccionado${selMulti === 1 ? '' : 's'} · Toca para marcar</span>
+      <button type="button" data-mob-multi-salir>Listo</button>
+    </div>` : '';
+    const cabListaHtml = `<div class="criterios-mob-list-head"><span>Estudiante</span><span>${crit ? (s.data.sobre100 ? 'Nota · Final' : 'Nota') : 'Promedio final'}</span></div>`;
+    const listaHtml = s.movilVista === 'tabla'
+      ? tablaCriteriosMovil(s, dimensiones)
+      : `${cabListaHtml}<div class="criterios-mob-lista" role="list" aria-label="Estudiantes en criterio">
+          ${!filtrados.length
+              ? `<div class="criterios-mob-empty"><p>Sin estudiantes en este filtro.</p><button type="button" data-mob-limpiar-filtros>Mostrar todos</button></div>`
+              : filtrados.map(d => {
+                  const origIdx = s.detalles.indexOf(d) + 1;
+                  const ap = [d.paterno, d.materno].filter(Boolean).join(' ');
+                  const estadoNum = numeral(s, d) === '-' ? 'pendiente' : Number(numeral(s, d)) >= 51 ? 'aprobado' : 'postergado';
+                  const notaColor = notaColorMovil(s, d, crit, dimMax);
+                  const m = media(s, d.id, s.dimension);
+                  const totalDim = m.valor ?? (d[s.dimension] !== '' && d[s.dimension] != null ? d[s.dimension] : '0');
+                  const marcadoMulti = s.movilMultiSel && s.movilSeleccionados?.has(String(d.id));
+                  return `<article class="criterios-mob-card ${s.filaActiva === String(d.id) ? 'criterio-fila-activa' : ''} ${marcadoMulti ? 'is-multi-selected' : ''}" role="listitem" data-fila-criterios="${esc(d.id)}" data-estado="${estadoNum}" data-nota-color="${notaColor}">
+                    <button type="button" class="as-card-num" aria-label="Ver calificaciones de ${esc(nombre(d))}">${origIdx}</button>
+                    <div class="criterios-mob-identidad" title="${esc(nombre(d))}"><strong>${esc(d.nombres || ap || nombre(d))}</strong>${d.nombres && ap ? `<small>${esc(ap)}</small>` : ''}</div>
+                    ${crit
+                      ? `<div class="criterios-mob-nota-box">${inputNota(s, d, crit)}</div>${s.data.sobre100 ? `<div class="criterios-mob-total" data-mob-total="${esc(d.id)}"><span>FINAL</span><strong>${esc(totalDim)}</strong></div>` : ''}`
+                      : `<div class="criterios-mob-total is-direct-final" data-mob-total="${esc(d.id)}"><span>FINAL</span><strong>${esc(totalDim)}</strong></div>`}
+                  </article>`;
+                }).join('')}
+        </div>`;
+    const dimContenido = `<strong class="criterios-mob-pill-num">${dimMax}</strong><span class="criterios-mob-pill-title">${esc(titulo(s.dimension).toUpperCase())}</span><span class="criterios-mob-pill-chev">${icoChev}</span>`;
+    const critContenido = `<span class="criterios-mob-crit-ico">${icoCrit}</span><span class="criterios-mob-pill-title">${crit ? '<b>CRITERIO :</b> ' + esc(crit.titulo) : 'Sin criterios — Pulsa +'}</span><span class="criterios-mob-pill-chev">${icoChev}</span>`;
+    requestAnimationFrame(() => actualizarFluidoCriterios(dimFill, critFill));
+    return `<section class="criterios-mob-shell" aria-label="Evaluación móvil por criterios">
+      <div class="criterios-mob-row1">
+        ${s.movilBuscarAbierto ? `<div class="criterios-mob-search-pill">
+          ${icoLupa}
+          <input type="search" class="criterios-mob-search-input" placeholder="Buscar estudiante…" value="${esc(s.movilBusqueda || '')}" aria-label="Buscar estudiante" autocomplete="off">
+          <button type="button" class="criterios-mob-search-clear" data-mob-limpiar-busq aria-label="Cerrar búsqueda">×</button>
+        </div>` : `<button type="button" class="criterios-mob-pill pastilla-asistencia" data-mob-abrir="dimension" style="--fill:${dimFill}%" aria-label="Cambiar dimensión, actual ${esc(titulo(s.dimension))} (${dimMax})">
+          ${capaLiquidaHTML('dim', dimContenido)}
+        </button>`}
+        <div class="criterios-mob-actions">
+          <button type="button" class="as-mob-circle criterios-mob-lupa" data-mob-toggle="buscar" aria-expanded="${!!s.movilBuscarAbierto}" aria-label="Buscar estudiante" title="Buscar">${icoLupa}</button>
+          <button type="button" class="as-mob-circle criterios-mob-rayo" data-mob-toggle="rayo" aria-expanded="${!!s.movilRayoAbierto}" aria-label="Notas rápidas" title="Notas rápidas">${icoRayo}</button>
+          <button type="button" class="as-mob-circle criterios-mob-grid" data-mob-toggle="vista" aria-pressed="${s.movilVista === 'tabla'}" aria-label="Cambiar entre tarjetas y tabla" title="Vista tabla / tarjetas">${icoGrid}</button>
+        </div>
+      </div>
+      <div class="criterios-mob-row2">
+        <button type="button" class="criterios-mob-pill pastilla-asistencia criterios-mob-pill-crit" data-mob-abrir="criterio" style="--fill:${critFill}%" aria-label="Cambiar criterio">
+          ${capaLiquidaHTML('crit', critContenido)}
+        </button>
+        <button type="button" class="criterios-mob-add" data-accion="nuevo" data-dimension="${esc(s.dimension)}" aria-label="Añadir criterio de ${esc(titulo(s.dimension))}" title="Añadir criterio">+</button>
+      </div>
+      <div class="criterios-mob-filtros ${s.movilRayoAbierto ? 'is-dimmed' : ''}" role="group" aria-label="Filtros por estado">
+        ${filtrosDef.map(([id, label, count, svgIco]) => `<button type="button" class="criterios-mob-fchip" data-mob-filtro="${id}" data-zero="${count === 0}" aria-pressed="${s.movilFiltro === id}" aria-label="${label}: ${count}" title="${label}">${svgIco}<strong>${count}</strong></button>`).join('')}
+      </div>
+      ${rapidasHtml}
+      ${multiBarHtml}
+      ${listaHtml}
+    </section>`;
+  }
+  function abrirSelectorMovilCriterios(s, tipo) {
+    document.querySelector('dialog.criterios-mob-select-dialog')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'as-select-dialog criterios-mob-select-dialog';
+    const tituloDlg = tipo === 'dimension' ? 'Seleccionar dimensión' : `Criterios de ${titulo(s.dimension)}`;
+    dlg.innerHTML = `<div class="as-select-head"><h3>${esc(tituloDlg)}</h3><button type="button" class="as-select-close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="as-select-list"></div>`;
+    dlg.querySelector('.as-select-close').onclick = () => dlg.close();
+    dlg.onclick = ev => { if (ev.target === dlg) dlg.close(); };
+    dlg.addEventListener('close', () => dlg.remove());
+    const lista = dlg.querySelector('.as-select-list');
+    const totalEst = s.detalles.length || 0;
+    const itemsFluido = [];
+    const crearClipItem = (idx, pct) => {
+      const id = 'dlg_' + idx;
+      asegurarClipCriterios();
+      const defs = document.querySelector('#svg-clip-criterios defs');
+      if (defs && !document.getElementById('critRutaFront_' + id)) {
+        defs.insertAdjacentHTML('beforeend',
+          `<clipPath id="critClipBack_${id}" clipPathUnits="objectBoundingBox"><path id="critRutaBack_${id}" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>` +
+          `<clipPath id="critClipMid_${id}" clipPathUnits="objectBoundingBox"><path id="critRutaMid_${id}" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>` +
+          `<clipPath id="critClipFront_${id}" clipPathUnits="objectBoundingBox"><path id="critRutaFront_${id}" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>`
+        );
+      }
+      itemsFluido.push({ id, obj: Math.max(0, Math.min(1, (pct || 0) / 100)), actual: 0 });
+      return id;
+    };
+    if (tipo === 'dimension') {
+      Object.keys(limites(s.registro.tipo)).forEach((dim, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'as-select-opt pastilla-asistencia' + (dim === s.dimension ? ' is-active' : '');
+        const cant = grupo(s, dim).length;
+        const pct = porcentajeDimensionMovil(s, dim);
+        const clipId = crearClipItem(idx, pct);
+        const contenido = `<span class="as-select-lbl"><strong class="as-mod-tag">${limites(s.registro.tipo)[dim]} pts</strong> <span class="as-mod-rest">${esc(titulo(dim))} (${cant})</span></span>${dim === s.dimension ? '<i>✓</i>' : ''}`;
+        btn.innerHTML = capaLiquidaHTML(clipId, contenido);
+        btn.onclick = () => {
+          dlg.close();
+          s.dimension = dim;
+          s.criterioId = grupo(s, dim)[0]?.id || null;
+          s.movilFiltro = 'todos';
+          dibujar(s);
+        };
+        lista.append(btn);
+      });
+    } else {
+      const cs = grupo(s, s.dimension);
+      cs.forEach((c, idx) => {
+        const row = document.createElement('div');
+        row.className = 'criterios-mob-opt-row';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'as-select-opt pastilla-asistencia' + (c.id === s.criterioId ? ' is-active' : '');
+        const evalCrit = totalEst ? s.detalles.filter(d => { const v = s.notas.get(key(d.id, c.id)); return v !== '' && v != null; }).length : 0;
+        const pct = totalEst ? Math.round((evalCrit / totalEst) * 100) : 0;
+        const clipId = crearClipItem(idx, pct);
+        const contenido = `<span class="as-select-lbl">${esc(c.titulo)}</span>${c.id === s.criterioId ? '<i>✓</i>' : ''}`;
+        btn.innerHTML = capaLiquidaHTML(clipId, contenido);
+        btn.onclick = () => {
+          dlg.close();
+          s.criterioId = c.id;
+          dibujar(s);
+        };
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'criterios-mob-opt-edit';
+        editBtn.setAttribute('aria-label', 'Editar ' + c.titulo);
+        editBtn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+        editBtn.onclick = () => { dlg.close(); editar(s, c.dimension, c); };
+        row.append(btn, editBtn);
+        lista.append(row);
+      });
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'criterios-mob-opt-add';
+      addBtn.textContent = '+ Añadir criterio en ' + titulo(s.dimension);
+      addBtn.onclick = () => { dlg.close(); editar(s, s.dimension); };
+      lista.append(addBtn);
+    }
+    let dlgRaf = 0, dlgLast = 0;
+    const animarDlg = (ts = performance.now()) => {
+      if (!dlg.isConnected || !dlg.open) { dlgRaf = 0; return; }
+      const dt = dlgLast ? Math.min(0.05, Math.max(0.001, (ts - dlgLast) / 1000)) : 0.016;
+      dlgLast = ts;
+      fluidoCrit.fase += dt * 1.15;
+      for (const it of itemsFluido) {
+        it.actual += (it.obj - it.actual) * (1 - Math.exp(-4.2 * dt));
+        pintarRutaFluido(it.id, it.actual, 'dialog.criterios-mob-select-dialog .as-select-opt');
+      }
+      dlgRaf = requestAnimationFrame(animarDlg);
+    };
+    dlg.addEventListener('close', () => { if (dlgRaf) cancelAnimationFrame(dlgRaf); });
+    document.body.append(dlg);
+    abrirDialogoCriterios(dlg);
+    dlgRaf = requestAnimationFrame(animarDlg);
+  }
+  function aplicarNotaRapidaMovil(s, valorRaw) {
+    const crit = grupo(s, s.dimension).find(c => c.id === s.criterioId) || grupo(s, s.dimension)[0];
+    if (!crit) return;
+    const dimMax = limites(s.registro.tipo)[s.dimension];
+    const visibles = estudiantesVisiblesMovil(s, crit, dimMax);
+    const objetivos = (s.movilMultiSel && s.movilSeleccionados?.size)
+      ? s.detalles.filter(d => s.movilSeleccionados.has(String(d.id)))
+      : visibles;
+    if (!objetivos.length) return;
+    const val = valorRaw === '' ? '' : Number(valorRaw);
+    for (const d of objetivos) {
+      const k = key(d.id, crit.id);
+      s.notas.set(k, val);
+      s.origenes.set(k, 'manual');
+      const m = media(s, d.id, crit.dimension);
+      if (m.completo) { s.forzadas.add(key(d.id, crit.dimension)); oficial(s, d, crit.dimension, m.valor); }
+    }
+    marcar(s, crit.dimension);
+    refrescar(s);
   }
   function actualizarDesplazamiento(s){
     const wrap=s.host.querySelector('.criterios-tabla-wrap'),barra=s.host.querySelector('.criterios-desplazamiento');if(!wrap||!barra)return;
@@ -307,7 +719,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     bloquearPromedios(s);
     s.host.innerHTML=`<input type="checkbox" role="switch" data-control="habilitado" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0" ${s.data.habilitado?'checked':''}>${s.data.habilitado?`<div class="criterios-interruptores"><label title="Evalúa cada criterio sobre 100 y convierte el promedio a la escala de su dimensión"><input type="checkbox" role="switch" data-control="sobre100" aria-label="Evaluar criterios sobre 100" ${s.data.sobre100?'checked':''}> Sobre 100</label></div>`:''}<p data-estado-criterios role="status" aria-live="polite" ${!s.data.habilitado?'hidden':''}>${s.version!==s.confirmada?'Cambios pendientes de guardar.':'Preferencias cargadas. Activar esta opción no cambia las notas existentes.'}</p>
     ${s.data.habilitado?`<p class="criterios-ayuda">Añade criterios con +. Las notas oficiales se mantienen hasta completar los criterios y pulsar Guardar. La autoevaluación admite sus propios criterios y suma hasta 10 puntos a la calificación final.</p><button type="button" data-accion="copiar">Copiar criterios de otro módulo</button>
-    ${movil ? tablaCriteriosMovil(s,dimensiones) : tablaCriterios(s,dimensiones)}<div class="criterios-movil"><label>Estudiante<select data-control="alumno">${s.detalles.map(d=>`<option value="${esc(d.id)}" ${String(d.id)===s.alumno?'selected':''}>${esc(nombre(d))}</option>`).join('')}</select></label><label>Dimensión<select data-control="dimension">${dimensiones.map(dim=>`<option value="${dim}" ${dim===s.dimension?'selected':''}>${titulo(dim)} (${limites(s.registro.tipo)[dim]})</option>`).join('')}</select></label><button type="button" data-accion="nuevo" data-dimension="${s.dimension}">+ Añadir criterio</button>${d?grupo(s,s.dimension).map(c=>`<div class="criterio-movil-fila"><label><span data-criterio-cabecera="${esc(c.id)}" tabindex="0" title="Doble toque para editar; mantén pulsado para mover">${esc(c.titulo)}</span> ${inputNota(s,d,c)}</label></div>`).join('')+`<div class="criterio-promedio" data-preview="${esc(key(d.id,s.dimension))}">${resultado(s,d,s.dimension)}</div><div class="criterios-final-movil"><strong>Calificación final · Numeral (100): <span data-numeral-detalle="${esc(d.id)}">${esc(numeral(s,d))}</span></strong><div class="criterios-observacion" data-observacion-detalle="${esc(d.id)}">${observacion(s,d,true)}</div></div>`:''}</div>
+    ${movil ? criteriosMovilUI(s,dimensiones) : tablaCriterios(s,dimensiones)}<div class="criterios-movil"><label>Estudiante<select data-control="alumno">${s.detalles.map(d=>`<option value="${esc(d.id)}" ${String(d.id)===s.alumno?'selected':''}>${esc(nombre(d))}</option>`).join('')}</select></label><label>Dimensión<select data-control="dimension">${dimensiones.map(dim=>`<option value="${dim}" ${dim===s.dimension?'selected':''}>${titulo(dim)} (${limites(s.registro.tipo)[dim]})</option>`).join('')}</select></label><button type="button" data-accion="nuevo" data-dimension="${s.dimension}">+ Añadir criterio</button>${d?grupo(s,s.dimension).map(c=>`<div class="criterio-movil-fila"><label><span data-criterio-cabecera="${esc(c.id)}" tabindex="0" title="Doble toque para editar; mantén pulsado para mover">${esc(c.titulo)}</span> ${inputNota(s,d,c)}</label></div>`).join('')+`<div class="criterio-promedio" data-preview="${esc(key(d.id,s.dimension))}">${resultado(s,d,s.dimension)}</div><div class="criterios-final-movil"><strong>Calificación final · Numeral (100): <span data-numeral-detalle="${esc(d.id)}">${esc(numeral(s,d))}</span></strong><div class="criterios-observacion" data-observacion-detalle="${esc(d.id)}">${observacion(s,d,true)}</div></div>`:''}</div>
     ${s.data.criterios.some(c=>!c.activo)?`<details><summary>Criterios archivados</summary>${s.data.criterios.filter(c=>!c.activo).map(c=>`<p>${esc(c.titulo)} · ${titulo(c.dimension)} <button type="button" data-accion="restaurar" data-id="${esc(c.id)}">Recuperar</button></p>`).join('')}</details>`:''}
     <p class="criterios-ayuda">Las dimensiones sin criterios se pueden completar en su casilla de promedio. Los promedios incompletos no reemplazan las notas oficiales. Heteroevaluación: 90 puntos; autoevaluación: 10 puntos; calificación final: 100 puntos.</p>`:''}`;
     prepararDesplazamiento(s);restaurarVista(s,vista);
@@ -324,7 +736,26 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     actualizarAnchosCriterios(s);
     refrescarFinales(s);
     s.host.querySelectorAll('[data-preview]').forEach(el=>{const [id,dim]=JSON.parse(el.dataset.preview);const d=s.detalles.find(d=>String(d.id)===id);if(d)el.innerHTML=resultado(s,d,dim);});
-    s.host.querySelectorAll('.criterio-nota').forEach(input=>{const k=key(input.dataset.detalle,input.dataset.criterio);input.value=s.notas.get(k)??'';input.dataset.origen=s.origenes.get(k)||'manual';input.title=input.dataset.origen==='automatico'?'Ajustado automáticamente desde la nota oficial':'Evaluación manual';});
+    s.host.querySelectorAll('.criterio-nota').forEach(input=>{const k=key(input.dataset.detalle,input.dataset.criterio);if(document.activeElement!==input)input.value=s.notas.get(k)??'';input.dataset.origen=s.origenes.get(k)||'manual';input.title=input.dataset.origen==='automatico'?'Ajustado automáticamente desde la nota oficial':'Evaluación manual';});
+    if (s.host.querySelector('.criterios-mob-shell')) {
+      const { dimMax, crit, dimFill, critFill, conteos } = metricasMovilCriterios(s);
+      actualizarFluidoCriterios(dimFill, critFill);
+      for (const [k, v] of Object.entries(conteos)) {
+        const chip = s.host.querySelector('.criterios-mob-fchip[data-mob-filtro="' + k + '"]');
+        if (chip) { chip.dataset.zero = String(v === 0); const st = chip.querySelector('strong'); if (st) st.textContent = v; }
+      }
+      s.host.querySelectorAll('.criterios-mob-card').forEach(card => {
+        const d = s.detalles.find(x => String(x.id) === card.dataset.filaCriterios);
+        if (!d) return;
+        card.dataset.notaColor = notaColorMovil(s, d, crit, dimMax);
+        card.dataset.estado = numeral(s, d) === '-' ? 'pendiente' : Number(numeral(s, d)) >= 51 ? 'aprobado' : 'postergado';
+        const totalEl = card.querySelector('[data-mob-total] strong');
+        if (totalEl) {
+          const m = media(s, d.id, s.dimension);
+          totalEl.textContent = m.valor ?? (d[s.dimension] !== '' && d[s.dimension] != null ? d[s.dimension] : '0');
+        }
+      });
+    }
   }
   function abrirDialogoCriterios(dialog){if(window.mostrarDialogoAcademico)window.mostrarDialogoAcademico(dialog);else dialog.showModal();}
   function solicitarEliminarCriterio(s,criterio,editor){
@@ -353,7 +784,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     const quitar=dialog.querySelector('[data-quitar-criterio]');if(quitar)quitar.onclick=()=>solicitarEliminarCriterio(s,criterio,dialog);
     dialog.addEventListener('close',()=>{dialog.remove();if(s.dialogoVista!==turno)return;restaurarVista(s,vista);requestAnimationFrame(()=>{if(s.dialogoVista===turno)restaurarVista(s,vista);});});
     dialog.querySelector('form').onsubmit=e=>{e.preventDefault();const titulo=dialog.querySelector('input').value.trim();if(!titulo)return;
-      if(criterio)criterio.titulo=titulo;else s.data.criterios.push({id:window.ceaPersistencia.generarUUID(),dimension,titulo,orden:s.data.criterios.length,activo:true});
+      if(criterio)criterio.titulo=titulo;else{const nuevo={id:window.ceaPersistencia.generarUUID(),dimension,titulo,orden:s.data.criterios.length,activo:true};s.data.criterios.push(nuevo);s.dimension=dimension;s.criterioId=nuevo.id;}
       marcar(s,dimension);dibujar(s);dialog.close();dialog.remove();};abrirDialogoCriterios(dialog);
   }
   let _plantillasServidorCache = null;
@@ -677,6 +1108,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
         // Preserve focus and entered text while synchronizing all criteria.
         s.host.querySelectorAll('.criterio-nota').forEach(i=>{const k=key(i.dataset.detalle,i.dataset.criterio);i.value=s.notas.get(k)??'';i.dataset.origen=s.origenes.get(k)||'manual';});refrescarFinales(s);actualizarAnchosCriterios(s);return;
       }
+      if(input.matches('.criterios-mob-search-input')){s.movilBusqueda=input.value;dibujar(s);const reInput=s.host.querySelector('.criterios-mob-search-input');if(reInput){reInput.focus();reInput.setSelectionRange(reInput.value.length,reInput.value.length);}return;}
       if(!input.matches('.criterio-nota'))return;
       const c=s.data.criterios.find(c=>c.id===input.dataset.criterio), max=s.data.sobre100?100:limites(s.registro.tipo)[c.dimension];
       if(input.value!==''&&Number.isFinite(Number(input.value))&&Number(input.value)>=0&&Number(input.value)<=max)input.value=Math.round(Number(input.value));
@@ -723,6 +1155,33 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       marcar(s);dibujar(s);
     });
     s.host.addEventListener('click',e=>{
+      const mobAbrir=e.target.closest('[data-mob-abrir]');if(mobAbrir){abrirSelectorMovilCriterios(s,mobAbrir.dataset.mobAbrir);return;}
+      const mobToggle=e.target.closest('[data-mob-toggle]');if(mobToggle){
+        const t=mobToggle.dataset.mobToggle;
+        if(t==='buscar'){s.movilBuscarAbierto=!s.movilBuscarAbierto;if(!s.movilBuscarAbierto)s.movilBusqueda='';}
+        else if(t==='rayo'){s.movilRayoAbierto=!s.movilRayoAbierto;}
+        else if(t==='vista'){s.movilVista=s.movilVista==='tabla'?'tarjetas':'tabla';}
+        dibujar(s);
+        if(t==='buscar'&&s.movilBuscarAbierto)s.host.querySelector('.criterios-mob-search-input')?.focus();
+        return;
+      }
+      const mobFiltro=e.target.closest('[data-mob-filtro]');if(mobFiltro){const f=mobFiltro.dataset.mobFiltro;s.movilFiltro=s.movilFiltro===f?'todos':f;dibujar(s);return;}
+      const mobAlcance=e.target.closest('[data-mob-rayo-alcance]');if(mobAlcance){s.movilRayoAlcance=mobAlcance.dataset.mobRayoAlcance;dibujar(s);return;}
+      const mobRayoVal=e.target.closest('[data-mob-rayo-val]');if(mobRayoVal){if(s.ignorarRayoClick){s.ignorarRayoClick=false;return;}aplicarNotaRapidaMovil(s,mobRayoVal.dataset.mobRayoVal);return;}
+      if(e.target.closest('[data-mob-multi-salir]')){s.movilMultiSel=false;s.movilSeleccionados?.clear();dibujar(s);return;}
+      const cardMulti = e.target.closest('.criterios-mob-card');
+      if (cardMulti && s.movilMultiSel && !e.target.closest('.as-card-num, input.criterio-nota')) {
+        if (s.ignorarCardClick) { s.ignorarCardClick = false; return; }
+        const id = cardMulti.dataset.filaCriterios;
+        if (!s.movilSeleccionados) s.movilSeleccionados = new Set();
+        if (s.movilSeleccionados.has(id)) s.movilSeleccionados.delete(id);
+        else s.movilSeleccionados.add(id);
+        if (!s.movilSeleccionados.size) s.movilMultiSel = false;
+        dibujar(s);
+        return;
+      }
+      if(e.target.closest('[data-mob-limpiar-busq]')){s.movilBusqueda='';s.movilBuscarAbierto=false;dibujar(s);return;}
+      if(e.target.closest('[data-mob-limpiar-filtros]')){s.movilFiltro='todos';s.movilBusqueda='';dibujar(s);return;}
       const btn=e.target.closest('[data-accion]');if(!btn)return;
       const accion=btn.dataset.accion,c=s.data.criterios.find(c=>c.id===btn.dataset.id);
       if(accion==='vista-movil'){s.vistaMovil=btn.dataset.vista;dibujar(s);return;}
@@ -739,6 +1198,84 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       if(accion==='mover'){const idx=s.data.criterios.indexOf(c),prev=s.data.criterios.slice(0,idx).findLastIndex(p=>p.activo&&p.dimension===c.dimension);if(prev>=0)[s.data.criterios[prev],s.data.criterios[idx]]=[s.data.criterios[idx],s.data.criterios[prev]];}
       marcar(s,c.dimension);dibujar(s);
     });
+    s.host.addEventListener('pointerdown', e => {
+      const card = e.target.closest('.criterios-mob-card');
+      if (card && !e.target.closest('.as-card-num, input.criterio-nota')) {
+        const sx = e.clientX, sy = e.clientY;
+        clearTimeout(s._cardHoldTimer);
+        s._cardHoldTimer = setTimeout(() => {
+          s.ignorarCardClick = true;
+          s.movilMultiSel = true;
+          if (!s.movilSeleccionados) s.movilSeleccionados = new Set();
+          s.movilSeleccionados.add(card.dataset.filaCriterios);
+          dibujar(s);
+        }, 3000);
+        const cancelarCard = ev => {
+          if (ev.type === 'pointermove' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 12) return;
+          clearTimeout(s._cardHoldTimer);
+          window.removeEventListener('pointerup', cancelarCard, true);
+          window.removeEventListener('pointercancel', cancelarCard, true);
+          window.removeEventListener('pointermove', cancelarCard, true);
+        };
+        window.addEventListener('pointerup', cancelarCard, true);
+        window.addEventListener('pointercancel', cancelarCard, true);
+        window.addEventListener('pointermove', cancelarCard, true);
+      }
+      const pill = e.target.closest('[data-mob-rayo-idx]');
+      if (!pill) return;
+      const idx = Number(pill.dataset.mobRayoIdx), sx = e.clientX, sy = e.clientY;
+      pill.classList.add('is-holding');
+      clearTimeout(s._rayoHoldTimer);
+      s._rayoHoldTimer = setTimeout(() => {
+        pill.classList.remove('is-holding');
+        s.ignorarRayoClick = true;
+        editarNotaRapidaMovil(s, idx, limites(s.registro.tipo)[s.dimension]);
+      }, 3000);
+      const cancelar = ev => {
+        if (ev.type === 'pointermove' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 10) return;
+        clearTimeout(s._rayoHoldTimer);
+        pill.classList.remove('is-holding');
+        window.removeEventListener('pointerup', cancelar, true);
+        window.removeEventListener('pointercancel', cancelar, true);
+        window.removeEventListener('pointermove', cancelar, true);
+      };
+      window.addEventListener('pointerup', cancelar, true);
+      window.addEventListener('pointercancel', cancelar, true);
+      window.addEventListener('pointermove', cancelar, true);
+    });
+    let scrub = null;
+    s.host.addEventListener('touchstart', e => {
+      const inp = e.target.closest('.criterios-mob-nota-box input.criterio-nota');
+      if (!inp || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      scrub = { inp, sx: t.clientX, sy: t.clientY, startVal: inp.value === '' ? 0 : Number(inp.value), max: Number(inp.max) || 100, active: false };
+    }, { passive: true });
+    s.host.addEventListener('touchmove', e => {
+      if (!scrub || e.touches.length !== 1) return;
+      const t = e.touches[0], dx = t.clientX - scrub.sx, dy = t.clientY - scrub.sy;
+      if (!scrub.active) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          scrub.active = true;
+          scrub.inp.classList.add('is-scrubbing');
+        } else if (Math.abs(dy) > 12) { scrub = null; return; }
+        else return;
+      }
+      e.preventDefault();
+      const pxPerPt = Math.max(2.5, 160 / Math.max(1, scrub.max));
+      const next = Math.max(0, Math.min(scrub.max, Math.round(scrub.startVal + dx / pxPerPt)));
+      if (String(scrub.inp.value) !== String(next)) {
+        scrub.inp.value = next;
+        scrub.inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }, { passive: false });
+    const finScrub = () => {
+      if (!scrub) return;
+      scrub.inp.classList.remove('is-scrubbing');
+      if (scrub.active) scrub.inp.blur();
+      scrub = null;
+    };
+    s.host.addEventListener('touchend', finScrub, { passive: true });
+    s.host.addEventListener('touchcancel', finScrub, { passive: true });
     s.host.addEventListener('keydown',e=>{
       const cab=e.target.closest('[data-criterio-cabecera]');if(cab){const c=s.data.criterios.find(c=>c.id===cab.dataset.criterioCabecera);if(e.key==='Enter'||e.key==='Delete'){e.preventDefault();editar(s,c.dimension,c);return;}if(e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const cs=grupo(s,c.dimension),destino=cs[cs.indexOf(c)+(e.key==='ArrowLeft'?-1:1)];if(destino)moverCriterio(s,c.id,destino.id);return;}}
       if(e.target.dataset.promedioDimension&&['Enter',' '].includes(e.key)){e.preventDefault();const r=e.target.getBoundingClientRect();menuPromedio(s,e.target.dataset.promedioDimension,r.left,r.bottom);return;}

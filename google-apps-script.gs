@@ -198,6 +198,81 @@ function obtenerSpreadsheetPrincipal() {
 /**
  * Petición GET: Devuelve todo el contenido del sitio web desde el Google Sheet
  */
+/* ─── PROTECCIÓN CONTRA LÍMITE DE 50,000 CARACTERES POR CELDA EN GOOGLE SHEETS ─── */
+const CEA_MAX_CELL_CHARS = 45000;
+const CEA_CHUNK_MARKER = '__CEA_CHUNKED__:';
+
+function escribirValorSeguroTextoCEA(sheetTextos, clave, valor) {
+  const key = String(clave || '').trim();
+  if (!key || !sheetTextos) return;
+  const str = typeof valor === 'string' ? valor : JSON.stringify(valor ?? '');
+  const data = sheetTextos.getLastRow() > 0 ? sheetTextos.getDataRange().getValues() : [['Clave', 'Valor']];
+  const prefijoChunk = key + '__part_';
+  const filasLimpias = [data[0] || ['Clave', 'Valor']];
+  let actualizado = false;
+
+  for (let i = 1; i < data.length; i++) {
+    const kRow = String(data[i][0] || '').trim();
+    if (!kRow) continue;
+    if (kRow.indexOf(prefijoChunk) === 0) continue; // Eliminar chunks previos de esta clave
+    if (kRow === key) {
+      if (str.length <= CEA_MAX_CELL_CHARS) {
+        filasLimpias.push([key, str]);
+      } else {
+        const totalPartes = Math.ceil(str.length / CEA_MAX_CELL_CHARS);
+        filasLimpias.push([key, CEA_CHUNK_MARKER + totalPartes]);
+        for (let p = 0; p < totalPartes; p++) {
+          filasLimpias.push([prefijoChunk + p, str.slice(p * CEA_MAX_CELL_CHARS, (p + 1) * CEA_MAX_CELL_CHARS)]);
+        }
+      }
+      actualizado = true;
+    } else {
+      filasLimpias.push([data[i][0], data[i][1]]);
+    }
+  }
+
+  if (!actualizado) {
+    if (str.length <= CEA_MAX_CELL_CHARS) {
+      filasLimpias.push([key, str]);
+    } else {
+      const totalPartes = Math.ceil(str.length / CEA_MAX_CELL_CHARS);
+      filasLimpias.push([key, CEA_CHUNK_MARKER + totalPartes]);
+      for (let p = 0; p < totalPartes; p++) {
+        filasLimpias.push([prefijoChunk + p, str.slice(p * CEA_MAX_CELL_CHARS, (p + 1) * CEA_MAX_CELL_CHARS)]);
+      }
+    }
+  }
+
+  sheetTextos.clearContents();
+  sheetTextos.getRange(1, 1, filasLimpias.length, 2).setValues(filasLimpias);
+}
+
+function leerMapaTextosSeguroCEA(sheetTextos) {
+  const mapa = {};
+  if (!sheetTextos || sheetTextos.getLastRow() < 2) return mapa;
+  const dataTextos = sheetTextos.getDataRange().getValues();
+  const crudo = {};
+  for (let i = 1; i < dataTextos.length; i++) {
+    const k = String(dataTextos[i][0] || '').trim();
+    if (k && k !== 'director_contrasena') {
+      crudo[k] = dataTextos[i][1] ?? '';
+    }
+  }
+  Object.keys(crudo).forEach(k => {
+    if (k.indexOf('__part_') !== -1) return;
+    const val = crudo[k];
+    if (typeof val === 'string' && val.indexOf(CEA_CHUNK_MARKER) === 0) {
+      const n = parseInt(val.slice(CEA_CHUNK_MARKER.length), 10) || 0;
+      let unido = '';
+      for (let p = 0; p < n; p++) unido += String(crudo[k + '__part_' + p] || '');
+      mapa[k] = unido;
+    } else {
+      mapa[k] = val;
+    }
+  });
+  return mapa;
+}
+
 function leerDatosCEA(auth, precargarCriterios = false) {
   try {
     const ss = obtenerSpreadsheetPrincipal();
@@ -205,19 +280,9 @@ function leerDatosCEA(auth, precargarCriterios = false) {
       throw new Error('Ejecuta configurarSistemaCEA en la hoja oficial.');
     }
     
-    // 1. Director y Textos
-    const textosObj = {};
+    // 1. Director y Textos (reconstruye automáticamente valores divididos en fragmentos)
     const sheetTextos = ss.getSheetByName("Director_y_Textos");
-    if (sheetTextos) {
-      const dataTextos = sheetTextos.getDataRange().getValues();
-      for (let i = 1; i < dataTextos.length; i++) {
-        const k = String(dataTextos[i][0] || '').trim();
-        // SEGURIDAD: Nunca enviar la contraseña del director al navegador público
-        if (k && k !== 'director_contrasena') {
-          textosObj[k] = dataTextos[i][1] || "";
-        }
-      }
-    }
+    const textosObj = leerMapaTextosSeguroCEA(sheetTextos);
 
     // 2. Docentes
     const docentesObj = {};
@@ -1245,20 +1310,11 @@ function procesarSolicitudCEA(e, auth) {
       const sedeVal = String(postData.sede || "central").trim();
 
       if (postData.horariosMatriz) {
-        // 1. Guardar copia JSON de respaldo en Director_y_Textos específica para la sede
+        // 1. Guardar copia JSON de respaldo en Director_y_Textos específica para la sede (con protección >50k)
         let sheetTextos = ss.getSheetByName("Director_y_Textos") || ss.insertSheet("Director_y_Textos");
-        const dataTxt = sheetTextos.getDataRange().getValues();
         const claveH = (sedeVal === "central") ? "horarios_matriz_json" : ("horarios_matriz_json_" + sedeVal);
         const valH = JSON.stringify(postData.horariosMatriz);
-        let encH = false;
-        for (let i = 1; i < dataTxt.length; i++) {
-          if (String(dataTxt[i][0]).trim() === claveH) {
-            sheetTextos.getRange(i + 1, 2).setValue(valH);
-            encH = true;
-            break;
-          }
-        }
-        if (!encH) sheetTextos.appendRow([claveH, valH]);
+        escribirValorSeguroTextoCEA(sheetTextos, claveH, valH);
 
         // 2. Preservar filas de OTRAS sedes y reemplazar únicamente las filas de sedeVal
         const existingData = (sheetHorariosMat.getLastRow() > 1) ? sheetHorariosMat.getDataRange().getValues() : [];
@@ -1617,20 +1673,9 @@ function procesarSolicitudCEA(e, auth) {
 
     else if (action === "guardar-gestor-config" || action === "guardar-turnos-dias-hum" || action === "guardar-turnos-dias-tec") {
       let sheetTextos = ss.getSheetByName("Director_y_Textos") || ss.insertSheet("Director_y_Textos");
-      const data = sheetTextos.getDataRange().getValues();
       const clave = action === "guardar-gestor-config" ? "gestor_app_state_json" : action;
       const nuevoValor = JSON.stringify(postData.appStateGestor || postData.turnos || postData);
-      let encontrado = false;
-      for (let i = 1; i < data.length; i++) {
-        if (String(data[i][0]).trim() === clave) {
-          sheetTextos.getRange(i + 1, 2).setValue(nuevoValor);
-          encontrado = true;
-          break;
-        }
-      }
-      if (!encontrado) {
-        sheetTextos.appendRow([clave, nuevoValor]);
-      }
+      escribirValorSeguroTextoCEA(sheetTextos, clave, nuevoValor);
       return responseJSON({ status: "success", message: "Configuración de diseño de horario guardada." });
     }
 
@@ -1859,18 +1904,7 @@ function procesarSolicitudCEA(e, auth) {
       const key = String(postData.key || "").trim();
       const val = postData.htmlValor || postData.valor || "";
       if (key) {
-        const data = sheetTextos.getDataRange().getValues();
-        let enc = false;
-        for (let i = 1; i < data.length; i++) {
-          if (String(data[i][0]).trim() === key) {
-            sheetTextos.getRange(i + 1, 2).setValue(val);
-            enc = true;
-            break;
-          }
-        }
-        if (!enc) {
-          sheetTextos.appendRow([key, val]);
-        }
+        escribirValorSeguroTextoCEA(sheetTextos, key, val);
         return responseJSON({ status: "success", message: "Contenido '" + key + "' actualizado correctamente en el sistema institucional." });
       }
     }
@@ -2216,29 +2250,19 @@ function procesarSolicitudCEA(e, auth) {
         sheetEst.getRange(2, 1, rows.length, headers.length).setValues(rows);
       }
 
-      // Guardar también copia JSON en Director_y_Textos para sincronización redundante
+      // Guardar metadatos y copia JSON solo si cabe en una celda (los datos oficiales ya están fila por fila en Registro_Estudiantes)
       let sheetTextos = ss.getSheetByName("Director_y_Textos") || ss.insertSheet("Director_y_Textos");
-      const dTextos = sheetTextos.getDataRange().getValues();
-      const jsonBackup = JSON.stringify(listaEst);
+      const jsonBackupRaw = JSON.stringify(listaEst);
+      const jsonBackupSeguro = jsonBackupRaw.length <= CEA_MAX_CELL_CHARS ? jsonBackupRaw : "";
       const clavesActualizar = {
-        "registro_estudiantes_json": jsonBackup,
-        "padron_afiliacion_json": jsonBackup,
+        "registro_estudiantes_json": jsonBackupSeguro,
+        "padron_afiliacion_json": jsonBackupSeguro,
         "padron_afiliacion_total": String(listaEst.length),
         "padron_afiliacion_actualizacion": fechaNow
       };
 
       for (let k in clavesActualizar) {
-        let encK = false;
-        for (let j = 1; j < dTextos.length; j++) {
-          if (String(dTextos[j][0]).trim() === k) {
-            sheetTextos.getRange(j + 1, 2).setValue(clavesActualizar[k]);
-            encK = true;
-            break;
-          }
-        }
-        if (!encK) {
-          sheetTextos.appendRow([k, clavesActualizar[k]]);
-        }
+        escribirValorSeguroTextoCEA(sheetTextos, k, clavesActualizar[k]);
       }
 
       return responseJSON({
@@ -2307,21 +2331,10 @@ function procesarSolicitudCEA(e, auth) {
         sheetPap.getRange(2, 1, rowsPap.length, headersPap.length).setValues(rowsPap);
       }
 
-      // Guardar respaldo JSON en Director_y_Textos
+      // Guardar respaldo JSON en Director_y_Textos solo si cabe en una celda (la hoja Papelera ya almacena fila por fila)
       let sheetTextos = ss.getSheetByName("Director_y_Textos") || ss.insertSheet("Director_y_Textos");
-      const dTextos = sheetTextos.getDataRange().getValues();
-      const jsonBackup = JSON.stringify(validos);
-      let enc = false;
-      for (let j = 1; j < dTextos.length; j++) {
-        if (String(dTextos[j][0]).trim() === "papelera_estudiantes_json") {
-          sheetTextos.getRange(j + 1, 2).setValue(jsonBackup);
-          enc = true;
-          break;
-        }
-      }
-      if (!enc) {
-        sheetTextos.appendRow(["papelera_estudiantes_json", jsonBackup]);
-      }
+      const jsonBackupPap = JSON.stringify(validos);
+      escribirValorSeguroTextoCEA(sheetTextos, "papelera_estudiantes_json", jsonBackupPap.length <= CEA_MAX_CELL_CHARS ? jsonBackupPap : "");
 
       return responseJSON({
         status: "success",

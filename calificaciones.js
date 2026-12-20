@@ -2660,6 +2660,22 @@
             <span>Membretado Institucional</span>
           </button>
 
+          <button type="button" class="docente-sidebar-item ${window._docenteSidebarTab === 'inventario' ? 'active' : ''}" data-tab="inventario" onclick="window.conmutarVistaDocenteSidebar('inventario')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>Control de Inventario</span>
+          </button>
+
+          <button type="button" class="docente-sidebar-item ${window._docenteSidebarTab === 'asistencia_subcentro' ? 'active' : ''}" data-tab="asistencia_subcentro" onclick="window.conmutarVistaDocenteSidebar('asistencia_subcentro')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Asistencia Subcentro</span>
+          </button>
+
+          ${window.esDocenteDirectorEncargado?.(docInfo) ? `
+          <button type="button" class="docente-sidebar-item ${window._docenteSidebarTab === 'asistencia_docente_enc' ? 'active' : ''}" data-tab="asistencia_docente_enc" onclick="window.conmutarVistaDocenteSidebar('asistencia_docente_enc')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18"/><circle cx="10" cy="14" r="2"/><path d="M14 14h4m-4 3h3"/></svg>
+            <span>Asistencia Docente (Encargado)</span>
+          </button>` : ''}
+
           <button type="button" class="docente-sidebar-item ${['herramientas_docente', 'riesgo_academico', 'citacion_participante', 'planilla_blanco', 'asistencia_blanco', 'acta_notas', 'entrega_docs'].includes(window._docenteSidebarTab) ? 'active' : ''}" data-tab="herramientas_docente" onclick="window.conmutarVistaDocenteSidebar('herramientas_docente')">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             <span>Herramientas Docentes</span>
@@ -2996,6 +3012,47 @@
       if (stageMemb && typeof window.renderVistaMembretado === 'function') {
         stageMemb.innerHTML = '';
         window.renderVistaMembretado(stageMemb);
+      }
+      return;
+    }
+
+    if (tabName === 'inventario') {
+      window._docenteSidebarTab = 'inventario';
+      const stageInv = document.getElementById('docente-stage-content') || document.getElementById('docente-calificaciones-slot');
+      if (stageInv && typeof window.mostrarControlInventario === 'function') {
+        stageInv.innerHTML = '';
+        const docInfo = (typeof obtenerDocenteLogueado === 'function' ? obtenerDocenteLogueado() : null) || {};
+        window.mostrarControlInventario(stageInv, {
+          rol: 'docente',
+          docInfo,
+          gestion: _gestionActiva,
+          semestre: _semestreActivo
+        });
+      }
+      return;
+    }
+
+    if (tabName === 'asistencia_subcentro') {
+      window._docenteSidebarTab = 'asistencia_subcentro';
+      const stageSub = document.getElementById('docente-stage-content') || document.getElementById('docente-calificaciones-slot');
+      if (stageSub && typeof window.mostrarAsistenciaSubcentroDocente === 'function') {
+        stageSub.innerHTML = '';
+        const docInfo = (typeof obtenerDocenteLogueado === 'function' ? obtenerDocenteLogueado() : null) || {};
+        window.mostrarAsistenciaSubcentroDocente(stageSub, {
+          docInfo,
+          gestion: _gestionActiva,
+          semestre: _semestreActivo
+        });
+      }
+      return;
+    }
+
+    if (tabName === 'asistencia_docente_enc') {
+      window._docenteSidebarTab = 'asistencia_docente_enc';
+      const stageEnc = document.getElementById('docente-stage-content') || document.getElementById('docente-calificaciones-slot');
+      if (stageEnc && typeof window.mostrarAsistenciaDocente === 'function') {
+        stageEnc.innerHTML = '';
+        window.mostrarAsistenciaDocente(stageEnc, _gestionActiva, _semestreActivo);
       }
       return;
     }
@@ -6154,9 +6211,9 @@
     if (!container._fichaEstListener) {
       container._fichaEstListener = true;
       container.addEventListener('click', e => {
-        const celdaNum = e.target.closest?.('td.td-num, td.movil-numero, .as-notas-card .as-card-num, .criterios-registro tbody tr td.criterios-identidad:first-child');
+        const celdaNum = e.target.closest?.('td.td-num, td.movil-numero, .as-notas-card .as-card-num, .criterios-mob-card .as-card-num, .criterios-mob-card .criterios-mob-identidad, .criterios-registro tbody tr td.criterios-identidad:first-child');
         if (!celdaNum) return;
-        const tr = celdaNum.closest('tr, [data-movil-fila]');
+        const tr = celdaNum.closest('tr, [data-movil-fila], [data-fila-criterios]');
         if (!tr) return;
         let idx = -1;
         if (tr.dataset.filaRegistro != null) idx = Number(tr.dataset.filaRegistro);
@@ -6264,6 +6321,17 @@
   window.estadoCentralizadorMovil = (indice, editable) => {
     const estudiante = _centralizadorActivoDatos?.estudiantes[indice];
     return estudiante ? controlEstadoCentralizador(estudiante, indice, editable ? 'movil' : '') : '';
+  };
+  window.datosEstudianteBoletinMovil = indice => {
+    const est = _centralizadorActivoDatos?.estudiantes?.[indice];
+    if (!est) return null;
+    const curso = _centralizadorActivoDatos;
+    return {
+      ...est,
+      nivel: curso?.nivel || '',
+      paralelo: curso?.paralelo || 'A',
+      moduloNombres: (curso?.modulos || []).map(m => m.nombre || m.moduloNombre || m.codigo || '')
+    };
   };
 
   const boletinesEnCalculo = new WeakSet();
@@ -7012,9 +7080,10 @@
     const wrap=tabla.closest('.calif-table-responsive');if(!wrap||wrap.previousElementSibling?.classList.contains('calif-mobile-grades'))return;
     const rows=[...tabla.querySelectorAll('tbody tr')].filter(r=>r.querySelector('.calif-input-nota'));if(!rows.length)return;
     const panel=document.createElement('section');panel.className='calif-mobile-grades';panel.dataset.vista='completo';
-    const labels={ser:'Ser',saber:'Saber',hacer:'Hacer',decidir:'Decidir',proceso:'Proceso',producto:'Producto',autoevaluacion:'Autoevaluación'};
+    const labels={ser:'SER',saber:'SAB',hacer:'HAC',decidir:'DEC',proceso:'PROC',producto:'PROD',autoevaluacion:'AUT'};
+    const fullLabels={ser:'Ser',saber:'Saber',hacer:'Hacer',decidir:'Decidir',proceso:'Proceso',producto:'Producto',autoevaluacion:'Autoevaluación'};
     const campos=[...rows[0].querySelectorAll('.calif-input-nota')].map(i=>({key:i.dataset.col,max:i.max}));
-    const prioridad = ['saber','hacer','proceso','producto','ser','decidir','autoevaluacion'];
+    const prioridad = ['ser','saber','hacer','proceso','producto','decidir','autoevaluacion'];
     campos.sort((a,b) => prioridad.indexOf(a.key) - prioridad.indexOf(b.key));
     panel.innerHTML='<div class="as-notas-lista" role="list" aria-label="Registro de evaluación móvil"></div>';
     const lista=panel.querySelector('.as-notas-lista'),pares=[];
@@ -7026,7 +7095,7 @@
       card.className = 'as-notas-card';
       card.setAttribute('role', 'listitem');
       card.dataset.movilFila = row.dataset.filaRegistro;
-      card.innerHTML='<div class="as-notas-card-head"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+escapeHTML(nombre)+'">'+(idx+1)+'</button><div class="as-notas-identidad" title="'+escapeHTML(nombre)+'"><strong>'+escapeHTML(nombres || apellidos)+'</strong>'+(nombres && apellidos ? '<small>'+escapeHTML(apellidos)+'</small>' : '')+'</div><span class="movil-nota-final"></span></div><div class="as-notas-dims">'+campos.map(c=>'<label class="as-notas-dim" data-campo-dim="'+c.key+'"><span class="as-notas-dim-lbl">'+labels[c.key]+' <em>('+c.max+')</em></span><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+labels[c.key])+'" placeholder="–"></label>').join('')+'<div class="movil-observacion"></div></div>';
+      card.innerHTML='<div class="as-notas-card-head"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+escapeHTML(nombre)+'">'+(idx+1)+'</button><div class="as-notas-identidad" title="'+escapeHTML(nombre)+'"><strong>'+escapeHTML(nombres || apellidos)+'</strong>'+(nombres && apellidos ? '<small>'+escapeHTML(apellidos)+'</small>' : '')+'</div><div class="movil-observacion"></div><span class="movil-nota-final"></span></div><div class="as-notas-dims" style="--dims-count:'+campos.length+'">'+campos.map(c=>'<label class="as-notas-dim" data-campo-dim="'+c.key+'"><span class="as-notas-dim-lbl" data-short="'+labels[c.key]+'" data-full="'+fullLabels[c.key]+'"><span class="lbl-txt">'+labels[c.key]+'</span><em>('+c.max+')</em></span><input type="number" class="movil-nota" inputmode="numeric" enterkeyhint="next" step="1" min="0" max="'+c.max+'" data-campo="'+c.key+'" aria-label="'+escapeHTML(nombre+': '+fullLabels[c.key])+'" placeholder="–"></label>').join('')+'</div>';
       const notas=[...card.querySelectorAll('.movil-nota')];
       notas.forEach(input=>{
         const original=row.querySelector('.calif-input-nota[data-col="'+input.dataset.campo+'"]');pares.push({input,original});
@@ -7039,13 +7108,22 @@
       if(!card)return;
       const total=row.querySelector('.calif-cell-total')?.textContent.trim()||'–',circulo=card.querySelector('.movil-nota-final'),estado=!Number.isFinite(Number(total))?'pendiente':Number(total)>=51?'aprobado':'postergado';circulo.textContent=total;circulo.dataset.estado=estado;card.dataset.estado=estado;
       const origen=row.querySelector('.calif-obs-trigger')?.parentElement||row.querySelector('.calif-badge-obs')?.parentElement;
+      const obsTxt=(origen?.querySelector('.calif-badge-obs')?.textContent||'').trim();
+      card.dataset.obs=/RETIRADO|ABANDONO|NO INCORPORADO/i.test(obsTxt)?'retirado':'';
       const html=(origen?.innerHTML||'').replaceAll('calif-opciones-obs-','movil-calif-opciones-obs-'),destino=card.querySelector('.movil-observacion');if(destino.dataset.html!==html){destino.innerHTML=html;destino.dataset.html=html;}
     }
     function sincronizar(){
       if(!panel.isConnected){observador.disconnect();return;}
       pares.forEach(({input,original})=>{if(document.activeElement!==input)input.value=original.value;input.disabled=original.disabled;input.readOnly=original.readOnly;});rows.forEach((row,idx)=>sincronizarFila(row,lista.children[idx]));
     }
-    function seleccionar(e){const card=e.target.closest('.as-notas-card');if(!card)return;lista.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));card.classList.add('row-eval-active');if(e.target.matches('.movil-nota')){window.asegurarNotaMovil?.(e.target);requestAnimationFrame(()=>window.asegurarNotaMovil?.(e.target));}}
+    function seleccionar(e){
+      const card=e.target.closest('.as-notas-card');if(!card)return;
+      if(e.type==='click'&&e.target.closest('.as-notas-identidad')){
+        const exp=card.classList.toggle('is-expanded');
+        card.querySelectorAll('.as-notas-dim-lbl').forEach(lbl=>{const txt=lbl.querySelector('.lbl-txt');if(txt)txt.textContent=exp?lbl.dataset.full:lbl.dataset.short;});
+      }
+      lista.querySelectorAll('.row-eval-active').forEach(r=>r.classList.remove('row-eval-active'));card.classList.add('row-eval-active');if(e.target.matches('.movil-nota')){window.asegurarNotaMovil?.(e.target);requestAnimationFrame(()=>window.asegurarNotaMovil?.(e.target));}
+    }
     panel.addEventListener('focusin',seleccionar);panel.addEventListener('click',seleccionar);
     panel.addEventListener('keydown',e=>{
       if(!e.target.matches('.movil-nota')||!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Enter'].includes(e.key))return;
@@ -8782,8 +8860,8 @@ ${firmasRegistro(registro)}
     const director = document.body.classList.contains('admin-panel-active');
     const destinos = [
       ['inicio', 'Inicio', 'HOME'],
-      ...(director ? [] : [['asistencia', 'Asistencia', 'CLOCK']]),
-      ['registro', 'Notas', 'EDIT'], ['boletin', 'Boletines', 'BOOK'], ['menu', 'Más', 'FOLDER']
+      director ? ['asistencia_docente', 'Asistencia', 'CLOCK'] : ['asistencia', 'Asistencia', 'CLOCK'],
+      ['registro', 'Valoración', 'EDIT'], ['boletines' === vista ? 'boletines' : 'boletin', 'Boletines', 'BOOK'], ['menu', 'Más', 'FOLDER']
     ];
     return '<nav class="cea-tabs-telefono" aria-label="Navegación académica">' + destinos.map(([id, titulo, icono]) =>
       `<button type="button" ${vista === id ? 'aria-current="page"' : ''} data-destino="${id}" onclick="window.irASeccionMovilCEA('${id}')">${getSvgIcon(icono)}<span>${titulo}</span></button>`
@@ -8794,10 +8872,10 @@ ${firmasRegistro(registro)}
     if (destino === 'menu') return abrirAcademicMobileDrawer();
     if (!retomandoNavegacionCalif && hayEdicionSinGuardarCalif()) return pedirSalidaEdicionCalif(() => window.irASeccionMovilCEA(destino));
     if (document.body.classList.contains('admin-panel-active')) {
-      const tab = {inicio:'inicio_movil', asistencia:'asistencia', registro:'tecnica', boletin:'revisar_notas'}[destino];
+      const tab = {inicio:'inicio_movil', asistencia:'asistencia', asistencia_docente:'asistencia_docente', registro:'tecnica', boletin:'revisar_notas', boletines:'revisar_notas'}[destino];
       if (tab) navegarAdminGlobal('calificaciones', tab);
     } else {
-      const tab = {inicio:'inicio', asistencia:'asistencia', registro:'subir_notas', boletin:'centralizador'}[destino];
+      const tab = {inicio:'inicio', asistencia:'asistencia', registro:'subir_notas', boletin:'centralizador', boletines:'centralizador'}[destino];
       if (tab) window.conmutarVistaDocenteSidebar(tab, destino === 'registro');
     }
   };
@@ -8810,7 +8888,8 @@ ${firmasRegistro(registro)}
 
   function renderInicioDirectorMovil(container) {
     const accesos = [['asistencia','Asistencia','CLOCK'], ['valoracion','Valoración','CLIPBOARD'],
-      ['revisar_notas','Boletines','DOC'], ['afiliacion','Afiliación general','USER']];
+      ['revisar_notas','Boletines','DOC'], ['afiliacion','Afiliación general','USER'],
+      ['asistencia_docente','Asistencia docente','CLOCK'], ['inventario','Inventario','FOLDER']];
     const registros = getRegistros().filter(r => coincidePeriodoMatricula(r));
     const afiliados = obtenerEstudiantesAfiliacion().filter(e => coincidePeriodoMatricula(e));
     const cifras = [['Matrículas', afiliados.length], ['Planillas en edición', registros.filter(r => r.estado === 'EN EDICION').length],
@@ -12436,6 +12515,14 @@ ${firmasRegistro(registro)}
       }
     } else if (_subtabAdminCalif === 'inicio_movil') {
       renderInicioDirectorMovil(subContainer);
+    } else if (_subtabAdminCalif === 'asistencia_docente') {
+      window.mostrarAsistenciaDocente?.(subContainer, _gestionActiva, _semestreActivo);
+    } else if (_subtabAdminCalif === 'inventario') {
+      window.mostrarControlInventario?.(subContainer, {
+        rol: 'director',
+        gestion: _gestionActiva,
+        semestre: _semestreActivo
+      });
     } else if (_subtabAdminCalif === 'asistencia') {
       const dirNom = document.getElementById('display-director-nombre')?.textContent || 'Dirección';
       const asignacionesDir = obtenerAsignacionesDocente({ role: 'director', areaKey: 'todos', name: dirNom });
@@ -16731,6 +16818,16 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
           <span class="sidebar-text">Afiliación General</span>
         </button>
 
+        <button type="button" class="admin-sidebar-item" data-section="calificaciones" data-sub="asistencia_docente" onclick="window.navegarAdminGlobal('calificaciones', 'asistencia_docente')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18"/><circle cx="10" cy="14" r="2"/><path d="M14 14h4m-4 3h3"/></svg>
+          <span class="sidebar-text">Asistencia Docente</span>
+        </button>
+
+        <button type="button" class="admin-sidebar-item" data-section="calificaciones" data-sub="inventario" onclick="window.navegarAdminGlobal('calificaciones', 'inventario')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span class="sidebar-text">Control de Inventario</span>
+        </button>
+
         <button type="button" class="admin-sidebar-item" data-section="calificaciones" data-sub="mosaico_fotos" onclick="window.navegarAdminGlobal('calificaciones', 'mosaico_fotos')">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           <span class="sidebar-text">Mosaico Fotos / Certificados</span>
@@ -17271,6 +17368,8 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
         'tecnica': 'VALORACIÓN — ÁREA TÉCNICA Y HUMANÍSTICA',
         'humanistica': 'VALORACIÓN — ÁREA TÉCNICA Y HUMANÍSTICA',
         'asistencia': 'ASISTENCIA — DASHBOARD GENERAL',
+        'asistencia_docente': 'ASISTENCIA DOCENTE Y ADMINISTRATIVA',
+        'inventario': 'CONTROL DE INVENTARIO INSTITUCIONAL',
         'afiliacion': 'AFILIACIÓN GENERAL Y PADRÓN INSTITUCIONAL DE ESTUDIANTES',
         'mosaico_fotos': 'MOSAICO DE FOTOGRAFÍAS 4×4 CM PARA CERTIFICADOS',
         'lista_registrados': 'LISTA DE ESTUDIANTES REGISTRADOS — PRESENTACIÓN DE DOCUMENTOS',
@@ -17299,7 +17398,11 @@ ${esDirector ? `<div class="cen-matrix-header" style="display:flex;align-items:c
       if (topTitle) topTitle.textContent = titulosMap[targetTab] || titulosMap[subseccion || seccion] || 'VALORACIÓN — RESUMEN ACADÉMICO GENERAL';
       if (topSubtitle) topSubtitle.textContent = targetTab === 'valoracion'
         ? 'Estadísticas consolidadas de Área Técnica y Área Humanística'
-        : 'Supervisión oficial de calificaciones, actas y centralizadores';
+        : targetTab === 'asistencia_docente'
+          ? 'Control de asistencia QR, reconocimiento facial y horarios del personal'
+          : targetTab === 'inventario'
+            ? 'Registro patrimonial por carrera, códigos QR/Barras y actas oficiales'
+            : 'Supervisión oficial de calificaciones, actas y centralizadores';
     }
     window.ceaMotion?.animateView?.(document.getElementById('admin-stage-body'));
     actualizarBarraContextualDirector(seccion, seccion === 'calificaciones' ? _subtabAdminCalif : subseccion);

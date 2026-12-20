@@ -702,9 +702,12 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     }
     return optGeneral + areasDisponibles.map(([k, nom]) => `<option value="${k}" ${k === areaActiva ? 'selected' : ''}>${nom}</option>`).join('');
   }
+  const esModoDirectorAsis = panelActivo?.id === 'admin-panel';
   if (carreraField && carreraSel) {
-    carreraField.hidden = !tieneMultiplesAreas && !tieneOptGeneral;
-    if (tieneMultiplesAreas || tieneOptGeneral) {
+    const ocultarCarrera = !esModoDirectorAsis || (!tieneMultiplesAreas && !tieneOptGeneral);
+    carreraField.hidden = ocultarCarrera;
+    carreraField.style.display = ocultarCarrera ? 'none' : '';
+    if (!ocultarCarrera) {
       carreraSel.innerHTML = htmlOpcionesAreasAsis();
       carreraSel.value = areaActiva;
       carreraSel.onchange = () => {
@@ -3692,7 +3695,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const tPar = scope.querySelector('.asis-top-paralelo');
       const tMod = scope.querySelector('.asis-top-modulo');
       if (tCar) {
-        if (tieneMultiplesAreas || tieneOptGeneral) {
+        if (esModoDirectorAsis && (tieneMultiplesAreas || tieneOptGeneral)) {
           tCar.innerHTML = htmlOpcionesAreasAsis();
           tCar.style.display = '';
           tCar.hidden = false;

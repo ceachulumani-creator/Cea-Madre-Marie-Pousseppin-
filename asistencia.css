@@ -256,6 +256,9 @@
   gap: 5px;
   min-width: 0;
 }
+.asis .filtros label[hidden] {
+  display: none !important;
+}
 
 .asis .filtros label span {
   font-size: 0.7rem;
@@ -1335,9 +1338,20 @@ html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-cont
 }
 
 /* Relleno de color sólido (opaco) en N.º, Apellidos y nombres y celda del día activo en escritorio */
+.asis .matriz tbody tr:nth-child(even) :is(td:first-child, td:nth-child(2)) {
+  box-shadow: inset 4px 0 0 0 #2563eb;
+}
+
 .asis .matriz tr[data-estado="P"] :is(td:first-child, td:nth-child(2), td:has(.marcas-dia)) {
-  background: color-mix(in srgb, #16a34a 24%, #0d1834) !important;
-  border-color: rgba(74, 222, 128, 0.55) !important;
+  background: color-mix(in srgb, #16a34a 15%, #0c1733) !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+}
+.asis .matriz tbody tr:nth-child(even)[data-estado="P"] :is(td:first-child, td:nth-child(2), td:has(.marcas-dia)) {
+  background: color-mix(in srgb, #16a34a 36%, #132852) !important;
+  border-color: rgba(74, 222, 128, 0.72) !important;
+}
+.asis .matriz tbody tr:nth-child(even)[data-estado="P"] :is(td:first-child, td:nth-child(2)) {
+  box-shadow: inset 4px 0 0 0 #22c55e !important;
 }
 .asis .matriz tr[data-estado="P"] td:first-child .as-card-num,
 .asis .matriz tr[data-estado="P"] .as-row-avatar,
@@ -1346,8 +1360,15 @@ html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-cont
 }
 
 .asis .matriz tr[data-estado="A"] :is(td:first-child, td:nth-child(2), td:has(.marcas-dia)) {
-  background: color-mix(in srgb, #d97706 24%, #0d1834) !important;
-  border-color: rgba(251, 191, 36, 0.55) !important;
+  background: color-mix(in srgb, #d97706 15%, #0c1733) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+}
+.asis .matriz tbody tr:nth-child(even)[data-estado="A"] :is(td:first-child, td:nth-child(2), td:has(.marcas-dia)) {
+  background: color-mix(in srgb, #d97706 36%, #132852) !important;
+  border-color: rgba(251, 191, 36, 0.72) !important;
+}
+.asis .matriz tbody tr:nth-child(even)[data-estado="A"] :is(td:first-child, td:nth-child(2)) {
+  box-shadow: inset 4px 0 0 0 #fbbf24 !important;
 }
 .asis .matriz tr[data-estado="A"] td:first-child .as-card-num,
 .asis .matriz tr[data-estado="A"] .as-row-avatar,
@@ -1356,8 +1377,15 @@ html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-cont
 }
 
 .asis .matriz tr[data-estado="F"] :is(td:first-child, td:nth-child(2), td:has(.marcas-dia)) {
-  background: color-mix(in srgb, #dc2626 24%, #0d1834) !important;
-  border-color: rgba(248, 113, 113, 0.55) !important;
+  background: color-mix(in srgb, #dc2626 15%, #0c1733) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+}
+.asis .matriz tbody tr:nth-child(even)[data-estado="F"] :is(td:first-child, td:nth-child(2), td:has(.marcas-dia)) {
+  background: color-mix(in srgb, #dc2626 36%, #132852) !important;
+  border-color: rgba(248, 113, 113, 0.72) !important;
+}
+.asis .matriz tbody tr:nth-child(even)[data-estado="F"] :is(td:first-child, td:nth-child(2)) {
+  box-shadow: inset 4px 0 0 0 #ef4444 !important;
 }
 .asis .matriz tr[data-estado="F"] td:first-child .as-card-num,
 .asis .matriz tr[data-estado="F"] .as-row-avatar,
@@ -1366,8 +1394,15 @@ html body:is(.docente-panel-active, .admin-panel-active) :is(#docente-stage-cont
 }
 
 .asis .matriz tr[data-estado="L"] :is(td:first-child, td:nth-child(2), td:has(.marcas-dia)) {
-  background: color-mix(in srgb, #0284c7 24%, #0d1834) !important;
-  border-color: rgba(56, 189, 248, 0.55) !important;
+  background: color-mix(in srgb, #0284c7 15%, #0c1733) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+.asis .matriz tbody tr:nth-child(even)[data-estado="L"] :is(td:first-child, td:nth-child(2), td:has(.marcas-dia)) {
+  background: color-mix(in srgb, #0284c7 36%, #132852) !important;
+  border-color: rgba(56, 189, 248, 0.72) !important;
+}
+.asis .matriz tbody tr:nth-child(even)[data-estado="L"] :is(td:first-child, td:nth-child(2)) {
+  box-shadow: inset 4px 0 0 0 #38bdf8 !important;
 }
 .asis .matriz tr[data-estado="L"] td:first-child .as-card-num,
 .asis .matriz tr[data-estado="L"] .as-row-avatar,
@@ -4695,8 +4730,14 @@ body:has(.cea-print-fx) :is(#docente-panel, #admin-panel) > :not(.cea-print-fx) 
     background: var(--as-superficie-resumen, #0d1834) !important;
     border-color: #34466a !important;
   }
-  .asis .as-td-nombre .as-nom-ape { color: #aab6ca !important }
-  .asis .as-td-nombre .as-nom-pri { color: #fff !important }
+  .asis .as-td-nombre .as-nom-ape,
+  .asis .as-card-text .as-nom-ape,
+  .asis .as-sheet-nom-ape {
+    color: rgba(203, 213, 225, 0.52) !important;
+    opacity: 0.68 !important;
+    font-weight: 600 !important;
+  }
+  .asis .as-td-nombre .as-nom-pri { color: #fff !important; font-weight: 800 !important; }
   .asis .as-td-nombre { gap: 4px }
   .asis .as-td-nombre span:empty { display: none }
   .asis .marcas-dia:has(button[aria-pressed="true"]) button[aria-pressed="false"] {

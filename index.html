@@ -6327,6 +6327,8 @@
                 Nuevo Docente Área Técnica
               </button>
               <button type="button" class="btn-adm-add" id="btn-credenciales-por-defecto" onclick="abrirCredencialesDocentesPorDefecto()" style="padding:10px 16px;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);color:#ffffff;border:1.5px solid #93c5fd;border-radius:9999px;font-weight:800;cursor:pointer">Usuarios y contraseñas por defecto</button>
+              <button type="button" class="btn-adm-add" id="btn-asignar-subcentros" onclick="window.abrirGestorSubcentrosDirector?.()" style="padding:10px 16px;background:linear-gradient(135deg,#059669 0%,#0f766e 100%);color:#ffffff;border:1.5px solid #6ee7b7;border-radius:9999px;font-weight:800;cursor:pointer">Asignar Subcentros / GPS</button>
+              <button type="button" class="btn-adm-add" id="btn-personal-admin" onclick="window.abrirPersonalAdminDirector?.()" style="padding:10px 16px;background:linear-gradient(135deg,#6d28d9 0%,#7c3aed 100%);color:#ffffff;border:1.5px solid #c4b5fd;border-radius:9999px;font-weight:800;cursor:pointer">Personal Administrativo (Portero / Regente)</button>
               <!-- Switch y Botón interactivo de Mostrar contraseñas -->
               <div id="btn-toggle-mostrar-pass-wrapper" onclick="toggleMostrarContrasenasDocentes(null, event)" style="display:inline-flex;align-items:center;gap:10px;padding:7px 16px;background:var(--bg-body);border:1.5px solid var(--verde);border-radius:8px;cursor:pointer;user-select:none;box-shadow:0 1px 3px rgba(0,0,0,0.06);transition:all 0.2s" title="Haga clic aquí para mostrar u ocultar todas las contraseñas">
                 <span id="icono-ojo-pass" style="display:inline-flex;align-items:center;color:var(--verde-dark)">
@@ -9547,11 +9549,15 @@
 <script src="firma-foto-motor.js?v=3"></script>
 <script src="firma-foto.js?v=9"></script>
 <script src="firma-docente.js?v=74.59"></script>
-    <link rel="stylesheet" href="asistencia.css?v=57">
+    <link rel="stylesheet" href="asistencia.css?v=63">
     <script src="asistencia-pdf.js?v=18"></script>
-    <script src="asistencia.js?v=70"></script>
-<script src="calificaciones.js?v=75.87"></script>
-    <script src="criterios-evaluacion.js?v=74.24"></script>
+    <script src="asistencia.js?v=72"></script>
+    <script src="asistencia-docente.js?v=68"></script>
+    <script src="asistencia-docente-extras.js?v=8"></script>
+    <script src="subcentros.js?v=5"></script>
+    <script src="inventario.js?v=1"></script>
+<script src="calificaciones.js?v=75.97"></script>
+    <script src="criterios-evaluacion.js?v=74.30"></script>
 <script src="boletin-pdf.js?v=73.67"></script>
 <link rel="stylesheet" href="mosaic-fotos.css?v=7" />
 <script src="mosaic-fotos.js?v=17"></script>
@@ -9562,19 +9568,21 @@
 <link rel="stylesheet" href="panel-herramientas.css?v=22" />
 <script src="panel-herramientas.js?v=40"></script>
 <script src="consulta-calificaciones.js?v=74.66"></script>
-<script src="app.js?v=74.50"></script>
+<script src="app.js?v=74.52"></script>
 <link rel="stylesheet" href="panel-academico.css?v=74.00" />
 <link rel="stylesheet" href="notas-movil.css?v=74.3" />
 <script src="panel-academico.js?v=74.19"></script>
 <link rel="stylesheet" href="acciones-notas-movil.css?v=74.35" />
-<script src="acciones-notas-movil.js?v=75.40"></script>
+<script src="acciones-notas-movil.js?v=75.46"></script>
 <link rel="stylesheet" href="modulos-notas.css?v=74.10" />
 <link rel="stylesheet" href="docente-ui-redesign.css?v=21" />
 <link rel="stylesheet" href="panel-diseno.css?v=11" />
 <link rel="stylesheet" href="panel-design-system.css?v=16" />
-<link rel="stylesheet" href="llenar-notas-compacto.css?v=59" />
+<link rel="stylesheet" href="llenar-notas-compacto.css?v=63" />
 <link rel="stylesheet" href="director-panel.css?v=70" />
-<link rel="stylesheet" href="academico-telefono.css?v=28" />
+<link rel="stylesheet" href="asistencia-docente.css?v=77" />
+<link rel="stylesheet" href="inventario.css?v=1" />
+<link rel="stylesheet" href="academico-telefono.css?v=50" />
 <script src="cea-save-fx.js?v=10"></script>
 <script src="modulos-notas.js?v=74.14"></script>
 <script src="vendor/gsap.min.js?v=3.15.1"></script>

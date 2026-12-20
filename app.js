@@ -570,8 +570,14 @@ function lsGet(key, def) {
 function lsSet(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
   if (!_aplicandoDatosRemotos && _inicializacionCompleta && typeof key === 'string' && key.startsWith('cea_')) {
-    const kIgnore = ['cea_docentes','cea_docentes_asignaciones','cea_docentes_eliminados','cea_session', 'cea_gsheet_url', 'cea_visitas', 'cea_dark_override', 'cea_inscripciones'];
-    if (!kIgnore.includes(key) && !ceaPersistencia.privateKey(key)) {
+    const kIgnore = [
+      'cea_docentes','cea_docentes_asignaciones','cea_docentes_eliminados',
+      'cea_session', 'cea_gsheet_url', 'cea_visitas', 'cea_dark_override', 'cea_inscripciones',
+      'cea_asistencia_horas_toma', 'cea_asis_vista', 'cea_asis_densidad',
+      'cea_asis_doc_vista', 'cea_asis_doc_densidad'
+    ];
+    const esLocalModulo = key.startsWith('cea_asistencia_docente') || key.startsWith('cea_inventario_');
+    if (!esLocalModulo && !kIgnore.includes(key) && !CLAVES_EXCLUIDAS_CONFIG_GLOBAL.has(key) && !ceaPersistencia.privateKey(key)) {
       _ultimaEdicionLocalTimestamp = Date.now();
       programarSincronizacionGlobalCEA(key);
     }
@@ -587,24 +593,42 @@ const CLAVES_EXCLUIDAS_CONFIG_GLOBAL = new Set([
   'cea_galeria_fotos',
   'cea_mensajes_contacto',
   'cea_dark_override',
-  'cea_fotos_oferta'
+  'cea_fotos_oferta',
+  'cea_asistencia_horas_toma',
+  'cea_asistencia_docente_v1',
+  'cea_asistencia_docente_admin_v1',
+  'cea_asistencia_docente_rostros_v1',
+  'cea_asistencia_docente_cfg_v1',
+  'cea_inventario_items_v1',
+  'cea_inventario_ambientes_v1',
+  'cea_inventario_permisos_v1',
+  'cea_inventario_solicitudes_v1'
 ]);
 
 function empaquetarConfiguracionGlobalCEA() {
   const cfg = {};
+  const MAX_TOTAL_CHARS = 44000; // Límite seguro bajo el tope de 50,000 caracteres por celda de Google Sheets
   try {
+    const candidatos = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k || !k.startsWith('cea_') || CLAVES_EXCLUIDAS_CONFIG_GLOBAL.has(k) || ceaPersistencia.privateKey(k)) continue;
-      // Las matrices completas de horarios se sincronizan en su clave dedicada horarios_matriz_json
-      if (k.startsWith('cea_horarios_matriz')) continue;
+      // Las matrices completas de horarios, asistencia docente e inventario no deben inflar config_global_cea_json
+      if (k.startsWith('cea_horarios_matriz') || k.startsWith('cea_asistencia_docente') || k.startsWith('cea_inventario_')) continue;
       const raw = localStorage.getItem(k);
-      if (!raw || raw.length > 15000 || raw.includes('data:image')) continue;
-      try {
-        cfg[k] = JSON.parse(raw);
-      } catch (eParse) {
-        cfg[k] = raw;
-      }
+      if (!raw || raw.length > 12000 || raw.includes('data:image')) continue;
+      candidatos.push({ k, raw, len: raw.length });
+    }
+    // Priorizar claves livianas de configuración para nunca superar el límite de celda
+    candidatos.sort((a, b) => a.len - b.len);
+    let pesoAprox = 2;
+    for (const item of candidatos) {
+      let parsed;
+      try { parsed = JSON.parse(item.raw); } catch (eParse) { parsed = item.raw; }
+      const tamItem = item.k.length + item.raw.length + 6;
+      if (pesoAprox + tamItem > MAX_TOTAL_CHARS) continue;
+      cfg[item.k] = parsed;
+      pesoAprox += tamItem;
     }
   } catch (e) {
     console.warn('Error empaquetando configuración global CEA:', e);
@@ -21667,6 +21691,18 @@ async function adminLogin(event) {
   const pass = contrasena?.value.trim();
   if (!user || !pass) {
     estadoAccesoInstitucional('Ingresa tu usuario y contraseña.', true);
+    return;
+  }
+
+  // Verificar si corresponde a personal administrativo local (Portero / Regente / Secretario) con acceso restringido
+  const cuentaAdm = typeof window.validarLoginPersonalAdmin === 'function'
+    ? window.validarLoginPersonalAdmin(user, pass)
+    : null;
+  if (cuentaAdm && typeof window.abrirPanelPersonalAdmin === 'function') {
+    if (boton) boton.disabled = false;
+    document.getElementById('admin-login')?.removeAttribute('aria-busy');
+    estadoAccesoInstitucional('');
+    window.abrirPanelPersonalAdmin(cuentaAdm);
     return;
   }
 

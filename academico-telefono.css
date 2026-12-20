@@ -119,33 +119,77 @@
 }
 @media screen and (max-width:900px) {
   #cea-nav-movil {
-    position: fixed; inset: auto 0 0; z-index: 440; isolation: isolate;
-    box-sizing: border-box; width: 100%; max-width: none; margin: 0;
-    height: var(--cea-nav-alto); padding: 5px max(6px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+    position: fixed !important; inset: auto 8px calc(6px + env(safe-area-inset-bottom)) 8px !important; z-index: 440; isolation: isolate;
+    box-sizing: border-box; width: auto !important; max-width: none; margin: 0 !important;
+    height: 58px; padding: 4px 8px 6px;
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 4px;
-    background: rgba(11, 22, 51, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 0; border-top: 1px solid rgba(96, 165, 250, 0.28); box-shadow: 0 -6px 24px rgba(2, 6, 23, 0.55);
+    background: transparent !important; border: 0; box-shadow: none; overflow: visible;
+    filter: drop-shadow(0 -4px 16px rgba(2, 6, 23, 0.68));
+  }
+  #cea-nav-movil .cea-nav-bg {
+    position: absolute; inset: 0; border-radius: 22px 22px 18px 18px;
+    overflow: hidden; pointer-events: none; z-index: 0;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  #cea-nav-movil .cea-nav-notch-track {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 2240px; margin-left: -1064px;
+    display: flex; align-items: stretch;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  #cea-nav-movil .cea-nav-wing {
+    flex: 1 1 auto; background: #0d1b3e;
+  }
+  #cea-nav-movil .cea-nav-notch {
+    flex: 0 0 112px; width: 112px; height: 100%; fill: #0d1b3e; display: block;
   }
   #cea-nav-movil button {
-    display: grid; justify-items: center; align-content: center; gap: 3px; border: 1px solid transparent;
-    background: transparent; color: #94a3b8; font: 650 11px/1.15 system-ui; padding: 3px 2px; border-radius: 12px;
-    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .16s ease, color .16s ease, border-color .16s ease;
+    position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 0; background: transparent; color: #94a3b8; font: 700 10.5px/1.15 'Lexend', 'Inter', system-ui, sans-serif;
+    padding: 4px 2px; border-radius: 14px; overflow: visible;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    transition: color .25s ease, transform .35s ease;
   }
-  #cea-nav-movil button svg { width: 19px; height: 19px; stroke-width: 1.9 }
+  #cea-nav-movil button svg {
+    position: relative; z-index: 2; width: 20px; height: 20px; stroke-width: 2;
+    transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), color .25s ease, fill .25s ease;
+  }
+  #cea-nav-movil button span {
+    position: relative; z-index: 2; transition: transform 0.36s ease, color 0.25s ease;
+  }
+  #cea-nav-movil .cea-nav-slider {
+    position: absolute; left: 0; top: -27px; width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border: 2px solid #60a5fa;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    pointer-events: none; z-index: 1; will-change: transform;
+  }
   #cea-nav-movil button[aria-current=page] {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(14, 165, 233, 0.22));
-    border-color: rgba(96, 165, 250, 0.45);
-    color: #ffffff;
-    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.24);
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    color: #ffffff !important;
+  }
+  #cea-nav-movil button[aria-current=page] svg {
+    transform: translateY(-21px) scale(1.06);
+    fill: none !important;
+    color: #ffffff !important; stroke: #ffffff !important; stroke-width: 2.2 !important;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.9)) !important;
+  }
+  #cea-nav-movil button[aria-current=page] span {
+    transform: translateY(3px); color: #93c5fd !important; font-weight: 850;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
   }
   #cea-nav-movil button:focus-visible { outline: 2px solid #8ec9ff; outline-offset: -2px }
-  #cea-nav-movil button:active { background: rgba(37, 99, 235, 0.22) }
+  #cea-nav-movil button,
+  #cea-nav-movil button:hover,
+  #cea-nav-movil button:active,
+  #cea-nav-movil button:focus { background: transparent !important; border: 0 !important; box-shadow: none !important; }
   body.notas-movil-teclado #cea-nav-movil,
   body:has(.asis.as-show-search) #cea-nav-movil,
   body:has(.asis .as-search-input:focus) #cea-nav-movil { display: none !important }
-  body.docente-panel-active:not(.movil-grados-activos) #docente-stage-content { padding-bottom: var(--cea-nav-alto) !important }
-  body.docente-panel-active .asis.as-shell { height: calc(100dvh - 64px - var(--cea-nav-alto)) }
-  body.docente-panel-active .asis .as-save-dock { bottom: calc(6px + var(--cea-nav-alto)) }
+  body.docente-panel-active:not(.movil-grados-activos) #docente-stage-content { padding-bottom: calc(var(--cea-nav-alto) + 24px) !important }
+  body.docente-panel-active .asis.as-shell { height: auto !important; min-height: 100% !important; max-height: none !important; overflow: visible !important }
+  body.docente-panel-active .asis .as-save-dock { bottom: calc(14px + var(--cea-nav-alto)) !important }
   .cea-inicio-docente { padding: 16px; color: #edf4ff; background: #111d32; border-radius: 12px; font-family: system-ui }
   .cea-inicio-docente h2 { margin: 0; font-size: 21px; color: #edf4ff }
   .cea-inicio-docente p { margin: 6px 0 16px; color: #b9cbe0 }
@@ -190,22 +234,25 @@
     position: fixed !important; inset: 0 !important; margin: 0 !important; padding: 0 !important;
     width: 100% !important; max-width: none !important; min-height: 0 !important; height: 100dvh !important;
     max-height: 100dvh !important; overflow: hidden !important; display: grid !important;
-    grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto;
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr);
   }
   html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-main-stage,#admin-main-stage):has(> #cea-nav-movil) > :is(#docente-stage-topbar,#admin-stage-topbar) {
     grid-area: 1/1; position: relative !important; inset: auto !important;
   }
   html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-panel,#admin-panel) :is(#docente-main-stage,#admin-main-stage):has(> #cea-nav-movil) > :is(#docente-stage-content,#admin-stage-body) {
     grid-area: 2/1; min-height: 0 !important; height: auto !important; max-height: none !important;
-    overflow-y: auto !important; overflow-x: hidden !important; padding-bottom: 6px !important; scroll-padding-bottom: 6px !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    padding-bottom: calc(var(--cea-nav-alto) + 18px) !important;
+    scroll-padding-bottom: calc(var(--cea-nav-alto) + 18px) !important;
   }
-  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-main-stage,#admin-main-stage) > :is(#cea-nav-movil,.notas-movil-pie) {
-    position: relative !important; inset: auto !important; width: 100% !important; margin: 0 !important; box-sizing: border-box;
+  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-main-stage,#admin-main-stage) > .notas-movil-pie {
+    position: fixed !important; left: 8px !important; right: 8px !important;
+    bottom: calc(var(--cea-nav-alto) + 14px) !important; width: auto !important; margin: 0 !important;
+    box-sizing: border-box; border-radius: 14px !important;
   }
-  :is(#docente-main-stage,#admin-main-stage) > #cea-nav-movil { grid-area: 4/1 }
-  :is(#docente-main-stage,#admin-main-stage) > .notas-movil-pie { grid-area: 3/1 }
-  html body.docente-panel-active #docente-main-stage:has(> #cea-nav-movil) #docente-stage-content:has(.asis) { padding: 0 4px !important }
-  html body.docente-panel-active #docente-stage-content > .asis.as-shell { height: 100% !important; box-sizing: border-box }
+  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-main-stage,#admin-main-stage):has(> #cea-nav-movil) :is(#docente-stage-content,#admin-stage-body):has(.asis) { padding: 0 4px calc(var(--cea-nav-alto) + 24px) !important }
+  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-stage-content,#admin-stage-body) > .asis.as-shell { height: auto !important; min-height: 100% !important; max-height: none !important; overflow: visible !important; box-sizing: border-box }
+  html body:is(.docente-panel-active,.admin-panel-active) :is(#docente-stage-content,#admin-stage-body) > .asis.as-shell .as-sticky-head { position: sticky; top: 0; z-index: 20 }
   .cea-inicio-docente h3 { margin: 18px 0 4px; color: #e9f2ff; font-size: 16px }
   .cea-cursos-inicio { display: flex; flex-wrap: wrap; gap: 6px }
   .cea-cursos-inicio button,.cea-horario-inicio { min-height: 42px; padding: 7px 12px; color: #dcecff; background: #20334c; border: 1px solid #405b7b; border-radius: 10px }
@@ -263,6 +310,10 @@
     box-shadow: 0 4px 14px rgba(2, 6, 23, 0.32);
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis.as-single-paralelo .filtros { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros label[hidden],
+  html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros .as-carrera-field[hidden] {
+    display: none !important;
+  }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros label,
   html body.movil-grados-activos :is(#docente-stage-topbar,#admin-stage-topbar) [data-vista-notas=registro] .notas-movil-selectores label { gap: 2px }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .filtros label span {
@@ -291,7 +342,8 @@
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-kpi-chip svg { width: 12px; height: 12px; flex: 0 0 12px }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-kpi-chip strong { font-size: 11px !important }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista {
-    gap: 6px; padding-bottom: 4px !important; scroll-padding-bottom: 4px !important;
+    gap: 6px; flex: none !important; overflow: visible !important; max-height: none !important;
+    padding-bottom: 12px !important; scroll-padding-bottom: 12px !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .lista .alumno {
     grid-template-columns: 28px minmax(0,1fr) auto; flex: 0 0 auto; min-height: 0; padding: 7px 8px; gap: 8px;
@@ -311,7 +363,9 @@
     padding: 0 !important; font-size: 12.5px !important; border-radius: 9px !important;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-save-dock:not([hidden]) {
-    position: relative; inset: auto; flex: 0 0 auto; flex-direction: row; flex-wrap: wrap;
+    position: fixed !important; left: 8px !important; right: 8px !important;
+    bottom: calc(var(--cea-nav-alto) + 14px) !important; z-index: 430 !important;
+    flex-direction: row; flex-wrap: wrap;
     gap: 4px 8px; padding: 5px 7px; border-radius: 10px; box-shadow: none;
   }
   html :is(body.docente-panel-active #docente-panel, body.admin-panel-active #admin-panel) .asis .as-dock-count { font-size: 11px; line-height: 1.25 }
@@ -662,12 +716,12 @@
     border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
   }
   .calif-mobile-grades .as-notas-card-head {
-    display: flex; align-items: center; gap: 9px; min-width: 0;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0;
   }
-  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.calif-mobile-grades .as-card-num, .criterios-registro.movil-planilla .movil-numero .as-card-num) {
-    display: grid; place-items: center; flex: 0 0 30px; width: 30px; min-width: 30px; height: 30px; min-height: 30px;
-    padding: 0; border-radius: 9px; border: 1.5px solid #436498; background: #142a49; color: #dbeafe;
-    font-size: 12px; font-weight: 800; line-height: 1; text-shadow: 0 1px 3px rgba(0,0,0,.65);
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.calif-mobile-grades .as-card-num, .criterios-registro.movil-planilla .movil-numero .as-card-num) {
+    display: grid; place-items: center; flex: 0 0 32px; width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important;
+    padding: 0 !important; border-radius: 50% !important; border: 1.5px solid rgba(255, 255, 255, 0.32) !important; background: #1e3a8a !important; color: #ffffff !important;
+    font-size: 12px; font-weight: 850; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,.85) !important;
   }
   html body.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card[data-estado="aprobado"] .as-card-num,
   html body.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-registro.movil-planilla tbody tr:has([data-estado="aprobado"]) .movil-numero .as-card-num {
@@ -680,39 +734,254 @@
   .calif-mobile-grades .as-notas-identidad {
     flex: 1 1 auto; min-width: 0; line-height: 1.22; overflow-wrap: anywhere;
   }
-  .calif-mobile-grades .as-notas-identidad strong,
-  .criterios-registro.movil-planilla .movil-nombre strong {
-    display: block; font-size: 13px; font-weight: 800; color: #f8fafc; line-height: 1.2;
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.calif-mobile-grades .as-notas-identidad strong, .criterios-mob-card .criterios-mob-identidad strong, .criterios-registro.movil-planilla .movil-nombre strong) {
+    display: block; font-size: 12.5px !important; font-weight: 800; color: #ffffff; line-height: 1.2;
   }
-  .calif-mobile-grades .as-notas-identidad small,
-  .criterios-registro.movil-planilla .movil-nombre small {
-    display: block; font-size: 11px; font-weight: 600; color: #94a3b8; line-height: 1.15; margin-top: 1px;
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.calif-mobile-grades .as-notas-identidad small, .criterios-mob-card .criterios-mob-identidad small, .criterios-registro.movil-planilla .movil-nombre small) {
+    display: block; font-size: 10.5px !important; font-weight: 600; color: #cbd5e1; opacity: 0.78; line-height: 1.15; margin-top: 1px;
   }
-  .calif-mobile-grades .as-notas-card-head .movil-nota-final {
-    flex: 0 0 auto; min-width: 34px; height: 30px; padding: 0 8px; border-radius: 999px;
-    display: inline-grid; place-items: center; font-size: 12.5px; font-weight: 800;
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card[data-estado="aprobado"] {
+    border: 1.5px solid #22c55e !important;
   }
-  .calif-mobile-grades .as-notas-dims {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end;
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card[data-estado="postergado"] {
+    border: 1.5px solid #ef4444 !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card[data-obs="retirado"] {
+    border: 1.5px solid #64748b !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card.row-eval-active {
+    background: #172f66 !important;
+    border: 2px solid #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35), 0 6px 18px rgba(2, 6, 23, 0.55) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-identidad {
+    flex: 0 1 auto; margin-right: auto; cursor: pointer;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card-head .movil-nota-final,
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.movil-planilla, .criterios-panel .criterios-registro.movil-planilla) span.movil-nota-final,
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil .movil-nota-final {
+    flex: 0 0 42px; width: 42px !important; min-width: 42px !important; height: 42px !important; min-height: 42px !important; padding: 0 !important;
+    border-radius: 50% !important; display: inline-grid !important; place-items: center !important;
+    font-size: 16.5px !important; font-weight: 850 !important; line-height: 1; letter-spacing: -0.02em;
+    background: #475569 !important; color: #ffffff !important;
+    border: 2px solid rgba(255, 255, 255, 0.32) !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.88), 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card-head .movil-nota-final[data-estado="aprobado"],
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.movil-planilla, .criterios-panel .criterios-registro.movil-planilla) span.movil-nota-final[data-estado="aprobado"],
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil .movil-nota-final[data-estado="aprobado"] {
+    background: #16a34a !important; border-color: #4ade80 !important;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card-head .movil-nota-final[data-estado="postergado"],
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) :is(.movil-planilla, .criterios-panel .criterios-registro.movil-planilla) span.movil-nota-final[data-estado="postergado"],
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .boletin-tabla-movil .movil-nota-final[data-estado="postergado"] {
+    background: #dc2626 !important; border-color: #fca5a5 !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-dims {
+    display: grid !important; grid-template-columns: repeat(var(--dims-count, 6), minmax(0, 1fr)) !important; gap: 4px !important; align-items: end;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card.is-expanded .as-notas-dims {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .as-notas-card.is-expanded .as-notas-dim-lbl {
+    font-size: 10px !important; text-align: left;
   }
   .calif-mobile-grades .as-notas-dim {
-    display: flex; flex-direction: column; gap: 3px; min-width: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; text-align: center;
   }
   .calif-mobile-grades .as-notas-dim-lbl {
-    font-size: 10px; font-weight: 700; color: #93c5fd; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 9px !important; font-weight: 800; color: #93c5fd; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
   }
-  .calif-mobile-grades .as-notas-dim-lbl em { font-style: normal; opacity: .78 }
-  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .calif-mobile-grades input.movil-nota {
-    width: 100%; height: 34px !important; min-height: 34px !important; border-radius: 9px !important;
-    border-color: #436498 !important; background: #142a49 !important; color: #f8fafc !important; font-weight: 750; text-align: center;
+  .calif-mobile-grades .as-notas-dim-lbl em { font-style: normal; opacity: .72; font-size: 8px; }
+  html body.movil-grados-activos.movil-grados-activos :is(#docente-panel,#admin-panel) .calif-mobile-grades input.movil-nota {
+    width: 100%; height: 34px !important; min-height: 34px !important; padding: 0 2px !important; border-radius: 8px !important;
+    border-color: #436498 !important; background: #142a49 !important; color: #ffffff !important; font-size: 14px !important; font-weight: 800; text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.65);
   }
-  .calif-mobile-grades .movil-observacion { grid-column: span 2; display: flex; align-items: center; justify-content: flex-start }
-  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla .movil-numero {
-    border-right: 0 !important; box-shadow: none !important; padding: 6px 4px 6px 8px !important;
+  .calif-mobile-grades .as-notas-card-head .movil-observacion {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; margin: 0; padding: 0; border: 0;
   }
-  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla .movil-nombre {
-    padding: 6px 8px 6px 4px !important; font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .movil-observacion :is(.calif-obs-trigger, .boletin-estado-control) {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 5px;
+    min-height: 28px !important; height: 28px !important; padding: 2px 10px !important; border-radius: 9999px !important;
+    border: 1px solid rgba(96, 165, 250, 0.38) !important; background: #142a49 !important; color: #e2e8f0 !important;
+    font-size: 10px !important; font-weight: 800 !important; max-width: none !important; white-space: nowrap !important; position: relative;
   }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-mobile-grades .movil-observacion :is(.calif-obs-trigger, .boletin-estado-control) .calif-badge-obs {
+    font-size: 10px !important; font-weight: 800 !important; white-space: nowrap !important;
+    overflow: visible !important; text-overflow: clip !important;
+    border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos [data-vista-notas="boletin"] .notas-movil-selectores:has(.cea-notas-pdf) {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr) auto !important;
+    align-items: end !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos [data-vista-notas="boletin"] .notas-movil-selectores .cea-notas-pdf {
+    width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important;
+    padding: 0 !important; border-radius: 50% !important;
+    background: #dc2626 !important; border: 1.5px solid #fca5a5 !important; color: #ffffff !important;
+    display: grid !important; place-items: center !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-student-sheet .boletin-sheet-edit-btn {
+    width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important;
+    padding: 0 !important; border-radius: 50% !important;
+    background: #ffffff !important; border: 1.5px solid #e2e8f0 !important; color: #0ea5e9 !important;
+    display: grid !important; place-items: center !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48), inset 0 -2px 4px rgba(0, 0, 0, 0.12) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-student-sheet .boletin-sheet-edit-btn svg {
+    stroke: #0ea5e9 !important; color: #0ea5e9 !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-student-sheet.is-editing .boletin-sheet-edit-btn {
+    background: #16a34a !important; border-color: #4ade80 !important; color: #ffffff !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-student-sheet.is-editing .boletin-sheet-edit-btn svg {
+    stroke: #ffffff !important; color: #ffffff !important;
+  }
+  dialog.boletin-student-sheet .calif-sheet-final-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.9) !important;
+  }
+  dialog.boletin-student-sheet .boletin-sheet-prom-left {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  }
+  dialog.boletin-student-sheet .boletin-sheet-prom-left span,
+  dialog.boletin-student-sheet .calif-sheet-obs-pill {
+    text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.92) !important;
+  }
+  dialog.boletin-student-sheet .boletin-sheet-prom-right {
+    display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-student-sheet .boletin-sheet-prom-right .movil-nota-final {
+    width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important;
+    border-radius: 50% !important; display: inline-grid !important; place-items: center !important;
+    font-size: 17px !important; font-weight: 850 !important; color: #ffffff !important;
+    background: #475569 !important; border: 2px solid rgba(255, 255, 255, 0.35) !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92), 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-student-sheet .boletin-sheet-prom-right .movil-nota-final[data-estado="aprobado"] {
+    background: #16a34a !important; border-color: #4ade80 !important; color: #ffffff !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92), 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-student-sheet .boletin-sheet-prom-right .movil-nota-final[data-estado="postergado"] {
+    background: #dc2626 !important; border-color: #fca5a5 !important; color: #ffffff !important;
+  }
+  dialog.boletin-student-sheet .boletin-sheet-nota-input,
+  dialog.boletin-student-sheet .boletin-sheet-prom-input { display: none; }
+  dialog.boletin-student-sheet.is-editing .boletin-sheet-nota-box,
+  dialog.boletin-student-sheet.is-editing .boletin-sheet-prom-right .movil-nota-final { display: none !important; }
+  dialog.boletin-student-sheet.is-editing .boletin-sheet-nota-input,
+  dialog.boletin-student-sheet.is-editing .boletin-sheet-prom-input {
+    display: inline-block !important; width: 54px !important; min-width: 54px !important; height: 36px !important;
+    padding: 0 4px !important; border-radius: 9px !important; border: 1.5px solid #38bdf8 !important;
+    background: #081229 !important; color: #ffffff !important; font-size: 15px !important; font-weight: 800 !important; text-align: center;
+  }
+  dialog.boletin-student-sheet .calif-sheet-crit-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; border-radius: 10px;
+  }
+  dialog.boletin-student-sheet .calif-sheet-crit-row:nth-child(odd) { background: rgba(15, 31, 68, 0.92); }
+  dialog.boletin-student-sheet .calif-sheet-crit-row:nth-child(even) { background: rgba(23, 45, 98, 0.88); }
+  dialog.boletin-student-sheet .boletin-sheet-val-wrap {
+    display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  }
+  dialog.boletin-student-sheet .boletin-sheet-nota-box {
+    display: inline-grid; place-items: center; min-width: 44px; height: 32px; padding: 0 8px;
+    border-radius: 8px; border: 1.5px solid #436498; background: #081229; color: #ffffff;
+    font-size: 14.5px; font-weight: 850;
+  }
+  dialog.boletin-student-sheet .boletin-sheet-sobre {
+    font-size: 12.5px; font-weight: 700; color: #93c5fd;
+  }
+  dialog.boletin-estado-dialog {
+    width: min(420px, calc(100vw - 24px)); max-height: 76dvh; margin: auto; padding: 12px;
+    border-radius: 18px; border: 1px solid rgba(96, 165, 250, 0.45);
+    background: linear-gradient(180deg, #101f44 0%, #071026 100%); color: #f8fafc;
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.85); display: flex; flex-direction: column; gap: 10px;
+  }
+  dialog.boletin-estado-dialog:not([open]) { display: none; }
+  dialog.boletin-estado-dialog::backdrop { background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); }
+  dialog.boletin-estado-dialog .as-select-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(59, 95, 168, 0.45);
+  }
+  dialog.boletin-estado-dialog .as-select-head h3 { margin: 0; font-size: 0.95rem; font-weight: 800; color: #fff; }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-estado-dialog .as-select-close {
+    width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+    padding: 0 !important; border-radius: 50% !important; border: 1.5px solid #fca5a5 !important;
+    background: #dc2626 !important; color: #ffffff !important; display: grid !important; place-items: center !important;
+  }
+  dialog.boletin-estado-dialog .as-select-list { display: flex; flex-direction: column; gap: 7px; overflow-y: auto; max-height: 58dvh; }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-estado-dialog button.as-select-opt {
+    display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px;
+    width: 100%; min-height: 42px !important; padding: 8px 14px !important; border-radius: 9999px !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.38) !important; background: #0b1633 !important; color: #e2e8f0 !important;
+    font-size: 0.84rem; font-weight: 750; text-align: left;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.boletin-estado-dialog button.as-select-opt.is-active {
+    background: #15803d !important; border: 1.5px solid #4ade80 !important; color: #ffffff !important; font-weight: 850 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+  }
+  .boletin-tabla-movil .boletin-estado-control select {
+    position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
+  }
+  .boletin-tabla-movil .boletin-mob-final { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .boletin-tabla-movil .boletin-mob-topbar { display: flex; justify-content: flex-end; padding: 2px 4px 4px; }
+  .boletin-tabla-movil .boletin-mob-val {
+    display: grid; place-items: center; width: 100%; height: 34px; border-radius: 8px;
+    border: 1px solid rgba(67, 100, 152, 0.55); background: #0f2042; color: #f8fafc;
+    font-size: 14px; font-weight: 800;
+  }
+  .boletin-tabla-movil .boletin-mob-subido {
+    display: flex; justify-content: flex-end; padding-top: 2px; font-size: 10.5px; color: #93c5fd; font-weight: 700;
+  }
+  .boletin-tabla-movil .boletin-mob-subido label { display: inline-flex; align-items: center; gap: 5px; }
+  html body.movil-grados-activos.movil-grados-activos .calif-mobile-grades .movil-observacion .calif-badge-obs {
+    font-size: 10px !important; font-weight: 800; white-space: nowrap !important;
+  }
+  html body.movil-grados-activos .calif-mobile-grades .movil-observacion .calif-badge-obs.calif-obs-aprobado { color: #86efac !important; }
+  html body.movil-grados-activos .calif-mobile-grades .movil-observacion .calif-badge-obs.calif-obs-reprobado { color: #fca5a5 !important; }
+  html body.movil-grados-activos .calif-mobile-grades .movil-observacion .calif-badge-obs.calif-obs-retirado { color: #cbd5e1 !important; }
+  html body.movil-grados-activos .calif-obs-menu {
+    background: linear-gradient(180deg, #101f44 0%, #071026 100%) !important;
+    border: 1px solid rgba(96, 165, 250, 0.45) !important; border-radius: 14px !important;
+    color: #f8fafc !important; box-shadow: 0 16px 40px rgba(2, 6, 23, 0.8) !important;
+  }
+  html body.movil-grados-activos .calif-obs-menu button {
+    color: #e2e8f0 !important; border-radius: 9px !important; min-height: 38px !important; font-weight: 700 !important;
+  }
+  html body.movil-grados-activos .calif-obs-menu button:hover,
+  html body.movil-grados-activos .calif-obs-menu button:focus-visible {
+    background: #1e3a8a !important; color: #fff !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .calif-obs-menu button[aria-pressed="true"],
+  html body.movil-grados-activos.movil-grados-activos .calif-obs-menu button[aria-pressed="true"] {
+    background: #15803d !important; color: #ffffff !important; border: 1px solid #4ade80 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+    box-shadow: 0 2px 8px rgba(21, 128, 61, 0.45) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-panel .criterios-registro.movil-planilla :is(th,td).movil-numero {
+    width: 46px !important; min-width: 46px !important; max-width: 46px !important;
+    border: 0 !important; border-right: 0 !important; border-left: 0 !important; box-shadow: none !important; padding: 6px 6px 6px 8px !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-panel .criterios-registro.movil-planilla :is(th,td).movil-nombre {
+    left: 46px !important; border-left: 0 !important; box-shadow: 2px 0 0 rgba(56, 189, 248, 0.22) !important;
+    padding: 6px 8px 6px 6px !important; font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+    overflow: hidden !important; text-overflow: ellipsis !important; white-space: normal !important;
+    word-break: break-word !important; overflow-wrap: anywhere !important;
+  }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla .movil-observacion .calif-obs-trigger {
+    min-height: 34px !important; padding: 4px 8px !important; border-radius: 10px !important;
+    border: 1px solid rgba(96, 165, 250, 0.38) !important; background: #142a49 !important; color: #f8fafc !important;
+  }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla .movil-observacion .calif-badge-obs.calif-obs-aprobado { color: #86efac !important; }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla .movil-observacion .calif-badge-obs.calif-obs-reprobado { color: #fca5a5 !important; }
+  html body.movil-grados-activos :is(#docente-panel,#admin-panel) .criterios-registro.movil-planilla .movil-observacion .calif-badge-obs.calif-obs-retirado { color: #cbd5e1 !important; }
   html body.movil-grados-activos dialog.calif-student-sheet {
     position: fixed !important; inset: auto 0 0 !important; margin: 0 !important;
     width: 100% !important; max-width: none !important; max-height: 85dvh;
@@ -962,4 +1231,417 @@
 @media screen and (max-width: 360px) {
   .asis .as-date-bar { --as-medida-accion: 32px }
   .asis .as-date-bar .fecha-larga .capa-texto { padding-inline: 6px }
+}
+@media screen and (max-width: 900px) {
+  body.movil-grados-activos:has(.calif-con-criterios) .notas-movil-ribbon > .notas-movil-filtros {
+    display: none !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(#admin-stage-body,#docente-stage-content):has(.criterios-mob-shell) {
+    display: flex !important; flex-direction: column !important;
+    overflow: hidden !important; padding-bottom: 0 !important; scroll-padding-bottom: 0 !important;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) :is(#admin-stage-body,#docente-stage-content):has(.criterios-mob-shell) :is(.calif-card,#docente-planilla-container,#admin-planilla-container,.calif-summary-inline-controls,.criterios-panel):has(.criterios-mob-shell) {
+    display: flex !important; flex-direction: column !important; flex: 1 1 auto !important; min-height: 0 !important;
+    width: 100% !important; max-width: 100% !important; height: 100% !important;
+    overflow: hidden !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important;
+  }
+  .criterios-mob-shell {
+    display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; overflow: hidden;
+    gap: 8px; padding: 6px 2px 0;
+    font-family: 'Lexend', 'Inter', system-ui, sans-serif; color: #f8fafc;
+  }
+  .criterios-mob-shell > :not(.criterios-mob-lista):not(.criterios-tabla-wrap) {
+    flex: 0 0 auto;
+  }
+  .criterios-mob-row1, .criterios-mob-row2 {
+    display: flex; align-items: center; gap: 7px; min-width: 0;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-pill {
+    position: relative; overflow: hidden !important; flex: 1 1 auto; min-width: 0;
+    height: 40px !important; min-height: 40px !important; padding: 0 !important;
+    border-radius: 9999px !important; border: 1.5px solid rgba(52, 211, 153, 0.55) !important;
+    background: #0b1633 !important; color: #f8fafc !important;
+    display: flex !important; align-items: center !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 10px rgba(2, 6, 23, 0.35);
+    cursor: pointer; text-align: left;
+  }
+  .criterios-mob-pill .capa-liquida-back-5,
+  .criterios-mob-pill .capa-liquida-mid-5,
+  .criterios-mob-pill .capa-liquida-front-5 { border-radius: 9999px !important; }
+  .criterios-mob-pill .capa-texto {
+    position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; width: 100%; height: 100%; padding: 0 12px; min-width: 0; box-sizing: border-box;
+  }
+  .criterios-mob-pill .capa-liquida-back-5 {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none; will-change: clip-path;
+    background: linear-gradient(90deg, rgba(167, 243, 208, 0.88) 0%, rgba(110, 231, 183, 0.92) 60%, rgba(209, 250, 229, 0.96) 100%);
+    box-shadow: inset -6px 0 12px rgba(4, 120, 87, 0.35);
+  }
+  .criterios-mob-pill .capa-liquida-mid-5 {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none; will-change: clip-path;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.86) 0%, rgba(5, 150, 105, 0.92) 62%, rgba(52, 211, 153, 0.96) 100%);
+    box-shadow: inset -6px 0 12px rgba(2, 44, 34, 0.45);
+  }
+  .criterios-mob-pill .capa-liquida-front-5 {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; will-change: clip-path;
+    background: linear-gradient(90deg, #065f46 0%, #059669 48%, #10b981 82%, #34d399 100%);
+    box-shadow: inset -4px 0 10px rgba(2, 44, 34, 0.42);
+  }
+  .criterios-mob-pill .capa-liquida-mid-5 .capa-texto.texto-blanco,
+  .criterios-mob-pill .capa-liquida-front-5 .capa-texto.texto-blanco {
+    position: absolute; inset: 0; color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .criterios-mob-pill-num {
+    flex: 0 0 auto; font-size: 13.5px; font-weight: 850; color: #6ee7b7;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  }
+  .criterios-mob-pill .texto-blanco .criterios-mob-pill-num,
+  .criterios-mob-pill .texto-blanco .criterios-mob-pill-title b,
+  .criterios-mob-pill .texto-blanco .criterios-mob-crit-ico,
+  .criterios-mob-pill .texto-blanco .criterios-mob-pill-chev { color: #ffffff !important; }
+  .criterios-mob-pill-title {
+    flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; color: #ffffff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+  .criterios-mob-pill-crit .criterios-mob-pill-title { text-align: left; font-weight: 650; }
+  .criterios-mob-pill-crit .criterios-mob-pill-title b { font-weight: 850; color: #6ee7b7; }
+  .criterios-mob-crit-ico { flex: 0 0 auto; display: inline-grid; place-items: center; color: #6ee7b7; }
+  .criterios-mob-pill-chev { flex: 0 0 auto; display: inline-grid; place-items: center; color: #6ee7b7; }
+  .criterios-mob-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-actions > button.as-mob-circle {
+    width: 38px !important; min-width: 38px !important; max-width: 38px !important;
+    height: 38px !important; min-height: 38px !important; max-height: 38px !important;
+    padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1;
+    border: 1.5px solid rgba(96, 165, 250, 0.45) !important;
+    background: #122247 !important; color: #93c5fd !important;
+    display: grid !important; place-items: center !important;
+    box-shadow: 0 3px 8px rgba(2, 6, 23, 0.35);
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-actions > button.as-mob-circle[aria-expanded="true"],
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-actions > button.as-mob-circle[aria-pressed="true"] {
+    background: #2563eb !important; border-color: #7dd3fc !important; color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.38), 0 4px 12px rgba(37, 99, 235, 0.45);
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-actions > button.criterios-mob-rayo[aria-expanded="true"] {
+    background: #d97706 !important; border-color: #fde047 !important; color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.4), 0 4px 12px rgba(217, 119, 6, 0.45);
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-add {
+    flex: 0 0 38px; width: 38px !important; min-width: 38px !important; max-width: 38px !important;
+    height: 38px !important; min-height: 38px !important; max-height: 38px !important;
+    padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1;
+    border: 1.5px solid #60a5fa !important; background: #2563eb !important; color: #ffffff !important;
+    font-size: 22px !important; font-weight: 800 !important; line-height: 1 !important;
+    display: grid !important; place-items: center !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  .criterios-mob-search-pill {
+    flex: 1 1 auto; min-width: 0; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px;
+    border-radius: 9999px !important; border: 1.5px solid #38bdf8 !important; background: #081229 !important; color: #7dd3fc;
+    box-shadow: none !important; outline: none !important;
+  }
+  .criterios-mob-search-pill:focus-within {
+    box-shadow: none !important; outline: none !important; border-color: #38bdf8 !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-search-pill input.criterios-mob-search-input,
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-search-pill input.criterios-mob-search-input:is(:focus,:focus-visible) {
+    flex: 1 1 auto; min-width: 0; height: 34px; border: 0 !important; background: transparent !important;
+    color: #f8fafc !important; font-size: 13px; font-weight: 600;
+    outline: none !important; outline-color: transparent !important; box-shadow: none !important;
+  }
+  .criterios-mob-search-input::placeholder { color: #64748b; }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-search-pill button.criterios-mob-search-clear {
+    width: 30px !important; min-width: 30px !important; max-width: 30px !important;
+    height: 30px !important; min-height: 30px !important; max-height: 30px !important;
+    padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1;
+    border: 1.5px solid #fca5a5 !important; background: #dc2626 !important; color: #ffffff !important;
+    font-size: 17px !important; font-weight: 900 !important; line-height: 1 !important;
+    display: grid !important; place-items: center !important;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45) !important;
+  }
+  .criterios-mob-filtros {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-fchip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    width: 100%; height: 32px !important; min-height: 32px !important; padding: 2px 8px !important;
+    border-radius: 9999px !important; border: 1.5px solid #475569 !important;
+    background: #1e293b !important; color: #e2e8f0 !important;
+    font-size: 12px !important; font-weight: 800 !important; cursor: pointer;
+    transition: transform .12s ease, opacity .15s ease, box-shadow .15s ease;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-fchip[data-mob-filtro="bajo"] { background: #dc2626 !important; border-color: #f87171 !important; color: #fff !important; }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-fchip[data-mob-filtro="aprobado"] { background: #16a34a !important; border-color: #4ade80 !important; color: #fff !important; }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-fchip[data-mob-filtro="destacado"] { background: #ca8a04 !important; border-color: #fde047 !important; color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,0.65); }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-fchip[data-mob-filtro="pendiente"] { background: #020617 !important; border-color: #475569 !important; color: #f8fafc !important; }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-fchip[data-zero="true"] {
+    background: #1e293b !important; border-color: #334155 !important; color: #64748b !important; opacity: 0.5 !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-fchip[aria-pressed="true"] {
+    outline: 2px solid #facc15; outline-offset: 1px; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.28); opacity: 1 !important;
+  }
+  .criterios-mob-filtros:has([aria-pressed="true"]) .criterios-mob-fchip:not([aria-pressed="true"]),
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-filtros.is-dimmed .criterios-mob-fchip {
+    background: #1e293b !important; border-color: #334155 !important; color: #64748b !important; opacity: 0.42 !important;
+    box-shadow: none !important; outline: none !important;
+  }
+  .criterios-mob-rayo-bar {
+    display: flex; flex-direction: column; gap: 7px; padding: 9px 10px;
+    border-radius: 16px; border: 1px solid rgba(250, 204, 21, 0.35);
+    background: linear-gradient(180deg, #132347 0%, #0b1633 100%);
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45);
+  }
+  .criterios-mob-rayo-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .criterios-mob-rayo-head > span {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #fde047;
+  }
+  .criterios-mob-rayo-head > span small { font-weight: 600; text-transform: none; color: #cbd5e1; opacity: 0.85; }
+  .criterios-mob-rayo-scope { display: inline-flex; gap: 4px; }
+  .criterios-mob-rayo-scope button {
+    height: 26px !important; min-height: 26px !important; padding: 0 10px !important;
+    border-radius: 9999px !important; border: 1px solid rgba(96, 165, 250, 0.35);
+    background: #0f1d3d; color: #cbd5e1; font-size: 10.5px !important; font-weight: 750;
+  }
+  .criterios-mob-rayo-scope button[aria-pressed="true"] {
+    background: #2563eb; border-color: #7dd3fc; color: #fff;
+  }
+  .criterios-mob-rayo-scope button:disabled { opacity: 0.4; }
+  .criterios-mob-rayo-pills {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-rayo-pill {
+    width: 100%; height: 36px !important; min-height: 36px !important;
+    padding: 0 8px !important; border-radius: 9999px !important;
+    border: 1.5px solid #38bdf8 !important;
+    background: #0284c7 !important; color: #ffffff !important;
+    font-size: 14px !important; font-weight: 850 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+    box-shadow: 0 3px 8px rgba(2, 132, 199, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    user-select: none; -webkit-user-select: none;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .criterios-mob-list-head {
+    display: flex; align-items: center; justify-content: space-between; padding: 2px 10px 0;
+    font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #93c5fd;
+  }
+  .criterios-mob-identidad { cursor: pointer; }
+  .criterios-mob-total.is-direct-final { flex: 0 0 54px; }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-rayo-pill:active { transform: scale(0.96); }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell button.criterios-mob-rayo-pill.is-holding {
+    border-color: #fde047 !important; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55) !important; transform: scale(1.05);
+  }
+  .criterios-mob-multibar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 12px; border-radius: 9999px;
+    background: rgba(37, 99, 235, 0.25); border: 1px solid #60a5fa; color: #e2e8f0; font-size: 12px;
+  }
+  .criterios-mob-multibar button {
+    height: 26px !important; min-height: 26px !important; padding: 0 12px !important;
+    border-radius: 9999px !important; border: 1px solid #4ade80 !important;
+    background: #16a34a !important; color: #fff !important; font-size: 11.5px !important; font-weight: 800;
+  }
+  .criterios-mob-card.is-multi-selected {
+    outline: 2px solid #facc15 !important; outline-offset: -2px;
+    background: rgba(37, 99, 235, 0.35) !important;
+  }
+  .criterios-mob-rayo-empty { margin: 0; font-size: 12px; color: #cbd5e1; text-align: center; }
+  .criterios-mob-lista {
+    display: flex; flex-direction: column; gap: 7px;
+    flex: 1 1 auto !important; min-height: 0 !important;
+    overflow-y: auto !important; -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(var(--cea-nav-alto) + 28px) !important;
+    scroll-padding-bottom: calc(var(--cea-nav-alto) + 28px) !important;
+  }
+  .criterios-mob-shell > .criterios-tabla-wrap {
+    flex: 1 1 auto !important; min-height: 0 !important;
+    overflow: auto !important; -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(var(--cea-nav-alto) + 28px) !important;
+  }
+  .criterios-mob-card {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: 16px; border: 1.5px solid rgba(59, 95, 168, 0.42); background: #0b1633;
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+  }
+  .criterios-mob-card:nth-child(odd) { background: #102046; }
+  .criterios-mob-card[data-nota-color="rojo"] {
+    background: rgba(127, 29, 29, 0.42) !important; border-color: #f87171 !important;
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.2);
+  }
+  .criterios-mob-card[data-nota-color="celeste"] {
+    background: rgba(3, 105, 161, 0.34) !important; border-color: #38bdf8 !important;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
+  }
+  .criterios-mob-card[data-nota-color="verde"] {
+    background: rgba(20, 83, 45, 0.42) !important; border-color: #4ade80 !important;
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.22);
+  }
+  .criterios-mob-card.criterio-fila-activa {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55) !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-card button.as-card-num {
+    display: grid; place-items: center; flex: 0 0 34px; width: 34px !important; min-width: 34px !important;
+    height: 34px !important; min-height: 34px !important;
+    padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1;
+    border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    background: #334155 !important; color: #ffffff !important;
+    font-size: 12.5px; font-weight: 850;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 2px 6px rgba(2, 6, 23, 0.45);
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-card[data-nota-color="rojo"] button.as-card-num {
+    background: #dc2626 !important; border-color: #fca5a5 !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-card[data-nota-color="celeste"] button.as-card-num {
+    background: #0284c7 !important; border-color: #7dd3fc !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-card[data-nota-color="verde"] button.as-card-num {
+    background: #16a34a !important; border-color: #86efac !important;
+  }
+  .criterios-mob-identidad { flex: 1 1 auto; min-width: 0; line-height: 1.22; overflow-wrap: anywhere; }
+  .criterios-mob-identidad strong { display: block; font-size: 12.5px !important; font-weight: 800; color: #ffffff; line-height: 1.2; }
+  .criterios-mob-identidad small { display: block; font-size: 10.5px !important; font-weight: 600; color: #cbd5e1; opacity: 0.78; line-height: 1.15; margin-top: 1px; }
+  .criterios-mob-nota-box { flex: 0 0 74px; width: 74px; touch-action: pan-y; }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-mob-nota-box input.criterio-nota {
+    width: 100% !important; min-width: 0 !important; height: 42px !important; min-height: 42px !important;
+    padding: 0 4px !important; border-radius: 12px !important;
+    border: 1.5px solid #436498 !important; background: #081229 !important; color: #ffffff !important;
+    font-size: 17px !important; font-weight: 800 !important; text-align: center; box-sizing: border-box;
+    appearance: textfield; transition: transform .1s ease, border-color .12s ease;
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-mob-nota-box input.criterio-nota.is-scrubbing {
+    border-color: #38bdf8 !important; background: #1e3a8a !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4) !important; transform: scale(1.06);
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-mob-nota-box input.criterio-nota:focus {
+    border-color: #38bdf8 !important; background: #172554 !important; outline: 2px solid rgba(56, 189, 248, 0.35);
+  }
+  html body.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-mob-nota-box input.criterio-nota:invalid {
+    border-color: #ef4444 !important; background: rgba(127, 29, 29, 0.45) !important; color: #fecaca !important;
+  }
+  .criterios-mob-total {
+    flex: 0 0 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1.05; text-align: center;
+  }
+  .criterios-mob-total span {
+    font-size: 9px; font-weight: 800; letter-spacing: .04em; color: #93c5fd; text-transform: uppercase;
+  }
+  .criterios-mob-total strong {
+    font-size: 16px; font-weight: 850; color: #ffffff; margin-top: 2px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+  .criterios-mob-empty {
+    padding: 18px 14px; border-radius: 16px; border: 1px dashed rgba(96, 165, 250, 0.38);
+    background: #0b1633; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .criterios-mob-empty p { margin: 0; font-size: 13px; color: #cbd5e1; }
+  .criterios-mob-empty button {
+    min-height: 36px; padding: 6px 16px; border-radius: 9999px;
+    border: 1px solid #60a5fa; background: #2563eb; color: #fff; font-weight: 750; font-size: 12.5px;
+  }
+  dialog.criterios-mob-select-dialog {
+    width: min(420px, calc(100vw - 24px)); max-height: 76dvh; margin: auto; padding: 12px;
+    border-radius: 18px; border: 1px solid rgba(96, 165, 250, 0.45);
+    background: linear-gradient(180deg, #101f44 0%, #071026 100%); color: #f8fafc;
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.85); display: flex; flex-direction: column; gap: 10px;
+  }
+  dialog.criterios-mob-select-dialog:not([open]) { display: none; }
+  dialog.criterios-mob-select-dialog::backdrop { background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); }
+  dialog.criterios-mob-select-dialog .as-select-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(59, 95, 168, 0.45);
+  }
+  dialog.criterios-mob-select-dialog .as-select-head h3 { margin: 0; font-size: 0.95rem; font-weight: 800; color: #fff; }
+  html body.movil-grados-activos.movil-grados-activos dialog.criterios-mob-select-dialog .as-select-close {
+    width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+    padding: 0 !important; border-radius: 50% !important; border: 1.5px solid #fca5a5 !important;
+    background: #dc2626 !important; color: #ffffff !important; display: grid !important; place-items: center !important;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.5) !important;
+  }
+  dialog.criterios-mob-select-dialog .as-select-list {
+    display: flex; flex-direction: column; gap: 9px; overflow-y: auto; max-height: 58dvh;
+    padding: 12px 14px; margin: -6px -10px;
+  }
+  dialog.criterios-mob-select-dialog .criterios-mob-opt-row {
+    display: flex; align-items: center; gap: 6px;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.criterios-mob-select-dialog button.as-select-opt {
+    position: relative; overflow: hidden !important;
+    flex: 1 1 auto; width: 100%; min-height: 42px !important; padding: 0 !important;
+    border-radius: 9999px !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.45) !important; background: #0b1633 !important; color: #e2e8f0 !important;
+    font-size: 0.84rem; font-weight: 750; text-align: left;
+  }
+  dialog.criterios-mob-select-dialog button.as-select-opt .capa-texto {
+    position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; width: 100%; min-height: 40px; padding: 8px 14px; box-sizing: border-box;
+  }
+  dialog.criterios-mob-select-dialog button.as-select-opt .capa-liquida-back-5 {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none; will-change: clip-path;
+    background: linear-gradient(90deg, rgba(125, 211, 252, 0.6) 0%, rgba(56, 189, 248, 0.72) 100%);
+    border-radius: 9999px !important;
+  }
+  dialog.criterios-mob-select-dialog button.as-select-opt .capa-liquida-mid-5 {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none; will-change: clip-path;
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.72) 0%, rgba(56, 189, 248, 0.85) 100%);
+    border-radius: 9999px !important;
+  }
+  dialog.criterios-mob-select-dialog button.as-select-opt .capa-liquida-front-5 {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; will-change: clip-path;
+    background: linear-gradient(90deg, #1d4ed8 0%, #0284c7 52%, #38bdf8 100%);
+    border-radius: 9999px !important;
+  }
+  dialog.criterios-mob-select-dialog button.as-select-opt .capa-texto.texto-blanco {
+    position: absolute; inset: 0; color: #ffffff !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  @keyframes ceaNeonGlow {
+    0%, 100% { box-shadow: 0 0 6px rgba(74, 222, 128, 0.75), 0 0 11px rgba(34, 197, 94, 0.45), inset 0 0 7px rgba(74, 222, 128, 0.25); }
+    50% { box-shadow: 0 0 8px rgba(74, 222, 128, 0.95), 0 0 14px rgba(34, 197, 94, 0.65), inset 0 0 10px rgba(74, 222, 128, 0.4); }
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.criterios-mob-select-dialog button.as-select-opt.is-active {
+    background: #0b1633 !important; border: 2px solid #4ade80 !important; color: #ffffff !important; font-weight: 850 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+    animation: ceaNeonGlow 1.8s ease-in-out infinite;
+  }
+  dialog.criterios-mob-select-dialog .as-mod-tag { font-weight: 800; color: #93c5fd; }
+  dialog.criterios-mob-select-dialog button.as-select-opt.is-active .as-mod-tag { color: #ffffff; }
+  html body.movil-grados-activos.movil-grados-activos dialog.criterios-mob-select-dialog button.criterios-mob-opt-edit {
+    flex: 0 0 38px; width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important; padding: 0 !important;
+    border-radius: 50% !important; border: 1.5px solid rgba(96, 165, 250, 0.45) !important;
+    background: #122247 !important; color: #93c5fd !important; display: grid !important; place-items: center !important;
+  }
+  html body.movil-grados-activos.movil-grados-activos dialog.criterios-mob-select-dialog button.criterios-mob-opt-add {
+    margin-top: 4px; min-height: 40px; border-radius: 9999px !important;
+    border: 1.5px dashed #60a5fa !important; background: rgba(37, 99, 235, 0.18) !important; color: #93c5fd !important; font-weight: 800;
+  }
+}
+@layer panel-academico-pantalla {
+  @media screen and (max-width: 900px) {
+    html body :is(#admin-panel,#docente-panel) :is(.calif-mobile-grades,.boletin-tabla-movil,.movil-planilla,.criterios-panel .criterios-registro.movil-planilla) :is(span.movil-nota-final, .movil-nota-final),
+    html body dialog.boletin-student-sheet .movil-nota-final {
+      background: #475569 !important; color: #ffffff !important; border: 2px solid rgba(255, 255, 255, 0.32) !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92), 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+      border-radius: 50% !important;
+    }
+    html body :is(#admin-panel,#docente-panel) :is(.calif-mobile-grades,.boletin-tabla-movil,.movil-planilla,.criterios-panel .criterios-registro.movil-planilla) :is(span.movil-nota-final, .movil-nota-final)[data-estado="aprobado"],
+    html body dialog.boletin-student-sheet .movil-nota-final[data-estado="aprobado"] {
+      background: #16a34a !important; color: #ffffff !important; border-color: #4ade80 !important;
+    }
+    html body :is(#admin-panel,#docente-panel) :is(.calif-mobile-grades,.boletin-tabla-movil,.movil-planilla,.criterios-panel .criterios-registro.movil-planilla) :is(span.movil-nota-final, .movil-nota-final)[data-estado="postergado"],
+    html body dialog.boletin-student-sheet .movil-nota-final[data-estado="postergado"] {
+      background: #dc2626 !important; color: #ffffff !important; border-color: #fca5a5 !important;
+    }
+    html body :is(#admin-panel,#docente-panel) .criterios-panel .criterios-registro.movil-planilla :is(th,td).movil-numero {
+      width: 46px !important; min-width: 46px !important; max-width: 46px !important;
+      border-right: 0 !important; border-left: 0 !important; box-shadow: none !important;
+    }
+    html body :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-search-pill input.criterios-mob-search-input:is(:focus,:focus-visible) {
+      outline: none !important; outline-color: transparent !important; box-shadow: none !important;
+    }
+    html body :is(#admin-panel,#docente-panel) .criterios-panel .criterios-registro.movil-planilla :is(th,td).movil-nombre {
+      left: 46px !important; border-left: 0 !important;
+    }
+  }
 }
