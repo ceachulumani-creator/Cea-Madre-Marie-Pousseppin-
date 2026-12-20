@@ -474,6 +474,7 @@ export function installGlobals(): void {
     getScriptLock: () => ({
       tryLock: () => true,
       waitLock: () => true,
+      hasLock: () => true,
       releaseLock: () => {},
     }),
   };

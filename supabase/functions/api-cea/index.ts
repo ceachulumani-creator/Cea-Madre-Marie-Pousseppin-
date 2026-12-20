@@ -35,15 +35,23 @@ function withMutex<T>(fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
+// Caché en memoria validada por revisión de Postgres: evita descargar las 9,862 filas en cada clic.
+let cachedSnapshot: { revision: string; hojas: string[]; filas: Array<{ hoja: string; numero: number; celdas: any[] }> } | null = null;
+
 async function leerSnapshot(tx: any) {
   const [version] = await tx`select revision::text from cea_operacion.version_libro`;
+  const rev = String(version.revision);
+  if (cachedSnapshot && cachedSnapshot.revision === rev) {
+    return cachedSnapshot;
+  }
   const hojas = await tx`select nombre from cea_operacion.hojas order by posicion`;
   const filas = await tx`select hoja, numero, celdas from cea_operacion.filas order by hoja, numero`;
-  return {
-    revision: version.revision,
+  cachedSnapshot = {
+    revision: rev,
     hojas: hojas.map((h: any) => h.nombre),
     filas,
   };
+  return cachedSnapshot;
 }
 
 async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Response> {
@@ -126,6 +134,25 @@ async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Respo
                 on conflict (hoja, numero) do update set celdas = excluded.celdas
                 where cea_operacion.filas.celdas is distinct from excluded.celdas
               `;
+            }
+            // Actualizar caché local con la nueva revisión para que la siguiente lectura sea instantánea.
+            const [nuevaVer] = await tx`select revision::text from cea_operacion.version_libro`;
+            if (nuevaVer && cachedSnapshot) {
+              const nuevasHojas = [...cachedSnapshot.hojas, ...nuevas];
+              const mapaFilas = new Map<string, { hoja: string; numero: number; celdas: any[] }>();
+              for (const f of cachedSnapshot.filas) mapaFilas.set(f.hoja + "#" + f.numero, f);
+              for (const c of cambios) {
+                const k = c.hoja + "#" + c.numero;
+                if (c.celdas === null) mapaFilas.delete(k);
+                else mapaFilas.set(k, { hoja: c.hoja, numero: c.numero, celdas: c.celdas });
+              }
+              cachedSnapshot = {
+                revision: String(nuevaVer.revision),
+                hojas: nuevasHojas,
+                filas: [...mapaFilas.values()],
+              };
+            } else {
+              cachedSnapshot = null;
             }
           }
           libro.ejecutarConfirmaciones();
