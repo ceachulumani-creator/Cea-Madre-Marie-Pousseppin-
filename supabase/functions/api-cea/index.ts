@@ -14,14 +14,19 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "content-type, authorization, x-client-info, apikey",
+  "Access-Control-Expose-Headers": "Server-Timing",
   "Cache-Control": "no-store",
 };
 
-function respondJson(body: string, status = 200): Response {
-  return new Response(body, {
-    status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" },
-  });
+function respondJson(body: string, status = 200, timingMs?: number): Response {
+  const headers: Record<string, string> = {
+    ...CORS_HEADERS,
+    "Content-Type": "application/json; charset=utf-8",
+  };
+  if (typeof timingMs === "number") {
+    headers["Server-Timing"] = `total;dur=${timingMs}`;
+  }
+  return new Response(body, { status, headers });
 }
 
 // Cola serializada por isolate para aislar la instancia global libroSupabaseCEA entre peticiones simultáneas.
@@ -35,23 +40,64 @@ function withMutex<T>(fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
-// Caché en memoria validada por revisión de Postgres: evita descargar las 9,862 filas en cada clic.
-let cachedSnapshot: { revision: string; hojas: string[]; filas: Array<{ hoja: string; numero: number; celdas: any[] }> } | null = null;
+// Hojas mínimas por operación frecuente: evita descargar las 9,862 filas (~7.7 MB) en frío.
+const HOJAS_AUTH = [
+  "Director_y_Textos",
+  "Usuarios_Docentes",
+  "Docentes",
+  "Carreras_Tecnicas",
+  "Materias_Humanistica",
+];
+const HOJAS_ASISTENCIA = [
+  "Asistencia",
+  ...HOJAS_AUTH,
+];
 
-async function leerSnapshot(tx: any) {
-  const [version] = await tx`select revision::text from cea_operacion.version_libro`;
+function hojasRapidasPara(rawBody: string): string[] | null {
+  try {
+    const parsed = JSON.parse(rawBody || "{}");
+    const act = String(parsed?.action || "");
+    if (act === "obtener-asistencia" || act === "guardar-asistencia") {
+      return HOJAS_ASISTENCIA;
+    }
+    if (act === "login" && !parsed?.incluirDatos) {
+      return HOJAS_AUTH;
+    }
+  } catch (_) {
+    /* fallback a snapshot completo */
+  }
+  return null;
+}
+
+// Caché en memoria validada por revisión de Postgres: evita descargar las 9,862 filas en cada clic.
+let cachedSnapshot: SnapshotLibro | null = null;
+
+async function leerSnapshot(db: any, filtroHojas: string[] | null): Promise<{ snapshot: SnapshotLibro; parcial: boolean }> {
+  const [version] = await db`select revision::text from cea_operacion.version_libro`;
   const rev = String(version.revision);
   if (cachedSnapshot && cachedSnapshot.revision === rev) {
-    return cachedSnapshot;
+    return { snapshot: cachedSnapshot, parcial: false };
   }
-  const hojas = await tx`select nombre from cea_operacion.hojas order by posicion`;
-  const filas = await tx`select hoja, numero, celdas from cea_operacion.filas order by hoja, numero`;
+  if (filtroHojas && filtroHojas.length > 0) {
+    const hojasDb = await db`select nombre from cea_operacion.hojas where nombre = any(${filtroHojas}) order by posicion`;
+    const filasDb = await db`select hoja, numero, celdas from cea_operacion.filas where hoja = any(${filtroHojas}) order by hoja, numero`;
+    return {
+      snapshot: {
+        revision: rev,
+        hojas: hojasDb.map((h: any) => h.nombre),
+        filas: filasDb,
+      },
+      parcial: true,
+    };
+  }
+  const hojas = await db`select nombre from cea_operacion.hojas order by posicion`;
+  const filas = await db`select hoja, numero, celdas from cea_operacion.filas order by hoja, numero`;
   cachedSnapshot = {
     revision: rev,
     hojas: hojas.map((h: any) => h.nombre),
     filas,
   };
-  return cachedSnapshot;
+  return { snapshot: cachedSnapshot, parcial: false };
 }
 
 function esAccionSoloLectura(esGet: boolean, rawBody: string): boolean {
@@ -94,20 +140,21 @@ async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Respo
     const start = Date.now();
     try {
       const soloLectura = esAccionSoloLectura(esGet, rawBody);
+      const filtroHojas = esGet ? null : hojasRapidasPara(rawBody);
 
-      // Lecturas rápidas: sin transacción BEGIN/COMMIT innecesaria ni bloqueo FOR UPDATE.
+      // Lecturas rápidas: sin transacción BEGIN/COMMIT ni bloqueo FOR UPDATE.
       if (soloLectura) {
-        const snapshot = await leerSnapshot(sql);
+        const { snapshot } = await leerSnapshot(sql, filtroHojas);
         const { libro, content, parsedResp } = ejecutarEnMemoria(esGet, rawBody, snapshot);
         if (parsedResp && parsedResp.status === "success") {
           libro.ejecutarConfirmaciones();
         }
-        return respondJson(content, 200);
+        return respondJson(content, 200, Date.now() - start);
       }
 
       const resultado = await sql.begin(async (tx) => {
         await tx`select revision::text from cea_operacion.version_libro for update`;
-        const snapshot = await leerSnapshot(tx);
+        const { snapshot, parcial } = await leerSnapshot(tx, filtroHojas);
         const { libro, content, parsedResp } = ejecutarEnMemoria(false, rawBody, snapshot);
 
         if (parsedResp && parsedResp.status === "success") {
@@ -135,24 +182,26 @@ async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Respo
                 where cea_operacion.filas.celdas is distinct from excluded.celdas
               `;
             }
-            // Actualizar caché local con la nueva revisión para que la siguiente lectura sea instantánea.
-            const [nuevaVer] = await tx`select revision::text from cea_operacion.version_libro`;
-            if (nuevaVer && cachedSnapshot) {
-              const nuevasHojas = [...cachedSnapshot.hojas, ...nuevas];
-              const mapaFilas = new Map<string, { hoja: string; numero: number; celdas: any[] }>();
-              for (const f of cachedSnapshot.filas) mapaFilas.set(f.hoja + "#" + f.numero, f);
-              for (const c of cambios) {
-                const k = c.hoja + "#" + c.numero;
-                if (c.celdas === null) mapaFilas.delete(k);
-                else mapaFilas.set(k, { hoja: c.hoja, numero: c.numero, celdas: c.celdas });
+            // Actualizar caché local si está caliente para que la siguiente operación sea instantánea.
+            if (!parcial && cachedSnapshot) {
+              const [nuevaVer] = await tx`select revision::text from cea_operacion.version_libro`;
+              if (nuevaVer) {
+                const nuevasHojas = [...cachedSnapshot.hojas, ...nuevas];
+                const mapaFilas = new Map<string, { hoja: string; numero: number; celdas: any[] }>();
+                for (const f of cachedSnapshot.filas) mapaFilas.set(f.hoja + "#" + f.numero, f);
+                for (const c of cambios) {
+                  const k = c.hoja + "#" + c.numero;
+                  if (c.celdas === null) mapaFilas.delete(k);
+                  else mapaFilas.set(k, { hoja: c.hoja, numero: c.numero, celdas: c.celdas });
+                }
+                cachedSnapshot = {
+                  revision: String(nuevaVer.revision),
+                  hojas: nuevasHojas,
+                  filas: [...mapaFilas.values()],
+                };
+              } else {
+                cachedSnapshot = null;
               }
-              cachedSnapshot = {
-                revision: String(nuevaVer.revision),
-                hojas: nuevasHojas,
-                filas: [...mapaFilas.values()],
-              };
-            } else {
-              cachedSnapshot = null;
             }
           }
           libro.ejecutarConfirmaciones();
@@ -161,13 +210,14 @@ async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Respo
         return { content, ms: Date.now() - start };
       });
 
-      return respondJson(resultado.content, 200);
+      return respondJson(resultado.content, 200, resultado.ms);
     } catch (error: any) {
       const msg = String(error?.message || error || "Error interno en Supabase api-cea.");
       console.error("api-cea error:", msg);
       return respondJson(
         JSON.stringify({ apiVersion: 2, status: "error", code: error?.code || "SERVIDOR", message: msg }),
         200,
+        Date.now() - start,
       );
     }
   });
