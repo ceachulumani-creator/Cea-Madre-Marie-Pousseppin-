@@ -216,6 +216,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         lanzarBurbujasPill(10);
         setTimeout(() => { if (fluidObjetivo > 0.02) lanzarBurbujasPill(5); }, 420);
       }
+      if (!fluidRaf && root?.isConnected) {
+        fluidLastTs = 0;
+        fluidRaf = requestAnimationFrame(animarFluido);
+      }
     }
   }
 
@@ -232,21 +236,30 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     return p + layerLead + uprightSlope + balancedGravity + (isBack ? 0 : topTrickle) + deepWave;
   }
 
+  let fluidMedidaTs = 0;
+  let fluidW = 260;
+  let fluidH = 40;
   function animarFluido(ts = performance.now()) {
-    if (!root?.isConnected && fluidRaf) {
-      cancelAnimationFrame(fluidRaf);
+    if (!root?.isConnected) {
+      if (fluidRaf) cancelAnimationFrame(fluidRaf);
       fluidRaf = 0;
       fluidLastTs = 0;
       return;
     }
     const dt = fluidLastTs ? Math.min(0.05, Math.max(0.001, (ts - fluidLastTs) / 1000)) : 0.016;
     fluidLastTs = ts;
-    const visiblePill = [
-      getTopbar()?.querySelector('.asis-top-fecha.pastilla-asistencia'),
-      root?.querySelector('.fecha-larga.pastilla-asistencia')
-    ].find(b => b && b.offsetWidth > 0);
-    const wReal = visiblePill?.offsetWidth || 260;
-    const hReal = visiblePill?.offsetHeight || 40;
+    // Evita forced layout reflow (offsetWidth/offsetHeight) en cada frame de 60fps.
+    if (ts - fluidMedidaTs > 600) {
+      fluidMedidaTs = ts;
+      const visiblePill = [
+        getTopbar()?.querySelector('.asis-top-fecha.pastilla-asistencia'),
+        root?.querySelector('.fecha-larga.pastilla-asistencia')
+      ].find(b => b && b.offsetWidth > 0);
+      fluidW = visiblePill?.offsetWidth || 260;
+      fluidH = visiblePill?.offsetHeight || 40;
+    }
+    const wReal = fluidW;
+    const hReal = fluidH;
     const kAncho = Math.max(0.30, Math.min(1.25, 320 / wReal));
     const kAlto = Math.max(0.65, Math.min(1.45, hReal / 68));
 
@@ -280,6 +293,12 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         rutaMid.setAttribute('d', dM + 'L 0,1 Z');
         rutaBack.setAttribute('d', dB + 'L 0,1 Z');
       }
+    }
+    const quieto = Math.abs(fluidObjetivo - fluidActual) < 0.002 && (fluidActual <= 0.001 || fluidActual >= 0.999);
+    if (quieto) {
+      fluidRaf = 0;
+      fluidLastTs = 0;
+      return;
     }
     fluidRaf = requestAnimationFrame(animarFluido);
   }
