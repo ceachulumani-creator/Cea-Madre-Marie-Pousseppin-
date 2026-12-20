@@ -8,7 +8,13 @@ installGlobals();
 await import("./rules.js");
 
 const g = globalThis as Record<string, any>;
-const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false });
+// Mantener conexiones calientes evita el costo de abrir TCP/TLS en cada clic.
+const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
+  max: 4,
+  prepare: false,
+  idle_timeout: 60,
+  connect_timeout: 15,
+});
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -18,13 +24,15 @@ const CORS_HEADERS: Record<string, string> = {
   "Cache-Control": "no-store",
 };
 
-function respondJson(body: string, status = 200, timingMs?: number): Response {
+function respondJson(body: string, status = 200, timingMs?: number, dbMs?: number): Response {
   const headers: Record<string, string> = {
     ...CORS_HEADERS,
     "Content-Type": "application/json; charset=utf-8",
   };
   if (typeof timingMs === "number") {
-    headers["Server-Timing"] = `total;dur=${timingMs}`;
+    const parts = [`total;dur=${timingMs}`];
+    if (typeof dbMs === "number") parts.push(`db;dur=${dbMs}`);
+    headers["Server-Timing"] = parts.join(", ");
   }
   return new Response(body, { status, headers });
 }
@@ -40,7 +48,7 @@ function withMutex<T>(fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
-// Hojas mínimas por operación frecuente: evita descargar las 9,862 filas (~7.7 MB) en frío.
+// Hojas mínimas por operación frecuente: evita descargar Visitas (1.5 MB), Auditoría (1.1 MB), etc.
 const HOJAS_AUTH = [
   "Director_y_Textos",
   "Usuarios_Docentes",
@@ -50,6 +58,20 @@ const HOJAS_AUTH = [
 ];
 const HOJAS_ASISTENCIA = [
   "Asistencia",
+  ...HOJAS_AUTH,
+];
+const HOJAS_CALIFICACIONES = [
+  "Calificaciones_Registros",
+  "Calificaciones_Detalle",
+  "Criterios_Configuracion",
+  "Criterios_Definiciones",
+  "Criterios_Notas",
+  "Criterios_Resultados",
+  "Criterios_Historial",
+  "Papelera_Matriculas",
+  "Control_Subida_Estudiantes",
+  "Estados_Boletin",
+  "Mallas_Curriculares",
   ...HOJAS_AUTH,
 ];
 
@@ -63,39 +85,71 @@ function hojasRapidasPara(rawBody: string): string[] | null {
     if (act === "login" && !parsed?.incluirDatos) {
       return HOJAS_AUTH;
     }
+    if (
+      act === "obtener-criterios-evaluacion" ||
+      act === "guardar-calificaciones-registro" ||
+      act === "guardar-boletin" ||
+      act === "cambiar-estado-calificaciones" ||
+      act === "cambiar-bloqueo-calificaciones"
+    ) {
+      return HOJAS_CALIFICACIONES;
+    }
   } catch (_) {
     /* fallback a snapshot completo */
   }
   return null;
 }
 
-// Caché en memoria validada por revisión de Postgres: evita descargar las 9,862 filas en cada clic.
+// Caché en memoria validada por revisión de Postgres.
 let cachedSnapshot: SnapshotLibro | null = null;
+// Caché de lectura rápida para operaciones parciales (por clave de filtro + revisión).
+let cachedParcial: { clave: string; revision: string; snapshot: SnapshotLibro } | null = null;
 
-async function leerSnapshot(db: any, filtroHojas: string[] | null): Promise<{ snapshot: SnapshotLibro; parcial: boolean }> {
+async function leerSnapshot(
+  db: any,
+  filtroHojas: string[] | null,
+): Promise<{ snapshot: SnapshotLibro; parcial: boolean }> {
   const [version] = await db`select revision::text from cea_operacion.version_libro`;
   const rev = String(version.revision);
+
   if (cachedSnapshot && cachedSnapshot.revision === rev) {
     return { snapshot: cachedSnapshot, parcial: false };
   }
+
   if (filtroHojas && filtroHojas.length > 0) {
-    const hojasDb = await db`select nombre from cea_operacion.hojas where nombre = any(${filtroHojas}) order by posicion`;
-    const filasDb = await db`select hoja, numero, celdas from cea_operacion.filas where hoja = any(${filtroHojas}) order by hoja, numero`;
-    return {
-      snapshot: {
-        revision: rev,
-        hojas: hojasDb.map((h: any) => h.nombre),
-        filas: filasDb,
-      },
-      parcial: true,
+    const clave = filtroHojas.slice().sort().join(",");
+    if (cachedParcial && cachedParcial.revision === rev && cachedParcial.clave === clave) {
+      return { snapshot: cachedParcial.snapshot, parcial: true };
+    }
+    // 1 sola consulta combinada en vez de 2 viajes separados a Postgres.
+    const [res] = await db`
+      select
+        (select coalesce(jsonb_agg(nombre order by posicion), '[]'::jsonb)
+         from cea_operacion.hojas where nombre = any(${filtroHojas})) as hojas,
+        (select coalesce(jsonb_agg(jsonb_build_object('hoja', hoja, 'numero', numero, 'celdas', celdas) order by hoja, numero), '[]'::jsonb)
+         from cea_operacion.filas where hoja = any(${filtroHojas})) as filas
+    `;
+    const snapshot: SnapshotLibro = {
+      revision: rev,
+      hojas: res.hojas || [],
+      filas: res.filas || [],
     };
+    cachedParcial = { clave, revision: rev, snapshot };
+    return { snapshot, parcial: true };
   }
-  const hojas = await db`select nombre from cea_operacion.hojas order by posicion`;
-  const filas = await db`select hoja, numero, celdas from cea_operacion.filas order by hoja, numero`;
+
+  // Snapshot completo en 1 sola consulta combinada.
+  const [res] = await db`
+    select
+      (select coalesce(jsonb_agg(nombre order by posicion), '[]'::jsonb)
+       from cea_operacion.hojas) as hojas,
+      (select coalesce(jsonb_agg(jsonb_build_object('hoja', hoja, 'numero', numero, 'celdas', celdas) order by hoja, numero), '[]'::jsonb)
+       from cea_operacion.filas) as filas
+  `;
   cachedSnapshot = {
     revision: rev,
-    hojas: hojas.map((h: any) => h.nombre),
-    filas,
+    hojas: res.hojas || [],
+    filas: res.filas || [],
   };
   return { snapshot: cachedSnapshot, parcial: false };
 }
@@ -135,6 +189,26 @@ function ejecutarEnMemoria(esGet: boolean, rawBody: string, snapshot: SnapshotLi
   return { libro, content, parsedResp };
 }
 
+function aplicarCambiosEnSnapshot(
+  base: SnapshotLibro,
+  nuevaRev: string,
+  nuevas: string[],
+  cambios: Array<{ hoja: string; numero: number; celdas: any[] | null }>,
+): SnapshotLibro {
+  const mapaFilas = new Map<string, { hoja: string; numero: number; celdas: any[] }>();
+  for (const f of base.filas) mapaFilas.set(f.hoja + "#" + f.numero, f);
+  for (const c of cambios) {
+    const k = c.hoja + "#" + c.numero;
+    if (c.celdas === null) mapaFilas.delete(k);
+    else mapaFilas.set(k, { hoja: c.hoja, numero: c.numero, celdas: c.celdas });
+  }
+  return {
+    revision: nuevaRev,
+    hojas: [...base.hojas, ...nuevas],
+    filas: [...mapaFilas.values()],
+  };
+}
+
 async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Response> {
   return await withMutex(async () => {
     const start = Date.now();
@@ -144,17 +218,21 @@ async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Respo
 
       // Lecturas rápidas: sin transacción BEGIN/COMMIT ni bloqueo FOR UPDATE.
       if (soloLectura) {
+        const dbStart = Date.now();
         const { snapshot } = await leerSnapshot(sql, filtroHojas);
+        const dbMs = Date.now() - dbStart;
         const { libro, content, parsedResp } = ejecutarEnMemoria(esGet, rawBody, snapshot);
         if (parsedResp && parsedResp.status === "success") {
           libro.ejecutarConfirmaciones();
         }
-        return respondJson(content, 200, Date.now() - start);
+        return respondJson(content, 200, Date.now() - start, dbMs);
       }
 
+      const dbStart = Date.now();
       const resultado = await sql.begin(async (tx) => {
         await tx`select revision::text from cea_operacion.version_libro for update`;
         const { snapshot, parcial } = await leerSnapshot(tx, filtroHojas);
+        const dbReadMs = Date.now() - dbStart;
         const { libro, content, parsedResp } = ejecutarEnMemoria(false, rawBody, snapshot);
 
         if (parsedResp && parsedResp.status === "success") {
@@ -182,35 +260,33 @@ async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Respo
                 where cea_operacion.filas.celdas is distinct from excluded.celdas
               `;
             }
-            // Actualizar caché local si está caliente para que la siguiente operación sea instantánea.
-            if (!parcial && cachedSnapshot) {
-              const [nuevaVer] = await tx`select revision::text from cea_operacion.version_libro`;
-              if (nuevaVer) {
-                const nuevasHojas = [...cachedSnapshot.hojas, ...nuevas];
-                const mapaFilas = new Map<string, { hoja: string; numero: number; celdas: any[] }>();
-                for (const f of cachedSnapshot.filas) mapaFilas.set(f.hoja + "#" + f.numero, f);
-                for (const c of cambios) {
-                  const k = c.hoja + "#" + c.numero;
-                  if (c.celdas === null) mapaFilas.delete(k);
-                  else mapaFilas.set(k, { hoja: c.hoja, numero: c.numero, celdas: c.celdas });
-                }
-                cachedSnapshot = {
-                  revision: String(nuevaVer.revision),
-                  hojas: nuevasHojas,
-                  filas: [...mapaFilas.values()],
-                };
-              } else {
-                cachedSnapshot = null;
+            const [nuevaVer] = await tx`select revision::text from cea_operacion.version_libro`;
+            const revStr = nuevaVer ? String(nuevaVer.revision) : "";
+            if (revStr) {
+              if (!parcial && cachedSnapshot) {
+                cachedSnapshot = aplicarCambiosEnSnapshot(cachedSnapshot, revStr, nuevas, cambios);
               }
+              if (cachedParcial && parcial && snapshot === cachedParcial.snapshot) {
+                cachedParcial = {
+                  clave: cachedParcial.clave,
+                  revision: revStr,
+                  snapshot: aplicarCambiosEnSnapshot(cachedParcial.snapshot, revStr, nuevas, cambios),
+                };
+              } else if (cachedParcial && cachedParcial.revision !== revStr) {
+                cachedParcial = null;
+              }
+            } else {
+              cachedSnapshot = null;
+              cachedParcial = null;
             }
           }
           libro.ejecutarConfirmaciones();
         }
 
-        return { content, ms: Date.now() - start };
+        return { content, ms: Date.now() - start, dbMs: dbReadMs };
       });
 
-      return respondJson(resultado.content, 200, resultado.ms);
+      return respondJson(resultado.content, 200, resultado.ms, resultado.dbMs);
     } catch (error: any) {
       const msg = String(error?.message || error || "Error interno en Supabase api-cea.");
       console.error("api-cea error:", msg);
