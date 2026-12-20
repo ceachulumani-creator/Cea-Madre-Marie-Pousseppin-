@@ -2483,8 +2483,8 @@
                 </label>
               </div>
               <button type="button" class="ad-top-pill-btn ad-top-cfg-btn" data-ad-trigger="#ad-btn-open-cfg-menu" title="Configuración y Opciones">${SVG.clock}<span>Configuración</span></button>
-              <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir btn-liquido" data-ad-trigger=".ad-trigger-print">Imprimir</button>
-              <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf btn-liquido" data-ad-trigger=".ad-trigger-pdf">PDF</button>
+              <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" data-ad-trigger=".ad-trigger-print">Imprimir</button>
+              <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" data-ad-trigger=".ad-trigger-pdf">PDF</button>
             </div>
           </div>
         </template>

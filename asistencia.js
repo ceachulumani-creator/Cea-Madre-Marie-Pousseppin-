@@ -156,16 +156,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   let filtroBusqueda = '';
   let filtroMes = 'TODOS';
 
-  if (!document.getElementById('svg-motor-agua')) {
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svgEl = document.createElementNS(svgNS, 'svg');
-    svgEl.id = 'svg-motor-agua';
-    svgEl.setAttribute('aria-hidden', 'true');
-    svgEl.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;';
-    svgEl.innerHTML = `<defs><filter id="filtro-inmersion-c2" filterUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900" color-interpolation-filters="sRGB"><feImage id="fe-mapa-normal" href="" x="0" y="0" width="1440" height="900" preserveAspectRatio="none" result="mapaNormal" /><feDisplacementMap id="fe-desplazamiento" in="SourceGraphic" in2="mapaNormal" scale="0" xChannelSelector="R" yChannelSelector="G" /></filter></defs>`;
-    document.body.append(svgEl);
-  }
-
   if (!document.getElementById('svg-clip-asistencia')) {
     const svgClipNS = 'http://www.w3.org/2000/svg';
     const clipSvg = document.createElementNS(svgClipNS, 'svg');
@@ -331,11 +321,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
             </span>
           </span>
         </button>
-        <button type="button" class="asis-top-add-dia btn-liquido" onclick="document.querySelector('.asis .as-btn-periodo-trigger')?.click()" title="Configurar inicio, fin, días y módulos" aria-label="Configurar fechas y módulos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
+        <button type="button" class="asis-top-add-dia" onclick="document.querySelector('.asis .as-btn-periodo-trigger')?.click()" title="Configurar inicio, fin, días y módulos" aria-label="Configurar fechas y módulos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
       </div>
       <div class="asis-top-conteos" aria-label="Resumen rápido"></div>
-      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('.asis .as-btn-print-trigger')?.click()">Imprimir</button>
-      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf btn-liquido" onclick="window.__asModalOriginEl=this;document.querySelector('.asis .dia .pdf')?.click()">PDF</button>
+      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-imprimir" onclick="window.__asModalOriginEl=this;document.querySelector('.asis .as-btn-print-trigger')?.click()">Imprimir</button>
+      <button type="button" class="btn-calif btn-calif-secondary btn-topbar-pdf" onclick="window.__asModalOriginEl=this;document.querySelector('.asis .dia .pdf')?.click()">PDF</button>
     </template>
 
     <header class="as-header">
@@ -404,7 +394,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         <button type="button" class="pdf" hidden aria-hidden="true"></button>
         <div class="as-mobile-actions">
           <button type="button" class="as-mob-circle as-mob-search" aria-label="Buscar estudiante" aria-expanded="false" title="Buscar">${svg('buscar')}</button>
-          <button type="button" class="as-mob-circle imprimir mob-print btn-liquido" aria-label="Guardar PDF" title="Guardar PDF">${svg('pdf')}</button>
+          <button type="button" class="as-mob-circle imprimir mob-print" aria-label="Guardar PDF" title="Guardar PDF">${svg('pdf')}</button>
           <button type="button" class="as-mob-circle alternar" aria-label="Acciones para toda la lista" aria-expanded="false" title="Marcar todos">${svg('lista')}</button>
         </div>
       </div>
@@ -456,8 +446,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         <strong class="as-dock-count">0 cambios sin guardar</strong>
       </div>
       <div class="as-dock-btns">
-        <button type="button" class="as-discard-btn btn-liquido">Descartar</button>
-        <button type="button" class="guardar btn-liquido" hidden>${svg('guardar')}<span>Guardar</span></button>
+        <button type="button" class="as-discard-btn">Descartar</button>
+        <button type="button" class="guardar" hidden>${svg('guardar')}<span>Guardar</span></button>
       </div>
     </div>
 
@@ -1412,124 +1402,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     renderSheetBody();
 
     studentSheet.showModal();
-    // Propuesta 3 — Agua Densa + Caústica Sutil (optimizada a 60fps con disparo instantáneo en pointerdown)
-  const CONFIG_AGUA = {
-    velocidad: 4.5,
-    anchoOnda: 58,
-    amplitudMax: 27,
-    distanciaMax: 185,
-    tipoPerfil: 'viscoso',
-    duracionHundimiento: 340
-  };
-  const filtroAgua = document.getElementById('filtro-inmersion-c2');
-  const feMapaAgua = document.getElementById('fe-mapa-normal');
-  const feDespAgua = document.getElementById('fe-desplazamiento');
-  const canvasAgua = document.createElement('canvas');
-  const ctxAgua = canvasAgua.getContext('2d', { willReadFrequently: true });
-  const ESCALA_AGUA = 0.28;
-  let ondaAgua = null;
-  let superficieAgua = root;
 
-  function sdRoundedBox(px, py, cx, cy, hw, hh, r) {
-    const rx = px - cx, ry = py - cy;
-    const qx = Math.abs(rx) - (hw - r), qy = Math.abs(ry) - (hh - r);
-    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
-    const len = Math.hypot(ox, oy);
-    const dist = len + Math.min(Math.max(qx, qy), 0) - r;
-    let nx = 0, ny = 0;
-    if (len > 0.0001) { nx = (Math.sign(rx) * ox) / len; ny = (Math.sign(ry) * oy) / len; }
-    else if (qx > qy) { nx = Math.sign(rx) || 1; } else { ny = Math.sign(ry) || 1; }
-    return { dist, nx, ny };
-  }
-
-  function animarAgua() {
-    if (!ondaAgua || !superficieAgua || !superficieAgua.isConnected) {
-      ondaAgua = null;
-      if (feDespAgua) feDespAgua.setAttribute('scale', '0');
-      if (superficieAgua) superficieAgua.style.filter = 'none';
-      return;
-    }
-    ondaAgua.dist += CONFIG_AGUA.velocidad;
-    const prog = Math.min(1, ondaAgua.dist / CONFIG_AGUA.distanciaMax);
-    const amp = CONFIG_AGUA.amplitudMax * Math.min(1, ondaAgua.dist / 14) * Math.pow(1 - prog, 1.65);
-
-    const wM = canvasAgua.width, hM = canvasAgua.height;
-    const img = ctxAgua.createImageData(wM, hM);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) { d[i] = 128; d[i + 1] = 128; d[i + 2] = 128; d[i + 3] = 255; }
-
-    const cx = ondaAgua.cx * ESCALA_AGUA, cy = ondaAgua.cy * ESCALA_AGUA;
-    const hw = ondaAgua.hw * ESCALA_AGUA, hh = ondaAgua.hh * ESCALA_AGUA;
-    const rad = Math.min(ondaAgua.rad * ESCALA_AGUA, hw, hh);
-    const dCresta = ondaAgua.dist * ESCALA_AGUA, sigma = (CONFIG_AGUA.anchoOnda * 0.36) * ESCALA_AGUA;
-    const corte = sigma * 3.1;
-
-    const minX = Math.max(0, Math.floor(cx - hw - dCresta - corte - 2));
-    const maxX = Math.min(wM - 1, Math.ceil(cx + hw + dCresta + corte + 2));
-    const minY = Math.max(0, Math.floor(cy - hh - dCresta - corte - 2));
-    const maxY = Math.min(hM - 1, Math.ceil(cy + hh + dCresta + corte + 2));
-
-    for (let py = minY; py <= maxY; py++) {
-      for (let px = minX; px <= maxX; px++) {
-        const { dist, nx, ny } = sdRoundedBox(px, py, cx, cy, hw, hh, rad);
-        if (dist > -2 && Math.abs(dist - dCresta) <= corte) {
-          const masc = dist >= 3 ? 1 : (dist + 2) / 5;
-          const u = (dist - dCresta) / sigma;
-          const g = Math.exp(-0.5 * u * u);
-          const perf = CONFIG_AGUA.tipoPerfil === 'laminar'
-            ? (-u * 1.15 + 0.35 * (1 - u * u)) * g
-            : -u * 1.35 * g;
-          const idx = (py * wM + px) * 4;
-          d[idx] = Math.max(0, Math.min(255, Math.round(128 + nx * perf * masc * 127)));
-          d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + ny * perf * masc * 127)));
-        }
-      }
-    }
-
-    ctxAgua.putImageData(img, 0, 0);
-    feMapaAgua.setAttribute('href', canvasAgua.toDataURL('image/png'));
-    feDespAgua.setAttribute('scale', amp.toFixed(2));
-    if (amp > 0.05) superficieAgua.style.filter = 'url(#filtro-inmersion-c2)';
-
-    if (prog < 1 && amp > 0.12) requestAnimationFrame(animarAgua);
-    else { ondaAgua = null; feDespAgua.setAttribute('scale', '0'); superficieAgua.style.filter = 'none'; }
-  }
-
-  function dispararAgua(btn) {
-    if (!btn || window.innerWidth <= 900 || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
-    if (superficieAgua) superficieAgua.style.filter = 'none';
-    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar, #admin-stage-topbar') ? (panelActivo || root) : root) || root;
-
-    btn.classList.remove('sumergido');
-    void btn.offsetWidth;
-    btn.classList.add('sumergido');
-    setTimeout(() => btn.classList.remove('sumergido'), CONFIG_AGUA.duracionHundimiento);
-
-    const w = Math.max(1, superficieAgua.offsetWidth), h = Math.max(1, superficieAgua.offsetHeight);
-    filtroAgua.setAttribute('width', w); filtroAgua.setAttribute('height', h);
-    feMapaAgua.setAttribute('width', w); feMapaAgua.setAttribute('height', h);
-    canvasAgua.width = Math.max(1, Math.floor(w * ESCALA_AGUA));
-    canvasAgua.height = Math.max(1, Math.floor(h * ESCALA_AGUA));
-
-    const rSup = superficieAgua.getBoundingClientRect();
-    const rBtn = btn.getBoundingClientRect();
-    ondaAgua = {
-      cx: (rBtn.left - rSup.left) + rBtn.width * 0.5,
-      cy: (rBtn.top - rSup.top) + rBtn.height * 0.5,
-      hw: rBtn.width * 0.5, hh: rBtn.height * 0.5,
-      rad: parseFloat(getComputedStyle(btn).borderTopLeftRadius) || 16,
-      dist: 0
-    };
-    requestAnimationFrame(animarAgua);
-  }
-
-  document.addEventListener('pointerdown', ev => {
-    if (!root.isConnected) return;
-    const btn = ev.target?.closest?.('.btn-liquido');
-    if (btn && !btn.disabled) dispararAgua(btn);
-  }, { capture: true, passive: true });
-
-  if (!reduceMotion() && window.gsap) {
+    if (!reduceMotion() && window.gsap) {
       window.gsap.fromTo(studentSheet, { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity' });
     }
   }
@@ -2434,7 +2308,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     filas.forEach(([texto, accion, color, icono, lote]) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'btn-liquido';
       if (lote) {
         b.dataset.ceaLote = '';
         if (icono === 'pdf') b.dataset.pdfTodos = '';
@@ -3147,123 +3020,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     mes = new Date(seleccionFecha.slice(0, 7) + '-01T12:00:00');
     pintarCalendario();
     calendario.showModal();
-    // Propuesta 3 — Agua Densa + Caústica Sutil (optimizada a 60fps con disparo instantáneo en pointerdown)
-  const CONFIG_AGUA = {
-    velocidad: 4.5,
-    anchoOnda: 58,
-    amplitudMax: 27,
-    distanciaMax: 185,
-    tipoPerfil: 'viscoso',
-    duracionHundimiento: 340
-  };
-  const filtroAgua = document.getElementById('filtro-inmersion-c2');
-  const feMapaAgua = document.getElementById('fe-mapa-normal');
-  const feDespAgua = document.getElementById('fe-desplazamiento');
-  const canvasAgua = document.createElement('canvas');
-  const ctxAgua = canvasAgua.getContext('2d', { willReadFrequently: true });
-  const ESCALA_AGUA = 0.28;
-  let ondaAgua = null;
-  let superficieAgua = root;
-
-  function sdRoundedBox(px, py, cx, cy, hw, hh, r) {
-    const rx = px - cx, ry = py - cy;
-    const qx = Math.abs(rx) - (hw - r), qy = Math.abs(ry) - (hh - r);
-    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
-    const len = Math.hypot(ox, oy);
-    const dist = len + Math.min(Math.max(qx, qy), 0) - r;
-    let nx = 0, ny = 0;
-    if (len > 0.0001) { nx = (Math.sign(rx) * ox) / len; ny = (Math.sign(ry) * oy) / len; }
-    else if (qx > qy) { nx = Math.sign(rx) || 1; } else { ny = Math.sign(ry) || 1; }
-    return { dist, nx, ny };
-  }
-
-  function animarAgua() {
-    if (!ondaAgua || !superficieAgua || !superficieAgua.isConnected) {
-      ondaAgua = null;
-      if (feDespAgua) feDespAgua.setAttribute('scale', '0');
-      if (superficieAgua) superficieAgua.style.filter = 'none';
-      return;
-    }
-    ondaAgua.dist += CONFIG_AGUA.velocidad;
-    const prog = Math.min(1, ondaAgua.dist / CONFIG_AGUA.distanciaMax);
-    const amp = CONFIG_AGUA.amplitudMax * Math.min(1, ondaAgua.dist / 14) * Math.pow(1 - prog, 1.65);
-
-    const wM = canvasAgua.width, hM = canvasAgua.height;
-    const img = ctxAgua.createImageData(wM, hM);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) { d[i] = 128; d[i + 1] = 128; d[i + 2] = 128; d[i + 3] = 255; }
-
-    const cx = ondaAgua.cx * ESCALA_AGUA, cy = ondaAgua.cy * ESCALA_AGUA;
-    const hw = ondaAgua.hw * ESCALA_AGUA, hh = ondaAgua.hh * ESCALA_AGUA;
-    const rad = Math.min(ondaAgua.rad * ESCALA_AGUA, hw, hh);
-    const dCresta = ondaAgua.dist * ESCALA_AGUA, sigma = (CONFIG_AGUA.anchoOnda * 0.36) * ESCALA_AGUA;
-    const corte = sigma * 3.1;
-
-    const minX = Math.max(0, Math.floor(cx - hw - dCresta - corte - 2));
-    const maxX = Math.min(wM - 1, Math.ceil(cx + hw + dCresta + corte + 2));
-    const minY = Math.max(0, Math.floor(cy - hh - dCresta - corte - 2));
-    const maxY = Math.min(hM - 1, Math.ceil(cy + hh + dCresta + corte + 2));
-
-    for (let py = minY; py <= maxY; py++) {
-      for (let px = minX; px <= maxX; px++) {
-        const { dist, nx, ny } = sdRoundedBox(px, py, cx, cy, hw, hh, rad);
-        if (dist > -2 && Math.abs(dist - dCresta) <= corte) {
-          const masc = dist >= 3 ? 1 : (dist + 2) / 5;
-          const u = (dist - dCresta) / sigma;
-          const g = Math.exp(-0.5 * u * u);
-          const perf = CONFIG_AGUA.tipoPerfil === 'laminar'
-            ? (-u * 1.15 + 0.35 * (1 - u * u)) * g
-            : -u * 1.35 * g;
-          const idx = (py * wM + px) * 4;
-          d[idx] = Math.max(0, Math.min(255, Math.round(128 + nx * perf * masc * 127)));
-          d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + ny * perf * masc * 127)));
-        }
-      }
-    }
-
-    ctxAgua.putImageData(img, 0, 0);
-    feMapaAgua.setAttribute('href', canvasAgua.toDataURL('image/png'));
-    feDespAgua.setAttribute('scale', amp.toFixed(2));
-    if (amp > 0.05) superficieAgua.style.filter = 'url(#filtro-inmersion-c2)';
-
-    if (prog < 1 && amp > 0.12) requestAnimationFrame(animarAgua);
-    else { ondaAgua = null; feDespAgua.setAttribute('scale', '0'); superficieAgua.style.filter = 'none'; }
-  }
-
-  function dispararAgua(btn) {
-    if (!btn || window.innerWidth <= 900 || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
-    if (superficieAgua) superficieAgua.style.filter = 'none';
-    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar, #admin-stage-topbar') ? (panelActivo || root) : root) || root;
-
-    btn.classList.remove('sumergido');
-    void btn.offsetWidth;
-    btn.classList.add('sumergido');
-    setTimeout(() => btn.classList.remove('sumergido'), CONFIG_AGUA.duracionHundimiento);
-
-    const w = Math.max(1, superficieAgua.offsetWidth), h = Math.max(1, superficieAgua.offsetHeight);
-    filtroAgua.setAttribute('width', w); filtroAgua.setAttribute('height', h);
-    feMapaAgua.setAttribute('width', w); feMapaAgua.setAttribute('height', h);
-    canvasAgua.width = Math.max(1, Math.floor(w * ESCALA_AGUA));
-    canvasAgua.height = Math.max(1, Math.floor(h * ESCALA_AGUA));
-
-    const rSup = superficieAgua.getBoundingClientRect();
-    const rBtn = btn.getBoundingClientRect();
-    ondaAgua = {
-      cx: (rBtn.left - rSup.left) + rBtn.width * 0.5,
-      cy: (rBtn.top - rSup.top) + rBtn.height * 0.5,
-      hw: rBtn.width * 0.5, hh: rBtn.height * 0.5,
-      rad: parseFloat(getComputedStyle(btn).borderTopLeftRadius) || 16,
-      dist: 0
-    };
-    requestAnimationFrame(animarAgua);
-  }
-
-  document.addEventListener('pointerdown', ev => {
-    if (!root.isConnected) return;
-    const btn = ev.target?.closest?.('.btn-liquido');
-    if (btn && !btn.disabled) dispararAgua(btn);
-  }, { capture: true, passive: true });
-
   if (!reduceMotion() && window.gsap) {
       window.gsap.fromTo(calendario, { opacity: 0, scale: 0.94, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: 'back.out(1.4)', clearProps: 'transform,opacity' });
     }
@@ -3767,123 +3523,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
   elegirNivel();
   sincronizarSelectsTopbarAsis();
   setTimeout(() => { sincronizarSelectsTopbarAsis(); actualizarControles(); }, 0);
-
-  // Propuesta 3 — Agua Densa + Caústica Sutil (optimizada a 60fps con disparo instantáneo en pointerdown)
-  const CONFIG_AGUA = {
-    velocidad: 4.5,
-    anchoOnda: 58,
-    amplitudMax: 27,
-    distanciaMax: 185,
-    tipoPerfil: 'viscoso',
-    duracionHundimiento: 340
-  };
-  const filtroAgua = document.getElementById('filtro-inmersion-c2');
-  const feMapaAgua = document.getElementById('fe-mapa-normal');
-  const feDespAgua = document.getElementById('fe-desplazamiento');
-  const canvasAgua = document.createElement('canvas');
-  const ctxAgua = canvasAgua.getContext('2d', { willReadFrequently: true });
-  const ESCALA_AGUA = 0.28;
-  let ondaAgua = null;
-  let superficieAgua = root;
-
-  function sdRoundedBox(px, py, cx, cy, hw, hh, r) {
-    const rx = px - cx, ry = py - cy;
-    const qx = Math.abs(rx) - (hw - r), qy = Math.abs(ry) - (hh - r);
-    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
-    const len = Math.hypot(ox, oy);
-    const dist = len + Math.min(Math.max(qx, qy), 0) - r;
-    let nx = 0, ny = 0;
-    if (len > 0.0001) { nx = (Math.sign(rx) * ox) / len; ny = (Math.sign(ry) * oy) / len; }
-    else if (qx > qy) { nx = Math.sign(rx) || 1; } else { ny = Math.sign(ry) || 1; }
-    return { dist, nx, ny };
-  }
-
-  function animarAgua() {
-    if (!ondaAgua || !superficieAgua || !superficieAgua.isConnected) {
-      ondaAgua = null;
-      if (feDespAgua) feDespAgua.setAttribute('scale', '0');
-      if (superficieAgua) superficieAgua.style.filter = 'none';
-      return;
-    }
-    ondaAgua.dist += CONFIG_AGUA.velocidad;
-    const prog = Math.min(1, ondaAgua.dist / CONFIG_AGUA.distanciaMax);
-    const amp = CONFIG_AGUA.amplitudMax * Math.min(1, ondaAgua.dist / 14) * Math.pow(1 - prog, 1.65);
-
-    const wM = canvasAgua.width, hM = canvasAgua.height;
-    const img = ctxAgua.createImageData(wM, hM);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) { d[i] = 128; d[i + 1] = 128; d[i + 2] = 128; d[i + 3] = 255; }
-
-    const cx = ondaAgua.cx * ESCALA_AGUA, cy = ondaAgua.cy * ESCALA_AGUA;
-    const hw = ondaAgua.hw * ESCALA_AGUA, hh = ondaAgua.hh * ESCALA_AGUA;
-    const rad = Math.min(ondaAgua.rad * ESCALA_AGUA, hw, hh);
-    const dCresta = ondaAgua.dist * ESCALA_AGUA, sigma = (CONFIG_AGUA.anchoOnda * 0.36) * ESCALA_AGUA;
-    const corte = sigma * 3.1;
-
-    const minX = Math.max(0, Math.floor(cx - hw - dCresta - corte - 2));
-    const maxX = Math.min(wM - 1, Math.ceil(cx + hw + dCresta + corte + 2));
-    const minY = Math.max(0, Math.floor(cy - hh - dCresta - corte - 2));
-    const maxY = Math.min(hM - 1, Math.ceil(cy + hh + dCresta + corte + 2));
-
-    for (let py = minY; py <= maxY; py++) {
-      for (let px = minX; px <= maxX; px++) {
-        const { dist, nx, ny } = sdRoundedBox(px, py, cx, cy, hw, hh, rad);
-        if (dist > -2 && Math.abs(dist - dCresta) <= corte) {
-          const masc = dist >= 3 ? 1 : (dist + 2) / 5;
-          const u = (dist - dCresta) / sigma;
-          const g = Math.exp(-0.5 * u * u);
-          const perf = CONFIG_AGUA.tipoPerfil === 'laminar'
-            ? (-u * 1.15 + 0.35 * (1 - u * u)) * g
-            : -u * 1.35 * g;
-          const idx = (py * wM + px) * 4;
-          d[idx] = Math.max(0, Math.min(255, Math.round(128 + nx * perf * masc * 127)));
-          d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + ny * perf * masc * 127)));
-        }
-      }
-    }
-
-    ctxAgua.putImageData(img, 0, 0);
-    feMapaAgua.setAttribute('href', canvasAgua.toDataURL('image/png'));
-    feDespAgua.setAttribute('scale', amp.toFixed(2));
-    if (amp > 0.05) superficieAgua.style.filter = 'url(#filtro-inmersion-c2)';
-
-    if (prog < 1 && amp > 0.12) requestAnimationFrame(animarAgua);
-    else { ondaAgua = null; feDespAgua.setAttribute('scale', '0'); superficieAgua.style.filter = 'none'; }
-  }
-
-  function dispararAgua(btn) {
-    if (!btn || window.innerWidth <= 900 || reduceMotion() || !filtroAgua || !feMapaAgua || !feDespAgua) return;
-    if (superficieAgua) superficieAgua.style.filter = 'none';
-    superficieAgua = btn.closest('dialog[open]') || (btn.closest('#docente-stage-topbar, #admin-stage-topbar') ? (panelActivo || root) : root) || root;
-
-    btn.classList.remove('sumergido');
-    void btn.offsetWidth;
-    btn.classList.add('sumergido');
-    setTimeout(() => btn.classList.remove('sumergido'), CONFIG_AGUA.duracionHundimiento);
-
-    const w = Math.max(1, superficieAgua.offsetWidth), h = Math.max(1, superficieAgua.offsetHeight);
-    filtroAgua.setAttribute('width', w); filtroAgua.setAttribute('height', h);
-    feMapaAgua.setAttribute('width', w); feMapaAgua.setAttribute('height', h);
-    canvasAgua.width = Math.max(1, Math.floor(w * ESCALA_AGUA));
-    canvasAgua.height = Math.max(1, Math.floor(h * ESCALA_AGUA));
-
-    const rSup = superficieAgua.getBoundingClientRect();
-    const rBtn = btn.getBoundingClientRect();
-    ondaAgua = {
-      cx: (rBtn.left - rSup.left) + rBtn.width * 0.5,
-      cy: (rBtn.top - rSup.top) + rBtn.height * 0.5,
-      hw: rBtn.width * 0.5, hh: rBtn.height * 0.5,
-      rad: parseFloat(getComputedStyle(btn).borderTopLeftRadius) || 16,
-      dist: 0
-    };
-    requestAnimationFrame(animarAgua);
-  }
-
-  document.addEventListener('pointerdown', ev => {
-    if (!root.isConnected) return;
-    const btn = ev.target?.closest?.('.btn-liquido');
-    if (btn && !btn.disabled) dispararAgua(btn);
-  }, { capture: true, passive: true });
 
   if (!pantallaMovil.matches && !reduceMotion() && window.gsap) {
     window.gsap.fromTo(root, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out', clearProps: 'transform,opacity' });

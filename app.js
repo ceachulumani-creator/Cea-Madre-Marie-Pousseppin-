@@ -766,26 +766,24 @@ async function sincronizarConfigGlobalCEA() {
   }
 }
 
-/* ─── el sistema INTEGRACIÓN OFICIAL ─── */
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxSBubRVsq8_Qk-kg_69_7Bb6796F63PgF0KDeWXyCsNHRDTN9uKUFymCi6FL9BGiYk/exec';
+/* ─── el sistema INTEGRACIÓN OFICIAL (Directo a Supabase) ─── */
+const GOOGLE_SCRIPT_URL = 'https://lcpztlylxhcjsbtkzywj.supabase.co/functions/v1/api-cea';
 let GOOGLE_SHEET_WEB_APP_URL = GOOGLE_SCRIPT_URL;
 
-// Actualizar automáticamente si tiene la URL anterior o está desactualizada
+// Forzar actualización automática desde cualquier URL antigua (Apps Script / Google Sheets) hacia Supabase directo
 try {
   const cachedUrl = lsGet('cea_gsheet_url', '');
-  if (!cachedUrl || cachedUrl.includes('AKfycbxJ87VDzK') || cachedUrl !== GOOGLE_SCRIPT_URL) {
+  if (!cachedUrl || cachedUrl !== GOOGLE_SCRIPT_URL) {
     lsSet('cea_gsheet_url', GOOGLE_SCRIPT_URL);
-    GOOGLE_SHEET_WEB_APP_URL = GOOGLE_SCRIPT_URL;
-  } else {
-    GOOGLE_SHEET_WEB_APP_URL = cachedUrl;
   }
+  GOOGLE_SHEET_WEB_APP_URL = GOOGLE_SCRIPT_URL;
 } catch (eUrlInit) {
   GOOGLE_SHEET_WEB_APP_URL = GOOGLE_SCRIPT_URL;
 }
 
 function obtenerGoogleSheetURL() {
   const urlLocal = lsGet('cea_gsheet_url', '');
-  if (urlLocal && urlLocal.includes('script.google.com') && !urlLocal.includes('AKfycbxJ87VDzK')) {
+  if (urlLocal && urlLocal.includes('supabase.co/functions/v1/api-cea')) {
     return urlLocal;
   }
   return GOOGLE_SCRIPT_URL;

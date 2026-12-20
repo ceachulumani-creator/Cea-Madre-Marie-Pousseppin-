@@ -358,15 +358,6 @@
   white-space: nowrap !important;
 }
 
-.btn-liquido {
-  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-.btn-liquido.sumergido {
-  transform: translate3d(0, 4.5px, 0) scale(0.962) !important;
-}
-
 :is(#docente-stage-topbar, #admin-stage-topbar) .asis-top-fecha-group {
   display: inline-flex;
   align-items: center;
