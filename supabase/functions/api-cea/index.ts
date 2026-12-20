@@ -204,6 +204,9 @@ async function intentarAsistenciaRapida(rawBody: string): Promise<Response | nul
   if (action !== "obtener-asistencia" && action !== "guardar-asistencia") return null;
 
   // Validación de sesión HMAC y permisos en memoria (0 ms, 0 consultas).
+  if (typeof g.validarTokenSeguro !== "function" || typeof g.permisoAreaCEA !== "function") {
+    return null;
+  }
   const auth = g.validarTokenSeguro(data.token);
   if (!auth) {
     return respondJson(
@@ -548,8 +551,12 @@ function aplicarCambiosEnSnapshot(
 async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Response> {
   // Vía rápida sin mutex para asistencia (1 solo viaje SQL atómico).
   if (!esGet) {
-    const rapida = await intentarAsistenciaRapida(rawBody);
-    if (rapida) return rapida;
+    try {
+      const rapida = await intentarAsistenciaRapida(rawBody);
+      if (rapida) return rapida;
+    } catch (err) {
+      console.error("api-cea intentarAsistenciaRapida error:", String((err as Error)?.message || err));
+    }
   }
 
   const soloLectura = esAccionSoloLectura(esGet, rawBody);

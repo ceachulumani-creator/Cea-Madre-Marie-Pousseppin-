@@ -3,12 +3,45 @@ const borradores = new Map();
 let cuentaCache, gestionPrecargada;
 const cursosEnMemoria = new Map();
 
+const LS_CACHE_ASIS = 'cea_asistencia_cache_v1';
+let _cachePersistTimer = 0;
+
+function persistirCacheAsis() {
+  if (!cuentaCache) return;
+  clearTimeout(_cachePersistTimer);
+  _cachePersistTimer = setTimeout(() => {
+    try {
+      const cursos = {};
+      for (const [k, v] of cursosEnMemoria.entries()) cursos[k] = v;
+      localStorage.setItem(LS_CACHE_ASIS, JSON.stringify({
+        token: cuentaCache,
+        gestion: gestionPrecargada,
+        cursos
+      }));
+    } catch (_) {}
+  }, 120);
+}
+
 function activarCuenta(token) {
   if (cuentaCache !== token) {
     cuentaCache = token;
     gestionPrecargada = null;
     cursosEnMemoria.clear();
     borradores.clear();
+    if (token) {
+      try {
+        const raw = localStorage.getItem(LS_CACHE_ASIS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.token === token && parsed.cursos && typeof parsed.cursos === 'object') {
+            gestionPrecargada = parsed.gestion ? String(parsed.gestion) : null;
+            for (const [k, v] of Object.entries(parsed.cursos)) {
+              if (v && typeof v === 'object') cursosEnMemoria.set(k, v);
+            }
+          }
+        }
+      } catch (_) {}
+    }
   }
 }
 
@@ -20,6 +53,7 @@ window.precargarAsistencia = (token, periodo) => {
     if (JSON.parse(clave)[3] === gestionPrecargada) cursosEnMemoria.delete(clave);
   }
   for (const [clave, historial] of Object.entries(periodo.cursos)) cursosEnMemoria.set(clave, historial);
+  persistirCacheAsis();
 };
 
 function claveCurso(c) {
@@ -70,7 +104,10 @@ function leerCurso(c, token) {
     const lectura = window.ceaPersistencia?.request ? window.ceaPersistencia.request(datos) : enviarGoogleSheet(datos);
     lecturas.set(solicitud, lectura.then(r => {
       if (!r.historial) throw Error('Registro incompleto.');
-      if (cuentaCache === token) cursosEnMemoria.set(clave, r.historial);
+      if (cuentaCache === token) {
+        cursosEnMemoria.set(clave, r.historial);
+        persistirCacheAsis();
+      }
       return historialLocal(c) || r.historial;
     }).finally(() => lecturas.delete(solicitud)));
   }
@@ -1448,100 +1485,111 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   function pintar() {
     const lista = el('.lista');
-    lista.replaceChildren();
+    const usarLista = pantallaMovil.matches || vistaDesktop === 'lista';
     filas.clear();
-    const dias = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
-    const fechasAll = Object.keys(dias).sort();
-
-    alumnos.forEach((a, i) => {
-      const fila = document.createElement('div');
-      fila.className = 'alumno';
-      fila.dataset.estado = marcas[a.id] || '';
-      fila.tabIndex = 0;
-
-      const totalesAl = estados.map(([letra]) => fechasAll.filter(d => dias[d][a.id] === letra).length);
-      const pctAl = calcularPorcentajeAsis(totalesAl, fechasAll.length);
+    if (usarLista) {
+      lista.replaceChildren();
+      const dias = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
+      const fechasAll = Object.keys(dias).sort();
       const mesActual = (fecha.value || fechaHoy).slice(0, 7);
       const fechasMes = fechasAll.filter(d => d.startsWith(mesActual));
-      const totMes = fechasMes.length
-        ? fechasMes.filter(d => dias[d][a.id] === 'P' || dias[d][a.id] === 'A').length
-        : 0;
-      const pctMes = fechasMes.length ? Math.round((totMes / fechasMes.length) * 100) : 0;
+      const { pesos } = leerPeriodoAsis();
+      const calcPctRapido = tot => {
+        if (!fechasAll.length) return 0;
+        const suma = (tot[0] || 0) * (pesos.P / 100) + (tot[1] || 0) * (pesos.A / 100)
+          + (tot[2] || 0) * (pesos.F / 100) + (tot[3] || 0) * (pesos.L / 100);
+        return Math.min(100, Math.max(0, Math.round((suma / fechasAll.length) * 100)));
+      };
 
-      const info = document.createElement('div');
-      info.className = 'as-card-info';
-      info.innerHTML = `
-        <button type="button" class="as-card-num" data-color="${marcas[a.id] || ''}" aria-expanded="false" title="Ver porcentaje de asistencia">${i + 1}</button>
-        <div class="as-card-text">
-          <strong></strong>
-          <span class="as-card-meta">P:${totalesAl[0]} · A:${totalesAl[1]} · F:${totalesAl[2]} · L:${totalesAl[3]} · ${pctAl}%</span>
-        </div>`;
-      if (a.nombres && a.apellidos) {
-        info.querySelector('strong').innerHTML = `<span class="as-nom-pri"></span><span class="as-nom-ape"></span>`;
-        info.querySelector('.as-nom-pri').textContent = a.nombres;
-        info.querySelector('.as-nom-ape').textContent = a.apellidos;
-      } else {
-        info.querySelector('strong').textContent = a.nombre;
-      }
+      const frag = document.createDocumentFragment();
+      alumnos.forEach((a, i) => {
+        const fila = document.createElement('div');
+        fila.className = 'alumno';
+        fila.dataset.estado = marcas[a.id] || '';
+        fila.tabIndex = 0;
 
-      const detail = document.createElement('div');
-      detail.className = 'as-card-detail';
-      detail.hidden = true;
-      detail.innerHTML = `
-        <span class="as-det-badge">Módulo: <strong>${pctAl}%</strong></span>
-        <span class="as-det-badge">Mes: <strong>${pctMes}%</strong></span>
-        <span class="as-det-counts">P:${totalesAl[0]} · A:${totalesAl[1]} · F:${totalesAl[2]} · L:${totalesAl[3]}</span>`;
+        const totalesAl = estados.map(([letra]) => fechasAll.filter(d => dias[d][a.id] === letra).length);
+        const pctAl = calcPctRapido(totalesAl);
+        const totMes = fechasMes.length
+          ? fechasMes.filter(d => dias[d][a.id] === 'P' || dias[d][a.id] === 'A').length
+          : 0;
+        const pctMes = fechasMes.length ? Math.round((totMes / fechasMes.length) * 100) : 0;
 
-      const numBtn = info.querySelector('.as-card-num');
-      numBtn.onclick = ev => { ev.stopPropagation(); abrirDetalleEstudiante(a); };
+        const info = document.createElement('div');
+        info.className = 'as-card-info';
+        info.innerHTML = `
+          <button type="button" class="as-card-num" data-color="${marcas[a.id] || ''}" aria-expanded="false" title="Ver porcentaje de asistencia">${i + 1}</button>
+          <div class="as-card-text">
+            <strong></strong>
+            <span class="as-card-meta">P:${totalesAl[0]} · A:${totalesAl[1]} · F:${totalesAl[2]} · L:${totalesAl[3]} · ${pctAl}%</span>
+          </div>`;
+        if (a.nombres && a.apellidos) {
+          info.querySelector('strong').innerHTML = `<span class="as-nom-pri"></span><span class="as-nom-ape"></span>`;
+          info.querySelector('.as-nom-pri').textContent = a.nombres;
+          info.querySelector('.as-nom-ape').textContent = a.apellidos;
+        } else {
+          info.querySelector('strong').textContent = a.nombre;
+        }
 
-      let holdTimer = null;
-      fila.addEventListener('pointerdown', ev => {
-        if (ev.target.closest('button')) return;
-        holdTimer = setTimeout(() => { holdTimer = null; abrirDetalleEstudiante(a); }, 420);
+        const detail = document.createElement('div');
+        detail.className = 'as-card-detail';
+        detail.hidden = true;
+        detail.innerHTML = `
+          <span class="as-det-badge">Módulo: <strong>${pctAl}%</strong></span>
+          <span class="as-det-badge">Mes: <strong>${pctMes}%</strong></span>
+          <span class="as-det-counts">P:${totalesAl[0]} · A:${totalesAl[1]} · F:${totalesAl[2]} · L:${totalesAl[3]}</span>`;
+
+        const numBtn = info.querySelector('.as-card-num');
+        numBtn.onclick = ev => { ev.stopPropagation(); abrirDetalleEstudiante(a); };
+
+        let holdTimer = null;
+        fila.addEventListener('pointerdown', ev => {
+          if (ev.target.closest('button')) return;
+          holdTimer = setTimeout(() => { holdTimer = null; abrirDetalleEstudiante(a); }, 420);
+        });
+        const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+        fila.addEventListener('pointerup', cancelHold);
+        fila.addEventListener('pointermove', cancelHold);
+        fila.addEventListener('pointercancel', cancelHold);
+
+        const btns = document.createElement('div');
+        btns.className = 'as-card-actions';
+        estados.forEach(([letra, singular]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.innerHTML = `<span>${letra}</span><em>${singular}</em>`;
+          b.title = singular;
+          b.setAttribute('aria-label', `${a.nombre} · ${singular}`);
+          const activo = marcas[a.id] === letra;
+          b.dataset.letra = letra;
+          b.setAttribute('aria-pressed', String(activo));
+          b.dataset.color = activo ? letra : '';
+          b.disabled = ocupado;
+          b.onclick = ev => {
+            seleccionado = a.id;
+            marcar([{ id: a.id, estado: marcas[a.id] === letra ? '' : letra }], b, ev);
+          };
+          btns.append(b);
+        });
+
+        fila.append(info, btns, detail);
+        frag.append(fila);
+        filas.set(a.id, { movil: fila });
       });
-      const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
-      fila.addEventListener('pointerup', cancelHold);
-      fila.addEventListener('pointermove', cancelHold);
-      fila.addEventListener('pointercancel', cancelHold);
+      lista.append(frag);
+    } else {
+      alumnos.forEach(a => filas.set(a.id, {}));
+      if (lista.childElementCount) lista.replaceChildren();
+    }
 
-      const btns = document.createElement('div');
-      btns.className = 'as-card-actions';
-      estados.forEach(([letra, singular]) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.innerHTML = `<span>${letra}</span><em>${singular}</em>`;
-        b.title = singular;
-        b.setAttribute('aria-label', `${a.nombre} · ${singular}`);
-        const activo = marcas[a.id] === letra;
-        b.dataset.letra = letra;
-        b.setAttribute('aria-pressed', String(activo));
-        b.dataset.color = activo ? letra : '';
-        b.disabled = ocupado;
-        b.onclick = ev => {
-          seleccionado = a.id;
-          marcar([{ id: a.id, estado: marcas[a.id] === letra ? '' : letra }], b, ev);
-        };
-        btns.append(b);
-      });
-
-      fila.append(info, btns, detail);
-      lista.append(fila);
-      filas.set(a.id, { movil: fila });
-    });
-
-    pintarMatriz();
+    if (!usarLista || pantallaMovil.matches) {
+      pintarMatriz();
+    } else {
+      const matEl = el('.matriz');
+      if (matEl.childElementCount) matEl.replaceChildren();
+    }
     aplicarFiltrosDOM();
     actualizarControles();
-
-    if (!pantallaMovil.matches && !reduceMotion() && window.gsap && alumnos.length) {
-      const targets = vistaDesktop === 'lista' || window.innerWidth <= 900
-        ? lista.querySelectorAll('.alumno:not([hidden])')
-        : root.querySelectorAll('.matriz tbody tr:not([hidden])');
-      if (targets.length && targets.length <= 60) {
-        window.gsap.fromTo(targets, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.012, ease: 'power2.out', clearProps: 'transform,opacity', overwrite: 'auto' });
-      }
-    }
   }
 
   function vincularHold(elTarget, ms, accion) {
@@ -2283,7 +2331,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       marcas = { ...originales };
       necesitaRepintar = !mismasMarcas;
       historial = { ...(historialLocal(contexto) || historial), [fecha.value]: originales };
-      if (cuenta === cuentaCache) cursosEnMemoria.set(claveCurso(contexto), historial);
+      if (cuenta === cuentaCache) {
+        cursosEnMemoria.set(claveCurso(contexto), historial);
+        persistirCacheAsis();
+      }
       ocupado = false;
       statusEl.textContent = '';
       if (dock) dock.classList.add('as-dock-celebrating');
@@ -2321,7 +2372,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       necesitaRepintar = true;
       window.ceaSaveFx?.failed?.(btnOrigen);
       dock?.classList.remove('as-dock-celebrating');
-      statusEl.textContent = 'No se pudo guardar. Pulsa Reintentar.';
+      statusEl.textContent = (e?.message && navigator.onLine)
+        ? String(e.message)
+        : 'No se pudo guardar. Pulsa Reintentar.';
     } finally {
       root.querySelectorAll('.guardar').forEach(b => b.classList.remove('is-loading'));
     }
@@ -3389,10 +3442,11 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
   root.querySelectorAll('[data-set-vista]').forEach(btn => {
     btn.onclick = () => {
+      if (vistaDesktop === btn.dataset.setVista) return;
       vistaDesktop = btn.dataset.setVista;
       localStorage.setItem('cea_asis_vista', vistaDesktop);
       root.dataset.vista = vistaDesktop;
-      if (vistaDesktop === 'matriz' && !pantallaMovil.matches) { pintarMatriz(); aplicarFiltrosDOM(); }
+      pintar();
       root.querySelectorAll('[data-set-vista]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
     };
   });
@@ -3604,9 +3658,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       limpiarDisposicionAsistencia?.();
       return;
     }
-    pintarMatriz();
-    aplicarFiltrosDOM();
-    actualizarControles();
+    pintar();
   }
   pantallaMovil.addEventListener('change', cambiarDisposicion);
   limpiarDisposicionAsistencia = () => pantallaMovil.removeEventListener('change', cambiarDisposicion);
@@ -3619,10 +3671,6 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       sincronizarSelectsTopbarAsis();
       actualizarControles();
     });
-  }
-
-  if (!pantallaMovil.matches && !reduceMotion() && window.gsap) {
-    window.gsap.fromTo(root, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
 };
 

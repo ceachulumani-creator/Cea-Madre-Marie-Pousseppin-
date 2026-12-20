@@ -26,7 +26,7 @@
   }
 
   function privateKey(key) {
-    return /contrasena|password|credencial|usuarios|session|token|kardex|inscrip|afiliacion|padron|registro_estudiantes|papelera|calif|subidas|auditoria|mensajes_contacto/i.test(key);
+    return /contrasena|password|credencial|usuarios|session|token|kardex|inscrip|afiliacion|padron|registro_estudiantes|papelera|calif|subidas|auditoria|mensajes_contacto|asistencia_cache/i.test(key);
   }
 
   function clearPrivate() {
@@ -129,12 +129,20 @@
             result = await request(payload, guardadoNotas ? 35000 : urgente ? 20000 : 90000);
             break;
           } catch (error) {
-            if (encolable && (error.name==='TypeError' || error.code==='TIEMPO_AGOTADO')) return await diferir();
+            const sinConexion = !navigator.onLine;
+            const falloRed = error.name === 'TypeError' || error.code === 'TIEMPO_AGOTADO';
+            if (esAsistenciaRapida && !sinConexion && falloRed && !reintentoRed) {
+              reintentoRed = true;
+              await new Promise(resolve => setTimeout(resolve, 250));
+              continue;
+            }
+            if (encolable && sinConexion && falloRed) return await diferir();
+            if (encolable && !esAsistenciaRapida && falloRed) return await diferir();
             if (error.code === 'OCUPADO' && intento < 7) {
               await new Promise(resolve => setTimeout(resolve, Math.min(2000, 200 * (intento + 1)) + Math.random() * 300));
               continue;
             }
-            if (guardadoNotas && !reintentoRed && (error.code === 'TIEMPO_AGOTADO' || error.name === 'TypeError')) {
+            if (guardadoNotas && !reintentoRed && falloRed) {
               reintentoRed = true;
               continue;
             }

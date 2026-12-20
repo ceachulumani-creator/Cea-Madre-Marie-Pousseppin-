@@ -5567,4 +5567,8 @@ function asistenciaCEA(ss, data) {
 // Exposición ES module para Supabase Edge Function api-cea
 globalThis.doGet = doGet;
 globalThis.doPost = doPost;
+globalThis.validarTokenSeguro = validarTokenSeguro;
+globalThis.permisoAreaCEA = permisoAreaCEA;
+globalThis.areaCanonicaCEA = areaCanonicaCEA;
+globalThis.hashCEA = hashCEA;
 
