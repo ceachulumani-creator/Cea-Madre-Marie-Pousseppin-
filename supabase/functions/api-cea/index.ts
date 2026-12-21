@@ -12,9 +12,11 @@ const g = globalThis as Record<string, any>;
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
   max: 4,
   prepare: false,
-  idle_timeout: 60,
+  idle_timeout: 300,
   connect_timeout: 15,
 });
+// Calienta TCP/TLS con Postgres apenas arranca el isolate (sin bloquear el arranque).
+void sql`select 1`.catch(() => {});
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -549,8 +551,39 @@ function aplicarCambiosEnSnapshot(
 }
 
 async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Response> {
-  // Vía rápida sin mutex para asistencia (1 solo viaje SQL atómico).
+  // Ping ligero para precalentar isolate + conexión TCP/TLS a Postgres antes de guardar.
   if (!esGet) {
+    try {
+      const quick = JSON.parse(rawBody || "{}");
+      const quickAct = String(quick?.action || "");
+      if (quickAct === "ping" || quickAct === "calentar") {
+        const startPing = Date.now();
+        await sql`select 1`;
+        return respondJson(
+          JSON.stringify({ apiVersion: 2, status: "success", ok: true }),
+          200,
+          Date.now() - startPing,
+          Date.now() - startPing,
+        );
+      }
+      // Si la sincronización automática envía knownRevision y no hubo cambios en Postgres,
+      // responde ~70 bytes en lugar de descargar y serializar ~8 MB cada vez.
+      if (quickAct === "obtener-datos-privados" && quick?.knownRevision) {
+        const startRev = Date.now();
+        const [ver] = await sql`select revision::text from cea_operacion.version_libro`;
+        const revActual = ver ? String(ver.revision) : "";
+        if (revActual && revActual === String(quick.knownRevision)) {
+          return respondJson(
+            JSON.stringify({ apiVersion: 2, status: "sin-cambios", revision: revActual }),
+            200,
+            Date.now() - startRev,
+            Date.now() - startRev,
+          );
+        }
+      }
+    } catch (_) {
+      /* continúa por la ruta normal */
+    }
     try {
       const rapida = await intentarAsistenciaRapida(rawBody);
       if (rapida) return rapida;
@@ -573,6 +606,10 @@ async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Respo
       const { libro, content, parsedResp } = ejecutarEnMemoria(esGet, rawBody, snapshot);
       if (parsedResp && parsedResp.status === "success") {
         libro.ejecutarConfirmaciones();
+        if (parsedResp.data && typeof parsedResp.data === "object" && !parsedResp.revision) {
+          parsedResp.revision = snapshot.revision;
+          return respondJson(JSON.stringify(parsedResp), 200, Date.now() - start, dbMs);
+        }
       }
       return respondJson(content, 200, Date.now() - start, dbMs);
     } catch (error: any) {

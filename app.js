@@ -866,18 +866,30 @@ async function probarConexionGoogleSheet() {
   }
 }
 
+let _ultimaRevisionDatosCEA = '';
+let _ultimaRevisionTokenCEA = '';
 async function cargarDatosGoogleSheets(forzar = false, {silencioso = false, acceso = false, copiaLocal = false} = {}) {
   if (!forzar && ceaPersistencia.isPending()) return;
   if (!forzar && Date.now() - _ultimaEdicionLocalTimestamp < 10000) return;
   const session = lsGet('cea_session', null);
   const revisionLocal = _ultimaEdicionLocalTimestamp;
+  if ((session?.token || '') !== _ultimaRevisionTokenCEA) {
+    _ultimaRevisionTokenCEA = session?.token || '';
+    _ultimaRevisionDatosCEA = '';
+  }
   try {
     let result;
     if (session && session.token) {
       const peticion = {action: 'obtener-datos-privados', token: session.token};
+      if (silencioso && _ultimaRevisionDatosCEA) peticion.knownRevision = _ultimaRevisionDatosCEA;
       try {
         if (copiaLocal || !navigator.onLine) throw new TypeError('Usar copia local');
         result = await ceaPersistencia.request(peticion, 65000);
+        if (result && result.status === 'sin-cambios') {
+          if (result.revision) _ultimaRevisionDatosCEA = String(result.revision);
+          return;
+        }
+        if (result && result.revision) _ultimaRevisionDatosCEA = String(result.revision);
         if (getSessionToken()===session.token && revisionLocal===_ultimaEdicionLocalTimestamp) {
           await window.panelLocal.guardarCopia(session,result.data).catch(console.warn);
           await window.panelLocal.superponer(session,result.data).catch(console.warn);
@@ -20535,7 +20547,7 @@ document.addEventListener('visibilitychange', () => {
 
 function iniciarSincronizacionAutomatica() {
   if (_timerSyncSilencioso) clearInterval(_timerSyncSilencioso);
-  _timerSyncSilencioso = setInterval(actualizarDatosAutomaticamente, 10000);
+  _timerSyncSilencioso = setInterval(actualizarDatosAutomaticamente, 30000);
 }
 
 async function sincronizarConGoogleSheetsManual() {

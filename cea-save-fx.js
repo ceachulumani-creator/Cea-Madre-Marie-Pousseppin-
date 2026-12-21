@@ -76,7 +76,7 @@
     }
   }
 
-  function launchProjectionModal(originBtn, rectSnap, title = '¡Guardado correctamente!', subtitle = 'Los cambios se almacenaron con éxito', descartado = false) {
+  function launchProjectionModal(originBtn, rectSnap, title = '¡Guardado correctamente!', subtitle = 'Los cambios se almacenaron con éxito', descartado = false, durMs = 2100) {
     closeProjectionModal();
     const { backdrop, stage } = ensureStage();
     backdrop.classList.add('open');
@@ -117,7 +117,7 @@
     modal.querySelector('.cea-proj-title').textContent = title;
     modal.querySelector('.cea-proj-sub').textContent = subtitle;
 
-    autoCloseTimer = setTimeout(closeProjectionModal, 2100);
+    autoCloseTimer = setTimeout(closeProjectionModal, durMs);
     stage.appendChild(modal);
 
     if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && modal.animate) {
@@ -221,10 +221,10 @@
     setTimeout(() => nodo.remove(), 2600);
   }
 
-  function finishSuccess(btn, title, subtitle, onDone) {
+  function finishSuccess(btn, title, subtitle, onDone, rapido = false) {
     const rect = btn?.getBoundingClientRect() || lastSaveRect;
     if (!btn?.isConnected) {
-      launchProjectionModal(null, rect, title, subtitle);
+      launchProjectionModal(null, rect, title, subtitle, false, rapido ? 1050 : 2100);
       onDone?.();
       return;
     }
@@ -233,12 +233,12 @@
     btn.classList.remove('cea-save-wait');
     btn.classList.add('cea-save-morph', 'cea-save-check-ready');
     nombrar(btn, 'Guardado');
-    emitParticles(btn, ['#22c55e', '#86efac', '#ffffff'], 28);
-    launchProjectionModal(btn, rect, title, subtitle);
+    emitParticles(btn, ['#22c55e', '#86efac', '#ffffff'], rapido ? 18 : 28);
+    launchProjectionModal(btn, rect, title, subtitle, false, rapido ? 1050 : 2100);
     setTimeout(() => {
       if (operaciones.get(btn) === operacion) cancelMorph(btn);
       onDone?.();
-    }, 1550);
+    }, rapido ? 700 : 1550);
   }
 
   document.addEventListener('click', e => {

@@ -57,7 +57,7 @@
       if (!response.ok) throw new Error('El servidor respondió con error ' + response.status + '.');
       const result = await response.json();
       if (result.apiVersion !== 2) throw new Error('Actualiza la implementación de Apps Script con la versión incluida en este proyecto.');
-      if (result.status !== 'success' && result.status !== 'not_found') {
+      if (result.status !== 'success' && result.status !== 'not_found' && result.status !== 'sin-cambios') {
         const error = new Error(String(result.message || 'El sistema rechazó la operación.').replace(/Google\s+Sheets?/gi, 'el sistema'));
         error.code = result.code;
         throw error;

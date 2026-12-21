@@ -158,9 +158,25 @@ function desplazarIso(iso, delta) {
   return d.toISOString().slice(0, 10);
 }
 
+let _ultimoWarmupAsis = 0;
+function calentarServidorAsis() {
+  if (!navigator.onLine) return;
+  const ahora = Date.now();
+  if (ahora - _ultimoWarmupAsis < 25000) return;
+  _ultimoWarmupAsis = ahora;
+  const url = typeof window.obtenerGoogleSheetURL === 'function' ? window.obtenerGoogleSheetURL() : '';
+  if (!url) return;
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: '{"action":"ping"}'
+  }).catch(() => {});
+}
+
 let limpiarDisposicionAsistencia;
 window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRegistro, firmasRegistro, opts = {}) {
   limpiarDisposicionAsistencia?.();
+  calentarServidorAsis();
   const estados = [
     ['P', 'Presente', 'Presentes'],
     ['A', 'Atraso', 'Atrasos'],
@@ -1294,13 +1310,15 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     return t.toDateString();
   }
 
+  const _fmtMesLargoAsis = new Intl.DateTimeFormat('es-BO', { month: 'long' });
+  const _fmtDiaSemanaAsis = new Intl.DateTimeFormat('es-BO', { weekday: 'long' });
   function fechasRegistro(fechas, inicio, fin) {
     return fechas.slice(inicio, fin).map((d, i) => {
       const dia = new Date(d + 'T12:00:00'), anterior = fechas[inicio + i - 1];
-      const mesLargo = dia.toLocaleDateString('es-BO', { month: 'long' });
+      const mesLargo = _fmtMesLargoAsis.format(dia);
       return {
         d, diaNum: dia.getDay(), mes: d.slice(0, 7), nombreMes: mesLargo.slice(0, 3), nombreMesLargo: mesLargo,
-        numero: dia.getDate(), nombreDia: dia.toLocaleDateString('es-BO', { weekday: 'long' }),
+        numero: dia.getDate(), nombreDia: _fmtDiaSemanaAsis.format(dia),
         primera: !anterior || semana(d) !== semana(anterior)
       };
     });
@@ -2053,9 +2071,18 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     };
 
     const body = tabla.createTBody();
+    const bodyFrag = document.createDocumentFragment();
     window.ceaVincularResaltadoColumna?.(tabla, 2);
+    const { pesos: pesosMatriz } = leerPeriodoAsis();
+    const calcPctMatriz = tot => {
+      if (!fechasAll.length) return 0;
+      const suma = (tot[0] || 0) * (pesosMatriz.P / 100) + (tot[1] || 0) * (pesosMatriz.A / 100)
+        + (tot[2] || 0) * (pesosMatriz.F / 100) + (tot[3] || 0) * (pesosMatriz.L / 100);
+      return Math.min(100, Math.max(0, Math.round((suma / fechasAll.length) * 100)));
+    };
     alumnos.forEach((a, i) => {
-      const fila = body.insertRow();
+      const fila = document.createElement('tr');
+      bodyFrag.append(fila);
       const par = filas.get(a.id);
       if (par) par.escritorio = fila;
       fila.dataset.estado = marcas[a.id] || '';
@@ -2150,7 +2177,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
       const totales = estados.map(([letra]) => fechasAll.filter(d => (dias[d] && dias[d][a.id]) === letra).length);
       const diasTrab = totales[0] + totales[1];
-      const pctNum = calcularPorcentajeAsis(totales, fechasAll.length);
+      const pctNum = calcPctMatriz(totales);
       const pct = pctNum + '%';
       [...totales, diasTrab, pct].forEach((val, idx) => {
         const td = fila.insertCell();
@@ -2163,8 +2190,12 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         }
       });
     });
-    publicarPorcentajesParaCriterios(fechasAll, dias);
-    consumirAsistenciaDesdeNotas(fechasAll);
+    body.append(bodyFrag);
+    setTimeout(() => {
+      if (!root.isConnected) return;
+      publicarPorcentajesParaCriterios(fechasAll, dias);
+      consumirAsistenciaDesdeNotas(fechasAll);
+    }, 0);
 
     matriz.replaceChildren(tabla);
     const fijarAnchos = () => {
@@ -2351,7 +2382,8 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
           () => {
             dock?.classList.remove('as-dock-celebrating');
             actualizarControles();
-          }
+          },
+          true
         );
       } else {
         dock?.classList.remove('as-dock-celebrating');
@@ -2365,7 +2397,9 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       }
       if (!necesitaRepintar) {
         const diasAct = { ...historial, ...(fecha.value ? { [fecha.value]: marcas } : {}) };
-        publicarPorcentajesParaCriterios(Object.keys(diasAct).sort(), diasAct);
+        setTimeout(() => {
+          if (root.isConnected) publicarPorcentajesParaCriterios(Object.keys(diasAct).sort(), diasAct);
+        }, 0);
       }
     } catch (e) {
       ocupado = false;
