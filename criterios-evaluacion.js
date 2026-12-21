@@ -133,7 +133,9 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
   function inputNota(s,d,c) {
     const v=s.notas.get(key(d.id,c.id)) ?? '';
     const max=s.data.sobre100?100:limites(s.registro.tipo)[c.dimension];
-    return `<input type="number" class="criterio-nota" min="0" max="${max}" step="1" inputmode="numeric" enterkeyhint="next" aria-label="${esc(nombre(d))}: ${esc(c.titulo)}, sobre ${max}" placeholder="—" value="${esc(v)}" title="${s.origenes.get(key(d.id,c.id))==='automatico'?'Ajustado automáticamente desde la nota oficial':'Evaluación manual'}" data-origen="${s.origenes.get(key(d.id,c.id)) || 'manual'}" data-detalle="${esc(d.id)}" data-criterio="${esc(c.id)}">`;
+    const esSello=esCriterioDeSello(s,c);
+    const tip=esSello?'Criterio de sellos: edítalo desde la vista de sellos':(s.origenes.get(key(d.id,c.id))==='automatico'?'Ajustado automáticamente desde la nota oficial':'Evaluación manual');
+    return `<input type="number" class="criterio-nota" min="0" max="${max}" step="1" inputmode="numeric" enterkeyhint="next" ${esSello?'readonly data-es-sello="true"':''} aria-label="${esc(nombre(d))}: ${esc(c.titulo)}, sobre ${max}" placeholder="—" value="${esc(v)}" title="${tip}" data-origen="${s.origenes.get(key(d.id,c.id)) || 'manual'}" data-detalle="${esc(d.id)}" data-criterio="${esc(c.id)}">`;
   }
   function ajustarTituloCriterio(texto,medidor,ancho,maxLineas){
     let resto=String(texto||'').replace(/\s+/g,' ').trim();const lineas=[];
@@ -196,10 +198,277 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     const cabecera=dim=>grupo(s,dim).map(c=>`<th class="criterio-cabecera-vertical" data-criterio-cabecera="${esc(c.id)}" tabindex="0" scope="col" title="Doble clic para editar. Mantén pulsado para mover: ${esc(c.titulo)}"><span class="criterio-titulo-ajustado" aria-label="${esc(c.titulo)}">${titulos.get(c.id).lineas.map(linea=>'<span>'+esc(linea)+'</span>').join(' ')}</span></th>`).join('')+`<th class="criterio-cabecera-vertical criterio-cabecera-promedio" scope="col" data-promedio-dimension="${dim}" tabindex="0" title="Doble clic para editar el promedio"><span class="criterio-titulo-vertical">PROMEDIO (${limites(s.registro.tipo)[dim]})</span></th>`;
     return `<div class="criterios-tabla-wrap calif-table-responsive"><table class="criterios-tabla criterios-registro" style="${esc(estilo)}" aria-label="Registro de evaluación con criterios"><colgroup><col style="width:44px">${anchos.map(a=>'<col style="width:'+a+'px">').join('')}${columnasNotas}<col style="width:80px"><col style="width:160px"></colgroup><thead><tr><th rowspan="3" class="criterios-identidad criterios-numero th-main-cat" scope="col">N°</th><th colspan="3" class="th-main-cat">NÓMINA DE PARTICIPANTES</th><th colspan="${columnasHetero}" class="th-main-cat">HETEROEVALUACIÓN (90 PUNTOS)</th><th colspan="${columnasAuto}" rowspan="2" class="th-main-cat criterios-autoevaluacion">AUTOEVALUACIÓN (10 PUNTOS)<button type="button" data-accion="nuevo" data-dimension="autoevaluacion" aria-label="Añadir criterio de Autoevaluación">+</button></th><th colspan="2" class="th-main-cat">CALIFICACIÓN FINAL</th></tr><tr>${campos.map((campo,i)=>`<th rowspan="2" class="criterios-identidad criterios-${campo} th-sub-cat" scope="col">${etiquetas[i]}</th>`).join('')}${hetero.map(dim=>`<th class="th-dimension" scope="colgroup" colspan="${grupo(s,dim).length+1}">${titulo(dim).toUpperCase()}<span class="calif-th-max">(${limites(s.registro.tipo)[dim]})</span><button type="button" data-accion="nuevo" data-dimension="${dim}" aria-label="Añadir criterio de ${titulo(dim)}">+</button></th>`).join('')}<th rowspan="2" class="th-sub-cat" scope="col">NUMERAL<br>(100)</th><th rowspan="2" class="th-sub-cat" scope="col">OBSERVACIÓN</th></tr><tr>${dimensiones.map(cabecera).join('')}</tr></thead><tbody>${s.detalles.map((d,i)=>`<tr data-fila-criterios="${esc(d.id)}" class="${s.filaActiva===String(d.id)?'criterio-fila-activa':''}"><td class="criterios-identidad criterios-numero">${i+1}</td>${campos.map(campo=>`<td class="criterios-identidad criterios-${campo}" title="${esc(d[campo]||'')}">${esc(d[campo]||'')}</td>`).join('')}${dimensiones.map(dim=>grupo(s,dim).map(c=>`<td class="criterio-nota-celda">${inputNota(s,d,c)}</td>`).join('')+`<td class="criterio-promedio" data-preview="${esc(key(d.id,dim))}">${resultado(s,d,dim)}</td>`).join('')}<td class="criterios-numeral" data-numeral-detalle="${esc(d.id)}">${esc(numeral(s,d))}</td><td class="criterios-observacion" data-observacion-detalle="${esc(d.id)}">${observacion(s,d)}</td></tr>`).join('')}</tbody></table></div>`;
   }
+  function formatearCriterioMovil(txt){
+    const limpio=String(txt||'').trim();
+    if(!limpio)return '';
+    return limpio.split(/(\s+)/).map((tok,idx)=>{
+      if(!tok||/^\s+$/.test(tok))return tok;
+      if(idx===0)return tok.charAt(0).toUpperCase()+tok.slice(1).toLowerCase();
+      if(tok===tok.toUpperCase()&&/[A-ZÁÉÍÓÚÑÜ]/.test(tok))return tok;
+      return tok.toLowerCase();
+    }).join('');
+  }
+  function actualizarResaltadoTablaMovil(s,tbl){
+    if(!tbl)return;
+    const col=s.movilTablaCol||'';
+    const row=s.movilTablaRow||'';
+    tbl.querySelectorAll('th[data-movil-col-key]').forEach(th=>{
+      th.classList.toggle('is-col-active',Boolean(col)&&th.dataset.movilColKey===col);
+    });
+    tbl.querySelectorAll('td[data-movil-col-key]').forEach(td=>{
+      td.classList.toggle('is-col-active',Boolean(col)&&td.dataset.movilColKey===col);
+    });
+    tbl.querySelectorAll('tbody tr[data-fila-criterios]').forEach(tr=>{
+      tr.classList.toggle('is-row-active',Boolean(row)&&tr.dataset.filaCriterios===row);
+    });
+  }
+  function abrirEditorSelloEnTabla(s,d,crit){
+    if(!d||!crit)return;
+    document.querySelector('dialog.criterios-mob-sello-tbl-dlg')?.remove();
+    const store=sellosLeerStore();
+    const seal=sellosParaCriterio(store,s,crit,true);
+    const maxEscala=s.data.sobre100?100:limites(s.registro.tipo)[crit.dimension];
+    const curRaw=sellosLeerConteo(store,seal.id,d,s.registro);
+    const curMax=sellosMaximo(store,seal);
+    const isAuto=Boolean(seal.autoMax);
+    const dlg=document.createElement('dialog');
+    dlg.className='criterios-mob-final-dlg criterios-mob-sello-tbl-dlg';
+    dlg.innerHTML=`<form method="dialog" class="cmf-card">
+      <div class="cmf-head">
+        <h3>Editar sellos</h3>
+        <button type="button" class="cmf-close" aria-label="Cerrar">×</button>
+      </div>
+      <p class="cmf-name">${esc(nombre(d))}</p>
+      <p class="cmf-hint">${esc(formatearCriterioMovil(crit.titulo))} · ${esc(titulo(crit.dimension).toUpperCase())}</p>
+      <div class="cmst-grid">
+        <div class="cmst-box">
+          <span class="cmst-lbl">SELLOS</span>
+          <div class="cmst-stepper">
+            <button type="button" class="cmst-step" data-cmst-dec aria-label="Restar sello">−</button>
+            <input type="number" class="cmst-inp" data-cmst-count min="0" step="1" inputmode="numeric" value="${esc(curRaw)}" placeholder="0" />
+            <button type="button" class="cmst-step" data-cmst-inc aria-label="Sumar sello">+</button>
+          </div>
+        </div>
+        <div class="cmst-box">
+          <span class="cmst-lbl">META / TOPE</span>
+          <input type="number" class="cmst-inp" data-cmst-max min="1" step="1" inputmode="numeric" value="${curMax}" ${isAuto?'readonly':''} />
+        </div>
+        <div class="cmst-box cmst-box-score">
+          <span class="cmst-lbl">PUNTAJE</span>
+          <strong class="cmst-score" data-cmst-score>— / ${maxEscala}</strong>
+        </div>
+      </div>
+      <label class="cmst-auto-row">
+        <span>Tope automático (AUTO-MAX)</span>
+        <input type="checkbox" data-cmst-auto ${isAuto?'checked':''} />
+      </label>
+      <div class="cmf-actions">
+        <button type="button" class="cmf-btn cmf-cancel">Cancelar</button>
+        <button type="submit" class="cmf-btn cmf-save">Guardar</button>
+      </div>
+    </form>`;
+    document.body.append(dlg);
+    const inpCount=dlg.querySelector('[data-cmst-count]');
+    const inpMax=dlg.querySelector('[data-cmst-max]');
+    const chkAuto=dlg.querySelector('[data-cmst-auto]');
+    const elScore=dlg.querySelector('[data-cmst-score]');
+    const actualizarPreview=()=>{
+      const raw=String(inpCount.value??'').trim();
+      if(raw===''){
+        elScore.textContent=`— / ${maxEscala}`;
+        return;
+      }
+      const cVal=Math.max(0,Math.round(Number(raw)||0));
+      let mVal=Math.max(1,Math.round(Number(inpMax.value)||1));
+      if(chkAuto.checked){
+        const map=store.counts?.[seal.id]||{};
+        const sk=sellosStudentKey(d);
+        let maxOtro=0;
+        for(const [k,v] of Object.entries(map)){
+          if(k!==sk&&Number.isFinite(Number(v)))maxOtro=Math.max(maxOtro,Number(v));
+        }
+        mVal=Math.max(1,maxOtro,cVal);
+        inpMax.value=String(mVal);
+      }
+      const pct=Math.min(100,Math.round((cVal/mVal)*100));
+      const pts=Math.round((pct*maxEscala)/100);
+      elScore.textContent=`${pts} / ${maxEscala}`;
+    };
+    actualizarPreview();
+    inpCount.addEventListener('input',actualizarPreview);
+    inpMax.addEventListener('input',actualizarPreview);
+    chkAuto.addEventListener('change',()=>{
+      inpMax.readOnly=chkAuto.checked;
+      actualizarPreview();
+    });
+    dlg.querySelector('[data-cmst-dec]').onclick=()=>{
+      const v=Math.max(0,(Number(inpCount.value)||0)-1);
+      inpCount.value=String(v);
+      actualizarPreview();
+    };
+    dlg.querySelector('[data-cmst-inc]').onclick=()=>{
+      const v=Math.max(0,(Number(inpCount.value)||0)+1);
+      inpCount.value=String(v);
+      actualizarPreview();
+    };
+    const cerrar=()=>dlg.close();
+    dlg.querySelector('.cmf-close').onclick=cerrar;
+    dlg.querySelector('.cmf-cancel').onclick=cerrar;
+    dlg.onclick=ev=>{if(ev.target===dlg)cerrar();};
+    dlg.addEventListener('close',()=>dlg.remove());
+    dlg.querySelector('form').onsubmit=ev=>{
+      ev.preventDefault();
+      const nextStore=sellosLeerStore();
+      const nextSeal=sellosParaCriterio(nextStore,s,crit,true);
+      const item=nextStore.evaluations.find(e=>e.id===nextSeal.id);
+      if(item){
+        item.autoMax=chkAuto.checked;
+        if(!chkAuto.checked)item.maxSeals=Math.max(1,Math.round(Number(inpMax.value)||10));
+      }
+      if(!nextStore.counts[nextSeal.id])nextStore.counts[nextSeal.id]={};
+      const sk=sellosStudentKey(d);
+      const raw=String(inpCount.value??'').trim();
+      if(raw==='')delete nextStore.counts[nextSeal.id][sk];
+      else nextStore.counts[nextSeal.id][sk]=Math.max(0,Math.round(Number(raw)||0));
+      sellosGuardarStore(nextStore);
+      sellosSincronizarACriterio(s,crit,item||nextSeal,nextStore);
+      s.host.querySelectorAll('.criterio-nota').forEach(i=>{
+        const k=key(i.dataset.detalle,i.dataset.criterio);
+        i.value=s.notas.get(k)??'';
+        i.dataset.origen=s.origenes.get(k)||'manual';
+      });
+      s.host.querySelectorAll('[data-preview]').forEach(el=>{
+        const [id,dimension]=JSON.parse(el.dataset.preview);
+        const det=s.detalles.find(x=>String(x.id)===id);
+        if(det)el.innerHTML=resultado(s,det,dimension);
+      });
+      refrescarFinales(s);
+      actualizarAnchosCriterios(s);
+      if(typeof sellosToast==='function')sellosToast('Sellos actualizados.');
+      cerrar();
+    };
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+    setTimeout(()=>{inpCount.focus();try{inpCount.select();}catch(_){}},30);
+  }
+  function abrirEditorNotaFinalMovil(s,d){
+    if(!d)return;
+    document.querySelector('dialog.criterios-mob-final-dlg')?.remove();
+    const actualRaw=numeral(s,d);
+    const actualVal=actualRaw==='-'?'':actualRaw;
+    const dlg=document.createElement('dialog');
+    dlg.className='criterios-mob-final-dlg';
+    dlg.innerHTML=`<form method="dialog" class="cmf-card">
+      <div class="cmf-head">
+        <h3>Editar nota final</h3>
+        <button type="button" class="cmf-close" aria-label="Cerrar">×</button>
+      </div>
+      <p class="cmf-name">${esc(nombre(d))}</p>
+      <p class="cmf-hint">Al guardar, las dimensiones y criterios se rellenarán automáticamente para alcanzar esta nota final (0–100).</p>
+      <input type="number" class="cmf-input" min="0" max="100" step="1" inputmode="numeric" value="${esc(actualVal)}" placeholder="0 - 100" />
+      <div class="cmf-actions">
+        <button type="button" class="cmf-btn cmf-cancel">Cancelar</button>
+        <button type="submit" class="cmf-btn cmf-save">Aplicar</button>
+      </div>
+    </form>`;
+    document.body.append(dlg);
+    const inp=dlg.querySelector('.cmf-input');
+    const cerrar=()=>dlg.close();
+    dlg.querySelector('.cmf-close').onclick=cerrar;
+    dlg.querySelector('.cmf-cancel').onclick=cerrar;
+    dlg.onclick=ev=>{if(ev.target===dlg)cerrar();};
+    dlg.addEventListener('close',()=>dlg.remove());
+    dlg.querySelector('form').onsubmit=ev=>{
+      ev.preventDefault();
+      const raw=String(inp.value??'').trim();
+      if(raw===''){
+        const dims=Object.keys(limites(s.registro.tipo));
+        dims.forEach(dim=>{oficial(s,d,dim,'');ajustar(s,d,dim,'');});
+      }else{
+        const target=Math.max(0,Math.min(100,Math.round(Number(raw))));
+        if(!Number.isFinite(target))return;
+        const lims=limites(s.registro.tipo);
+        const dims=Object.keys(lims);
+        const totalMax=dims.reduce((acc,k)=>acc+lims[k],0)||100;
+        const vals=dims.map(dim=>({dim,max:lims[dim],val:Math.max(0,Math.min(lims[dim],Math.round(target*lims[dim]/totalMax)))}));
+        let diff=target-vals.reduce((acc,x)=>acc+x.val,0);
+        const orden=[...vals].sort((a,b)=>b.max-a.max);
+        let guard=0;
+        while(diff!==0&&guard++<200){
+          let moved=false;
+          for(const item of orden){
+            if(diff>0&&item.val<item.max){item.val++;diff--;moved=true;if(!diff)break;}
+            if(diff<0&&item.val>0){item.val--;diff++;moved=true;if(!diff)break;}
+          }
+          if(!moved)break;
+        }
+        vals.forEach(({dim,val})=>{oficial(s,d,dim,val);ajustar(s,d,dim,val);});
+      }
+      s.host.querySelectorAll('[data-preview]').forEach(el=>{
+        const [id,dimension]=JSON.parse(el.dataset.preview);
+        const det=s.detalles.find(x=>String(x.id)===id);
+        if(det)el.innerHTML=resultado(s,det,dimension);
+      });
+      s.host.querySelectorAll('.criterio-nota').forEach(i=>{
+        const k=key(i.dataset.detalle,i.dataset.criterio);
+        i.value=s.notas.get(k)??'';
+        i.dataset.origen=s.origenes.get(k)||'manual';
+      });
+      refrescarFinales(s);
+      actualizarAnchosCriterios(s);
+      if(typeof sellosToast==='function')sellosToast('Nota final aplicada y criterios rellenados.');
+      cerrar();
+    };
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+    setTimeout(()=>{inp.focus();try{inp.select();}catch(_){}},30);
+  }
+  function activarEdicionTablaMovil(s,inp){
+    if(!inp||inp.hasAttribute('data-es-sello'))return;
+    const tbl=inp.closest('.movil-planilla');
+    const tr=inp.closest('tr[data-fila-criterios]');
+    const td=inp.closest('td[data-movil-col-key]');
+    if(tr)s.movilTablaRow=tr.dataset.filaCriterios;
+    if(td)s.movilTablaCol=td.dataset.movilColKey;
+    actualizarResaltadoTablaMovil(s,tbl);
+    const estabaRo=inp.hasAttribute('readonly')||inp.readOnly;
+    s.desbloqueandoCeldaMovil=true;
+    inp.readOnly=false;
+    inp.removeAttribute('readonly');
+    if(estabaRo&&document.activeElement===inp){
+      inp.blur();
+    }
+    inp.focus();
+    s.desbloqueandoCeldaMovil=false;
+    try{inp.select();}catch(_){}
+  }
+  function renderSelloCeldaInline(s,d,c){
+    const store=sellosLeerStore();
+    const seal=sellosParaCriterio(store,s,c,true);
+    const cur=sellosLeerConteo(store,seal.id,d,s.registro);
+    const mx=sellosMaximo(store,seal);
+    const pct=sellosPorcentaje(store,seal,d,s.registro);
+    const pctTxt=pct==null?'—%':pct+'%';
+    return `<div class="cmst-inline" data-cmst-inline data-detalle="${esc(d.id)}" data-criterio="${esc(c.id)}"><input type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" class="cmst-inline-inp" data-cmst-inline-inp data-detalle="${esc(d.id)}" data-criterio="${esc(c.id)}" value="${esc(cur)}" placeholder="0" aria-label="Sellos de ${esc(nombre(d))}" /><span class="cmst-inline-meta">/${mx}</span><span class="cmst-inline-bot" data-cmst-inline-info>${pctTxt}</span></div>`;
+  }
+  function inputNotaTablaMovil(s,d,c){
+    if(esCriterioDeSello(s,c)&&s.movilTablaSelloEditCol===String(c.id)){
+      return renderSelloCeldaInline(s,d,c);
+    }
+    const raw=inputNota(s,d,c);
+    if(esCriterioDeSello(s,c))return raw;
+    return raw.replace('<input type="number" class="criterio-nota"','<input type="number" class="criterio-nota" data-movil-tbl-inp="1"');
+  }
   function tablaCriteriosMovil(s,dimensiones){
     const cs=dim=>grupo(s,dim);
-    const cantidad=dimensiones.reduce((n,dim)=>n+cs(dim).length+1,0),ancho=174+cantidad*38+144+40;
-    return '<div class="criterios-tabla-wrap movil-planilla-scroll" tabindex="0" aria-label="Notas de estudiantes; desliza horizontalmente"><table class="criterios-tabla criterios-registro movil-planilla" style="width:'+ancho+'px" aria-label="Registro móvil con criterios"><colgroup><col style="width:46px"><col style="width:128px">'+Array(cantidad).fill('<col style="width:38px">').join('')+'<col style="width:144px"><col style="width:40px"></colgroup><thead><tr><th rowspan="2" class="criterios-identidad movil-numero">N°</th><th rowspan="2" class="criterios-identidad movil-nombre">Estudiantes</th>'+dimensiones.map(dim=>'<th class="movil-grupo" colspan="'+(cs(dim).length+1)+'">'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')<button type="button" data-accion="nuevo" data-dimension="'+dim+'" aria-label="Añadir criterio de '+titulo(dim)+'">+</button></th>').join('')+'<th rowspan="2" class="movil-observacion">Observación</th><th rowspan="2" class="movil-final"><span>Nota final</span></th></tr><tr>'+dimensiones.map(dim=>cs(dim).map(c=>'<th class="movil-criterio" data-criterio-cabecera="'+esc(c.id)+'" tabindex="0" title="'+esc(c.titulo)+'"><span>'+esc(c.titulo)+'</span></th>').join('')+'<th class="movil-promedio" data-promedio-dimension="'+dim+'" tabindex="0"><span>'+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')</span></th>').join('')+'</tr></thead><tbody>'+s.detalles.map((d,i)=>{const ap=[d.paterno,d.materno].filter(Boolean).join(' '),nom=esc(nombre(d)),estadoNum=numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado';return '<tr data-fila-criterios="'+esc(d.id)+'" class="'+(s.filaActiva===String(d.id)?'criterio-fila-activa':'')+'"><td class="criterios-identidad movil-numero"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+nom+'">'+(i+1)+'</button></td><td class="criterios-identidad movil-nombre" title="'+nom+'"><strong>'+esc(d.nombres||ap||nombre(d))+'</strong>'+(d.nombres&&ap?'<small>'+esc(ap)+'</small>':'')+'</td>'+dimensiones.map(dim=>cs(dim).map(c=>'<td class="criterio-nota-celda">'+inputNota(s,d,c)+'</td>').join('')+'<td class="criterio-promedio movil-promedio" data-preview="'+esc(key(d.id,dim))+'">'+resultado(s,d,dim)+'</td>').join('')+'<td class="criterios-observacion movil-observacion" data-observacion-detalle="'+esc(d.id)+'">'+observacion(s,d)+'</td><td class="movil-final"><span class="movil-nota-final" data-numeral-detalle="'+esc(d.id)+'" data-estado="'+estadoNum+'">'+esc(numeral(s,d))+'</span></td></tr>';}).join('')+'</tbody></table></div>';
+    const tone=idx=>idx%2===0?'a':'b';
+    const tieneSoloCol=dimensiones.some(dim=>cs(dim).length===0);
+    const colAct=s.movilTablaCol||'';
+    const rowAct=s.movilTablaRow||'';
+    const selloEditCol=s.movilTablaSelloEditCol||'';
+    const colWidth=c=>(esCriterioDeSello(s,c)&&selloEditCol===String(c.id))?150:38;
+    const colsHtml=dimensiones.map(dim=>cs(dim).map(c=>'<col style="width:'+colWidth(c)+'px">').join('')+'<col style="width:38px">').join('');
+    const notasAncho=dimensiones.reduce((n,dim)=>n+cs(dim).reduce((a,c)=>a+colWidth(c),0)+38,0);
+    const ancho=174+notasAncho+144+44;
+    return '<div class="criterios-tabla-wrap movil-planilla-scroll" tabindex="0" aria-label="Notas de estudiantes; desliza horizontalmente"><table class="criterios-tabla criterios-registro movil-planilla'+(tieneSoloCol?' has-solo-dim':'')+'" style="width:'+ancho+'px" aria-label="Registro móvil con criterios"><colgroup><col style="width:46px"><col style="width:128px">'+colsHtml+'<col style="width:144px"><col style="width:44px"></colgroup><thead><tr><th rowspan="2" class="criterios-identidad movil-numero">N°</th><th rowspan="2" class="criterios-identidad movil-nombre">Estudiantes</th>'+dimensiones.map((dim,di)=>{const solo=cs(dim).length===0;const label=solo?titulo(dim).toUpperCase():titulo(dim).toUpperCase()+' ('+limites(s.registro.tipo)[dim]+')';return '<th class="movil-grupo" data-dim-tone="'+tone(di)+'"'+(solo?' data-solo-col="true"':'')+' data-accion="nuevo" data-dimension="'+dim+'" role="button" tabindex="0" aria-label="Añadir criterio de '+titulo(dim)+'" colspan="'+(cs(dim).length+1)+'"><span class="movil-grupo-inner"><span>'+label+'</span><span class="movil-grupo-plus" aria-hidden="true">+</span></span></th>';}).join('')+'<th rowspan="2" class="movil-observacion">OBSERVACIÓN</th><th rowspan="2" class="movil-final"><span>Nota final</span></th></tr><tr>'+dimensiones.map((dim,di)=>cs(dim).map(c=>{const exp=esCriterioDeSello(s,c)&&selloEditCol===String(c.id);return '<th class="movil-criterio'+(colAct===String(c.id)?' is-col-active':'')+(exp?' is-sello-expanded':'')+'" data-dim-tone="'+tone(di)+'" data-movil-col-key="'+esc(c.id)+'" data-criterio-cabecera="'+esc(c.id)+'" tabindex="0" title="'+esc(c.titulo)+'"><span>'+esc(formatearCriterioMovil(c.titulo))+'</span></th>';}).join('')+'<th class="movil-promedio'+(colAct==='prom:'+dim?' is-col-active':'')+'" data-dim-tone="'+tone(di)+'" data-movil-col-key="prom:'+dim+'" data-promedio-dimension="'+dim+'" tabindex="0"><span>Total '+titulo(dim)+' ('+limites(s.registro.tipo)[dim]+')</span></th>').join('')+'</tr></thead><tbody>'+s.detalles.map((d,i)=>{const ap=[d.paterno,d.materno].filter(Boolean).join(' '),nom=esc(nombre(d)),estadoNum=numeral(s,d)==='-'?'pendiente':Number(numeral(s,d))>=51?'aprobado':'postergado';const esFila=rowAct===String(d.id);return '<tr data-fila-criterios="'+esc(d.id)+'" class="'+(s.filaActiva===String(d.id)?'criterio-fila-activa':'')+(esFila?' is-row-active':'')+'"><td class="criterios-identidad movil-numero"><button type="button" class="as-card-num" aria-label="Ver calificaciones de '+nom+'">'+(i+1)+'</button></td><td class="criterios-identidad movil-nombre" title="'+nom+'"><strong>'+esc(d.nombres||ap||nombre(d))+'</strong>'+(d.nombres&&ap?'<small>'+esc(ap)+'</small>':'')+'</td>'+dimensiones.map((dim,di)=>cs(dim).map(c=>{const isS=esCriterioDeSello(s,c);const exp=isS&&selloEditCol===String(c.id);return '<td class="criterio-nota-celda'+(colAct===String(c.id)?' is-col-active':'')+(exp?' is-sello-expanded':'')+'" data-dim-tone="'+tone(di)+'" data-movil-col-key="'+esc(c.id)+'"'+(isS?' data-es-sello-celda="true"':'')+'>'+inputNotaTablaMovil(s,d,c)+'</td>';}).join('')+'<td class="criterio-promedio movil-promedio'+(colAct==='prom:'+dim?' is-col-active':'')+'" data-dim-tone="'+tone(di)+'" data-movil-col-key="prom:'+dim+'" data-preview="'+esc(key(d.id,dim))+'">'+resultado(s,d,dim)+'</td>').join('')+'<td class="criterios-observacion movil-observacion" data-observacion-detalle="'+esc(d.id)+'">'+observacion(s,d)+'</td><td class="movil-final"><span class="movil-nota-final" data-numeral-detalle="'+esc(d.id)+'" data-estado="'+estadoNum+'">'+esc(numeral(s,d))+'</span></td></tr>';}).join('')+'</tbody></table></div>';
   }
   function asegurarClipCriterios() {
     if (document.getElementById('svg-clip-criterios')) return;
@@ -415,17 +684,714 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     abrirDialogoCriterios(dlg);
     dlg.querySelector('input')?.select();
   }
+  function sellosToast(msg) {
+    const prev = document.querySelector('.sl-toast');
+    if (prev) prev.remove();
+    const el = document.createElement('div');
+    el.className = 'sl-toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+  function sellosCourseKey(reg) {
+    return `${reg?.areaKey || 'curso'}|${reg?.nivel || ''}|${reg?.paralelo || 'A'}|${reg?.moduloCodigo || reg?.moduloNombre || 0}`;
+  }
+  function sellosStudentKey(d) {
+    return String(d?.matriculaId || d?.id || d?.ci || '');
+  }
+  let _estadoSellosActivo = null;
+  function sellosLeerRawLS() {
+    if (window.ceaSellos?.getFisicosStore) return window.ceaSellos.getFisicosStore();
+    try {
+      const raw = (typeof window.lsGet === 'function' ? window.lsGet('cea_sellos_fisicos_v1', null) : null) || JSON.parse(localStorage.getItem('cea_sellos_fisicos_v1') || 'null');
+      if (raw && typeof raw === 'object') return { evaluations: Array.isArray(raw.evaluations) ? raw.evaluations : [], counts: raw.counts && typeof raw.counts === 'object' ? raw.counts : {} };
+    } catch (_) {}
+    return { evaluations: [], counts: {} };
+  }
+  function sellosEscribirRawLS(store) {
+    if (window.ceaSellos?.saveFisicosStore) { window.ceaSellos.saveFisicosStore(store); return; }
+    try {
+      if (typeof window.lsSet === 'function') window.lsSet('cea_sellos_fisicos_v1', store);
+      else localStorage.setItem('cea_sellos_fisicos_v1', JSON.stringify(store));
+    } catch (_) {}
+  }
+  function sellosLeerStore(stateRef = _estadoSellosActivo) {
+    if (stateRef) {
+      if (!stateRef.sellosDraft) stateRef.sellosDraft = structuredClone(sellosLeerRawLS());
+      return stateRef.sellosDraft;
+    }
+    return sellosLeerRawLS();
+  }
+  function sellosGuardarStore(store, stateRef = _estadoSellosActivo) {
+    if (stateRef) {
+      stateRef.sellosDraft = store;
+      stateRef.sellosDirty = true;
+      return;
+    }
+    sellosEscribirRawLS(store);
+  }
+  function sellosFlushDraft(stateRef) {
+    if (!stateRef?.sellosDraft || !stateRef.sellosDirty) return;
+    sellosEscribirRawLS(stateRef.sellosDraft);
+    stateRef.sellosDirty = false;
+  }
+  function sellosLeerConteo(store, sealId, d, reg) {
+    if (!sealId) return '';
+    const map = store.counts?.[sealId];
+    if (!map || typeof map !== 'object') return '';
+    const prefijo = reg ? 'DET-' + reg.id + '-' : '';
+    const candidatos = [
+      d.matriculaId,
+      prefijo && String(d.id).startsWith(prefijo) ? String(d.id).slice(prefijo.length) : '',
+      d.id,
+      d.ci
+    ].filter(Boolean).map(String);
+    for (const k of candidatos) {
+      if (Object.hasOwn(map, k) && map[k] !== undefined && map[k] !== null && map[k] !== '') return Number(map[k]);
+    }
+    return '';
+  }
+  function sellosDeCurso(store, reg, stateRef = _estadoSellosActivo) {
+    const ck = sellosCourseKey(reg);
+    const activosIds = stateRef?.data?.criterios
+      ? new Set(stateRef.data.criterios.filter(c => c.activo).map(c => String(c.id)))
+      : null;
+    return (store.evaluations || []).filter(e => {
+      if (e.courseKey !== ck) return false;
+      // Ocultar sellos huérfanos creados desde criterios eliminados o no guardados
+      if (e.criterioId && activosIds && !activosIds.has(String(e.criterioId))) return false;
+      return true;
+    });
+  }
+  function esCriterioDeSello(s, crit) {
+    if (!crit) return false;
+    const store = sellosLeerStore();
+    const seal = sellosParaCriterio(store, s, crit, false);
+    return Boolean(seal && seal.id);
+  }
+  function sellosParaCriterio(store, s, crit, crear = false) {
+    if (!crit) return null;
+    const ck = sellosCourseKey(s.registro);
+    const titleNorm = String(crit.titulo || '').trim().toLowerCase();
+    let seal = (store.evaluations || []).find(e =>
+      e.criterioId === crit.id ||
+      (e.courseKey === ck && e.dimension === crit.dimension && String(e.criterioTitulo || e.nombre || '').trim().toLowerCase() === titleNorm)
+    );
+    if (!seal && crear) {
+      seal = {
+        id: 'sello_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        courseKey: ck,
+        criterioId: crit.id,
+        criterioTitulo: crit.titulo,
+        nombre: crit.titulo,
+        dimension: crit.dimension,
+        maxSeals: 10,
+        autoMax: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      store.evaluations.push(seal);
+      sellosGuardarStore(store);
+    }
+    return seal || { id: null, courseKey: ck, criterioId: crit.id, criterioTitulo: crit.titulo, nombre: crit.titulo, dimension: crit.dimension, maxSeals: 10, autoMax: true };
+  }
+  function sellosMaximo(store, seal) {
+    if (!seal) return 10;
+    if (!seal.autoMax) return Math.max(1, Number(seal.maxSeals) || 10);
+    if (!seal.id) return 1;
+    const m = store.counts?.[seal.id] || {};
+    const maxF = Object.values(m).reduce((acc, v) => Math.max(acc, Number(v) || 0), 0);
+    return Math.max(1, maxF);
+  }
+  function sellosPorcentaje(store, seal, d, reg) {
+    if (!seal || !seal.id) return null;
+    const c = sellosLeerConteo(store, seal.id, d, reg);
+    if (c === '') return null;
+    const max = sellosMaximo(store, seal);
+    return Math.min(100, Math.max(0, Math.round((Number(c) / max) * 100)));
+  }
+  function sellosScoreClass(score) {
+    if (window.ceaSellos?.scoreClass) return window.ceaSellos.scoreClass(score);
+    if (!score || score <= 0) return 'sl-score-zero';
+    if (score < 51) return 'sl-score-low';
+    if (score >= 100) return 'sl-score-gold';
+    return 'sl-score-ok';
+  }
+  function sellosDimLabel(id) {
+    return (titulo(id) || id || 'SER').toUpperCase();
+  }
+  function sellosPromedioGeneral(store, sealsAll, d, reg) {
+    if (!sealsAll.length) return 0;
+    const sum = sealsAll.reduce((acc, sl) => acc + (sellosPorcentaje(store, sl, d, reg) ?? 0), 0);
+    return Math.round(sum / sealsAll.length);
+  }
+  function sellosSincronizarACriterio(s, crit, seal, store) {
+    if (!crit || !seal || !seal.id) return;
+    const max = sellosMaximo(store, seal);
+    const dimMax = limites(s.registro.tipo)[crit.dimension];
+    const notasSync = {};
+    for (const d of s.detalles) {
+      const raw = sellosLeerConteo(store, seal.id, d, s.registro);
+      const k = key(d.id, crit.id);
+      if (raw === '') {
+        if (s.notas.has(k) && s.notas.get(k) !== '') {
+          s.notas.set(k, '');
+          s.origenes.set(k, 'manual');
+        }
+        continue;
+      }
+      const pct = Math.min(100, Math.max(0, Math.round((Number(raw) / max) * 100)));
+      const notaVal = s.data.sobre100 ? pct : Math.round((pct * dimMax) / 100);
+      s.notas.set(k, notaVal);
+      s.origenes.set(k, 'manual');
+      const m = media(s, d.id, crit.dimension);
+      if (m.completo) { s.forzadas.add(key(d.id, crit.dimension)); oficial(s, d, crit.dimension, m.valor); }
+      const sk = sellosStudentKey(d);
+      if (sk) notasSync[sk] = pct;
+      if (d.ci) notasSync[String(d.ci)] = pct;
+      if (d.matriculaId) notasSync[String(d.matriculaId)] = pct;
+    }
+    marcar(s, crit.dimension);
+    if (window.ceaSyncValoracion?.publicar) {
+      try {
+        window.ceaSyncValoracion.publicar(s.registro, s.registro.gestion, s.registro.semestre, seal.id, {
+          origen: 'sellos',
+          dimension: seal.dimension,
+          titulo: seal.criterioTitulo || seal.nombre,
+          notas: notasSync
+        });
+      } catch (_) {}
+    }
+  }
+  function sellosActualizarConteo(s, crit, d, rawVal) {
+    const store = sellosLeerStore();
+    const seal = sellosParaCriterio(store, s, crit, true);
+    if (!store.counts[seal.id]) store.counts[seal.id] = {};
+    const sk = sellosStudentKey(d);
+    if (rawVal === '' || rawVal === null || Number.isNaN(Number(rawVal))) {
+      delete store.counts[seal.id][sk];
+    } else {
+      store.counts[seal.id][sk] = Math.max(0, Math.round(Number(rawVal)));
+    }
+    sellosGuardarStore(store);
+    sellosSincronizarACriterio(s, crit, seal, store);
+  }
+  function sellosActualizarConfig(s, crit, patch) {
+    const store = sellosLeerStore();
+    const seal = sellosParaCriterio(store, s, crit, true);
+    const item = store.evaluations.find(e => e.id === seal.id);
+    if (item) {
+      Object.assign(item, patch, { updatedAt: new Date().toISOString() });
+      sellosGuardarStore(store);
+      sellosSincronizarACriterio(s, crit, item, store);
+    }
+  }
+  async function exportarSellosEstudiantePDF(s, d, sealsAll, store) {
+    const reg = s.registro || {};
+    const avg = sellosPromedioGeneral(store, sealsAll, d, reg);
+    const nomEst = nombre(d);
+    const esTec = reg.tipo === 'tecnica';
+    const directorNom = document.getElementById('display-director-nombre')?.textContent || 'José Luis Alanoca Mamani';
+    const docenteNom = reg.docente || window._docenteNombre || 'Docente Titular';
+    const areaNom = String(reg.carrera || reg.areaKey || '').toUpperCase();
+    const modNom = String(reg.moduloNombre || reg.modulo || reg.moduloCodigo || '').toUpperCase();
+    const fechaTxt = new Date().toLocaleDateString('es-BO');
+    const dimsList = window.ceaSellos?.DIMENSIONES || [
+      { id: 'ser', nombre: 'SER' }, { id: 'saber', nombre: 'SABER' }, { id: 'hacer', nombre: 'HACER' }, { id: 'decidir', nombre: 'DECIDIR' }
+    ];
+    let totalCnt = 0, totalMax = 0;
+    const filas = sealsAll.map(sl => {
+      const cntRaw = sellosLeerConteo(store, sl.id, d, reg);
+      const cnt = cntRaw === '' ? 0 : Number(cntRaw) || 0;
+      const max = sellosMaximo(store, sl);
+      const pct = sellosPorcentaje(store, sl, d, reg) ?? 0;
+      const maxEsc = s.data.sobre100 ? 100 : (limites(reg.tipo)[sl.dimension] || 100);
+      const pts = Math.round((pct * maxEsc) / 100);
+      totalCnt += cnt;
+      totalMax += max;
+      const dimNom = (dimsList.find(dm => dm.id === sl.dimension)?.nombre || sl.dimension || '').toUpperCase();
+      return `<tr><td class="c-izq">${esc(dimNom)}</td><td class="c-izq">${esc(formatearCriterioMovil(sl.nombre))}</td><td>${cnt}/${max}</td><td>${pct}%</td><td>${pts} / ${maxEsc}</td></tr>`;
+    });
+    const imgFirma = window.ceaFirmaDocente?.imagen?.(reg.areaKey || reg.carreraAreaKey || window._docenteAreaKey, 'docente', { ampliada: true }) || '';
+    const bloqueFirma = typeof window.bloqueFirmaOficialCEA === 'function'
+      ? window.bloqueFirmaOficialCEA(docenteNom, 'DOCENTE', areaNom || 'CEA MADRE MARIE POUSSEPIN', imgFirma)
+      : `<div class="calif-print-signature-box" style="width:42%;text-align:center"><div class="calif-print-sello" style="height:20mm;display:flex;align-items:flex-end;justify-content:center">${imgFirma}</div><div style="border-top:1pt solid #111;padding-top:2pt;font-size:8pt;font-weight:700">${esc(docenteNom)}</div><div style="font-size:7.2pt;font-weight:700;color:#475569">DOCENTE</div></div>`;
+    const estilosInd = `@page{size:letter portrait;margin:10mm 12mm}*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font:9pt Arial;color:#0f172a;margin:0}section{width:191.9mm;background:#fff}h2.est-titulo{margin:6px 0 6px;font-size:10pt;color:#063b17}table{width:100%;border-collapse:separate;border-spacing:1.5pt;font-size:8.5pt}th,td{border:0.7pt solid #94a3b8;border-radius:4pt;padding:4pt 6pt;text-align:center}td.c-izq{text-align:left}th{background:#063b17;color:#fff;font-weight:700}tbody tr:nth-child(odd) td{background:#ffffff;font-weight:400}tbody tr:nth-child(even) td{background:#eef6f0;font-weight:700}.rep-total{margin-top:8px;padding:7px 10px;border:0.8pt solid #063b17;border-radius:6pt;display:flex;justify-content:space-between;font-weight:700;font-size:9.5pt;background:#eef6f0}.calif-print-signature-box,.calif-print-sello,.calif-print-sello img{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}.calif-print-sello{height:18mm!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}.calif-print-sello:empty{height:12mm!important}.calif-print-sello img{display:block!important;max-height:18mm!important;max-width:48mm!important;width:auto!important;height:auto!important;object-fit:contain!important;margin:0 auto!important}`;
+    const cab = `<div class="calif-print-header" style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5pt solid #063b17;padding-bottom:3pt;margin-bottom:6pt">
+      <div style="width:55px;text-align:left"><img src="logo.png" alt="Logo CEA" style="width:46px;height:auto;display:block" onerror="this.style.display='none'" /></div>
+      <div style="flex:1;text-align:center;padding:0 8px">
+        <h1 style="margin:0;font-size:13pt;font-weight:900;color:#063b17;letter-spacing:0.5px;text-transform:uppercase">REPORTE INDIVIDUAL DE SELLOS</h1>
+        <div style="margin:1.5pt 0 0 0;font-size:8.2pt;font-weight:700;color:#0c5825;text-transform:uppercase;letter-spacing:0.4px">PARTICIPANTE — ${esTec ? 'TÉCNICA TECNOLÓGICA PRODUCTIVA' : 'EDUCACIÓN HUMANÍSTICA'}</div>
+        <div style="margin:1pt 0 0 0;font-size:7pt;color:#475569">CENTRO DE EDUCACIÓN ALTERNATIVA «MADRE MARIE POUSSEPIN»</div>
+      </div>
+      <div style="width:105px;text-align:right;font-size:6.8pt;line-height:1.2;color:#334155">
+        <strong>SIE:</strong> 80630044<br><strong>Edificio:</strong> 80630046<br><strong>Chulumani</strong> - Sud Yungas<br>La Paz - Bolivia
+      </div>
+    </div>
+    <div class="calif-print-meta-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt;border:0.8pt solid #cbd5e1;border-radius:6px;padding:5pt 8pt;margin-bottom:6pt;font-size:7.5pt;background:#ffffff">
+      <div style="display:flex;flex-direction:column;gap:2.5pt;border-left:2.5pt solid #063b17;padding-left:6pt">
+        <div><strong style="color:#063b17">INSTITUCIÓN:</strong> Cea Madre Marie Poussepin</div>
+        <div><strong style="color:#063b17">DIRECTOR/A:</strong> ${esc(directorNom)}</div>
+        <div><strong style="color:#063b17">FACILITADOR/A:</strong> ${esc(docenteNom)}</div>
+        <div><strong style="color:#063b17">ÁREA/ESPECIALIDAD:</strong> ${esc(areaNom)}</div>
+        <div><strong style="color:#063b17">NIVEL/ETAPA:</strong> ${esc(reg.nivel || '')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2.5pt;border-left:2.5pt solid #063b17;padding-left:6pt">
+        <div><strong style="color:#063b17">MÓDULO/ASIGNATURA:</strong> ${esc(modNom)}</div>
+        <div><strong style="color:#063b17">PARALELO:</strong> ${esc(reg.paralelo || 'A')}</div>
+        <div><strong style="color:#063b17">GESTIÓN:</strong> ${esc(reg.gestion || '')}</div>
+        <div><strong style="color:#063b17">SEMESTRE:</strong> ${esc(reg.semestre || '')}</div>
+        <div><strong style="color:#063b17">FECHA:</strong> ${esc(fechaTxt)}</div>
+      </div>
+    </div>`;
+    const bodyHtml = `<!doctype html><meta charset="utf-8"><title>Sellos - ${esc(nomEst)}</title><style>${estilosInd}</style><body><section>${cab}<h2 class="est-titulo">Participante: ${esc(nomEst)}</h2><table><thead><tr><th>Dimensión</th><th>Sello / Criterio</th><th>Sellos</th><th>Porcentaje</th><th>Puntaje</th></tr></thead><tbody>${filas.length ? filas.join('') : '<tr><td colspan="5">No hay sellos registrados en este módulo.</td></tr>'}</tbody></table><div class="rep-total"><span>PROMEDIO GENERAL DE SELLOS: ${avg}%</span><span>TOTAL SELLOS: ${totalCnt} / ${totalMax}</span></div><div class="est-firma-docente" style="display:flex;justify-content:center;margin-top:16mm;text-align:center">${bloqueFirma}</div></section></body>`;
+    window.activarCeaPrintFx?.('pdf', false);
+    const frame = document.createElement('iframe');
+    frame.title = 'Reporte individual de sellos';
+    frame.style.cssText = 'position:fixed;left:-15000px;top:0;width:191.9mm;height:259.4mm;border:0;pointer-events:none';
+    document.body.append(frame);
+    const w = frame.contentWindow;
+    w.document.open();
+    w.document.write(bodyHtml);
+    w.document.close();
+    try {
+      if (typeof window.prepararHojasAsistencia === 'function' && typeof window.crearPdfAsistencia === 'function') {
+        const hojas = await window.prepararHojasAsistencia(w.document, 'portrait');
+        const pdf = await window.crearPdfAsistencia(hojas, 'portrait');
+        const blob = pdf.output('blob');
+        const nomArchivo = ['Sellos', nomEst, reg.moduloNombre || reg.modulo || '', reg.gestion || ''].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]/gu, '') + '.pdf';
+        frame.remove();
+        window.limpiarCeaPrintFx?.();
+        if (typeof window.presentarPdfListoCEA === 'function') window.presentarPdfListoCEA(blob, nomArchivo);
+        else pdf.save(nomArchivo);
+      } else {
+        w.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), { once: true });
+        setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
+        w.focus(); w.print();
+      }
+    } catch (_) {
+      w.focus(); w.print();
+      setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
+    } finally {
+      window.limpiarCeaPrintFx?.();
+    }
+  }
+  function abrirDesgloseSellosModal(s, d) {
+    let editando = false;
+    document.querySelector('dialog.criterios-sellos-modal')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'criterios-dialog criterios-sellos-modal';
+    const icoEdit = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    const icoPdf = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6m-3 3 3 3 3-3"/></svg>';
+    const render = () => {
+      const store = sellosLeerStore();
+      const sealsAll = sellosDeCurso(store, s.registro);
+      const dimsList = window.ceaSellos?.DIMENSIONES || [
+        { id: 'ser', nombre: 'SER', puntos: 10 },
+        { id: 'saber', nombre: 'SABER', puntos: 30 },
+        { id: 'hacer', nombre: 'HACER', puntos: 40 },
+        { id: 'decidir', nombre: 'DECIDIR', puntos: 10 }
+      ];
+      const byDim = dimsList.map(dimObj => ({
+        dim: dimObj,
+        seals: sealsAll.filter(sl => sl.dimension === dimObj.id)
+      })).filter(g => g.seals.length);
+      const avg = sellosPromedioGeneral(store, sealsAll, d, s.registro);
+      const avgCls = sellosScoreClass(avg);
+      dlg.innerHTML = `
+        <div class="sl-modal-head">
+          <div class="sl-modal-head-info">
+            <h3>${esc(nombre(d))}</h3>
+            <div class="sl-modal-sub">
+              <span>Sellos por dimensión</span>
+              <span class="sl-score-badge ${avgCls}">${avg}%</span>
+            </div>
+          </div>
+          <div class="sl-modal-head-btns">
+            ${byDim.length ? `<button type="button" class="sl-modal-ico-btn ${editando ? 'is-active' : ''}" data-toggle-edit title="${editando ? 'Dejar de editar' : 'Editar sellos'}" aria-label="Editar sellos" aria-pressed="${editando}">${icoEdit}</button>` : ''}
+            <button type="button" class="sl-modal-ico-btn" data-export-pdf title="Descargar PDF de sellos" aria-label="Descargar PDF de sellos">${icoPdf}</button>
+            <button type="button" class="sl-modal-close-x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+        </div>
+        <div class="criterios-sellos-modal-body">
+          ${byDim.length ? byDim.map(g => `
+            <div class="criterios-sellos-dim-box">
+              <div class="criterios-sellos-dim-head">
+                <span class="sl-dim-badge sl-dim-${esc(g.dim.id)}">${esc(g.dim.nombre)}</span>
+                <small>${g.seals.length} ${g.seals.length === 1 ? 'sello' : 'sellos'}</small>
+              </div>
+              <div class="criterios-sellos-dim-list">
+                ${g.seals.map(sl => {
+                  const maxVal = sellosMaximo(store, sl);
+                  const gPct = sellosPorcentaje(store, sl, d, s.registro) ?? 0;
+                  const val = sellosLeerConteo(store, sl.id, d, s.registro);
+                  const showNum = val === '' ? 0 : val;
+                  return `<div class="criterios-sellos-dim-item">
+                    <div class="criterios-sellos-dim-info">
+                      <strong>${esc(sl.nombre)}</strong>
+                      <small>Meta: ${maxVal}${sl.autoMax ? ' (Auto)' : ''}</small>
+                    </div>
+                    <div class="criterios-sellos-dim-ctrl">
+                      ${editando
+                        ? `<input type="number" min="0" inputmode="numeric" class="sl-cell-input" data-modal-seal="${esc(sl.id)}" value="${val}" />`
+                        : `<span class="sl-modal-frac">${showNum}/${maxVal}</span>`}
+                      <span class="sl-score-badge ${sellosScoreClass(gPct)}">${gPct}%</span>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('') : '<p class="criterios-sellos-modal-empty">No hay sellos registrados en este módulo.</p>'}
+        </div>
+        <div class="sl-modal-actions">
+          <button type="button" class="sl-btn sl-btn-cancel" data-close>Cerrar</button>
+          ${(editando && byDim.length) ? '<button type="button" class="sl-btn sl-btn-save" data-save>Guardar</button>' : ''}
+        </div>`;
+      dlg.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => dlg.close(); });
+      dlg.querySelector('[data-toggle-edit]')?.addEventListener('click', () => { editando = !editando; render(); });
+      dlg.querySelector('[data-export-pdf]')?.addEventListener('click', () => exportarSellosEstudiantePDF(s, d, sealsAll, store));
+      dlg.querySelector('[data-save]')?.addEventListener('click', () => {
+        const nextStore = sellosLeerStore();
+        const sk = sellosStudentKey(d);
+        const tocadosIds = new Set();
+        dlg.querySelectorAll('[data-modal-seal]').forEach(inp => {
+          const sealId = inp.dataset.modalSeal;
+          if (!nextStore.counts[sealId]) nextStore.counts[sealId] = {};
+          if (inp.value === '' || inp.value === null || Number.isNaN(Number(inp.value))) {
+            delete nextStore.counts[sealId][sk];
+          } else {
+            nextStore.counts[sealId][sk] = Math.max(0, Math.round(Number(inp.value)));
+          }
+          tocadosIds.add(sealId);
+        });
+        sellosGuardarStore(nextStore);
+        tocadosIds.forEach(sealId => {
+          const sl = nextStore.evaluations.find(e => e.id === sealId);
+          if (!sl) return;
+          const critLinked = s.data.criterios.find(c => c.activo && (c.id === sl.criterioId || (c.dimension === sl.dimension && String(c.titulo || '').trim().toLowerCase() === String(sl.criterioTitulo || sl.nombre || '').trim().toLowerCase())));
+          if (critLinked) sellosSincronizarACriterio(s, critLinked, sl, nextStore);
+        });
+        dlg.close();
+        sellosToast('Sellos actualizados.');
+        dibujar(s);
+      });
+    };
+    render();
+    document.body.append(dlg);
+    dlg.onclick = ev => { if (ev.target === dlg) dlg.close(); };
+    dlg.addEventListener('close', () => dlg.remove());
+    abrirDialogoCriterios(dlg);
+  }
+  function sellosRapidosMovil() {
+    const defaults = [1, 2, 3, 5];
+    try {
+      const saved = JSON.parse(localStorage.getItem('cea_sellos_rapidos_v1') || 'null');
+      if (Array.isArray(saved) && saved.length === 4 && saved.every(n => Number.isFinite(Number(n)) && n >= 0 && n <= 200)) {
+        return saved.map(n => Math.round(Number(n)));
+      }
+    } catch (_) {}
+    return defaults;
+  }
+  function editarSelloRapidoMovil(s, idx) {
+    const actuales = sellosRapidosMovil();
+    document.querySelector('dialog.criterios-mob-rapida-dlg')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'criterios-dialog criterios-mob-rapida-dlg';
+    dlg.innerHTML = `<form><h3>Editar sello rápido</h3><label>Cantidad de sellos (0 a 200)<input type="number" name="val" min="0" max="200" step="1" inputmode="numeric" required value="${actuales[idx]}"></label><div><button type="button" data-cancelar>Cancelar</button><button type="submit">Guardar</button></div></form>`;
+    document.body.append(dlg);
+    dlg.querySelector('[data-cancelar]').onclick = () => dlg.close();
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      const v = Math.max(0, Math.min(200, Math.round(Number(dlg.querySelector('input').value))));
+      actuales[idx] = v;
+      try { localStorage.setItem('cea_sellos_rapidos_v1', JSON.stringify(actuales)); } catch (_) {}
+      dlg.close();
+      dibujar(s);
+    };
+    abrirDialogoCriterios(dlg);
+    dlg.querySelector('input')?.select();
+  }
+  function aplicarSelloRapidoMovil(s, valorRaw) {
+    const crit = grupo(s, s.dimension).find(c => c.id === s.criterioId) || grupo(s, s.dimension)[0];
+    if (!crit) return;
+    const store = sellosLeerStore();
+    const seal = sellosParaCriterio(store, s, crit, true);
+    const q = String(s.movilBusqueda || '').trim().toLowerCase();
+    const f = s.movilFiltro || 'todos';
+    const visibles = s.detalles.filter(d => {
+      if (q && !(nombre(d) + ' ' + (d.ci || '')).toLowerCase().includes(q)) return false;
+      if (f === 'todos') return true;
+      const sc = sellosPorcentaje(store, seal, d, s.registro) ?? 0;
+      if (f === 'bajo') return sc > 0 && sc < 51;
+      if (f === 'aprobado') return sc >= 51 && sc < 100;
+      if (f === 'destacado') return sc >= 100;
+      if (f === 'pendiente') return sc <= 0;
+      return true;
+    });
+    const objetivos = (s.movilMultiSel && s.movilSeleccionados?.size)
+      ? s.detalles.filter(d => s.movilSeleccionados.has(String(d.id)))
+      : visibles;
+    if (!objetivos.length) return;
+    if (!store.counts[seal.id]) store.counts[seal.id] = {};
+    const numVal = Math.max(0, Math.round(Number(valorRaw) || 0));
+    for (const d of objetivos) {
+      store.counts[seal.id][sellosStudentKey(d)] = numVal;
+    }
+    sellosGuardarStore(store);
+    sellosSincronizarACriterio(s, crit, seal, store);
+    dibujar(s);
+  }
+  function sincronizarTopbarTablaMovil(s,icoLupa,icoGrid){
+    const slot=document.querySelector(':is(#docente-stage-topbar,#admin-stage-topbar) .notas-movil-criterios');
+    if(!slot)return;
+    let btnBuscar=slot.querySelector('[data-mob-top-buscar]');
+    let btnTabla=slot.querySelector('[data-mob-top-tabla]');
+    if(s.movilVista!=='tabla'){
+      btnBuscar?.remove();
+      btnTabla?.remove();
+      return;
+    }
+    const pdfBtn=slot.querySelector('.cea-notas-pdf');
+    if(!btnBuscar){
+      btnBuscar=document.createElement('button');
+      btnBuscar.type='button';
+      btnBuscar.className='mob-top-ico-btn mob-top-lupa';
+      btnBuscar.setAttribute('data-mob-top-buscar','');
+      btnBuscar.setAttribute('aria-label','Buscar estudiante');
+      btnBuscar.title='Buscar estudiante';
+      btnBuscar.innerHTML=icoLupa;
+      if(pdfBtn)pdfBtn.before(btnBuscar);else slot.append(btnBuscar);
+    }
+    btnBuscar.setAttribute('aria-expanded',String(Boolean(s.movilBuscarAbierto)));
+    btnBuscar.onclick=()=>{
+      s.movilBuscarAbierto=!s.movilBuscarAbierto;
+      dibujar(s);
+      if(s.movilBuscarAbierto)s.host.querySelector('.criterios-mob-search-input')?.focus();
+    };
+    if(!btnTabla){
+      btnTabla=document.createElement('button');
+      btnTabla.type='button';
+      btnTabla.className='mob-top-ico-btn mob-top-tabla';
+      btnTabla.setAttribute('data-mob-top-tabla','');
+      btnTabla.setAttribute('aria-label','Salir de vista tabla');
+      btnTabla.title='Vista tarjetas / tabla';
+      btnTabla.innerHTML=icoGrid;
+    }
+    if(pdfBtn)slot.append(btnBuscar,pdfBtn,btnTabla);
+    else slot.append(btnBuscar,btnTabla);
+    btnTabla.setAttribute('aria-pressed','true');
+    btnTabla.onclick=()=>{
+      s.movilVista='tarjetas';
+      s.movilBuscarAbierto=false;
+      sincronizarTopbarTablaMovil(s,icoLupa,icoGrid);
+      dibujar(s);
+    };
+  }
   function criteriosMovilUI(s, dimensiones) {
     if (!s.movilVista) s.movilVista = 'tarjetas';
     if (!s.movilFiltro) s.movilFiltro = 'todos';
     if (!s.movilRayoAlcance) s.movilRayoAlcance = 'visibles';
+    if (!s.movilSellosVista) s.movilSellosVista = 'registro';
     const { dimMax, crit, dimFill, critFill, conteos } = metricasMovilCriterios(s);
-    const filtrados = estudiantesVisiblesMovil(s, crit, dimMax);
+    const sellosOn = Boolean(s.movilSellosActivo);
+    const sellosVista = s.movilSellosVista;
     const icoChev = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
     const icoLupa = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
     const icoRayo = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
     const icoGrid = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>';
+    const icoSello = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14M6 16h12v2H6zM10 16v-4a2 2 0 1 1 4 0v4"/></svg>';
+    const icoResumenSellos = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>';
+    const icoConfigSellos = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+    const icoSave = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>';
     const icoCrit = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="4.5" r="1.8"/><circle cx="18.5" cy="8.5" r="1.8"/><circle cx="18.5" cy="15.5" r="1.8"/><circle cx="5.5" cy="8.5" r="1.8"/><circle cx="5.5" cy="15.5" r="1.8"/><path d="M12 9.5V6.3M14.2 10.7l2.7-1.4M14.2 13.3l2.7 1.4M9.8 10.7 7.1 9.3M9.8 13.3l-2.7 1.4"/></svg>';
+    const critEsSello = Boolean(crit && esCriterioDeSello(s, crit));
+    const dimContenido = `<strong class="criterios-mob-pill-num">${dimMax}</strong><span class="criterios-mob-pill-title">${esc(titulo(s.dimension).toUpperCase())}</span><span class="criterios-mob-pill-chev">${icoChev}</span>`;
+    const critContenido = `<span class="criterios-mob-crit-ico">${critEsSello ? icoSello : icoCrit}</span><span class="criterios-mob-pill-title">${crit ? '<b>CRITERIO :</b> ' + esc(crit.titulo) : 'Sin criterios — Pulsa +'}</span><span class="criterios-mob-pill-chev">${icoChev}</span>`;
+    const row1Html = `<div class="criterios-mob-row1">
+        ${s.movilBuscarAbierto ? `<div class="criterios-mob-search-pill">
+          ${icoLupa}
+          <input type="search" class="criterios-mob-search-input" placeholder="Buscar estudiante…" value="${esc(s.movilBusqueda || '')}" aria-label="Buscar estudiante" autocomplete="off">
+          <button type="button" class="criterios-mob-search-clear" data-mob-limpiar-busq aria-label="Cerrar búsqueda">×</button>
+        </div>` : `<button type="button" class="criterios-mob-pill pastilla-asistencia" data-mob-abrir="dimension" style="--fill:${dimFill}%" aria-label="Cambiar dimensión, actual ${esc(titulo(s.dimension))} (${dimMax})">
+          ${capaLiquidaHTML('dim', dimContenido)}
+        </button>`}
+        <div class="criterios-mob-actions">
+          <button type="button" class="as-mob-circle criterios-mob-lupa" data-mob-toggle="buscar" aria-expanded="${!!s.movilBuscarAbierto}" aria-label="Buscar estudiante" title="Buscar">${icoLupa}</button>
+          <button type="button" class="as-mob-circle criterios-mob-rayo" data-mob-toggle="rayo" aria-expanded="${!!s.movilRayoAbierto}" aria-label="${sellosOn ? 'Sellos rápidos' : 'Notas rápidas'}" title="${sellosOn ? 'Sellos rápidos' : 'Notas rápidas'}">${icoRayo}</button>
+          <button type="button" class="as-mob-circle criterios-mob-sellos-btn" data-mob-toggle="sellos" aria-pressed="${sellosOn}" aria-label="${sellosOn ? 'Salir de modo sellos' : 'Modo sellos'}" title="Sellos">${icoSello}</button>
+          ${sellosOn ? `
+            <button type="button" class="as-mob-circle criterios-mob-sellos-resumen" data-mob-sellos-vista="resumen" aria-pressed="${sellosVista === 'resumen'}" aria-label="Resumen de sellos" title="Resumen de sellos">${icoResumenSellos}</button>
+          ` : ''}
+          <button type="button" class="as-mob-circle criterios-mob-grid" data-mob-toggle="vista" aria-pressed="${s.movilVista === 'tabla'}" aria-label="Cambiar entre tarjetas y tabla" title="Vista tabla / tarjetas">${icoGrid}</button>
+        </div>
+      </div>`;
+    if (sellosOn) {
+      const store = sellosLeerStore();
+      const sealsAll = sellosDeCurso(store, s.registro);
+      const activeSeal = crit ? sellosParaCriterio(store, s, crit, false) : null;
+      const curMax = activeSeal ? sellosMaximo(store, activeSeal) : 10;
+      const sellosCounts = { bajo: 0, aprobado: 0, destacado: 0, pendiente: 0 };
+      const getScore = d => sellosVista === 'resumen'
+        ? sellosPromedioGeneral(store, sealsAll, d, s.registro)
+        : (activeSeal ? (sellosPorcentaje(store, activeSeal, d, s.registro) ?? 0) : sellosPromedioGeneral(store, sealsAll.filter(sl => sl.dimension === s.dimension), d, s.registro));
+      for (const d of s.detalles) {
+        const sc = getScore(d);
+        if (sc <= 0) sellosCounts.pendiente++;
+        else if (sc >= 100) sellosCounts.destacado++;
+        else if (sc >= 51) sellosCounts.aprobado++;
+        else sellosCounts.bajo++;
+      }
+      const q = String(s.movilBusqueda || '').trim().toLowerCase();
+      const filtradosSellos = s.detalles.filter(d => {
+        if (q && !(nombre(d) + ' ' + (d.ci || '')).toLowerCase().includes(q)) return false;
+        const f = s.movilFiltro || 'todos';
+        if (f === 'todos') return true;
+        const sc = getScore(d);
+        if (f === 'bajo') return sc > 0 && sc < 51;
+        if (f === 'aprobado') return sc >= 51 && sc < 100;
+        if (f === 'destacado') return sc >= 100;
+        if (f === 'pendiente') return sc <= 0;
+        return true;
+      });
+      const filtrosSellosDef = [
+        ['bajo', 'Bajo', sellosCounts.bajo, '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>'],
+        ['aprobado', 'Promovido', sellosCounts.aprobado, '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>'],
+        ['destacado', 'Destacado', sellosCounts.destacado, '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.1 13.8-3.1-1.7-3.1 1.7.6-3.5-2.5-2.4 3.5-.5L12 6.2l1.5 3.2 3.5.5-2.5 2.4.6 3.5z"/></svg>'],
+        ['pendiente', 'Sin sellos', sellosCounts.pendiente, '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a2 2 0 0 1 2 2v14H7V6a2 2 0 0 1 2-2z"/><path d="M9 4V2h6v2"/><circle cx="15" cy="15" r="3"/><path d="M15 13.7V15l1 .8"/></svg>']
+      ];
+      let sellosBody = '';
+      if (sellosVista === 'resumen') {
+        sellosBody = `
+          <div class="criterios-mob-filtros" role="group" aria-label="Filtros por estado de sellos">
+            ${filtrosSellosDef.map(([id, label, count, svgIco]) => `<button type="button" class="criterios-mob-fchip" data-mob-filtro="${id}" data-zero="${count === 0}" aria-pressed="${s.movilFiltro === id}" aria-label="${label}: ${count}" title="${label}">${svgIco}<strong>${count}</strong></button>`).join('')}
+          </div>
+          <div class="sl-resumen-head criterios-mob-resumen-head">
+            <span>${s.movilSellosResumenDetalle ? 'VISTA DETALLADA' : 'VER DETALLE DE SELLOS'}</span>
+            <label class="sgd-switch" aria-label="Vista detallada">
+              <input type="checkbox" data-mob-sl-resumen-detalle ${s.movilSellosResumenDetalle ? 'checked' : ''} />
+              <span class="sgd-switch-track"></span>
+            </label>
+          </div>
+          ${s.movilSellosResumenDetalle ? `
+            <div class="sl-table-wrap criterios-mob-sellos-scroll criterios-mob-sellos-table is-rounded-detalle">
+              <table class="sl-table criterios-mob-sl-det-table">
+                <thead><tr><th class="sl-col-num-sticky">N°</th><th class="sl-col-name">Estudiante</th>${sealsAll.map(sl => {
+                  const ws = String(sl.nombre || '').trim().split(/\s+/);
+                  const corto = ws.length > 2 ? (ws[0] + ' ' + ws[1] + '...') : String(sl.nombre || '').trim();
+                  const colAct = s.movilSellosDetCol === String(sl.id);
+                  return `<th class="sl-col-seal-head ${colAct ? 'is-col-active' : ''}" data-mob-sl-col-id="${esc(sl.id)}" title="${esc(sl.nombre)}">${esc(colAct ? sl.nombre : corto)}</th>`;
+                }).join('')}<th>Total %</th></tr></thead>
+                <tbody>
+                  ${filtradosSellos.length ? filtradosSellos.map(d => {
+                    const origIdx = s.detalles.indexOf(d) + 1;
+                    const ap = [d.paterno, d.materno].filter(Boolean).join(' ');
+                    const tot = sellosPromedioGeneral(store, sealsAll, d, s.registro);
+                    const rowAct = s.movilSellosDetRow === String(d.id);
+                    return `<tr class="${rowAct ? 'is-row-active' : ''}" data-mob-sl-tr="${esc(d.id)}">
+                      <td class="sl-col-num-sticky"><button type="button" class="as-card-num" data-mob-sl-detail="${esc(d.id)}" aria-label="Ver sellos de ${esc(nombre(d))}">${origIdx}</button></td>
+                      <td class="sl-col-name" data-mob-sl-row-id="${esc(d.id)}"><div class="criterios-mob-identidad" title="${esc(nombre(d))}"><strong>${esc(d.nombres || ap || nombre(d))}</strong>${d.nombres && ap ? `<small>${esc(ap)}</small>` : ''}</div></td>
+                      ${sealsAll.map(sl => {
+                        const colAct = s.movilSellosDetCol === String(sl.id);
+                        return `<td class="${colAct ? 'is-col-active' : ''}" data-mob-sl-col-id="${esc(sl.id)}"><input type="number" min="0" inputmode="numeric" enterkeyhint="next" class="sl-cell-input criterios-mob-sl-mini-inp" data-mob-sl-res-inp="${esc(sl.id)}" data-mob-sl-det="${esc(d.id)}" value="${sellosLeerConteo(store, sl.id, d, s.registro)}" /></td>`;
+                      }).join('')}
+                      <td><span class="sl-score-badge ${sellosScoreClass(tot)}">${tot}%</span></td>
+                    </tr>`;
+                  }).join('') : '<tr><td colspan="20" class="criterios-mob-sellos-empty-cell">Sin estudiantes para mostrar.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="criterios-mob-lista" role="list" aria-label="Resumen de sellos">
+              ${filtradosSellos.length ? filtradosSellos.map(d => {
+                const origIdx = s.detalles.indexOf(d) + 1;
+                const tot = sellosPromedioGeneral(store, sealsAll, d, s.registro);
+                const ap = [d.paterno, d.materno].filter(Boolean).join(' ');
+                const notaCol = tot <= 0 ? '' : (tot < 51 ? 'rojo' : (tot >= 90 ? 'verde' : 'celeste'));
+                const fracsHtml = sealsAll.length
+                  ? `<div class="criterios-mob-sl-fracs">${sealsAll.map(sl => {
+                      const rawC = sellosLeerConteo(store, sl.id, d, s.registro);
+                      const cNum = rawC === '' ? 0 : rawC;
+                      const mx = sellosMaximo(store, sl);
+                      const p = sellosPorcentaje(store, sl, d, s.registro) ?? 0;
+                      const cls = rawC === '' || p <= 0 ? 'is-zero' : (p >= 51 ? 'is-pass' : 'is-fail');
+                      return `<span class="criterios-mob-sl-frac ${cls}" data-mob-sl-frac-info="${esc(sl.nombre + ' · ' + cNum + '/' + mx + ' (' + p + '%)')}" role="button" tabindex="0" title="${esc(sl.nombre)}: ${cNum}/${mx} (${p}%)">${cNum}/${mx}</span>`;
+                    }).join('')}</div>`
+                  : `<span class="sl-score-badge ${sellosScoreClass(tot)}">${tot}%</span>`;
+                return `<article class="criterios-mob-card criterios-mob-sl-res-card" role="listitem" data-nota-color="${notaCol}" data-mob-sl-detail="${esc(d.id)}">
+                  <button type="button" class="as-card-num" data-mob-sl-detail="${esc(d.id)}" aria-label="Ver sellos de ${esc(nombre(d))}">${origIdx}</button>
+                  <div class="criterios-mob-identidad" title="${esc(nombre(d))}"><strong>${esc(d.nombres || ap || nombre(d))}</strong>${d.nombres && ap ? `<small>${esc(ap)}</small>` : ''}</div>
+                  ${fracsHtml}
+                </article>`;
+              }).join('') : '<div class="criterios-mob-empty"><p>Sin estudiantes en este filtro.</p><button type="button" data-mob-limpiar-filtros>Mostrar todos</button></div>'}
+            </div>
+          `}`;
+      } else {
+        sellosBody = `
+          <div class="criterios-mob-row2">
+            <button type="button" class="criterios-mob-pill pastilla-asistencia criterios-mob-pill-crit" data-mob-abrir="criterio" style="--fill:${critFill}%" aria-label="Cambiar criterio">
+              ${capaLiquidaHTML('crit', critContenido)}
+            </button>
+            <button type="button" class="criterios-mob-add" data-accion="nuevo" data-dimension="${esc(s.dimension)}" aria-label="Añadir criterio de ${esc(titulo(s.dimension))}" title="Añadir criterio">+</button>
+          </div>
+          <div class="criterios-mob-filtros ${s.movilRayoAbierto ? 'is-dimmed' : ''}" role="group" aria-label="Filtros por estado de sellos">
+            ${filtrosSellosDef.map(([id, label, count, svgIco]) => `<button type="button" class="criterios-mob-fchip" data-mob-filtro="${id}" data-zero="${count === 0}" aria-pressed="${s.movilFiltro === id}" aria-label="${label}: ${count}" title="${label}">${svgIco}<strong>${count}</strong></button>`).join('')}
+          </div>
+          ${s.movilRayoAbierto ? `<div class="criterios-mob-rayo-bar" role="region" aria-label="Sellos rápidos">
+            ${crit ? `<div class="criterios-mob-rayo-pills">
+              ${sellosRapidosMovil().map((v, idx) => `<button type="button" class="criterios-mob-rayo-pill" data-mob-rayo-val="${v}" data-mob-rayo-idx="${idx}">${v}</button>`).join('')}
+            </div>` : '<p class="criterios-mob-rayo-empty">Añade un criterio con <b>+</b> para usar sellos rápidos.</p>'}
+          </div>` : ''}
+          ${crit && critEsSello && activeSeal ? `
+            <div class="sl-config-bar criterios-mob-sl-config">
+              <span class="sl-config-bar-label">TOPE:</span>
+              ${activeSeal.autoMax
+                ? `<span class="sl-tope-box">${curMax}</span>`
+                : `<input type="number" min="1" inputmode="numeric" class="sl-tope-box criterios-mob-sl-tope-inp" data-mob-sl-tope value="${activeSeal.maxSeals || 10}" />`}
+              <span class="criterios-mob-sl-spacer"></span>
+              <label class="sl-switch">
+                <span>AUTO-MAX</span>
+                <input type="checkbox" data-mob-sl-automax ${activeSeal.autoMax ? 'checked' : ''} />
+              </label>
+            </div>
+          ` : ''}
+          <div class="criterios-mob-list-head"><span>Estudiante</span><span>${crit && critEsSello ? 'Sellos · %' : 'Promedio %'}</span></div>
+          <div class="criterios-mob-lista" role="list" aria-label="Conteo de sellos por estudiante">
+            ${crit && !critEsSello
+              ? `<div class="criterios-mob-empty"><p><strong>${esc(crit.titulo)}</strong> es un criterio de valoración normal (no es de sellos). Elige un criterio con ícono de sello o pulsa <strong>+</strong> para crear un nuevo criterio de sellos.</p><button type="button" data-mob-toggle="sellos">Ir a valoración normal</button></div>`
+              : !filtradosSellos.length
+              ? `<div class="criterios-mob-empty"><p>Sin estudiantes en este filtro.</p><button type="button" data-mob-limpiar-filtros>Mostrar todos</button></div>`
+              : filtradosSellos.map(d => {
+                  const origIdx = s.detalles.indexOf(d) + 1;
+                  const ap = [d.paterno, d.materno].filter(Boolean).join(' ');
+                  const rawVal = (crit && activeSeal && activeSeal.id) ? sellosLeerConteo(store, activeSeal.id, d, s.registro) : '';
+                  const pct = (crit && activeSeal)
+                    ? (sellosPorcentaje(store, activeSeal, d, s.registro) ?? 0)
+                    : sellosPromedioGeneral(store, sealsAll.filter(sl => sl.dimension === s.dimension), d, s.registro);
+                  const notaCol = rawVal === '' || pct <= 0 ? '' : (pct < 51 ? 'rojo' : (pct >= 90 ? 'verde' : 'celeste'));
+                  return `<article class="criterios-mob-card" role="listitem" data-fila-criterios="${esc(d.id)}" data-nota-color="${notaCol}">
+                    <button type="button" class="as-card-num" data-mob-sl-detail="${esc(d.id)}" aria-label="Ver desglose de sellos de ${esc(nombre(d))}">${origIdx}</button>
+                    <div class="criterios-mob-identidad" data-mob-sl-detail="${esc(d.id)}" title="${esc(nombre(d))}">
+                      <strong>${esc(d.nombres || ap || nombre(d))}</strong>
+                      ${d.nombres && ap ? `<small>${esc(ap)}</small>` : ''}
+                    </div>
+                    ${crit ? `
+                      <div class="sl-cell-interactive">
+                        <input type="number" min="0" inputmode="numeric" class="sl-cell-input" data-mob-sl-inp data-mob-sl-det="${esc(d.id)}" value="${rawVal}" aria-label="Sellos de ${esc(nombre(d))}" />
+                        <span class="sl-cell-grade ${rawVal === '' || pct <= 0 ? '' : (pct >= 51 ? 'is-pass' : 'is-fail')}">${pct}%</span>
+                      </div>
+                    ` : `<span class="sl-score-badge ${sellosScoreClass(pct)}">${pct}%</span>`}
+                  </article>`;
+                }).join('')}
+          </div>`;
+      }
+      requestAnimationFrame(() => actualizarFluidoCriterios(dimFill, critFill));
+      return `<section class="criterios-mob-shell is-sellos-mode" aria-label="Modo sellos en evaluación por criterios">
+        ${row1Html}
+        ${sellosBody}
+      </section>`;
+    }
+    const filtrados = estudiantesVisiblesMovil(s, crit, dimMax);
     const filtrosDef = [
       ['bajo', 'Bajo / Postergado', conteos.bajo, '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>'],
       ['aprobado', 'Promovido', conteos.aprobado, '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>'],
@@ -465,30 +1431,25 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
                   </article>`;
                 }).join('')}
         </div>`;
-    const dimContenido = `<strong class="criterios-mob-pill-num">${dimMax}</strong><span class="criterios-mob-pill-title">${esc(titulo(s.dimension).toUpperCase())}</span><span class="criterios-mob-pill-chev">${icoChev}</span>`;
-    const critContenido = `<span class="criterios-mob-crit-ico">${icoCrit}</span><span class="criterios-mob-pill-title">${crit ? '<b>CRITERIO :</b> ' + esc(crit.titulo) : 'Sin criterios — Pulsa +'}</span><span class="criterios-mob-pill-chev">${icoChev}</span>`;
-    requestAnimationFrame(() => actualizarFluidoCriterios(dimFill, critFill));
-    return `<section class="criterios-mob-shell" aria-label="Evaluación móvil por criterios">
-      <div class="criterios-mob-row1">
-        ${s.movilBuscarAbierto ? `<div class="criterios-mob-search-pill">
+    requestAnimationFrame(() => {
+      actualizarFluidoCriterios(dimFill, critFill);
+      sincronizarTopbarTablaMovil(s, icoLupa, icoGrid);
+    });
+    const tablaSearchHtml = s.movilVista === 'tabla' && s.movilBuscarAbierto
+      ? `<div class="criterios-mob-row1"><div class="criterios-mob-search-pill">
           ${icoLupa}
           <input type="search" class="criterios-mob-search-input" placeholder="Buscar estudiante…" value="${esc(s.movilBusqueda || '')}" aria-label="Buscar estudiante" autocomplete="off">
           <button type="button" class="criterios-mob-search-clear" data-mob-limpiar-busq aria-label="Cerrar búsqueda">×</button>
-        </div>` : `<button type="button" class="criterios-mob-pill pastilla-asistencia" data-mob-abrir="dimension" style="--fill:${dimFill}%" aria-label="Cambiar dimensión, actual ${esc(titulo(s.dimension))} (${dimMax})">
-          ${capaLiquidaHTML('dim', dimContenido)}
-        </button>`}
-        <div class="criterios-mob-actions">
-          <button type="button" class="as-mob-circle criterios-mob-lupa" data-mob-toggle="buscar" aria-expanded="${!!s.movilBuscarAbierto}" aria-label="Buscar estudiante" title="Buscar">${icoLupa}</button>
-          <button type="button" class="as-mob-circle criterios-mob-rayo" data-mob-toggle="rayo" aria-expanded="${!!s.movilRayoAbierto}" aria-label="Notas rápidas" title="Notas rápidas">${icoRayo}</button>
-          <button type="button" class="as-mob-circle criterios-mob-grid" data-mob-toggle="vista" aria-pressed="${s.movilVista === 'tabla'}" aria-label="Cambiar entre tarjetas y tabla" title="Vista tabla / tarjetas">${icoGrid}</button>
-        </div>
-      </div>
-      <div class="criterios-mob-row2">
+        </div></div>`
+      : '';
+    return `<section class="criterios-mob-shell${s.movilVista === 'tabla' ? ' is-tabla-mode' : ''}" aria-label="Evaluación móvil por criterios">
+      ${s.movilVista === 'tabla' ? tablaSearchHtml : row1Html}
+      ${s.movilVista === 'tabla' ? '' : `<div class="criterios-mob-row2">
         <button type="button" class="criterios-mob-pill pastilla-asistencia criterios-mob-pill-crit" data-mob-abrir="criterio" style="--fill:${critFill}%" aria-label="Cambiar criterio">
           ${capaLiquidaHTML('crit', critContenido)}
         </button>
         <button type="button" class="criterios-mob-add" data-accion="nuevo" data-dimension="${esc(s.dimension)}" aria-label="Añadir criterio de ${esc(titulo(s.dimension))}" title="Añadir criterio">+</button>
-      </div>
+      </div>`}
       <div class="criterios-mob-filtros ${s.movilRayoAbierto ? 'is-dimmed' : ''}" role="group" aria-label="Filtros por estado">
         ${filtrosDef.map(([id, label, count, svgIco]) => `<button type="button" class="criterios-mob-fchip" data-mob-filtro="${id}" data-zero="${count === 0}" aria-pressed="${s.movilFiltro === id}" aria-label="${label}: ${count}" title="${label}">${svgIco}<strong>${count}</strong></button>`).join('')}
       </div>
@@ -553,11 +1514,17 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
         const evalCrit = totalEst ? s.detalles.filter(d => { const v = s.notas.get(key(d.id, c.id)); return v !== '' && v != null; }).length : 0;
         const pct = totalEst ? Math.round((evalCrit / totalEst) * 100) : 0;
         const clipId = crearClipItem(idx, pct);
-        const contenido = `<span class="as-select-lbl">${esc(c.titulo)}</span>${c.id === s.criterioId ? '<i>✓</i>' : ''}`;
+        const esSello = esCriterioDeSello(s, c);
+        const icoSelloOpt = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-right:5px;vertical-align:middle"><path d="M5 20h14M6 16h12v2H6zM10 16v-4a2 2 0 1 1 4 0v4"/></svg>';
+        const contenido = `<span class="as-select-lbl" style="display:inline-flex;align-items:center;gap:4px">${esSello ? icoSelloOpt : ''}<span>${esc(c.titulo)}</span></span>${c.id === s.criterioId ? '<i>✓</i>' : ''}`;
         btn.innerHTML = capaLiquidaHTML(clipId, contenido);
         btn.onclick = () => {
           dlg.close();
           s.criterioId = c.id;
+          s.movilSellosActivo = esSello;
+          s.movilSellosVista = 'registro';
+          s.movilFiltro = 'todos';
+          if (esSello) s.movilRayoAbierto = false;
           dibujar(s);
         };
         const editBtn = document.createElement('button');
@@ -701,9 +1668,69 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     }
     if (huboCambio || Object.keys(s.asistenciaPendiente.revisiones).length) marcar(s, sync.dimension);
   }
+  function aplicarFuentesExternasEnCriterios(s) {
+    if (!s?.data?.habilitado) return;
+    const allExt = (typeof window.lsGet === 'function' ? window.lsGet('cea_criterios_externos_sync', {}) : null) || {};
+    const reg = s.registro || {};
+    const clave = [reg.areaKey, reg.nivel, reg.moduloCodigo, reg.gestion, reg.semestre, reg.paralelo || 'A'].join('|');
+    const fuentes = allExt[clave];
+    if (!fuentes || typeof fuentes !== 'object') return;
+    s._extAplicadas = s._extAplicadas || {};
+    const prefijo = 'DET-' + reg.id + '-';
+    const lims = limites(reg.tipo);
+    for (const [sourceId, sync] of Object.entries(fuentes)) {
+      if (!sync || !sync.dimension || !sync.titulo) continue;
+      let targetDim = sync.dimension;
+      if (!Object.prototype.hasOwnProperty.call(lims, targetDim)) {
+        if (targetDim === 'hacer' && Object.prototype.hasOwnProperty.call(lims, 'proceso')) targetDim = 'proceso';
+        else if ((targetDim === 'proceso' || targetDim === 'producto') && Object.prototype.hasOwnProperty.call(lims, 'hacer')) targetDim = 'hacer';
+        else continue;
+      }
+      if (!sync.notas || !Object.keys(sync.notas).length) continue;
+      if (s._extAplicadas[sourceId] === sync.fechaSync) continue;
+      s._extAplicadas[sourceId] = sync.fechaSync;
+      const tituloNorm = String(sync.titulo).trim().toLowerCase();
+      let crit = s.data.criterios.find(c => c.activo && c.dimension === targetDim && String(c.titulo || '').trim().toLowerCase() === tituloNorm);
+      if (!crit) {
+        crit = {
+          id: 'crit-ext-' + sourceId.replace(/[^a-zA-Z0-9_-]/g, ''),
+          dimension: targetDim,
+          titulo: String(sync.titulo).trim(),
+          orden: s.data.criterios.length + 1,
+          activo: true
+        };
+        s.data.criterios.push(crit);
+        marcar(s, targetDim);
+      }
+      const maxDim = lims[targetDim];
+      let huboCambio = false;
+      for (const d of s.detalles) {
+        const matchKey = [
+          d.matriculaId,
+          String(d.id).startsWith(prefijo) ? String(d.id).slice(prefijo.length) : '',
+          d.id,
+          d.ci
+        ].find(k => k && Object.hasOwn(sync.notas, String(k)));
+        if (!matchKey) continue;
+        const pct = sync.notas[String(matchKey)];
+        if (pct == null || pct === '') continue;
+        const val = s.data.sobre100 ? Math.round(Number(pct)) : Math.round(Number(pct) * maxDim / 100);
+        const k = key(d.id, crit.id);
+        if (String(s.notas.get(k) ?? '') !== String(val)) {
+          s.notas.set(k, val);
+          s.origenes.set(k, 'automatico');
+          s.forzadas.add(key(d.id, targetDim));
+          huboCambio = true;
+        }
+      }
+      if (huboCambio) marcar(s, targetDim);
+    }
+  }
   function dibujar(s) {
     if(!s.host.isConnected)return;
+    _estadoSellosActivo = s;
     aplicarAsistenciaEnCriterios(s);
+    aplicarFuentesExternasEnCriterios(s);
     const vista=capturarVista(s),redibujo=s.redibujo=(s.redibujo||0)+1;
     s.host.closest('#docente-planilla-container, #admin-planilla-container')?.classList.toggle('calif-con-criterios',!!s.data.habilitado);
     const movil=window.matchMedia('(max-width:900px)').matches;
@@ -776,6 +1803,16 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     };
     abrirDialogoCriterios(dialog);
   }
+  function abrirEditarCriterioUnico(s, critId) {
+    if (!critId) return;
+    const now = Date.now();
+    if (s.ultimoAbrirEditarCrit && now - s.ultimoAbrirEditarCrit < 450) return;
+    const c = s.data.criterios.find(x => String(x.id) === String(critId));
+    if (!c) return;
+    s.ultimoAbrirEditarCrit = now;
+    s.ignorarDobleCriterio = now + 500;
+    editar(s, c.dimension, c);
+  }
   function editar(s, dimension, criterio) {
     const vista=capturarVista(s),turno=s.dialogoVista=(s.dialogoVista||0)+1;s.dimension=dimension;
     const dialog=document.createElement('dialog');dialog.className='criterios-dialog';
@@ -784,7 +1821,14 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     const quitar=dialog.querySelector('[data-quitar-criterio]');if(quitar)quitar.onclick=()=>solicitarEliminarCriterio(s,criterio,dialog);
     dialog.addEventListener('close',()=>{dialog.remove();if(s.dialogoVista!==turno)return;restaurarVista(s,vista);requestAnimationFrame(()=>{if(s.dialogoVista===turno)restaurarVista(s,vista);});});
     dialog.querySelector('form').onsubmit=e=>{e.preventDefault();const titulo=dialog.querySelector('input').value.trim();if(!titulo)return;
-      if(criterio)criterio.titulo=titulo;else{const nuevo={id:window.ceaPersistencia.generarUUID(),dimension,titulo,orden:s.data.criterios.length,activo:true};s.data.criterios.push(nuevo);s.dimension=dimension;s.criterioId=nuevo.id;}
+      if(criterio)criterio.titulo=titulo;else{
+        const nuevo={id:window.ceaPersistencia.generarUUID(),dimension,titulo,orden:s.data.criterios.length,activo:true};
+        s.data.criterios.push(nuevo);s.dimension=dimension;s.criterioId=nuevo.id;
+        if(s.movilSellosActivo){
+          const storeSl=sellosLeerStore();
+          sellosParaCriterio(storeSl,s,nuevo,true);
+        }
+      }
       marcar(s,dimension);dibujar(s);dialog.close();dialog.remove();};abrirDialogoCriterios(dialog);
   }
   let _plantillasServidorCache = null;
@@ -1062,7 +2106,7 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     s.host.addEventListener('pointerup',e=>{
       if(!gesto)return;const g=gesto;limpiar();
       if(g.activo){s.ultimoCriterioToque=null;s.ignorarDobleCriterio=Date.now()+500;if(g.destino)moverCriterio(s,g.id,g.destino);return;}
-      if(e.pointerType==='touch'){const ahora=Date.now();if(s.ultimoCriterioToque?.id===g.id&&ahora-s.ultimoCriterioToque.fecha<450){const c=s.data.criterios.find(c=>c.id===g.id);s.ultimoCriterioToque=null;s.ignorarDobleCriterio=ahora+500;editar(s,c.dimension,c);}else s.ultimoCriterioToque={id:g.id,fecha:ahora};}
+      if(e.pointerType==='touch'){const ahora=Date.now();if(s.ultimoCriterioToque?.id===g.id&&ahora-s.ultimoCriterioToque.fecha<500){s.ultimoCriterioToque=null;abrirEditarCriterioUnico(s,g.id);}else s.ultimoCriterioToque={id:g.id,fecha:ahora};}
     });
     s.host.addEventListener('pointercancel',limpiar);
   }
@@ -1084,10 +2128,44 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     s.host.addEventListener('click',seleccionarFila);s.host.addEventListener('focusin',seleccionarFila);
     s.host.addEventListener('focusin',e=>{if(e.target.matches('.criterio-nota,.criterio-promedio-input')){asegurarCeldaVisible(s,e.target);requestAnimationFrame(()=>{if(document.activeElement===e.target)asegurarCeldaVisible(s,e.target);});}});
     s.host.addEventListener('dblclick',e=>{
-      const cab=e.target.closest('[data-criterio-cabecera]');if(cab){if(Date.now()<(s.ignorarDobleCriterio||0))return;const c=s.data.criterios.find(c=>c.id===cab.dataset.criterioCabecera);if(c)editar(s,c.dimension,c);return;}
-      const celda=e.target.closest('[data-preview],[data-promedio-dimension]');if(!celda)return;
+      const cab=e.target.closest?.('[data-criterio-cabecera]');
+      if(cab){
+        e.preventDefault();
+        e.stopPropagation();
+        abrirEditarCriterioUnico(s,cab.dataset.criterioCabecera);
+        return;
+      }
+      const movCell=e.target.closest?.('.movil-planilla tbody td.criterio-nota-celda');
+      if(movCell){
+        const inp=movCell.querySelector('input.criterio-nota');
+        if(inp?.hasAttribute('data-es-sello')||movCell.hasAttribute('data-es-sello-celda')){
+          e.preventDefault();
+          const ck=movCell.dataset.movilColKey;
+          const tr=movCell.closest('tr[data-fila-criterios]');
+          const rid=tr?.dataset.filaCriterios||'';
+          const wrap=movCell.closest('.movil-planilla-scroll');
+          const sx=wrap?.scrollLeft||0,sy=wrap?.scrollTop||0;
+          s.movilTablaSelloEditCol=s.movilTablaSelloEditCol===ck?'':ck;
+          s.movilTablaCol=ck;
+          if(rid)s.movilTablaRow=rid;
+          dibujar(s);
+          const wrap2=s.host.querySelector('.movil-planilla-scroll');
+          if(wrap2){wrap2.scrollLeft=sx;wrap2.scrollTop=sy;}
+          if(s.movilTablaSelloEditCol){
+            const focusInp=s.host.querySelector(`input[data-cmst-inline-inp][data-criterio="${CSS.escape(ck)}"][data-detalle="${CSS.escape(rid)}"]`);
+            if(focusInp){focusInp.focus();try{focusInp.select();}catch(_){}}
+          }
+          return;
+        }
+        if(inp){
+          e.preventDefault();
+          activarEdicionTablaMovil(s,inp);
+        }
+        return;
+      }
+      const celda=e.target.closest?.('[data-preview],[data-promedio-dimension]');if(!celda)return;
       e.preventDefault();menuPromedio(s,celda.dataset.promedioDimension||JSON.parse(celda.dataset.preview)[1],e.clientX,e.clientY);
-    });
+    },true);
     s.host.addEventListener('pointerup',e=>{
       if(e.pointerType!=='touch')return;const celda=e.target.closest('[data-preview],[data-promedio-dimension]');if(!celda)return;
       const dim=celda.dataset.promedioDimension||JSON.parse(celda.dataset.preview)[1],ahora=Date.now();
@@ -1107,6 +2185,42 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
         s.host.querySelectorAll('[data-preview]').forEach(el=>{if(el===celda)return;const [id,dimension]=JSON.parse(el.dataset.preview),detalle=s.detalles.find(d=>String(d.id)===id);if(detalle)el.innerHTML=resultado(s,detalle,dimension);});
         // Preserve focus and entered text while synchronizing all criteria.
         s.host.querySelectorAll('.criterio-nota').forEach(i=>{const k=key(i.dataset.detalle,i.dataset.criterio);i.value=s.notas.get(k)??'';i.dataset.origen=s.origenes.get(k)||'manual';});refrescarFinales(s);actualizarAnchosCriterios(s);return;
+      }
+      if(input.matches('[data-cmst-inline-inp]')){
+        const cid=input.dataset.criterio;
+        const did=input.dataset.detalle;
+        const d=s.detalles.find(x=>String(x.id)===String(did));
+        const crit=s.data.criterios.find(x=>String(x.id)===String(cid));
+        if(!d||!crit)return;
+        const store=sellosLeerStore();
+        const seal=sellosParaCriterio(store,s,crit,true);
+        if(!store.counts[seal.id])store.counts[seal.id]={};
+        const sk=sellosStudentKey(d);
+        const raw=String(input.value??'').trim();
+        if(raw==='')delete store.counts[seal.id][sk];
+        else store.counts[seal.id][sk]=Math.max(0,Math.round(Number(raw)||0));
+        sellosGuardarStore(store);
+        sellosSincronizarACriterio(s,crit,seal,store);
+        const mx=sellosMaximo(store,seal);
+        const maxEsc=s.data.sobre100?100:limites(s.registro.tipo)[crit.dimension];
+        s.host.querySelectorAll('.cmst-inline[data-criterio="'+CSS.escape(cid)+'"]').forEach(box=>{
+          const bd=s.detalles.find(x=>String(x.id)===String(box.dataset.detalle));
+          if(!bd)return;
+          const pct=sellosPorcentaje(store,seal,bd,s.registro);
+          const pts=pct==null?'—':Math.round((pct*maxEsc)/100);
+          const pctTxt=pct==null?'—%':pct+'%';
+          const metaEl=box.querySelector('.cmst-inline-meta');
+          if(metaEl)metaEl.textContent='/'+mx;
+          const infoEl=box.querySelector('[data-cmst-inline-info]');
+          if(infoEl)infoEl.textContent=pctTxt;
+        });
+        s.host.querySelectorAll('[data-preview]').forEach(el=>{
+          const [id,dimension]=JSON.parse(el.dataset.preview);
+          const det=s.detalles.find(x=>String(x.id)===id);
+          if(det)el.innerHTML=resultado(s,det,dimension);
+        });
+        refrescarFinales(s);
+        return;
       }
       if(input.matches('.criterios-mob-search-input')){s.movilBusqueda=input.value;dibujar(s);const reInput=s.host.querySelector('.criterios-mob-search-input');if(reInput){reInput.focus();reInput.setSelectionRange(reInput.value.length,reInput.value.length);}return;}
       if(!input.matches('.criterio-nota'))return;
@@ -1131,6 +2245,77 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       marcar(s,c.dimension);refrescar(s);
     });
     s.host.addEventListener('change',e=>{
+      if(e.target.matches('[data-mob-sl-automax]')){
+        const crit=grupo(s,s.dimension).find(c=>c.id===s.criterioId)||grupo(s,s.dimension)[0];
+        if(crit){sellosActualizarConfig(s,crit,{autoMax:e.target.checked});dibujar(s);}
+        return;
+      }
+      if(e.target.matches('[data-mob-sl-tope]')){
+        const crit=grupo(s,s.dimension).find(c=>c.id===s.criterioId)||grupo(s,s.dimension)[0];
+        if(crit){sellosActualizarConfig(s,crit,{maxSeals:Math.max(1,Number(e.target.value)||1)});dibujar(s);}
+        return;
+      }
+      if(e.target.matches('[data-mob-sl-inp]')){
+        const crit=grupo(s,s.dimension).find(c=>c.id===s.criterioId)||grupo(s,s.dimension)[0];
+        const d=s.detalles.find(x=>String(x.id)===e.target.dataset.mobSlDet);
+        if(crit&&d){sellosActualizarConteo(s,crit,d,e.target.value);dibujar(s);}
+        return;
+      }
+      if(e.target.matches('[data-mob-sl-res-inp]')){
+        const store=sellosLeerStore();
+        const sealId=e.target.dataset.mobSlResInp;
+        const detId=e.target.dataset.mobSlDet;
+        const d=s.detalles.find(x=>String(x.id)===detId);
+        if(sealId&&d){
+          if(!store.counts[sealId])store.counts[sealId]={};
+          const sk=sellosStudentKey(d);
+          if(e.target.value===''||Number.isNaN(Number(e.target.value)))delete store.counts[sealId][sk];
+          else store.counts[sealId][sk]=Math.max(0,Math.round(Number(e.target.value)));
+          sellosGuardarStore(store);
+          const sl=store.evaluations.find(x=>x.id===sealId);
+          if(sl){
+            const critLinked=s.data.criterios.find(c=>c.activo&&(c.id===sl.criterioId||(c.dimension===sl.dimension&&String(c.titulo||'').trim().toLowerCase()===String(sl.criterioTitulo||sl.nombre||'').trim().toLowerCase())));
+            if(critLinked)sellosSincronizarACriterio(s,critLinked,sl,store);
+          }
+          // Actualizar porcentajes SIN reinicializar la vista ni perder scroll/foco
+          const tbl=e.target.closest('.criterios-mob-sl-det-table');
+          if(tbl){
+            const sealsAllNow=sellosDeCurso(store,s.registro);
+            tbl.querySelectorAll('tbody tr[data-mob-sl-tr]').forEach(tr=>{
+              const st=s.detalles.find(x=>String(x.id)===tr.dataset.mobSlTr);
+              const badge=tr.querySelector('td:last-child .sl-score-badge');
+              if(st&&badge){
+                const tot=sellosPromedioGeneral(store,sealsAllNow,st,s.registro);
+                badge.textContent=tot+'%';
+                badge.className='sl-score-badge '+sellosScoreClass(tot);
+              }
+            });
+          }
+        }
+        return;
+      }
+      if(e.target.matches('[data-mob-sl-resumen-detalle]')){
+        s.movilSellosResumenDetalle=e.target.checked;
+        dibujar(s);
+        return;
+      }
+      if(e.target.matches('[data-mob-sl-asis]')){
+        if(window.ceaSellos?.setDigitalesEnAsistencia){
+          window.ceaSellos.setDigitalesEnAsistencia(e.target.checked);
+          sellosToast(e.target.checked?'Sellos digitales activados en Asistencia.':'Sellos digitales desactivados en Asistencia.');
+          dibujar(s);
+        }
+        return;
+      }
+      if(e.target.matches('[data-mob-sl-calc-mode]')){
+        const g=s.host.querySelector('[data-mob-sl-calc-goal]');
+        if(g)g.disabled=e.target.value!=='fixed';
+        return;
+      }
+      if(e.target.matches('[data-mob-sl-slot-active]')){
+        e.target.closest('.sl-slot-card')?.classList.toggle('inactive',!e.target.checked);
+        return;
+      }
       const control=e.target.dataset.control;if(!control)return;
       if(control==='alumno'){s.alumno=e.target.value;dibujar(s);return;}
       if(control==='dimension'){s.dimension=e.target.value;dibujar(s);return;}
@@ -1160,14 +2345,223 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
         const t=mobToggle.dataset.mobToggle;
         if(t==='buscar'){s.movilBuscarAbierto=!s.movilBuscarAbierto;if(!s.movilBuscarAbierto)s.movilBusqueda='';}
         else if(t==='rayo'){s.movilRayoAbierto=!s.movilRayoAbierto;}
-        else if(t==='vista'){s.movilVista=s.movilVista==='tabla'?'tarjetas':'tabla';}
+        else if(t==='vista'){
+          if(s.movilSellosActivo){
+            s.movilSellosActivo=false;
+            s.movilSellosVista='registro';
+            s.movilFiltro='todos';
+            s.movilVista='tabla';
+          }else{
+            s.movilVista=s.movilVista==='tabla'?'tarjetas':'tabla';
+          }
+        }
+        else if(t==='sellos'){
+          s.movilSellosActivo=!s.movilSellosActivo;
+          s.movilSellosVista='registro';
+          s.movilFiltro='todos';
+          const csDim=grupo(s,s.dimension);
+          if(s.movilSellosActivo){
+            s.movilRayoAbierto=false;
+            const curC=csDim.find(c=>c.id===s.criterioId);
+            if(!curC||!esCriterioDeSello(s,curC)){
+              const firstSello=csDim.find(c=>esCriterioDeSello(s,c));
+              if(firstSello)s.criterioId=firstSello.id;
+            }
+          }else{
+            const curC=csDim.find(c=>c.id===s.criterioId);
+            if(curC&&esCriterioDeSello(s,curC)){
+              const firstNorm=csDim.find(c=>!esCriterioDeSello(s,c));
+              if(firstNorm)s.criterioId=firstNorm.id;
+            }
+          }
+        }
         dibujar(s);
         if(t==='buscar'&&s.movilBuscarAbierto)s.host.querySelector('.criterios-mob-search-input')?.focus();
         return;
       }
+      const mobSellosVista=e.target.closest('[data-mob-sellos-vista]');if(mobSellosVista){
+        const v=mobSellosVista.dataset.mobSellosVista;
+        s.movilSellosVista=s.movilSellosVista===v?'registro':v;
+        s.movilFiltro='todos';
+        dibujar(s);
+        return;
+      }
+      const fracBtn=e.target.closest('[data-mob-sl-frac-info]');if(fracBtn){
+        e.stopPropagation();
+        e.preventDefault();
+        const info=fracBtn.dataset.mobSlFracInfo;
+        sellosToast(info);
+        const listEl=s.host.querySelector('.criterios-mob-resumen-head');
+        if(listEl){
+          let pill=s.host.querySelector('[data-mob-sl-frac-banner]');
+          if(!pill){
+            pill=document.createElement('div');
+            pill.className='criterios-mob-sl-frac-banner';
+            pill.setAttribute('data-mob-sl-frac-banner','');
+            pill.style.cssText='padding:8px 12px;border-radius:12px;background:#1d4ed8;border:1px solid #93c5fd;color:#fff;font-size:12px;font-weight:750;text-align:center;';
+            listEl.after(pill);
+          }
+          pill.textContent=info;
+        }
+        return;
+      }
+      const mobSlDetail=e.target.closest('[data-mob-sl-detail]');if(mobSlDetail){
+        e.stopPropagation();
+        const d=s.detalles.find(x=>String(x.id)===mobSlDetail.dataset.mobSlDetail);
+        if(d)abrirDesgloseSellosModal(s,d);
+        return;
+      }
+      const mobSlColHead=e.target.closest('th[data-mob-sl-col-id]');if(mobSlColHead){
+        e.stopPropagation();
+        const cid=mobSlColHead.dataset.mobSlColId;
+        s.movilSellosDetCol=s.movilSellosDetCol===cid?'':cid;
+        const tbl=mobSlColHead.closest('.criterios-mob-sl-det-table');
+        if(tbl){
+          tbl.querySelectorAll('th[data-mob-sl-col-id]').forEach(th=>{
+            const idTh=th.dataset.mobSlColId;
+            const act=idTh===s.movilSellosDetCol;
+            th.classList.toggle('is-col-active',act);
+            const fullTitle=th.getAttribute('title')||'';
+            const ws=fullTitle.trim().split(/\s+/);
+            th.textContent=act?fullTitle:(ws.length>2?(ws[0]+' '+ws[1]+'...'):fullTitle.trim());
+          });
+          tbl.querySelectorAll('td[data-mob-sl-col-id]').forEach(td=>{
+            td.classList.toggle('is-col-active',td.dataset.mobSlColId===s.movilSellosDetCol);
+          });
+        }
+        return;
+      }
+      const mobSlRowCell=e.target.closest('[data-mob-sl-row-id]');if(mobSlRowCell){
+        e.stopPropagation();
+        const rid=mobSlRowCell.dataset.mobSlRowId;
+        s.movilSellosDetRow=s.movilSellosDetRow===rid?'':rid;
+        const tbl=mobSlRowCell.closest('.criterios-mob-sl-det-table');
+        if(tbl){
+          tbl.querySelectorAll('tbody tr[data-mob-sl-tr]').forEach(tr=>{
+            tr.classList.toggle('is-row-active',tr.dataset.mobSlTr===s.movilSellosDetRow);
+          });
+        }
+        return;
+      }
+      const movTbl=e.target.closest('.movil-planilla');
+      if(movTbl){
+        const movFinalCell=e.target.closest('tbody td.movil-final');
+        if(movFinalCell){
+          const tr=movFinalCell.closest('tr[data-fila-criterios]');
+          const rid=tr?tr.dataset.filaCriterios:'';
+          if(rid){
+            s.movilTablaRow=rid;
+            actualizarResaltadoTablaMovil(s,movTbl);
+            const now=Date.now();
+            const prev=s.tapNotaFinal;
+            const count=(prev&&prev.id===rid&&now-prev.t<1200)?prev.count+1:1;
+            if(count>=5){
+              s.tapNotaFinal=null;
+              const det=s.detalles.find(x=>String(x.id)===rid);
+              abrirEditorNotaFinalMovil(s,det);
+            }else{
+              s.tapNotaFinal={id:rid,count,t:now};
+            }
+          }
+          return;
+        }
+        const movColHead=e.target.closest('th[data-movil-col-key]');
+        if(movColHead){
+          const now=Date.now();
+          const ck=movColHead.dataset.movilColKey;
+          if(movColHead.dataset.criterioCabecera){
+            const prev=s.ultimoTapCritHeader;
+            if(prev&&prev.id===ck&&now-prev.t<500){
+              s.ultimoTapCritHeader=null;
+              abrirEditarCriterioUnico(s,movColHead.dataset.criterioCabecera);
+              return;
+            }
+            s.ultimoTapCritHeader={id:ck,t:now};
+          }
+          s.movilTablaCol=s.movilTablaCol===ck?'':ck;
+          actualizarResaltadoTablaMovil(s,movTbl);
+          return;
+        }
+        const movNomCell=e.target.closest('tbody td.movil-nombre');
+        if(movNomCell){
+          const tr=movNomCell.closest('tr[data-fila-criterios]');
+          const rid=tr?tr.dataset.filaCriterios:'';
+          s.movilTablaRow=s.movilTablaRow===rid?'':rid;
+          actualizarResaltadoTablaMovil(s,movTbl);
+          return;
+        }
+        const movDataCell=e.target.closest('tbody td[data-movil-col-key]');
+        if(movDataCell){
+          const tr=movDataCell.closest('tr[data-fila-criterios]');
+          const rid=tr?tr.dataset.filaCriterios:'';
+          const ck=movDataCell.dataset.movilColKey;
+          if(tr)s.movilTablaRow=rid;
+          s.movilTablaCol=ck;
+          actualizarResaltadoTablaMovil(s,movTbl);
+          const inp=movDataCell.querySelector('input.criterio-nota');
+          if(inp?.hasAttribute('data-es-sello')||movDataCell.hasAttribute('data-es-sello-celda')){
+            const now=Date.now();
+            const cellKey=rid+'::'+ck;
+            const prev=s.ultimoTapSelloCelda;
+            if(prev&&prev.k===cellKey&&now-prev.t<500){
+              s.ultimoTapSelloCelda=null;
+              const wrap=movTbl.closest('.movil-planilla-scroll');
+              const sx=wrap?.scrollLeft||0,sy=wrap?.scrollTop||0;
+              s.movilTablaSelloEditCol=s.movilTablaSelloEditCol===ck?'':ck;
+              dibujar(s);
+              const wrap2=s.host.querySelector('.movil-planilla-scroll');
+              if(wrap2){wrap2.scrollLeft=sx;wrap2.scrollTop=sy;}
+              if(s.movilTablaSelloEditCol){
+                const focusInp=s.host.querySelector(`input[data-cmst-inline-inp][data-criterio="${CSS.escape(ck)}"][data-detalle="${CSS.escape(rid)}"]`);
+                if(focusInp){focusInp.focus();try{focusInp.select();}catch(_){}}
+              }
+            }else{
+              s.ultimoTapSelloCelda={k:cellKey,t:now};
+            }
+          }else if(inp){
+            inp.readOnly=false;
+            inp.removeAttribute('readonly');
+          }
+        }
+      }
+      if(e.target.closest('[data-mob-sl-save-calc]')){
+        if(window.ceaSellos?.getConfig&&window.ceaSellos?.saveConfig){
+          const next=window.ceaSellos.getConfig();
+          const modeEl=s.host.querySelector('[data-mob-sl-calc-mode]');
+          const goalEl=s.host.querySelector('[data-mob-sl-calc-goal]');
+          next.sealCalculationMode=modeEl?.value==='fixed'?'fixed':'referent';
+          next.sealFixedGoal=Math.max(1,Number(goalEl?.value)||10);
+          window.ceaSellos.saveConfig(next);
+          sellosToast('Cálculo automático guardado.');
+          dibujar(s);
+        }
+        return;
+      }
+      if(e.target.closest('[data-mob-sl-save-slots]')){
+        if(window.ceaSellos?.getConfig&&window.ceaSellos?.saveConfig){
+          const next=window.ceaSellos.getConfig();
+          const iconos=window.ceaSellos.ICONOS_SELLO||[];
+          next.slots=next.slots.map((sl,i)=>{
+            const iconKey=s.host.querySelector(`[data-mob-sl-slot-icon="${i}"]`)?.value||sl.icono;
+            const found=iconos.find(ic=>ic.key===iconKey);
+            return {
+              ...sl,
+              activo:Boolean(s.host.querySelector(`[data-mob-sl-slot-active="${i}"]`)?.checked),
+              nombre:(s.host.querySelector(`[data-mob-sl-slot-name="${i}"]`)?.value||sl.nombre).trim()||sl.nombre,
+              icono:iconKey,
+              emoji:found?found.emoji:sl.emoji,
+              dimension:s.host.querySelector(`[data-mob-sl-slot-dim="${i}"]`)?.value||sl.dimension
+            };
+          });
+          window.ceaSellos.saveConfig(next);
+          sellosToast('Sellos digitales guardados.');
+          dibujar(s);
+        }
+        return;
+      }
       const mobFiltro=e.target.closest('[data-mob-filtro]');if(mobFiltro){const f=mobFiltro.dataset.mobFiltro;s.movilFiltro=s.movilFiltro===f?'todos':f;dibujar(s);return;}
       const mobAlcance=e.target.closest('[data-mob-rayo-alcance]');if(mobAlcance){s.movilRayoAlcance=mobAlcance.dataset.mobRayoAlcance;dibujar(s);return;}
-      const mobRayoVal=e.target.closest('[data-mob-rayo-val]');if(mobRayoVal){if(s.ignorarRayoClick){s.ignorarRayoClick=false;return;}aplicarNotaRapidaMovil(s,mobRayoVal.dataset.mobRayoVal);return;}
+      const mobRayoVal=e.target.closest('[data-mob-rayo-val]');if(mobRayoVal){if(s.ignorarRayoClick){s.ignorarRayoClick=false;return;}if(s.movilSellosActivo)aplicarSelloRapidoMovil(s,mobRayoVal.dataset.mobRayoVal);else aplicarNotaRapidaMovil(s,mobRayoVal.dataset.mobRayoVal);return;}
       if(e.target.closest('[data-mob-multi-salir]')){s.movilMultiSel=false;s.movilSeleccionados?.clear();dibujar(s);return;}
       const cardMulti = e.target.closest('.criterios-mob-card');
       if (cardMulti && s.movilMultiSel && !e.target.closest('.as-card-num, input.criterio-nota')) {
@@ -1229,7 +2623,8 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       s._rayoHoldTimer = setTimeout(() => {
         pill.classList.remove('is-holding');
         s.ignorarRayoClick = true;
-        editarNotaRapidaMovil(s, idx, limites(s.registro.tipo)[s.dimension]);
+        if (s.movilSellosActivo) editarSelloRapidoMovil(s, idx);
+        else editarNotaRapidaMovil(s, idx, limites(s.registro.tipo)[s.dimension]);
       }, 3000);
       const cancelar = ev => {
         if (ev.type === 'pointermove' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 10) return;
@@ -1276,7 +2671,89 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
     };
     s.host.addEventListener('touchend', finScrub, { passive: true });
     s.host.addEventListener('touchcancel', finScrub, { passive: true });
+    s.host.addEventListener('focusin',e=>{
+      const movTbl=e.target.closest?.('.movil-planilla');
+      if(movTbl){
+        const td=e.target.closest?.('tbody td[data-movil-col-key]');
+        const tr=e.target.closest?.('tbody tr[data-fila-criterios]');
+        if(td&&tr){
+          s.movilTablaRow=tr.dataset.filaCriterios;
+          s.movilTablaCol=td.dataset.movilColKey;
+          actualizarResaltadoTablaMovil(s,movTbl);
+        }
+      }
+      const slInp=e.target.closest?.('[data-mob-sl-res-inp]');
+      if(!slInp)return;
+      const rid=slInp.dataset.mobSlDet;
+      s.movilSellosDetRow=rid;
+      const tbl=slInp.closest('.criterios-mob-sl-det-table');
+      if(tbl){
+        tbl.querySelectorAll('tbody tr[data-mob-sl-tr]').forEach(tr=>{
+          tr.classList.toggle('is-row-active',tr.dataset.mobSlTr===rid);
+        });
+      }
+    });
+    s.host.addEventListener('focusout',e=>{
+      return;
+    });
     s.host.addEventListener('keydown',e=>{
+      if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('th.movil-grupo[data-accion="nuevo"]')){
+        e.preventDefault();
+        editar(s,e.target.dataset.dimension);
+        return;
+      }
+      if(e.target.matches('[data-mob-sl-res-inp]')&&['Enter','ArrowDown','ArrowUp'].includes(e.key)){
+        e.preventDefault();
+        e.target.dispatchEvent(new Event('change',{bubbles:true}));
+        const sealId=e.target.dataset.mobSlResInp;
+        const tbl=e.target.closest('.criterios-mob-sl-det-table');
+        if(tbl){
+          const colInputs=[...tbl.querySelectorAll('input[data-mob-sl-res-inp]')].filter(i=>i.dataset.mobSlResInp===sealId);
+          const idx=colInputs.indexOf(e.target);
+          const next=colInputs[idx+(e.key==='ArrowUp'?-1:1)];
+          if(next){next.focus();next.select();}
+        }
+        return;
+      }
+      if(e.target.matches?.('[data-cmst-inline-inp]')&&['Enter','ArrowDown','ArrowUp'].includes(e.key)){
+        e.preventDefault();
+        const cid=e.target.dataset.criterio;
+        const tbl=e.target.closest('.movil-planilla');
+        if(tbl&&cid){
+          const colInputs=[...tbl.querySelectorAll('input[data-cmst-inline-inp]')].filter(i=>i.dataset.criterio===cid);
+          const idx=colInputs.indexOf(e.target);
+          const next=colInputs[idx+(e.key==='ArrowUp'?-1:1)];
+          if(next){
+            const tr=next.closest('tr[data-fila-criterios]');
+            if(tr)s.movilTablaRow=tr.dataset.filaCriterios;
+            s.movilTablaCol=cid;
+            actualizarResaltadoTablaMovil(s,tbl);
+            next.focus();
+            try{next.select();}catch(_){}
+          }
+        }
+        return;
+      }
+      if(e.key==='Escape'&&s.movilTablaSelloEditCol){
+        s.movilTablaSelloEditCol='';
+        dibujar(s);
+        return;
+      }
+      if(e.target.matches?.('.movil-planilla input[data-movil-tbl-inp]:not([data-es-sello])')&&['Enter','ArrowDown','ArrowUp'].includes(e.key)){
+        e.preventDefault();
+        e.target.dispatchEvent(new Event('change',{bubbles:true}));
+        const cid=e.target.dataset.criterio;
+        const tbl=e.target.closest('.movil-planilla');
+        if(tbl&&cid){
+          const colInputs=[...tbl.querySelectorAll('input[data-movil-tbl-inp]:not([data-es-sello])')].filter(i=>i.dataset.criterio===cid);
+          const idx=colInputs.indexOf(e.target);
+          const next=colInputs[idx+(e.key==='ArrowUp'?-1:1)];
+          if(next){
+            activarEdicionTablaMovil(s,next);
+          }
+        }
+        return;
+      }
       const cab=e.target.closest('[data-criterio-cabecera]');if(cab){const c=s.data.criterios.find(c=>c.id===cab.dataset.criterioCabecera);if(e.key==='Enter'||e.key==='Delete'){e.preventDefault();editar(s,c.dimension,c);return;}if(e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const cs=grupo(s,c.dimension),destino=cs[cs.indexOf(c)+(e.key==='ArrowLeft'?-1:1)];if(destino)moverCriterio(s,c.id,destino.id);return;}}
       if(e.target.dataset.promedioDimension&&['Enter',' '].includes(e.key)){e.preventDefault();const r=e.target.getBoundingClientRect();menuPromedio(s,e.target.dataset.promedioDimension,r.left,r.bottom);return;}
       if(e.target.matches('.criterio-promedio-input')&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter'].includes(e.key)){
@@ -1417,9 +2894,10 @@ function distribuirCriteriosCEA(nota, maximo, escala, cantidad, semilla) {
       epocaCache++;s.obsoleto=false;precargados.set(claveCache(s.token,registroId),structuredClone(data));
       s.original=structuredClone(data);s.data.revision=data.revision;s.data.resultados=data.resultados;
       if(s.version===snapshot.localVersion){s.data=data;s.notas=new Map(data.notas.map(n=>[key(n.detalleId,n.criterioId),n.valor]));s.origenes=new Map(data.notas.map(n=>[key(n.detalleId,n.criterioId),n.origen||'manual']));s.confirmada=s.version;s.tocadas.clear();s.forzadas.clear();s.eliminados.clear();}
+      sellosFlushDraft(s);
       setTimeout(()=>{dibujar(s);if(s.version===s.confirmada)s.host.querySelector('[data-estado-criterios]').textContent='Criterios y resultados guardados y confirmados.';},0);
     },
-    discard(id){const carga=cargas.get(id);if(carga){carga.intencion=null;const control=carga.host.querySelector('[data-control="habilitado"]');if(control)control.checked=false;}const s=estados.get(id);if(!s)return;s.data=structuredClone(s.original);s.notas=new Map(s.data.notas.map(n=>[key(n.detalleId,n.criterioId),n.valor]));s.origenes=new Map(s.data.notas.map(n=>[key(n.detalleId,n.criterioId),n.origen||'manual']));s.editables.clear();s.version=s.confirmada=0;s.tocadas.clear();s.forzadas.clear();s.eliminados.clear();dibujar(s);},
+    discard(id){const carga=cargas.get(id);if(carga){carga.intencion=null;const control=carga.host.querySelector('[data-control="habilitado"]');if(control)control.checked=false;}const s=estados.get(id);if(!s)return;s.sellosDraft=null;s.sellosDirty=false;s.data=structuredClone(s.original);s.notas=new Map(s.data.notas.map(n=>[key(n.detalleId,n.criterioId),n.valor]));s.origenes=new Map(s.data.notas.map(n=>[key(n.detalleId,n.criterioId),n.origen||'manual']));s.editables.clear();s.version=s.confirmada=0;s.tocadas.clear();s.forzadas.clear();s.eliminados.clear();dibujar(s);},
     async printSnapshot(registro,detalles,habilitado='automatico',consultar=true){
       if(!['docente','director','admin'].includes(sesion().role)||!habilitado)return '';
       const estado=estados.get(registro.id),token=sesion().token;

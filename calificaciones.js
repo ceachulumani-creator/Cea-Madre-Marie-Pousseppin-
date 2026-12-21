@@ -2625,6 +2625,12 @@
           <button type="button" class="docente-sidebar-item ${window._docenteSidebarTab === 'asistencia' ? 'active' : ''}" data-tab="asistencia" onclick="window.conmutarVistaDocenteSidebar('asistencia')">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4m8-4v4M4 9h16m-12 5 3 3 5-6"/></svg> <span>Asistencia</span>
           </button>
+          <button type="button" class="docente-sidebar-item ${window._docenteSidebarTab === 'sellos' ? 'active' : ''}" data-tab="sellos" onclick="window.conmutarVistaDocenteSidebar('sellos')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20h14v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2Z"/><path d="M8 20v1m8-1v1"/></svg> <span>Sellos</span>
+          </button>
+          <button type="button" class="docente-sidebar-item ${window._docenteSidebarTab === 'evaluaciones_omr' ? 'active' : ''}" data-tab="evaluaciones_omr" onclick="window.conmutarVistaDocenteSidebar('evaluaciones_omr')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="9" cy="8" r="1"/><path d="M12 8h5"/><circle cx="9" cy="12" r="1" fill="currentColor"/><path d="M12 12h5"/><circle cx="9" cy="16" r="1"/><path d="M12 16h5"/></svg> <span>Evaluaciones OMR</span>
+          </button>
           <button type="button" class="docente-sidebar-item ${window._docenteSidebarTab === 'centralizador' || window._docenteSidebarTab === 'centralizador_digital' ? 'active' : ''}" data-tab="centralizador" onclick="window.conmutarVistaDocenteSidebar('centralizador')">
             ${getSvgIcon('EYE')}
             <span>Boletín Centralizador</span>
@@ -2954,6 +2960,18 @@
       const cursos = [...asignaciones.tecnica, ...asignaciones.humanistica.flatMap(a =>
         obtenerMallaOficialHumanistica(a.areaKey, a.nivel).map(m => ({...a, moduloCodigo:m.codigo, moduloNombre:m.nombre})))];
       window.mostrarAsistencia(stage, cursos, _gestionActiva, _semestreActivo, cabeceraRegistro, firmasRegistro);
+      return;
+    }
+    if (tabName === 'sellos') {
+      if (typeof window.mostrarSellosDocente === 'function') {
+        window.mostrarSellosDocente(stage, { docInfo, asignaciones, gestion: _gestionActiva, semestre: _semestreActivo });
+      }
+      return;
+    }
+    if (tabName === 'evaluaciones_omr') {
+      if (typeof window.mostrarEvaluacionesOmr === 'function') {
+        window.mostrarEvaluacionesOmr(stage, { docInfo, asignaciones, gestion: _gestionActiva, semestre: _semestreActivo });
+      }
       return;
     }
     if (tabName === 'centralizador' || tabName === 'centralizador_digital') {
@@ -6211,6 +6229,7 @@
     if (!container._fichaEstListener) {
       container._fichaEstListener = true;
       container.addEventListener('click', e => {
+        if (e.target.closest?.('.criterios-mob-shell.is-sellos-mode, [data-mob-sl-detail]')) return;
         const celdaNum = e.target.closest?.('td.td-num, td.movil-numero, .as-notas-card .as-card-num, .criterios-mob-card .as-card-num, .criterios-mob-card .criterios-mob-identidad, .criterios-registro tbody tr td.criterios-identidad:first-child');
         if (!celdaNum) return;
         const tr = celdaNum.closest('tr, [data-movil-fila], [data-fila-criterios]');

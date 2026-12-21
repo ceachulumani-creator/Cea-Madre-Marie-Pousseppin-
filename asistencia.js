@@ -476,6 +476,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
           <button type="button" class="as-mob-circle as-mob-search" aria-label="Buscar estudiante" aria-expanded="false" title="Buscar">${svg('buscar')}</button>
           <button type="button" class="as-mob-circle imprimir mob-print" aria-label="Guardar PDF" title="Guardar PDF">${svg('pdf')}</button>
           <button type="button" class="as-mob-circle alternar" aria-label="Acciones para toda la lista" aria-expanded="false" title="Marcar todos">${svg('lista')}</button>
+          <button type="button" class="as-mob-circle as-mob-sellos-cfg" aria-label="Sellos digitales" title="Sellos digitales"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14M6 16h12v2H6zM10 16v-4a2 2 0 1 1 4 0v4"/></svg></button>
         </div>
       </div>
 
@@ -495,6 +496,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         </div>
         <div class="as-meses" role="group" aria-label="Filtrar por mes" hidden></div>
         <div class="lote" role="group" aria-label="Acciones en lote"></div>
+        <div class="lote-sellos-rapidos" role="group" aria-label="Aplicar sello a todos los presentes" hidden></div>
         <div class="as-toolbar-views">
           <div class="as-view-switch" role="group" aria-label="Modo de vista">
             <button type="button" class="as-seg-btn" data-set-vista="matriz" aria-pressed="${vistaDesktop === 'matriz'}">${svg('matriz')}<span>Matriz</span></button>
@@ -519,6 +521,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
 
     <div class="lista"></div>
     <div class="matriz"></div>
+    <div class="as-sellos-digitales-panel" hidden></div>
 
     <div class="pie as-save-dock" hidden>
       <div class="as-dock-info">
@@ -624,6 +627,10 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
           <label class="as-periodo-check">
             <span>Cambio de módulo automático <small data-cfg-auto-req style="color:#93c5fd;font-weight:600"></small></span>
             <input type="checkbox" role="switch" data-cfg-auto-modulo>
+          </label>
+          <label class="as-periodo-check">
+            <span>Sellos digitales en asistencia <small style="color:#86efac;font-weight:600">Puntualidad, Uniforme, Material, Participación</small></span>
+            <input type="checkbox" role="switch" data-cfg-sellos-digitales>
           </label>
         </div>
         <div class="as-periodo-preview" data-cfg-preview></div>
@@ -1043,6 +1050,31 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     }
   }
 
+  function pintarEstadoSelloChip(ch, on, estado) {
+    if (!ch) return;
+    ch.classList.toggle('is-on', Boolean(on));
+    ch.setAttribute('aria-pressed', String(Boolean(on)));
+    if (on) {
+      if (estado === 'A') {
+        ch.style.background = '#d97706';
+        ch.style.borderColor = '#fbbf24';
+        ch.style.color = '#ffffff';
+      } else if (estado === 'L') {
+        ch.style.background = '#0284c7';
+        ch.style.borderColor = '#38bdf8';
+        ch.style.color = '#ffffff';
+      } else {
+        ch.style.background = '#16a34a';
+        ch.style.borderColor = '#4ade80';
+        ch.style.color = '#ffffff';
+      }
+    } else {
+      ch.style.background = '';
+      ch.style.borderColor = '';
+      ch.style.color = '';
+    }
+  }
+
   function marcar(lote, botonOrigen = null, ev = null) {
     if (ocupado) return;
     const cambiosHora = [];
@@ -1061,6 +1093,22 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       const anterior = marcas[id] || '';
       if (anterior === estado) continue;
       if (estado) marcas[id] = estado; else delete marcas[id];
+      if (window.ceaSellos?.isDigitalesEnAsistencia?.() && fecha.value && contexto) {
+        const parMovil = filas.get(id)?.movil;
+        const sRow = parMovil?.querySelector('.as-sellos-row');
+        const mostrarSellos = estado === 'P' || estado === 'A' || estado === 'L';
+        const valsMem = window.ceaSellos.smartDefaultsForEstado(estado);
+        if (sRow) {
+          sRow.hidden = !mostrarSellos;
+          sRow.dataset.est = mostrarSellos ? estado : '';
+          sRow.querySelectorAll('.as-sello-chip').forEach(ch => {
+            const idx = Number(ch.dataset.selloIdx);
+            pintarEstadoSelloChip(ch, Boolean(valsMem[idx]), estado);
+          });
+        }
+        const cKeyDef = claveCurso(contexto), fDef = fecha.value, idDef = id, estDef = estado;
+        setTimeout(() => window.ceaSellos?.applySmartDefaults?.(cKeyDef, fDef, idDef, estDef), 0);
+      }
       cambiosHora.push({ id, estado });
       const par = filas.get(id);
       if (!par) continue;
@@ -1068,7 +1116,7 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         fila.dataset.estado = estado;
         const numBtn = fila.querySelector('.as-card-num');
         if (numBtn) numBtn.dataset.color = estado;
-        for (const boton of fila.querySelectorAll('[aria-pressed]')) {
+        for (const boton of fila.querySelectorAll('[aria-pressed]:not(.as-sello-chip)')) {
           if (boton.dataset.ciclo === '1') {
             boton.dataset.letra = estado;
             boton.dataset.color = estado || '';
@@ -1591,6 +1639,51 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
         });
 
         fila.append(info, btns, detail);
+        if (window.ceaSellos?.isDigitalesEnAsistencia?.() && fecha.value && contexto) {
+          const sellosCfg = window.ceaSellos.getConfig();
+          const activos = sellosCfg.slots.filter(s => s.activo);
+          if (activos.length) {
+            const cKey = claveCurso(contexto);
+            const fIso = fecha.value;
+            const estActual = marcas[a.id] || '';
+            const visibleSellos = estActual === 'P' || estActual === 'A' || estActual === 'L';
+            let vals = window.ceaSellos.getStampsForRecord(cKey, fIso, a.id);
+            if (!vals) {
+              vals = estActual ? window.ceaSellos.smartDefaultsForEstado(estActual) : [];
+            }
+            const sRow = document.createElement('div');
+            const soloIconos = activos.length > 2;
+            sRow.className = 'as-sellos-row';
+            sRow.dataset.sealMode = soloIconos ? 'icons' : 'named';
+            sRow.dataset.est = visibleSellos ? estActual : '';
+            sRow.hidden = !visibleSellos;
+            activos.forEach(slot => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'as-sello-chip' + (soloIconos ? ' is-icon-only' : '');
+              chip.dataset.selloIdx = String(slot.slotIndex);
+              chip.title = slot.nombre;
+              chip.setAttribute('aria-label', slot.nombre);
+              pintarEstadoSelloChip(chip, Boolean(vals[slot.slotIndex]), estActual);
+              chip.innerHTML = soloIconos
+                ? `<span class="as-sello-ico">${window.ceaSellos.iconoParaSlot(slot)}</span>`
+                : `<span class="as-sello-ico">${window.ceaSellos.iconoParaSlot(slot)}</span><span class="as-sello-lbl">${slot.nombre}</span>`;
+              chip.onclick = ev => {
+                ev.stopPropagation();
+                const on = !chip.classList.contains('is-on');
+                const estNow = sRow.dataset.est || marcas[a.id] || 'P';
+                pintarEstadoSelloChip(chip, on, estNow);
+                setTimeout(() => {
+                  const cur = window.ceaSellos.getStampsForRecord(cKey, fIso, a.id) || (marcas[a.id] ? window.ceaSellos.smartDefaultsForEstado(marcas[a.id]) : []);
+                  cur[slot.slotIndex] = on;
+                  window.ceaSellos.setStampsForRecord(cKey, fIso, a.id, cur);
+                }, 0);
+              };
+              sRow.append(chip);
+            });
+            fila.append(sRow);
+          }
+        }
         frag.append(fila);
         filas.set(a.id, { movil: fila });
       });
@@ -2293,6 +2386,22 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
       if (borradorActual) {
         for (const { id, estado } of borradorActual) {
           if (estado) marcas[id] = estado; else delete marcas[id];
+      if (window.ceaSellos?.isDigitalesEnAsistencia?.() && fecha.value && contexto) {
+        const parMovil = filas.get(id)?.movil;
+        const sRow = parMovil?.querySelector('.as-sellos-row');
+        const mostrarSellos = estado === 'P' || estado === 'A' || estado === 'L';
+        const valsMem = window.ceaSellos.smartDefaultsForEstado(estado);
+        if (sRow) {
+          sRow.hidden = !mostrarSellos;
+          sRow.dataset.est = mostrarSellos ? estado : '';
+          sRow.querySelectorAll('.as-sello-chip').forEach(ch => {
+            const idx = Number(ch.dataset.selloIdx);
+            pintarEstadoSelloChip(ch, Boolean(valsMem[idx]), estado);
+          });
+        }
+        const cKeyDef = claveCurso(contexto), fDef = fecha.value, idDef = id, estDef = estado;
+        setTimeout(() => window.ceaSellos?.applySmartDefaults?.(cKeyDef, fDef, idDef, estDef), 0);
+      }
         }
       }
       ocupado = false;
@@ -2422,10 +2531,86 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     }
   }
 
+  const loteSellosEl = el('.lote-sellos-rapidos');
+  function renderLoteSellos() {
+    if (!loteSellosEl) return;
+    if (!window.ceaSellos?.isDigitalesEnAsistencia?.() || !fecha.value || !contexto) {
+      loteSellosEl.hidden = true;
+      loteSellosEl.replaceChildren();
+      return;
+    }
+    const activos = (window.ceaSellos.getConfig()?.slots || []).filter(sl => sl.activo);
+    if (!activos.length) {
+      loteSellosEl.hidden = true;
+      loteSellosEl.replaceChildren();
+      return;
+    }
+    const cKey = claveCurso(contexto);
+    const fIso = fecha.value;
+    const presentes = alumnos.filter(a => marcas[a.id] === 'P');
+    loteSellosEl.hidden = false;
+    loteSellosEl.replaceChildren();
+    const lbl = document.createElement('span');
+    lbl.className = 'lote-sellos-titulo';
+    lbl.textContent = 'Sellos (P):';
+    loteSellosEl.append(lbl);
+    activos.forEach(slot => {
+      const todosCon = presentes.length > 0 && presentes.every(a => {
+        const rec = window.ceaSellos.getStampsForRecord(cKey, fIso, a.id) || window.ceaSellos.smartDefaultsForEstado('P');
+        return Boolean(rec[slot.slotIndex]);
+      });
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lote-sello-btn' + (todosCon ? ' is-all-on' : '');
+      b.title = (todosCon ? 'Quitar ' : 'Aplicar ') + slot.nombre + ' a todos los presentes';
+      b.setAttribute('aria-label', b.title);
+      b.innerHTML = `${window.ceaSellos.iconoParaSlot(slot)}<span></span>`;
+      b.querySelector('span').textContent = slot.nombre;
+      b.onclick = ev => {
+        ev.stopPropagation();
+        const listaP = alumnos.filter(a => marcas[a.id] === 'P');
+        if (!listaP.length) {
+          document.querySelector('.sl-toast')?.remove();
+          const t = document.createElement('div');
+          t.className = 'sl-toast';
+          t.textContent = 'Marca estudiantes como Presente (P) primero.';
+          document.body.appendChild(t);
+          setTimeout(() => t.remove(), 2200);
+          return;
+        }
+        const nuevoValor = !todosCon;
+        listaP.forEach(a => {
+          const sRow = filas.get(a.id)?.movil?.querySelector('.as-sellos-row');
+          const ch = sRow?.querySelector(`.as-sello-chip[data-sello-idx="${slot.slotIndex}"]`);
+          if (ch) {
+            pintarEstadoSelloChip(ch, nuevoValor, 'P');
+          }
+        });
+        b.classList.toggle('is-all-on', nuevoValor);
+        setTimeout(() => {
+          listaP.forEach(a => {
+            const cur = window.ceaSellos.getStampsForRecord(cKey, fIso, a.id) || window.ceaSellos.smartDefaultsForEstado('P');
+            cur[slot.slotIndex] = nuevoValor;
+            window.ceaSellos.setStampsForRecord(cKey, fIso, a.id, cur);
+          });
+          renderLoteSellos();
+        }, 0);
+        document.querySelector('.sl-toast')?.remove();
+        const t = document.createElement('div');
+        t.className = 'sl-toast';
+        t.textContent = `${slot.nombre} ${nuevoValor ? 'aplicado a' : 'quitado de'} ${listaP.length} presentes.`;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2200);
+      };
+      loteSellosEl.append(b);
+    });
+  }
+
   let temporizador, loteSolicitado;
   function mostrarLote(abierto) {
     clearTimeout(temporizador);
     root.classList.toggle('abierto', abierto);
+    if (abierto) renderLoteSellos();
     el('.alternar').setAttribute('aria-expanded', String(abierto));
     if (abierto) temporizador = setTimeout(() => mostrarLote(false), 10000);
   }
@@ -2469,6 +2654,39 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     b.onclick = () => confirmarLote(letra);
     el('.lote').append(b);
   });
+
+  const btnSellosCfgMob = el('.as-mob-sellos-cfg');
+  const sellosPanelInline = el('.as-sellos-digitales-panel');
+  function renderSellosDigitalesInline() {
+    if (!sellosPanelInline || !window.ceaSellos?.renderGestionDigitales) return;
+    const cKey = contexto ? claveCurso(contexto) : '';
+    const studentsList = (Array.isArray(alumnos) ? alumnos : []).map(a => ({
+      id: String(a.id),
+      nombre: a.nombre || [a.paterno, a.materno, a.nombres].filter(Boolean).join(' ') || 'Estudiante'
+    }));
+    window.ceaSellos.renderGestionDigitales(sellosPanelInline, {
+      courseKey: cKey,
+      students: studentsList,
+      onChange: () => pintar()
+    });
+  }
+  if (btnSellosCfgMob && sellosPanelInline) {
+    btnSellosCfgMob.setAttribute('aria-pressed', 'false');
+    btnSellosCfgMob.setAttribute('aria-expanded', 'false');
+    btnSellosCfgMob.onclick = () => {
+      const abierto = !root.classList.contains('as-sellos-cfg-abierto');
+      root.classList.toggle('as-sellos-cfg-abierto', abierto);
+      btnSellosCfgMob.setAttribute('aria-pressed', String(abierto));
+      btnSellosCfgMob.setAttribute('aria-expanded', String(abierto));
+      sellosPanelInline.hidden = !abierto;
+      if (abierto) {
+        mostrarLote(false);
+        renderSellosDigitalesInline();
+      } else {
+        pintar();
+      }
+    };
+  }
 
   el('.alternar').onclick = () => mostrarLote(!root.classList.contains('abierto'));
   el('.reintentar').onclick = cargar;
@@ -2600,6 +2818,14 @@ window.mostrarAsistencia = function(stage, cursos, gestion, semestre, cabeceraRe
     const sobSel = periodoDialog.querySelector('[data-cfg-sobrante]');
     const chkMostrar = periodoDialog.querySelector('[data-cfg-mostrar-fechas]');
     const chkAuto = periodoDialog.querySelector('[data-cfg-auto-modulo]');
+    const chkSellos = periodoDialog.querySelector('[data-cfg-sellos-digitales]');
+    if (chkSellos && window.ceaSellos) {
+      chkSellos.checked = window.ceaSellos.isDigitalesEnAsistencia();
+      chkSellos.onchange = () => {
+        window.ceaSellos.setDigitalesEnAsistencia(chkSellos.checked);
+        pintar();
+      };
+    }
     const autoReq = periodoDialog.querySelector('[data-cfg-auto-req]');
     const inpCriterioDim = periodoDialog.querySelector('[data-cfg-criterio-dim]');
     const inpCriterioTit = periodoDialog.querySelector('[data-cfg-criterio-titulo]');

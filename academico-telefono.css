@@ -280,7 +280,7 @@
 }
 @media screen and (max-width:900px) {
   /* La barra inferior ya da acceso a Más en las vistas docentes. */
-  html body.docente-panel-active #docente-panel #docente-main-stage:has(> #cea-nav-movil):has(#docente-stage-content :is(.asis,.cea-inicio-docente)) > #docente-stage-topbar:not(:has(.notas-movil-ribbon)) {
+  html body.docente-panel-active #docente-panel #docente-main-stage:has(> #cea-nav-movil):has(#docente-stage-content :is(.asis,.cea-inicio-docente,.sl-root,.omr-root)) > #docente-stage-topbar:not(:has(.notas-movil-ribbon)) {
     display: none !important;
   }
   html body.docente-panel-active #docente-panel #docente-main-stage:has(> #cea-nav-movil) > #docente-stage-topbar:has(.notas-movil-ribbon) > :not(.notas-movil-ribbon) {
@@ -1642,6 +1642,1762 @@
     }
     html body :is(#admin-panel,#docente-panel) .criterios-panel .criterios-registro.movil-planilla :is(th,td).movil-nombre {
       left: 46px !important; border-left: 0 !important;
+    }
+    /* ── MODO SELLOS INTEGRADO EN VALORACIÓN (SOLO MÓVIL) ── */
+    .criterios-mob-shell .criterios-mob-actions {
+      gap: 4px;
+    }
+    html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-actions > button.as-mob-circle {
+      width: 34px !important; min-width: 34px !important; max-width: 34px !important;
+      height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+    }
+    html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-shell.is-sellos-mode .criterios-mob-actions > button.as-mob-circle {
+      width: 31px !important; min-width: 31px !important; max-width: 31px !important;
+      height: 31px !important; min-height: 31px !important; max-height: 31px !important;
+    }
+    .criterios-mob-shell.is-sellos-mode .criterios-mob-actions > button.as-mob-circle svg {
+      width: 15px; height: 15px;
+    }
+    html body.movil-grados-activos.movil-grados-activos :is(#admin-panel,#docente-panel) .criterios-panel .criterios-mob-actions > button.criterios-mob-sellos-btn[aria-pressed="true"] {
+      background: #059669 !important; border-color: #6ee7b7 !important; color: #ffffff !important;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.38), 0 4px 12px rgba(5, 150, 105, 0.48);
+    }
+    .criterios-mob-shell.is-sellos-mode {
+      --sl-bg: #060d1f;
+      --sl-surface-1: #0d1834;
+      --sl-surface-2: #122247;
+      --sl-surface-3: #182e60;
+      --sl-input: #081229;
+      --sl-border: #254078;
+      --sl-border-strong: #3b5fa8;
+      --sl-text: #f1f5f9;
+      --sl-muted: #cbd5e1;
+      --sl-soft: #93c5fd;
+      --sl-blue: #2563eb;
+      --sl-blue-dark: #1d4ed8;
+      --sl-green: #22c55e;
+      --sl-green-dark: #16a34a;
+      --sl-red: #ef4444;
+    }
+    .criterios-mob-shell.is-sellos-mode > .criterios-mob-sellos-scroll {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow: auto !important;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(var(--cea-nav-alto, 58px) + 28px) !important;
+    }
+    .criterios-mob-sl-config {
+      border-radius: 12px;
+      padding: 7px 12px;
+      margin: 0;
+    }
+    .criterios-mob-sl-spacer {
+      flex: 1 1 auto;
+    }
+    .criterios-mob-sl-tope-inp {
+      width: 60px !important;
+      min-height: 32px !important;
+      height: 32px !important;
+    }
+    .criterios-mob-sl-row {
+      margin: 0;
+      cursor: pointer;
+    }
+    .criterios-mob-sl-row .sl-row-num {
+      cursor: pointer;
+    }
+    .criterios-mob-sl-row .sl-cell-input {
+      width: 54px !important;
+      min-width: 54px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 4px !important;
+    }
+    .criterios-mob-sl-mini-inp {
+      width: 50px !important;
+      min-width: 50px !important;
+      height: 30px !important;
+      min-height: 30px !important;
+      padding: 0 2px !important;
+    }
+    .criterios-mob-resumen-head {
+      background: rgba(13, 24, 52, 0.92);
+      border: 1px solid #254078;
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+    .criterios-mob-sellos-calc {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      align-items: end;
+      background: #0d1834;
+      border: 1px solid #254078;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .criterios-mob-slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .criterios-mob-slot-ico-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .criterios-mob-slot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .criterios-mob-sellos-save-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .criterios-mob-sellos-table {
+      margin: 0 !important;
+      max-height: none;
+    }
+    .criterios-mob-sellos-empty-cell {
+      padding: 20px !important;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .criterios-mob-shell .sl-digital-wrap {
+      padding: 6px 2px calc(var(--cea-nav-alto, 58px) + 28px);
+      gap: 12px;
+    }
+    .criterios-mob-shell .sl-slots-grid {
+      grid-template-columns: 1fr;
+    }
+    dialog.criterios-sellos-modal {
+      width: min(420px, calc(100vw - 24px));
+      max-height: 82dvh;
+      margin: auto;
+      padding: 14px;
+      border-radius: 20px;
+      border: 1.5px solid #3b5fa8;
+      background: linear-gradient(180deg, #101f44 0%, #071026 100%);
+      color: #f1f5f9;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: 'Lexend', system-ui, sans-serif;
+    }
+    dialog.criterios-sellos-modal:not([open]) { display: none; }
+    dialog.criterios-sellos-modal::backdrop { background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); }
+    dialog.criterios-sellos-modal .sl-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #254078;
+      padding-bottom: 8px;
+    }
+    dialog.criterios-sellos-modal .sl-modal-head h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    dialog.criterios-sellos-modal .sl-modal-head p {
+      margin: 3px 0 0;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-modal-body {
+      overflow-y: auto;
+      max-height: 56dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-dim-box {
+      border: 1px solid #254078;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b1633;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-dim-head {
+      background: #122247;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-dim-head small {
+      color: #93c5fd;
+      font-weight: 700;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-dim-list {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-dim-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-dim-info {
+      min-width: 0;
+      flex: 1;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-dim-info strong {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-dim-info small {
+      color: #94a3b8;
+      font-size: 0.7rem;
+    }
+    dialog.criterios-sellos-modal .sl-cell-input {
+      width: 54px;
+      height: 32px;
+    }
+    dialog.criterios-sellos-modal .criterios-sellos-modal-empty {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 16px 8px;
+    }
+  }
+}
+
+/* Botón de configuración de sellos digitales en barra "Marcar todos" de Asistencia */
+.as-lote-sellos-cfg {
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(96, 165, 250, 0.5) !important;
+  background: #122247 !important;
+  color: #93c5fd !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(2, 6, 23, 0.35);
+}
+.as-lote-sellos-cfg:hover,
+.as-lote-sellos-cfg:active {
+  background: #2563eb !important;
+  border-color: #7dd3fc !important;
+  color: #ffffff !important;
+}
+dialog.criterios-sellos-cfg-modal {
+  --sl-bg: #060d1f;
+  --sl-surface-1: #0d1834;
+  --sl-surface-2: #122247;
+  --sl-surface-3: #182e60;
+  --sl-input: #081229;
+  --sl-border: #254078;
+  --sl-border-strong: #3b5fa8;
+  --sl-text: #f1f5f9;
+  --sl-muted: #cbd5e1;
+  --sl-soft: #93c5fd;
+  --sl-blue: #2563eb;
+  --sl-blue-dark: #1d4ed8;
+  width: min(440px, calc(100vw - 24px));
+  max-height: 84dvh;
+  margin: auto;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1.5px solid #3b5fa8;
+  background: linear-gradient(180deg, #101f44 0%, #071026 100%);
+  color: #f1f5f9;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: 'Lexend', system-ui, sans-serif;
+}
+dialog.criterios-sellos-cfg-modal:not([open]) { display: none; }
+dialog.criterios-sellos-cfg-modal::backdrop { background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); }
+dialog.criterios-sellos-cfg-modal .sl-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #254078;
+  padding-bottom: 8px;
+}
+dialog.criterios-sellos-cfg-modal .sl-modal-head h3 { margin: 0; font-size: 0.98rem; font-weight: 800; color: #fff; }
+dialog.criterios-sellos-cfg-modal .sl-modal-head p { margin: 3px 0 0; font-size: 0.74rem; color: #cbd5e1; }
+dialog.criterios-sellos-cfg-modal .criterios-sellos-modal-body { overflow-y: auto; max-height: 58dvh; display: flex; flex-direction: column; gap: 12px; }
+dialog.criterios-sellos-cfg-modal .criterios-mob-search-clear {
+  width: 30px !important; height: 30px !important; min-width: 30px !important; min-height: 30px !important;
+  padding: 0 !important; border-radius: 50% !important;
+  border: 1.5px solid #fca5a5 !important; background: #dc2626 !important; color: #ffffff !important;
+  display: grid !important; place-items: center !important; cursor: pointer;
+}
+dialog.criterios-sellos-cfg-modal .criterios-mob-sellos-calc {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: end;
+  background: #0d1834; border: 1px solid #254078; border-radius: 14px; padding: 12px;
+}
+
+/* Panel inline de Sellos digitales dentro de Asistencia (móvil, idéntico a Valoración) */
+@media screen and (max-width: 900px) {
+  .asis .as-mob-sellos-cfg[aria-pressed="true"] {
+    background: #2563eb !important;
+    border-color: #7dd3fc !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.38), 0 4px 12px rgba(37, 99, 235, 0.45);
+  }
+  .asis.as-sellos-cfg-abierto :is(.as-summary-panel, .as-toolbar, .as-status-row, .lista, .matriz, .pie) {
+    display: none !important;
+  }
+  .asis .as-sellos-digitales-panel {
+    display: none;
+  }
+  .asis.as-sellos-cfg-abierto .as-sellos-digitales-panel {
+    --sl-bg: #060d1f;
+    --sl-surface-1: #0d1834;
+    --sl-surface-2: #122247;
+    --sl-surface-3: #182e60;
+    --sl-input: #081229;
+    --sl-border: #254078;
+    --sl-border-strong: #3b5fa8;
+    --sl-text: #f1f5f9;
+    --sl-muted: #cbd5e1;
+    --sl-soft: #93c5fd;
+    --sl-blue: #2563eb;
+    --sl-blue-dark: #1d4ed8;
+    --sl-green: #22c55e;
+    --sl-green-dark: #16a34a;
+    --sl-red: #ef4444;
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+    color: #f1f5f9;
+    padding-bottom: calc(var(--cea-nav-alto, 58px) + 28px) !important;
+  }
+  .asis .as-sl-inline-wrap {
+    padding: 8px 4px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .asis .as-sl-inline-wrap .criterios-mob-sellos-calc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: end;
+    background: #0d1834;
+    border: 1px solid #254078;
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .asis .as-sl-inline-wrap .sl-slots-grid {
+    grid-template-columns: 1fr;
+  }
+  .asis .as-sl-inline-wrap .criterios-mob-slot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .asis .as-sl-inline-wrap .criterios-mob-slot-ico-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .asis .as-sl-inline-wrap .criterios-mob-slot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .asis .as-sl-inline-wrap .criterios-mob-sellos-save-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .asis .as-sl-inline-wrap .criterios-mob-sellos-table {
+    margin: 0 !important;
+    max-height: none;
+  }
+  .asis .as-sl-inline-wrap .criterios-mob-sellos-empty-cell {
+    padding: 20px !important;
+    color: #94a3b8;
+    text-align: center;
+  }
+}
+
+/* ── PRIORIDAD MÁXIMA: SELLOS DIGITALES (carga al final, nunca sobrescrito) ── */
+html body .asis .as-sellos-row button.as-sello-chip {
+  transition: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+}
+html body .asis .as-sellos-row button.as-sello-chip.is-on,
+html body .asis .as-sellos-row[data-est="P"] button.as-sello-chip.is-on,
+html body .asis .alumno[data-estado="P"] .as-sellos-row button.as-sello-chip.is-on {
+  background: #16a34a !important;
+  border-color: #4ade80 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+html body .asis .as-sellos-row[data-est="A"] button.as-sello-chip.is-on,
+html body .asis .alumno[data-estado="A"] .as-sellos-row button.as-sello-chip.is-on {
+  background: #d97706 !important;
+  border-color: #fbbf24 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+html body .asis .as-sellos-row[data-est="L"] button.as-sello-chip.is-on,
+html body .asis .alumno[data-estado="L"] .as-sellos-row button.as-sello-chip.is-on {
+  background: #0284c7 !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* Fila rápida "Sellos (P):" visible al abrir "Marcar todos" */
+html body .asis.abierto .lote-sellos-rapidos:not([hidden]) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  width: 100% !important;
+  margin-top: 6px !important;
+  padding-top: 6px !important;
+  border-top: 1px dashed rgba(96, 165, 250, 0.3) !important;
+}
+html body .asis .lote-sello-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid #3b5fa8 !important;
+  background: #0d1834 !important;
+  color: #e2e8f0 !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+}
+html body .asis .lote-sello-btn.is-all-on {
+  background: #16a34a !important;
+  border-color: #4ade80 !important;
+  color: #ffffff !important;
+}
+
+/* Recuadro de foco invisible en Nuevo / Editar Sello */
+html body dialog.sgd-modal-dlg .sgd-input-wrap,
+html body dialog.sgd-modal-dlg .sgd-input-wrap:focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #3b5fa8 !important;
+}
+html body dialog.sgd-modal-dlg input.sgd-text-inp,
+html body dialog.sgd-modal-dlg input.sgd-text-inp:hover,
+html body dialog.sgd-modal-dlg input.sgd-text-inp:focus,
+html body dialog.sgd-modal-dlg input.sgd-text-inp:focus-visible {
+  border: 0 !important;
+  outline: 0 !important;
+  outline-color: transparent !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html body dialog.sgd-modal-dlg button:focus,
+html body dialog.sgd-modal-dlg button:focus-visible {
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Override OBLIGATORIO dentro de @layer panel-academico-pantalla para anular
+   panel-diseno.css:49 (--ac-foco: #8bd8ff !important), ya que en CSS Cascade
+   un !important con @layer gana a un !important sin @layer. */
+@layer panel-academico-pantalla {
+  @media screen {
+    html body:is(.admin-panel-active, .docente-panel-active) dialog.sgd-modal-dlg :is(input, button, select, textarea):is(:focus, :focus-visible),
+    html body:is(.admin-panel-active, .docente-panel-active) .sgd-card :is(input, button, select, textarea):is(:focus, :focus-visible),
+    html body:is(.admin-panel-active, .docente-panel-active) .asis .as-sellos-row button.as-sello-chip:is(:focus, :focus-visible),
+    html body:is(.admin-panel-active, .docente-panel-active) .asis .lote-sellos-rapidos button:is(:focus, :focus-visible) {
+      outline: 0 solid transparent !important;
+      outline-offset: 0 !important;
+      box-shadow: none !important;
+    }
+    html body:is(.admin-panel-active, .docente-panel-active) dialog.sgd-modal-dlg input.sgd-text-inp:is(:hover, :focus, :focus-visible) {
+      border: 0 !important;
+      background: transparent !important;
+      outline: 0 solid transparent !important;
+      box-shadow: none !important;
+    }
+    html body:is(.admin-panel-active, .docente-panel-active) dialog.sgd-modal-dlg .sgd-input-wrap,
+    html body:is(.admin-panel-active, .docente-panel-active) dialog.sgd-modal-dlg .sgd-input-wrap:focus-within {
+      border-color: rgba(148, 163, 184, 0.25) !important;
+      outline: 0 solid transparent !important;
+      box-shadow: none !important;
+    }
+    html body .asis .as-sellos-row button.as-sello-chip.is-on,
+    html body .asis .as-sellos-row[data-est="P"] button.as-sello-chip.is-on {
+      background: #16a34a !important;
+      border-color: #4ade80 !important;
+      color: #ffffff !important;
+    }
+    html body .asis .as-sellos-row[data-est="A"] button.as-sello-chip.is-on {
+      background: #d97706 !important;
+      border-color: #fbbf24 !important;
+      color: #ffffff !important;
+    }
+    html body .asis .as-sellos-row[data-est="L"] button.as-sello-chip.is-on {
+      background: #0284c7 !important;
+      border-color: #38bdf8 !important;
+      color: #ffffff !important;
+    }
+    /* Visibilidad estrictamente condicional: SOLO visible en P, A o L */
+    html body .asis .as-sellos-row[hidden],
+    html body .asis .as-sellos-row[data-est=""],
+    html body .asis .as-sellos-row[data-est="F"] {
+      display: none !important;
+    }
+    /* Tamaño EXACTO del recuadro PAFL real (academico-telefono.css:359-363) */
+    html body .asis .as-sellos-row[data-seal-mode="icons"]:not([hidden]):not([data-est=""]):not([data-est="F"]) {
+      display: grid !important;
+      grid-template-columns: repeat(4, clamp(32px, 8.6vw, 38px)) !important;
+      justify-content: end !important;
+      gap: 5px !important;
+    }
+    html body .asis .as-sellos-row[data-seal-mode="icons"] button.as-sello-chip.is-icon-only {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      max-height: 34px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 9px !important;
+      box-sizing: border-box !important;
+      display: grid !important;
+      place-items: center !important;
+    }
+    html body .asis .as-sellos-row[data-seal-mode="icons"] button.as-sello-chip.is-icon-only .as-sello-ico svg {
+      width: 18px !important;
+      height: 18px !important;
+    }
+    /* Sombra de profundidad en texto PAFL y en íconos/emojis de sellos activos */
+    html body .asis .as-card-actions button[aria-pressed="true"] span,
+    html body .asis .as-sellos-row button.as-sello-chip.is-on .as-sello-lbl,
+    html body .asis .as-sellos-row button.as-sello-chip.is-on .sgd-emoji-ico {
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75) !important;
+    }
+    html body .asis .as-sellos-row button.as-sello-chip.is-on .as-sello-ico svg,
+    html body .asis .as-sellos-row button.as-sello-chip.is-on .sgd-emoji-ico {
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)) !important;
+    }
+    /* Dimensión e ícono/emoji seleccionado en Nuevo/Editar Sello con relleno sólido */
+    html body:is(.admin-panel-active, .docente-panel-active) dialog.sgd-modal-dlg button.sgd-dim-pill.is-active {
+      background: #16a34a !important;
+      border-color: #4ade80 !important;
+      color: #ffffff !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65) !important;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.45) !important;
+    }
+    html body:is(.admin-panel-active, .docente-panel-active) dialog.sgd-modal-dlg button.sgd-ico-btn.is-active {
+      background: linear-gradient(135deg, #0d9488 0%, #059669 100%) !important;
+      border-color: #5eead4 !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.48) !important;
+    }
+    html body:is(.admin-panel-active, .docente-panel-active) dialog.sgd-modal-dlg button.sgd-ico-btn.is-active svg,
+    html body:is(.admin-panel-active, .docente-panel-active) dialog.sgd-modal-dlg button.sgd-ico-btn.is-active span {
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)) !important;
+      text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.6) !important;
+    }
+    /* Modal limpio de desglose de sellos por estudiante (Resumen en Valoración móvil) */
+    html body dialog.criterios-sellos-modal {
+      width: min(410px, calc(100vw - 24px)) !important;
+      max-height: 82dvh !important;
+      margin: auto !important;
+      padding: 16px !important;
+      border-radius: 22px !important;
+      border: 1.5px solid #3b5fa8 !important;
+      background: linear-gradient(180deg, #101f44 0%, #071026 100%) !important;
+      color: #f8fafc !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+    html body dialog.criterios-sellos-modal:not([open]) {
+      display: none !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-head {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      padding-bottom: 12px !important;
+      border-bottom: 1px solid rgba(59, 95, 168, 0.45) !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-head-info {
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 5px !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-head h3 {
+      margin: 0 !important;
+      font-size: 0.96rem !important;
+      font-weight: 850 !important;
+      line-height: 1.25 !important;
+      color: #ffffff !important;
+      overflow-wrap: anywhere !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-sub {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      font-size: 0.74rem !important;
+      color: #93c5fd !important;
+    }
+    html body dialog.criterios-sellos-modal button.sl-modal-close-x {
+      flex: 0 0 36px !important;
+      width: 36px !important;
+      min-width: 36px !important;
+      max-width: 36px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      max-height: 36px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 50% !important;
+      border: 1.5px solid #fca5a5 !important;
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      display: grid !important;
+      place-items: center !important;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.45) !important;
+      outline: 0 !important;
+      cursor: pointer !important;
+    }
+    html body dialog.criterios-sellos-modal button.sl-modal-close-x svg {
+      width: 16px !important;
+      height: 16px !important;
+      display: block !important;
+      stroke: #ffffff !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-modal-body {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      max-height: 54dvh !important;
+      overflow-y: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 12px !important;
+      padding-right: 2px !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-dim-box {
+      border: 1px solid #254078 !important;
+      border-radius: 14px !important;
+      overflow: hidden !important;
+      background: #0b1633 !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-dim-head {
+      background: #132652 !important;
+      padding: 8px 12px !important;
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      border-bottom: 1px solid rgba(59, 95, 168, 0.35) !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-dim-list {
+      padding: 10px 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-dim-item {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 8px 10px !important;
+      border-radius: 10px !important;
+      background: #0f1d3d !important;
+      border: 1px solid rgba(59, 95, 168, 0.28) !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-dim-info {
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-dim-info strong {
+      display: block !important;
+      font-size: 0.82rem !important;
+      font-weight: 750 !important;
+      color: #ffffff !important;
+      line-height: 1.25 !important;
+      overflow-wrap: anywhere !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-dim-info small {
+      display: block !important;
+      margin-top: 2px !important;
+      color: #93c5fd !important;
+      font-size: 0.7rem !important;
+    }
+    html body dialog.criterios-sellos-modal .criterios-sellos-dim-ctrl {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      flex: 0 0 auto !important;
+    }
+    html body dialog.criterios-sellos-modal input.sl-cell-input {
+      width: 54px !important;
+      min-width: 54px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 4px !important;
+      margin: 0 !important;
+      border-radius: 10px !important;
+      border: 1.5px solid #3b5fa8 !important;
+      background: #081229 !important;
+      color: #ffffff !important;
+      font-size: 15px !important;
+      font-weight: 800 !important;
+      text-align: center !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-score-badge {
+      min-width: 48px !important;
+      height: 30px !important;
+      padding: 0 8px !important;
+      font-size: 0.76rem !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-actions {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      margin-top: 2px !important;
+      padding-top: 10px !important;
+      border-top: 1px solid rgba(59, 95, 168, 0.35) !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-actions:has(button:only-child) {
+      grid-template-columns: 1fr !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-actions .sl-btn {
+      width: 100% !important;
+      height: 42px !important;
+      min-height: 42px !important;
+      border-radius: 12px !important;
+      font-size: 0.84rem !important;
+      font-weight: 800 !important;
+      justify-content: center !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-actions .sl-btn-cancel {
+      background: #1e293b !important;
+      border: 1px solid #475569 !important;
+      color: #e2e8f0 !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-actions .sl-btn-save {
+      background: #16a34a !important;
+      border: 1px solid #4ade80 !important;
+      color: #ffffff !important;
+      text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.55) !important;
+    }
+    /* Botones Edit y PDF en cabecera del modal junto a la X roja */
+    html body dialog.criterios-sellos-modal .sl-modal-head-btns {
+      display: flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      flex: 0 0 auto !important;
+    }
+    html body dialog.criterios-sellos-modal button.sl-modal-ico-btn {
+      flex: 0 0 36px !important;
+      width: 36px !important;
+      min-width: 36px !important;
+      max-width: 36px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      max-height: 36px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 50% !important;
+      border: 1.5px solid #60a5fa !important;
+      background: #122247 !important;
+      color: #93c5fd !important;
+      display: grid !important;
+      place-items: center !important;
+      cursor: pointer !important;
+      outline: 0 !important;
+    }
+    html body dialog.criterios-sellos-modal button.sl-modal-ico-btn.is-active {
+      background: #2563eb !important;
+      border-color: #93c5fd !important;
+      color: #ffffff !important;
+    }
+    html body dialog.criterios-sellos-modal .sl-modal-frac {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-width: 48px !important;
+      height: 30px !important;
+      padding: 0 8px !important;
+      border-radius: 8px !important;
+      background: #081229 !important;
+      border: 1px solid #3b5fa8 !important;
+      color: #f8fafc !important;
+      font-size: 0.78rem !important;
+      font-weight: 800 !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+    /* Resumen de sellos: recuadros de fracción con ANCHO ESTÁTICO (máx 5 columnas) */
+    html body .criterios-mob-sl-res-card {
+      flex-wrap: wrap !important;
+      cursor: pointer !important;
+    }
+    html body .criterios-mob-sl-fracs {
+      display: grid !important;
+      grid-template-columns: repeat(5, 44px) !important;
+      gap: 4px !important;
+      margin-left: auto !important;
+      max-width: 100% !important;
+      justify-content: end !important;
+    }
+    html body .criterios-mob-sl-frac {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 44px !important;
+      min-width: 44px !important;
+      max-width: 44px !important;
+      height: 28px !important;
+      padding: 0 2px !important;
+      box-sizing: border-box !important;
+      border-radius: 8px !important;
+      font-size: 10.5px !important;
+      font-weight: 800 !important;
+      font-variant-numeric: tabular-nums !important;
+      border: 1px solid #475569 !important;
+      background: #1e293b !important;
+      color: #cbd5e1 !important;
+    }
+    html body .criterios-mob-sl-frac.is-pass {
+      background: rgba(22, 163, 74, 0.28) !important;
+      border-color: #4ade80 !important;
+      color: #bbf7d0 !important;
+    }
+    html body .criterios-mob-sl-frac.is-fail {
+      background: rgba(220, 38, 38, 0.28) !important;
+      border-color: #f87171 !important;
+      color: #fecaca !important;
+    }
+    /* Vista detallada de sellos: esquinas redondeadas individuales, número redondo y tipografía de Valoración */
+    html body .criterios-mob-sellos-table.is-rounded-detalle {
+      border-radius: 14px !important;
+      border: 1.5px solid #3b5fa8 !important;
+      overflow: auto !important;
+      background: #0b1633 !important;
+      padding: 0 6px 6px 0 !important;
+    }
+    html body .criterios-mob-sl-det-table {
+      border-collapse: separate !important;
+      border-spacing: 3px 4px !important;
+    }
+    html body .criterios-mob-sl-det-table thead th {
+      position: sticky !important;
+      top: 0 !important;
+      border-radius: 9px !important;
+      border: 1px solid rgba(96, 165, 250, 0.3) !important;
+      background: #132652 !important;
+      padding: 8px 6px !important;
+      vertical-align: middle !important;
+      box-sizing: border-box !important;
+      box-shadow: 0 -8px 0 0 #0b1633 !important;
+      z-index: 4 !important;
+    }
+    html body .criterios-mob-sl-det-table thead th.sl-col-seal-head {
+      cursor: pointer !important;
+      max-width: 120px !important;
+      white-space: normal !important;
+      line-height: 1.2 !important;
+    }
+    html body .criterios-mob-sl-det-table thead th.sl-col-seal-head.is-col-active {
+      max-width: 240px !important;
+      white-space: normal !important;
+      border: 1.5px solid #38bdf8 !important;
+      background: #1d4ed8 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+    }
+    html body .criterios-mob-sl-det-table tbody td {
+      border-radius: 10px !important;
+      border: 1px solid rgba(59, 95, 168, 0.32) !important;
+      background: #0f1d3d !important;
+      padding: 5px 6px !important;
+      height: 50px !important;
+      min-height: 50px !important;
+      vertical-align: middle !important;
+      box-sizing: border-box !important;
+      position: relative !important;
+      z-index: 1 !important;
+    }
+    /* Fondo azul SÓLIDO y PLANO (sin huecos en esquinas) detrás de N° y Estudiante, sin superponerse */
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-num-sticky {
+      position: sticky !important;
+      left: 0 !important;
+      width: 46px !important;
+      min-width: 46px !important;
+      max-width: 46px !important;
+      text-align: center !important;
+      padding: 5px 4px !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      vertical-align: middle !important;
+      box-sizing: border-box !important;
+      z-index: 8 !important;
+      overflow: visible !important;
+    }
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-name {
+      position: sticky !important;
+      left: 49px !important;
+      min-width: 155px !important;
+      max-width: 185px !important;
+      padding: 5px 8px !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      vertical-align: middle !important;
+      box-sizing: border-box !important;
+      cursor: pointer !important;
+      z-index: 7 !important;
+      overflow: visible !important;
+    }
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-num-sticky::before,
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-name::before {
+      content: '' !important;
+      position: absolute !important;
+      top: -5px !important;
+      bottom: -5px !important;
+      left: -10px !important;
+      right: -4px !important;
+      background: #0b1633 !important;
+      border-radius: 0 !important;
+      z-index: -2 !important;
+      pointer-events: none !important;
+    }
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-name::before {
+      left: -3px !important;
+      right: -1px !important;
+      border-radius: 0 10px 10px 0 !important;
+      box-shadow: none !important;
+    }
+    /* Cara y borde redondeado ENCIMA del fondo plano y DEBAJO del texto/contenido */
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-num-sticky::after,
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-name::after {
+      content: '' !important;
+      position: absolute !important;
+      inset: 0 !important;
+      border-radius: 10px !important;
+      background: #0f1d3d !important;
+      border: 1px solid rgba(59, 95, 168, 0.42) !important;
+      box-sizing: border-box !important;
+      z-index: -1 !important;
+      pointer-events: none !important;
+    }
+    html body .criterios-mob-sl-det-table thead th.sl-col-num-sticky::after,
+    html body .criterios-mob-sl-det-table thead th.sl-col-name::after {
+      border-radius: 9px !important;
+      background: #132652 !important;
+      border: 1px solid rgba(96, 165, 250, 0.35) !important;
+    }
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-num-sticky,
+    html body .criterios-mob-sl-det-table :is(th, td).sl-col-name {
+      isolation: isolate !important;
+    }
+    html body .criterios-mob-sl-det-table thead th.sl-col-num-sticky::before,
+    html body .criterios-mob-sl-det-table thead th.sl-col-name::before {
+      top: -10px !important;
+      bottom: -5px !important;
+    }
+    html body .criterios-mob-sl-det-table thead th.sl-col-num-sticky {
+      background: transparent !important;
+      border-color: transparent !important;
+      color: #f8fafc !important;
+      box-shadow: none !important;
+      z-index: 11 !important;
+    }
+    html body .criterios-mob-sl-det-table thead th.sl-col-name {
+      background: transparent !important;
+      border-color: transparent !important;
+      color: #f8fafc !important;
+      box-shadow: none !important;
+      z-index: 10 !important;
+    }
+    html body .criterios-mob-sl-det-table tbody tr.is-row-active > td.sl-col-num-sticky::after,
+    html body .criterios-mob-sl-det-table tbody tr.is-row-active > td.sl-col-name::after {
+      background: #172f66 !important;
+      border: 1.5px solid #38bdf8 !important;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
+    }
+    html body .criterios-mob-sl-det-table tbody td.sl-col-num-sticky button.as-card-num {
+      display: inline-grid !important;
+      place-items: center !important;
+      width: 34px !important;
+      min-width: 34px !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+      background: #334155 !important;
+      color: #ffffff !important;
+      font-size: 12.5px !important;
+      font-weight: 850 !important;
+    }
+    /* Resaltado independiente de columna y fila (ambas coexisten) */
+    html body .criterios-mob-sl-det-table tbody td.is-col-active {
+      border: 1.5px solid #38bdf8 !important;
+      background: #152b5c !important;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
+    }
+    html body .criterios-mob-sl-det-table tbody tr.is-row-active > td {
+      border: 1.5px solid #38bdf8 !important;
+      background: #172f66 !important;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
+    }
+    html body .criterios-mob-sl-det-table tbody tr.is-row-active > td.sl-col-num-sticky,
+    html body .criterios-mob-sl-det-table tbody tr.is-row-active > td.sl-col-name {
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
+    }
+    html body .criterios-mob-sl-det-table tbody tr.is-row-active > td.is-col-active {
+      border: 2px solid #7dd3fc !important;
+      background: #1d4ed8 !important;
+      box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.5) !important;
+    }
+    html body .criterios-mob-sl-det-table input.criterios-mob-sl-mini-inp {
+      width: 48px !important;
+      min-width: 48px !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      border-radius: 10px !important;
+      border: 1.5px solid #3b5fa8 !important;
+      background: #081229 !important;
+      color: #ffffff !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      text-align: center !important;
+    }
+    /* Toast de sellos siempre visible ENCIMA de la barra inferior móvil */
+    html body .sl-toast {
+      position: fixed !important;
+      left: 50% !important;
+      bottom: calc(var(--cea-nav-alto, 64px) + 18px) !important;
+      transform: translateX(-50%) !important;
+      z-index: 2147483500 !important;
+      max-width: calc(100vw - 28px) !important;
+      text-align: center !important;
+      line-height: 1.3 !important;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.78) !important;
+    }
+    html body .criterios-mob-sl-frac {
+      cursor: pointer !important;
+    }
+    /* Vista tabla: fondo azul sólido plano (sin huecos), dimensiones alternadas, + redondo centrado y fuente igual a Valoración normal */
+    @media screen and (max-width: 900px) {
+      html body .criterios-panel .movil-planilla-scroll {
+        border-radius: 14px !important;
+        border: 1.5px solid #3b5fa8 !important;
+        background: #0b1633 !important;
+        padding: 0 4px 4px 0 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla {
+        --movil-grupo-h: 40px;
+        border-collapse: separate !important;
+        border-spacing: 2px 3px !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla.has-solo-dim {
+        --movil-grupo-h: 64px;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th {
+        border-radius: 9px !important;
+        border: 1px solid rgba(96, 165, 250, 0.34) !important;
+        box-sizing: border-box !important;
+        box-shadow: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead tr:first-child th {
+        top: 0 !important;
+        box-shadow: 0 -10px 0 0 #0b1633 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead tr:first-child th.movil-grupo {
+        height: var(--movil-grupo-h) !important;
+        padding: 2px 4px !important;
+        z-index: 9 !important;
+        text-transform: uppercase !important;
+        text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.68) !important;
+        font-size: 10.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.4px !important;
+        line-height: 1.05 !important;
+        vertical-align: middle !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead tr:first-child th.movil-observacion {
+        z-index: 8 !important;
+        text-transform: uppercase !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-criterio > span {
+        text-transform: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead tr:nth-child(2) th {
+        top: calc(var(--movil-grupo-h) + 3px) !important;
+        z-index: 5 !important;
+        box-shadow: none !important;
+      }
+      /* Fondo azul sólido detrás de N° y Estudiantes (sin huecos ni superposición) */
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-numero {
+        position: sticky !important;
+        left: 0 !important;
+        width: 46px !important;
+        min-width: 46px !important;
+        max-width: 46px !important;
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        isolation: isolate !important;
+        z-index: 8 !important;
+        overflow: visible !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-nombre {
+        position: sticky !important;
+        left: 48px !important;
+        width: 128px !important;
+        min-width: 128px !important;
+        max-width: 128px !important;
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        isolation: isolate !important;
+        z-index: 7 !important;
+        overflow: visible !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-numero { z-index: 14 !important; }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-nombre { z-index: 13 !important; }
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-numero::before,
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-nombre::before {
+        content: '' !important;
+        position: absolute !important;
+        top: -2px !important;
+        bottom: -2px !important;
+        left: -10px !important;
+        right: -1px !important;
+        background: #0b1633 !important;
+        border-radius: 0 !important;
+        z-index: -2 !important;
+        pointer-events: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-nombre::before {
+        left: -1px !important;
+        right: -1px !important;
+        border-radius: 0 10px 10px 0 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-numero::before,
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-nombre::before {
+        top: -10px !important;
+        bottom: -2px !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-numero::after,
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-nombre::after {
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        border-radius: 10px !important;
+        background: #0f1d3d !important;
+        border: 1px solid rgba(59, 95, 168, 0.38) !important;
+        box-sizing: border-box !important;
+        z-index: -1 !important;
+        pointer-events: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-numero::after,
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-nombre::after {
+        border-radius: 9px !important;
+        background: #132652 !important;
+        border: 1px solid rgba(96, 165, 250, 0.35) !important;
+      }
+      /* Tamaño exacto del nombre de estudiantes igual a Valoración normal */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td.movil-nombre strong {
+        display: block !important;
+        font-size: 12.5px !important;
+        font-weight: 800 !important;
+        line-height: 1.2 !important;
+        color: #ffffff !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td.movil-nombre small {
+        display: block !important;
+        font-size: 10.5px !important;
+        font-weight: 600 !important;
+        line-height: 1.15 !important;
+        color: #cbd5e1 !important;
+        opacity: 0.78 !important;
+        margin-top: 1px !important;
+      }
+      /* Toda la celda de dimensión clickeable; signo + simple sin círculo */
+      html body .criterios-panel .criterios-registro.movil-planilla thead tr:first-child th.movil-grupo {
+        cursor: pointer !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla .movil-grupo-inner {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        flex-wrap: nowrap !important;
+        vertical-align: middle !important;
+        pointer-events: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla .movil-grupo-inner > span {
+        text-transform: uppercase !important;
+        text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.68) !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla .movil-grupo-plus {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #ffffff !important;
+        font-size: 16px !important;
+        font-weight: 900 !important;
+        line-height: 1 !important;
+        text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.68) !important;
+      }
+      /* Dimensión de 1 sola columna: texto vertical hacia arriba y + debajo sin desbordar */
+      html body .criterios-panel .criterios-registro.movil-planilla thead tr:first-child th.movil-grupo[data-solo-col="true"] {
+        padding: 3px 1px !important;
+        overflow: hidden !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla th.movil-grupo[data-solo-col="true"] .movil-grupo-inner {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla th.movil-grupo[data-solo-col="true"] .movil-grupo-inner > span:first-child {
+        display: block !important;
+        writing-mode: vertical-rl !important;
+        transform: rotate(180deg) !important;
+        font-size: 8.5px !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+        letter-spacing: 0.35px !important;
+        white-space: nowrap !important;
+        max-height: 38px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla th.movil-grupo[data-solo-col="true"] .movil-grupo-plus {
+        font-size: 14px !important;
+        line-height: 1 !important;
+      }
+      /* Resaltado alternado por dimensión: A (azul) vs B (turquesa) y su columna Total */
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-grupo[data-dim-tone="a"] {
+        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+        border: 1.5px solid #60a5fa !important;
+        color: #ffffff !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-grupo[data-dim-tone="b"] {
+        background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+        border: 1.5px solid #2dd4bf !important;
+        color: #ffffff !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-criterio[data-dim-tone="a"] {
+        background: #102454 !important;
+        border-color: rgba(96, 165, 250, 0.35) !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-criterio[data-dim-tone="b"] {
+        background: #0c2e33 !important;
+        border-color: rgba(45, 212, 191, 0.35) !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-promedio[data-dim-tone="a"] {
+        background: #1e3a8a !important;
+        border: 1.5px solid #60a5fa !important;
+        color: #dbeafe !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-promedio[data-dim-tone="b"] {
+        background: #115e59 !important;
+        border: 1.5px solid #2dd4bf !important;
+        color: #ccfbf1 !important;
+      }
+      /* Celdas de notas y promedios: fondo exterior oscuro #0b1633 sin esquinas celestes ni relleno extra */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td:is(.criterio-nota-celda, .movil-promedio),
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr:nth-child(odd) > td:is(.criterio-nota-celda, .movil-promedio),
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr:nth-child(even) > td:is(.criterio-nota-celda, .movil-promedio) {
+        background: #0b1633 !important;
+        box-shadow: none !important;
+        border-radius: 9px !important;
+        padding: 0 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td:is(.criterio-nota-celda, .movil-promedio) > input {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+      /* Columna Observación: sin fondo celeste exterior y con borde redondeado limpio */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td.movil-observacion,
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr:nth-child(odd) > td.movil-observacion,
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr:nth-child(even) > td.movil-observacion {
+        background: #0b1633 !important;
+        border: 1px solid rgba(59, 95, 168, 0.38) !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        padding: 3px !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td.movil-promedio[data-dim-tone="a"] input.criterio-promedio-input {
+        background: #1e3a8a !important;
+        border: 1.5px solid #60a5fa !important;
+        color: #ffffff !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td.movil-promedio[data-dim-tone="b"] input.criterio-promedio-input {
+        background: #115e59 !important;
+        border: 1.5px solid #2dd4bf !important;
+        color: #ffffff !important;
+      }
+      /* Columna Nota final: fondo azul sólido plano y nota perfectamente centrada */
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-final {
+        position: sticky !important;
+        right: 0 !important;
+        width: 44px !important;
+        min-width: 44px !important;
+        max-width: 44px !important;
+        padding: 0 !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        isolation: isolate !important;
+        overflow: visible !important;
+        z-index: 7 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-final {
+        z-index: 13 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-final::before {
+        content: '' !important;
+        position: absolute !important;
+        top: -2px !important;
+        bottom: -2px !important;
+        left: -3px !important;
+        right: -8px !important;
+        background: #0b1633 !important;
+        border-radius: 10px 0 0 10px !important;
+        z-index: -2 !important;
+        pointer-events: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-final::before {
+        top: -10px !important;
+        bottom: -2px !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla :is(th, td).movil-final::after {
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        border-radius: 10px !important;
+        background: #0f1d3d !important;
+        border: 1px solid rgba(59, 95, 168, 0.38) !important;
+        box-sizing: border-box !important;
+        z-index: -1 !important;
+        pointer-events: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-final::after {
+        border-radius: 9px !important;
+        background: #1d4ed8 !important;
+        border: 1px solid rgba(147, 197, 253, 0.55) !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td.movil-final .movil-nota-final {
+        display: inline-grid !important;
+        place-items: center !important;
+        width: 32px !important;
+        height: 32px !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        line-height: 1 !important;
+        font-size: 14px !important;
+        vertical-align: middle !important;
+      }
+      /* Quitar línea/outline superior e inferior (calificaciones.css / notas-movil.css / llenar-notas-compacto.css) en fila activa */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr:is(.row-eval-active, .criterio-fila-activa, .is-row-active) {
+        outline: none !important;
+        box-shadow: none !important;
+        border: 0 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr:is(.row-eval-active, .criterio-fila-activa, .is-row-active) > td {
+        box-shadow: none !important;
+        outline: none !important;
+        background: #0b1633 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr:is(.row-eval-active, .criterio-fila-activa, .is-row-active) > td:not(.movil-numero):not(.movil-nombre):not(.movil-final)::before {
+        content: none !important;
+        display: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr:is(.row-eval-active, .criterio-fila-activa, .is-row-active) > td:is(.movil-numero, .movil-nombre, .movil-final) {
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+      /* Resaltado de fila y columna en Vista tabla sin doble borde ni líneas */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td.movil-nombre {
+        cursor: pointer !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th[data-movil-col-key] {
+        cursor: pointer !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th[data-movil-col-key].is-col-active {
+        border: 1.5px solid #38bdf8 !important;
+        background: #1d4ed8 !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+      }
+      /* Celdas de nota/promedio: nunca dibujar borde exterior (un solo borde en el input) */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td:is(.criterio-nota-celda, .movil-promedio),
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td:is(.criterio-nota-celda, .movil-promedio).is-col-active,
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr.is-row-active > td:is(.criterio-nota-celda, .movil-promedio),
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr.is-row-active > td:is(.criterio-nota-celda, .movil-promedio).is-col-active {
+        border: 0 !important;
+        background: #0b1633 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      /* Observación en fila activa: resaltado más visible */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr.is-row-active > td.movil-observacion {
+        border: 2px solid #38bdf8 !important;
+        border-radius: 10px !important;
+        background: #1d3c7a !important;
+        box-shadow: none !important;
+      }
+      /* Columnas fijas (N°, Estudiantes, Nota final) en fila activa: más visibles y por encima de vecinas */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr.is-row-active > td:is(.movil-numero, .movil-nombre, .movil-final) {
+        z-index: 10 !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr.is-row-active > td:is(.movil-numero, .movil-nombre, .movil-final)::after {
+        background: #1d3c7a !important;
+        border: 2px solid #38bdf8 !important;
+        box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.3) !important;
+      }
+      /* Borde único limpio y más notable en los inputs de notas y promedios resaltados */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td:is(.criterio-nota-celda, .movil-promedio).is-col-active input {
+        border: 1.5px solid #38bdf8 !important;
+        background: #172f66 !important;
+        box-shadow: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr.is-row-active > td:is(.criterio-nota-celda, .movil-promedio) input {
+        border: 1.5px solid #38bdf8 !important;
+        background: #1d3c7a !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr.is-row-active > td:is(.criterio-nota-celda, .movil-promedio).is-col-active input {
+        border: 2px solid #7dd3fc !important;
+        background: #2563eb !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+      }
+      /* Diálogo oscuro para editar Nota final tras 5 toques */
+      html body dialog.criterios-mob-final-dlg {
+        border: 1.5px solid #3b5fa8 !important;
+        border-radius: 18px !important;
+        padding: 0 !important;
+        background: #0d1a38 !important;
+        color: #f8fafc !important;
+        width: min(320px, calc(100vw - 28px)) !important;
+        max-width: calc(100vw - 28px) !important;
+        box-shadow: 0 24px 60px rgba(2, 6, 23, 0.78) !important;
+      }
+      html body dialog.criterios-mob-final-dlg::backdrop {
+        background: rgba(2, 6, 23, 0.72) !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-card {
+        padding: 16px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-head {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-head h3 {
+        margin: 0 !important;
+        font-size: 16px !important;
+        font-weight: 800 !important;
+        color: #ffffff !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-close {
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px !important;
+        border-radius: 50% !important;
+        border: 0 !important;
+        background: #dc2626 !important;
+        color: #ffffff !important;
+        font-size: 18px !important;
+        font-weight: 800 !important;
+        display: inline-grid !important;
+        place-items: center !important;
+        padding: 0 !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-name {
+        margin: 0 !important;
+        font-size: 13px !important;
+        font-weight: 750 !important;
+        color: #93c5fd !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-hint {
+        margin: 0 !important;
+        font-size: 11.5px !important;
+        line-height: 1.35 !important;
+        color: #cbd5e1 !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-input {
+        width: 100% !important;
+        height: 46px !important;
+        border-radius: 12px !important;
+        border: 1.5px solid #38bdf8 !important;
+        background: #081229 !important;
+        color: #ffffff !important;
+        font-size: 20px !important;
+        font-weight: 800 !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+        outline: none !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-actions {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-btn {
+        height: 40px !important;
+        border-radius: 11px !important;
+        border: 1px solid #3b5fa8 !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        color: #e2e8f0 !important;
+        background: #132652 !important;
+      }
+      html body dialog.criterios-mob-final-dlg .cmf-save {
+        background: #16a34a !important;
+        border-color: #4ade80 !important;
+        color: #ffffff !important;
+      }
+      /* Botones Lupa y Vista tabla en la barra superior junto a Descargar PDF cuando Vista tabla está activa */
+      html body :is(#docente-stage-topbar, #admin-stage-topbar) .notas-movil-criterios button.mob-top-ico-btn {
+        display: inline-grid !important;
+        place-items: center !important;
+        width: 34px !important;
+        min-width: 34px !important;
+        max-width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        border: 1px solid rgba(96, 165, 250, 0.45) !important;
+        background: #132652 !important;
+        color: #e2e8f0 !important;
+        flex: 0 0 34px !important;
+      }
+      html body :is(#docente-stage-topbar, #admin-stage-topbar) .notas-movil-criterios button.mob-top-ico-btn:is([aria-pressed="true"], [aria-expanded="true"]) {
+        background: #2563eb !important;
+        border-color: #93c5fd !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3) !important;
+      }
+      /* Orden exacto garantizado: [Lupa] · [PDF] · [Vista tabla] */
+      html body :is(#docente-stage-topbar, #admin-stage-topbar) .notas-movil-criterios:has(.mob-top-lupa) button.mob-top-lupa {
+        order: 10 !important;
+        margin-inline-start: auto !important;
+      }
+      html body :is(#docente-stage-topbar, #admin-stage-topbar) .notas-movil-criterios:has(.mob-top-lupa) button.cea-notas-pdf {
+        order: 11 !important;
+        margin-inline-start: 0 !important;
+      }
+      html body :is(#docente-stage-topbar, #admin-stage-topbar) .notas-movil-criterios:has(.mob-top-lupa) button.mob-top-tabla {
+        order: 12 !important;
+      }
+      /* Editor directo de sellos dentro de Vista tabla */
+      html body dialog.criterios-mob-sello-tbl-dlg {
+        width: min(350px, calc(100vw - 24px)) !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-box {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        padding: 9px 12px !important;
+        border-radius: 12px !important;
+        border: 1px solid rgba(96, 165, 250, 0.32) !important;
+        background: #0b1633 !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-box-score {
+        background: #132652 !important;
+        border-color: #38bdf8 !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-lbl {
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.5px !important;
+        color: #93c5fd !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-stepper {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-step {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        border-radius: 9px !important;
+        border: 1px solid rgba(96, 165, 250, 0.45) !important;
+        background: #1e3a8a !important;
+        color: #ffffff !important;
+        font-size: 18px !important;
+        font-weight: 800 !important;
+        display: inline-grid !important;
+        place-items: center !important;
+        padding: 0 !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-inp {
+        width: 68px !important;
+        height: 36px !important;
+        border-radius: 9px !important;
+        border: 1.5px solid #3b5fa8 !important;
+        background: #081229 !important;
+        color: #ffffff !important;
+        font-size: 17px !important;
+        font-weight: 800 !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+        outline: none !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-inp[readonly] {
+        opacity: 0.72 !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-score {
+        font-size: 19px !important;
+        font-weight: 850 !important;
+        color: #ffffff !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-auto-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        color: #cbd5e1 !important;
+        padding: 2px 4px !important;
+      }
+      html body dialog.criterios-mob-sello-tbl-dlg .cmst-auto-row input[type="checkbox"] {
+        width: 18px !important;
+        height: 18px !important;
+        accent-color: #16a34a !important;
+      }
+      /* Edición inline de sellos en Vista tabla (columna expandida sin popup) */
+      html body .criterios-panel .criterios-registro.movil-planilla tbody td.criterio-nota-celda.is-sello-expanded {
+        padding: 1px !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla .cmst-inline {
+        display: grid !important;
+        grid-template-columns: 44px 36px 52px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        column-gap: 4px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        padding: 0 5px !important;
+        border-radius: 8px !important;
+        border: 1.5px solid #38bdf8 !important;
+        background: #0d1f47 !important;
+        box-sizing: border-box !important;
+        white-space: nowrap !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla tbody tr.is-row-active > td.is-sello-expanded .cmst-inline {
+        background: #1d3c7a !important;
+        border-color: #7dd3fc !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla .cmst-inline-inp {
+        width: 44px !important;
+        min-width: 44px !important;
+        max-width: 44px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 2px !important;
+        margin: 0 !important;
+        border-radius: 6px !important;
+        border: 1px solid rgba(147, 197, 253, 0.55) !important;
+        background: #081229 !important;
+        color: #ffffff !important;
+        font-size: 17px !important;
+        font-weight: 650 !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla .cmst-inline-meta {
+        width: 36px !important;
+        font-size: 17px !important;
+        font-weight: 650 !important;
+        color: #93c5fd !important;
+        line-height: 1 !important;
+        text-align: left !important;
+        white-space: nowrap !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla .cmst-inline-bot {
+        width: 52px !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: #ffffff !important;
+        line-height: 1 !important;
+        text-align: right !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+      html body .criterios-panel .criterios-registro.movil-planilla thead th.movil-criterio.is-sello-expanded {
+        border: 1.5px solid #38bdf8 !important;
+        background: #1d4ed8 !important;
+        color: #ffffff !important;
+      }
     }
   }
 }
