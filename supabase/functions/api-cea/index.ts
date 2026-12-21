@@ -65,16 +65,15 @@ const HOJAS_ASISTENCIA = [
 const HOJAS_CALIFICACIONES = [
   "Calificaciones_Registros",
   "Calificaciones_Detalle",
+  "Registro_Estudiantes",
   "Criterios_Configuracion",
   "Criterios_Definiciones",
   "Criterios_Notas",
   "Criterios_Resultados",
   "Criterios_Historial",
   "Papelera_Matriculas",
-  "Control_Subida_Estudiantes",
-  "Estados_Boletin",
-  "Mallas_Curriculares",
-  ...HOJAS_AUTH,
+  "Director_y_Textos",
+  "Usuarios_Docentes",
 ];
 
 function hojasRapidasPara(rawBody: string): string[] | null {
@@ -644,17 +643,31 @@ async function ejecutarOperacion(esGet: boolean, rawBody: string): Promise<Respo
               `;
             }
             if (cambios.length) {
+              const jsonCambios = tx.json(cambios);
               const hayDeletes = cambios.some((c) => c.celdas === null);
               const hayUpserts = cambios.some((c) => c.celdas !== null);
-              const jsonCambios = tx.json(cambios);
-              if (hayDeletes) {
+              if (hayDeletes && hayUpserts) {
+                // Combina DELETE + INSERT en 1 solo viaje SQL dentro de la transacción.
+                await tx`
+                  with dels as (
+                    delete from cea_operacion.filas f using
+                      jsonb_to_recordset(${jsonCambios}::jsonb) as c(hoja text, numero int, celdas jsonb)
+                    where c.celdas is null and f.hoja = c.hoja and f.numero = c.numero
+                    returning 1
+                  )
+                  insert into cea_operacion.filas select c.hoja, c.numero, c.celdas from
+                    jsonb_to_recordset(${jsonCambios}::jsonb) as c(hoja text, numero int, celdas jsonb)
+                  where c.celdas is not null
+                  on conflict (hoja, numero) do update set celdas = excluded.celdas
+                  where cea_operacion.filas.celdas is distinct from excluded.celdas
+                `;
+              } else if (hayDeletes) {
                 await tx`
                   delete from cea_operacion.filas f using
                     jsonb_to_recordset(${jsonCambios}::jsonb) as c(hoja text, numero int, celdas jsonb)
                   where c.celdas is null and f.hoja = c.hoja and f.numero = c.numero
                 `;
-              }
-              if (hayUpserts) {
+              } else if (hayUpserts) {
                 await tx`
                   insert into cea_operacion.filas select c.hoja, c.numero, c.celdas from
                     jsonb_to_recordset(${jsonCambios}::jsonb) as c(hoja text, numero int, celdas jsonb)
@@ -708,6 +721,12 @@ Deno.serve(async (req: Request) => {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
   if (req.method === "GET") {
+    const reqUrl = new URL(req.url);
+    if (reqUrl.searchParams.get("ping") === "1") {
+      const startPing = Date.now();
+      await sql`select 1`.catch(() => {});
+      return respondJson(JSON.stringify({ apiVersion: 2, status: "success", ok: true }), 200, Date.now() - startPing);
+    }
     return await ejecutarOperacion(true, "");
   }
   if (req.method === "POST") {

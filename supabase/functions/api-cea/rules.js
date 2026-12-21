@@ -4116,7 +4116,7 @@ function ejecutarPostCEA(e) {
       : CEA_COLECCIONES[data.action] ? [CEA_COLECCIONES[data.action] === 'ParalelosCEA' ? 'Director_y_Textos' : CEA_COLECCIONES[data.action]]
       : data.action === 'guardar-asistencia' ? [] : null;
     if(criteriosPreparados?.eliminados?.length&&hojasDeGuardado)hojasDeGuardado.push('Papelera_Matriculas');
-    if (!readOnly && data.action !== 'visita' && (!Array.isArray(hojasDeGuardado) || hojasDeGuardado.length > 0)) {
+    if (!readOnly && data.action !== 'visita' && !(typeof usarSupabaseCEA === 'function' && usarSupabaseCEA()) && (!Array.isArray(hojasDeGuardado) || hojasDeGuardado.length > 0)) {
       const hojasConFormulas = new Set(['Horarios_Matriz', 'Horarios']);
       backups = ss.getSheets().filter(esHojaDeGuardado).map(sheet => {
         const nombreHoja = sheet.getName();
