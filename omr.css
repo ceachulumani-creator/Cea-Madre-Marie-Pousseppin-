@@ -1,0 +1,1064 @@
+/* ==========================================================================
+   EVALUACIONES OMR — CEA MADRE MARIE POUSSEPÍN
+   Estética: Sistema Deep-Navy Lexend de la web (--cea-*)
+   Estructura: Réplica exacta de las pantallas zipgrade/ (Flutter):
+   OmrDashboardScreen, OmrEditorPatron, OmrPlantillaGenerator,
+   OmrCamaraScanner y OmrStatsScreen. Responsivo automático.
+   ========================================================================== */
+
+.omr-root {
+  --omr-bg: var(--cea-bg, #060d1f);
+  --omr-surface-1: var(--cea-surface-1, #0d1834);
+  --omr-surface-2: var(--cea-surface-2, #122247);
+  --omr-surface-3: var(--cea-surface-3, #182e60);
+  --omr-input: var(--cea-input-bg, #081229);
+  --omr-border: var(--cea-border, #254078);
+  --omr-border-strong: var(--cea-border-strong, #3b5fa8);
+  --omr-text: var(--cea-text, #f1f5f9);
+  --omr-muted: var(--cea-text-muted, #cbd5e1);
+  --omr-soft: var(--cea-text-soft, #93c5fd);
+  --omr-blue: var(--cea-blue, #2563eb);
+  --omr-green: var(--cea-green, #22c55e);
+  --omr-amber: #f59e0b;
+  --omr-red: var(--cea-red, #ef4444);
+
+  font-family: 'Lexend', 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--omr-bg);
+  color: var(--omr-text);
+  border: 1px solid var(--omr-border);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  min-height: 520px;
+}
+
+.omr-root *, .omr-root *::before, .omr-root *::after {
+  box-sizing: border-box;
+}
+
+.omr-root button, .omr-root select, .omr-root input {
+  font-family: inherit;
+}
+
+.omr-root button {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, border-color 160ms ease;
+}
+
+.omr-root button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ── APPBAR (exacto OmrDashboardScreen / subpantallas) ── */
+.omr-appbar {
+  background: linear-gradient(135deg, #0b1633 0%, #152b63 100%);
+  border-bottom: 1px solid var(--omr-border-strong);
+  padding: 14px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.omr-appbar.no-tabs {
+  padding-bottom: 14px;
+}
+
+.omr-appbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.omr-appbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.omr-appbar h2 {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.35vw, 1.2rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.omr-appbar small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--omr-soft);
+  font-weight: 600;
+}
+
+.omr-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(147, 197, 253, 0.32);
+  background: rgba(18, 34, 71, 0.85);
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.omr-icon-btn:hover {
+  background: var(--omr-surface-3);
+}
+
+/* Dos pestañas exactas de Flutter (CUESTIONARIOS | HOJAS DE RESPUESTA) */
+.omr-tabbar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.omr-tab {
+  border: 0;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.75);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 11px 8px 10px;
+  border-bottom: 3.5px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-transform: uppercase;
+}
+
+.omr-tab:hover { color: #fff; }
+.omr-tab.active {
+  color: #fff;
+  border-bottom-color: #60a5fa;
+}
+
+/* Barra superior Nivel | Paralelo | Módulo (exacta a Asistencia / Valoración / Sellos) */
+.omr-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--omr-surface-1);
+  border-bottom: 1px solid var(--omr-border);
+}
+
+.omr-filtro-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.omr-filtro-field span {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--omr-soft);
+  text-transform: uppercase;
+  padding-left: 2px;
+}
+
+.omr-filtro-field select {
+  width: 100%;
+  height: 35px;
+  border-radius: 10px;
+  border: 1px solid var(--omr-border-strong);
+  background: var(--omr-input);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0 7px;
+  outline: none;
+  color-scheme: dark;
+}
+
+.omr-filtro-field select option {
+  background: #0d1834;
+  color: #f1f5f9;
+}
+
+.omr-body {
+  padding: 14px 16px 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+/* ── BOTONES ── */
+.omr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--omr-border-strong);
+  background: var(--omr-surface-2);
+  color: var(--omr-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.omr-btn:hover { background: var(--omr-surface-3); }
+.omr-btn-primary { background: var(--omr-blue); border-color: #60a5fa; color: #fff; }
+.omr-btn-primary:hover { background: #1d4ed8; }
+.omr-btn-warn { background: #d97706; border-color: #fcd34d; color: #fff; }
+.omr-btn-green { background: #16a34a; border-color: #4ade80; color: #fff; }
+.omr-btn-danger { background: rgba(220, 38, 38, 0.16); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+
+/* ── TARJETAS DE CUESTIONARIO (ExpansionTile exacto de Flutter) ── */
+.omr-quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.omr-quiz-card {
+  background: var(--omr-surface-1);
+  border: 1px solid var(--omr-border);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: border-color 160ms ease;
+}
+
+.omr-quiz-card:hover {
+  border-color: var(--omr-border-strong);
+}
+
+.omr-quiz-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  cursor: pointer;
+}
+
+.omr-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.22);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #93c5fd;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.omr-quiz-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.omr-quiz-info strong {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.omr-quiz-info small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--omr-muted);
+  margin-top: 2px;
+}
+
+.omr-quiz-body {
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  padding: 6px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.omr-sheet-link-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 0;
+  background: transparent;
+  color: var(--omr-text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  width: 100%;
+  text-align: left;
+}
+
+.omr-sheet-link-row:hover {
+  background: var(--omr-surface-2);
+}
+
+/* Fila exacta de 3 botones iguales de Flutter (Clave / Escanear / Resultados) */
+.omr-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.omr-action-tile {
+  border-radius: 12px;
+  border: 1px solid transparent;
+  padding: 11px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.omr-action-tile.is-key {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #fde68a;
+}
+.omr-action-tile.is-scan {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.38);
+  color: #86efac;
+}
+.omr-action-tile.is-stats {
+  background: rgba(37, 99, 235, 0.18);
+  border-color: rgba(96, 165, 250, 0.42);
+  color: #bfdbfe;
+}
+
+/* ── LIST TILES DE HOJAS DE RESPUESTA (exacto _buildHojasTab) ── */
+.omr-section-title {
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--omr-soft);
+  text-transform: uppercase;
+  margin: 12px 0 4px 4px;
+}
+
+.omr-hojas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.omr-hoja-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--omr-surface-1);
+  border: 1px solid var(--omr-border);
+  border-radius: 15px;
+  cursor: pointer;
+}
+
+.omr-hoja-card:hover {
+  border-color: var(--omr-border-strong);
+  background: var(--omr-surface-2);
+}
+
+.omr-hoja-card .omr-hoja-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.omr-hoja-card.is-custom .omr-hoja-ico {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(96, 165, 250, 0.4);
+  color: #93c5fd;
+}
+
+.omr-hoja-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.omr-hoja-card-body strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.omr-hoja-card-body small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--omr-muted);
+}
+
+/* ── EDITOR DE CLAVE DE RESPUESTAS (exacto OmrEditorPatron) ── */
+.omr-master-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 16px;
+  background: rgba(245, 158, 11, 0.12);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.omr-master-banner strong {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #fde68a;
+  letter-spacing: 0.04em;
+}
+
+.omr-master-banner small {
+  font-size: 0.72rem;
+  color: var(--omr-muted);
+}
+
+/* Exactamente 3 stat cards (PREGUNTAS | PTOS/PREG | TOTAL) */
+.omr-stats3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.omr-stat-card {
+  background: var(--omr-surface-1);
+  border: 1px solid var(--omr-border);
+  border-radius: 14px;
+  padding: 11px 8px;
+  text-align: center;
+}
+
+.omr-stat-card span {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--omr-soft);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.omr-stat-card strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.omr-stat-card.is-green {
+  border-color: rgba(74, 222, 128, 0.42);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.omr-stat-card.is-green strong {
+  color: #86efac;
+}
+
+.omr-key-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 8px;
+}
+
+.omr-key-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--omr-surface-1);
+  border: 1px solid var(--omr-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.omr-key-row.has-answer {
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.omr-key-id {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.omr-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.omr-bubble {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--omr-border-strong);
+  background: var(--omr-input);
+  color: var(--omr-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.omr-bubble.selected {
+  background: #d97706;
+  border-color: #fde68a;
+  color: #fff;
+}
+
+.omr-pts-pill {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--omr-border);
+  background: var(--omr-surface-2);
+  color: var(--omr-soft);
+  font-size: 0.7rem;
+  font-weight: 800;
+  width: 58px;
+  text-align: center;
+}
+
+/* ── GENERADOR DE HOJAS / VISTA PREVIA (exacto OmrPlantillaGenerator) ── */
+.omr-gen-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--omr-surface-1);
+  border: 1px solid var(--omr-border);
+  border-radius: 14px;
+}
+
+.omr-gen-controls select {
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--omr-border-strong);
+  background: var(--omr-input);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0 10px;
+  color-scheme: dark;
+}
+
+.omr-segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--omr-input);
+  border: 1px solid var(--omr-border);
+  gap: 2px;
+}
+
+.omr-segmented button {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: transparent;
+  color: var(--omr-muted);
+}
+
+.omr-segmented button.active {
+  background: var(--omr-blue);
+  color: #fff;
+}
+
+/* Hoja imprimible real (fondo blanco porque representa el papel Carta físico) */
+.omr-preview-stage {
+  background: #081229;
+  border: 1px solid var(--omr-border);
+  border-radius: 14px;
+  padding: 16px;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.omr-sheet-page {
+  width: 794px;
+  min-height: 1028px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.omr-sheet-page.per-1 { grid-template-columns: 1fr; }
+.omr-sheet-page.per-2 { grid-template-columns: 1fr 1fr; }
+.omr-sheet-page.per-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+.omr-form-box {
+  position: relative;
+  border: 1px solid #94a3b8;
+  padding: 22px 18px 16px 32px;
+  background: #fff;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.omr-corner { position: absolute; width: 14px; height: 14px; background: #000; }
+.omr-corner.tl { top: 6px; left: 6px; }
+.omr-corner.tr { top: 6px; right: 6px; }
+.omr-corner.bl { bottom: 6px; left: 6px; }
+.omr-corner.br { bottom: 6px; right: 6px; }
+
+.omr-barcode-strip {
+  position: absolute; left: 8px; top: 40px; bottom: 40px; width: 12px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 2px;
+}
+.omr-barcode-row { display: flex; gap: 2px; }
+.omr-barcode-bit { width: 5px; height: 5px; background: #fff; }
+.omr-barcode-bit.on { background: #000; }
+
+.omr-form-title { margin: 0; font-size: 0.85rem; font-weight: 900; text-transform: uppercase; color: #0f172a; }
+.omr-form-headers { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 6px; }
+.omr-form-field { border: 1px solid #334155; border-radius: 4px; padding: 3px 6px; min-height: 28px; display: flex; flex-direction: column; justify-content: space-between; }
+.omr-form-field small { font-size: 0.56rem; font-weight: 800; text-transform: uppercase; color: #475569; }
+.omr-form-field span { font-size: 0.72rem; font-weight: 700; color: #0f172a; }
+
+.omr-q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 5px 10px; font-size: 0.7rem; }
+.omr-q-item { display: flex; align-items: center; gap: 4px; }
+.omr-q-num { width: 18px; text-align: right; font-weight: 800; color: #0f172a; }
+.omr-q-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #1e293b; display: inline-grid; place-items: center; font-size: 0.55rem; font-weight: 800; color: #0f172a; }
+
+/* ── ESCÁNER (exacto OmrCamaraScanner) ── */
+.omr-scanner-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
+}
+
+.omr-viewfinder {
+  position: relative;
+  background: #040914;
+  border: 2px solid var(--omr-border-strong);
+  border-radius: 18px;
+  min-height: 360px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.omr-viewfinder canvas,
+.omr-viewfinder video {
+  max-width: 100%;
+  max-height: 460px;
+  display: block;
+}
+
+.omr-guide-frame {
+  position: absolute;
+  inset: 22px;
+  border: 2px dashed rgba(96, 165, 250, 0.55);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.omr-panel-card {
+  background: var(--omr-surface-1);
+  border: 1px solid var(--omr-border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── STATS (exacto OmrStatsScreen) ── */
+.omr-scan-tile {
+  background: var(--omr-surface-1);
+  border: 1px solid var(--omr-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.omr-stat-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--omr-text);
+}
+
+.omr-stat-track {
+  flex: 1;
+  height: 11px;
+  background: var(--omr-input);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--omr-border);
+}
+
+.omr-stat-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #22c55e);
+  border-radius: 999px;
+}
+
+/* ── FAB FLOTANTE ("+ NUEVO CUESTIONARIO" — exacto Flutter) ── */
+.omr-fab {
+  position: sticky;
+  align-self: flex-end;
+  bottom: 16px;
+  margin: 0 16px 16px 0;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid #93c5fd;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.45);
+  z-index: 6;
+}
+
+/* ── RESPONSIVO AUTOMÁTICO ── */
+@media (max-width: 900px) {
+  .omr-root {
+    border-radius: 14px;
+  }
+  .omr-quiz-grid,
+  .omr-hojas-grid,
+  .omr-scanner-grid {
+    grid-template-columns: 1fr;
+  }
+  .omr-body {
+    padding: 12px 10px 84px;
+  }
+  .omr-key-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body.omr-printing-mode > * { display: none !important; }
+  body.omr-printing-mode #omr-print-root { display: block !important; }
+  #omr-print-root .omr-sheet-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    page-break-after: always;
+    width: 100% !important;
+  }
+}
+
+/* ── BARRA SUPERIOR COPIADA DE VALORACIÓN (Nivel | Paralelo | Módulo) ── */
+.omr-topbar-valoracion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--omr-surface-1);
+  border-bottom: 1px solid var(--omr-border);
+}
+
+.omr-topbar-valoracion .calif-topbar-selects {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.omr-topbar-valoracion .calif-filter-select,
+.omr-topbar-valoracion .calif-topbar-select {
+  color-scheme: dark;
+}
+
+/* ── MATRIZ TIPO VALORACIÓN CON CRITERIOS (Dimensión / Criterio = Evaluación OMR) ── */
+.omr-criterios-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--omr-border);
+  border-radius: 14px;
+  background: var(--omr-surface-1);
+}
+
+.omr-criterios-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+  font-size: 0.82rem;
+}
+
+.omr-criterios-table th,
+.omr-criterios-table td {
+  border: 1px solid var(--omr-border);
+  padding: 8px 10px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.omr-criterios-table thead tr.omr-dim-row th {
+  background: #102046;
+  color: var(--omr-soft);
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.omr-criterios-table thead tr.omr-crit-row th {
+  background: #0d1834;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  min-width: 120px;
+  vertical-align: top;
+}
+
+.omr-criterios-table th.omr-col-num,
+.omr-criterios-table td.omr-col-num {
+  width: 44px;
+  min-width: 44px;
+  color: var(--omr-muted);
+  font-weight: 700;
+}
+
+.omr-criterios-table th.omr-col-est,
+.omr-criterios-table td.omr-col-est {
+  text-align: left;
+  min-width: 220px;
+  position: sticky;
+  left: 0;
+  background: var(--omr-surface-1);
+  z-index: 2;
+}
+
+.omr-criterios-table thead th.omr-col-est {
+  background: #102046;
+  z-index: 3;
+}
+
+.omr-crit-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+}
+
+.omr-crit-title-btn {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+
+.omr-crit-title-btn:hover {
+  background: rgba(96, 165, 250, 0.16);
+}
+
+.omr-crit-meta {
+  font-size: 0.66rem;
+  color: var(--omr-soft);
+  font-weight: 600;
+}
+
+.omr-crit-actions {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.omr-crit-chip {
+  border: 1px solid var(--omr-border-strong);
+  background: var(--omr-surface-2);
+  color: var(--omr-text);
+  border-radius: 7px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 3px 6px;
+  line-height: 1.1;
+}
+
+.omr-crit-chip:hover {
+  background: var(--omr-surface-3);
+}
+
+.omr-crit-chip.is-scan {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+}
+
+.omr-crit-chip.is-key {
+  border-color: rgba(251, 191, 36, 0.42);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+}
+
+.omr-est-name {
+  font-weight: 700;
+  color: #fff;
+  font-size: 0.82rem;
+}
+
+.omr-est-ci {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--omr-soft);
+  font-weight: 600;
+}
+
+.omr-score-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.omr-score-btn:hover {
+  background: rgba(34, 197, 94, 0.24);
+  border-color: #4ade80;
+}
+
+.omr-score-btn small {
+  font-size: 0.64rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.omr-score-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px dashed var(--omr-border);
+  background: transparent;
+  color: var(--omr-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.omr-score-empty:hover {
+  border-color: var(--omr-border-strong);
+  color: #fff;
+  background: var(--omr-surface-2);
+}
+
+.omr-photo-preview {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid var(--omr-border-strong);
+  background: #060d1f;
+}
+
+.omr-photo-missing {
+  padding: 28px 16px;
+  text-align: center;
+  border: 1px dashed var(--omr-border-strong);
+  border-radius: 12px;
+  color: var(--omr-muted);
+  font-size: 0.82rem;
+  background: #060d1f;
+}
+
+/* ── VISTA MÓVIL (mismo diseño compacto que Valoración con criterios) ── */
+@media (max-width: 900px) {
+  .omr-topbar-valoracion {
+    padding: 8px 10px;
+  }
+
+  .omr-topbar-valoracion .calif-topbar-selects {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 6px;
+    width: 100%;
+  }
+
+  .omr-topbar-valoracion .calif-filter-select,
+  .omr-topbar-valoracion .calif-topbar-select {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    font-size: 0.78rem;
+    padding: 0 8px;
+  }
+
+  .omr-criterios-wrap {
+    border-radius: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .omr-criterios-table th.omr-col-est,
+  .omr-criterios-table td.omr-col-est {
+    min-width: 165px;
+    max-width: 190px;
+  }
+
+  .omr-criterios-table td,
+  .omr-criterios-table th {
+    padding: 7px 6px;
+  }
+
+  .omr-est-name {
+    font-size: 0.78rem;
+  }
+}
