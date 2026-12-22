@@ -33,8 +33,113 @@
     portrait: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>',
     landscape: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/></svg>',
     dots: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
-    trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6"/></svg>'
+    trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
+    lupa: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+    crit: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="4.5" r="1.8"/><circle cx="18.5" cy="8.5" r="1.8"/><circle cx="18.5" cy="15.5" r="1.8"/><circle cx="5.5" cy="8.5" r="1.8"/><circle cx="5.5" cy="15.5" r="1.8"/><path d="M12 9.5V6.3M14.2 10.7l2.7-1.4M14.2 13.3l2.7 1.4M9.8 10.7 7.1 9.3M9.8 13.3l-2.7 1.4"/></svg>',
+    bajo: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>',
+    aprobado: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+    destacado: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.1 13.8-3.1-1.7-3.1 1.7.6-3.5-2.5-2.4 3.5-.5L12 6.2l1.5 3.2 3.5.5-2.5 2.4.6 3.5z"/></svg>',
+    pendiente: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a2 2 0 0 1 2 2v14H7V6a2 2 0 0 1 2-2z"/><path d="M9 4V2h6v2"/><circle cx="15" cy="15" r="3"/><path d="M15 13.7V15l1 .8"/></svg>',
+    close: '<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
   };
+
+  /* ── Animación líquida fiel a Valoración con criterios ── */
+  const fluidoOmr = { dimActual: 0, dimObj: 0, critActual: 0, critObj: 0, fase: 3.2, raf: 0, lastTs: 0 };
+
+  function asegurarClipOmr() {
+    if (document.getElementById('svg-clip-omr')) return;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.id = 'svg-clip-omr';
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.style.cssText = 'position:absolute;pointer-events:none;';
+    svg.innerHTML = `<defs>
+      <clipPath id="omrClipBack_dim" clipPathUnits="objectBoundingBox"><path id="omrRutaBack_dim" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="omrClipMid_dim" clipPathUnits="objectBoundingBox"><path id="omrRutaMid_dim" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="omrClipFront_dim" clipPathUnits="objectBoundingBox"><path id="omrRutaFront_dim" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="omrClipBack_crit" clipPathUnits="objectBoundingBox"><path id="omrRutaBack_crit" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="omrClipMid_crit" clipPathUnits="objectBoundingBox"><path id="omrRutaMid_crit" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+      <clipPath id="omrClipFront_crit" clipPathUnits="objectBoundingBox"><path id="omrRutaFront_crit" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>
+    </defs>`;
+    document.body.append(svg);
+  }
+
+  function frenteXOmr(p, y, env, kAncho, kAlto, layerType, fase) {
+    const isBack = layerType === 'Back', isMid = layerType === 'Mid';
+    const layerLead = (isBack ? 0.075 : isMid ? 0.038 : 0) * env * kAncho;
+    const f = fase + (isBack ? 2.1 : isMid ? 1.05 : 0);
+    const uprightSlope = (y - 0.5) * 0.09 * env * kAncho;
+    const balancedGravity = (Math.pow(y, 1.45) - 0.42) * 0.09 * env * kAncho;
+    const topTrickle = 0.018 * Math.pow(1 - y, 1.65) * kAncho;
+    const deepWave = (Math.sin(y * Math.PI * 2.2 * kAlto + f * 0.90) * 0.022 + Math.cos(y * Math.PI * 3.8 * kAlto - f * 0.58) * 0.009) * env * kAncho;
+    return p + layerLead + uprightSlope + balancedGravity + (isBack ? 0 : topTrickle) + deepWave;
+  }
+
+  function pintarRutaFluidoOmr(sufijo, p, pillSelector) {
+    const rF = document.getElementById('omrRutaFront_' + sufijo);
+    const rM = document.getElementById('omrRutaMid_' + sufijo);
+    const rB = document.getElementById('omrRutaBack_' + sufijo);
+    if (!rF || !rM || !rB) return;
+    if (p <= 0.001) {
+      const empty = 'M 0,0 L 0,0 L 0,1 L 0,1 Z';
+      rF.setAttribute('d', empty); rM.setAttribute('d', empty); rB.setAttribute('d', empty);
+      return;
+    }
+    if (p >= 0.999) {
+      const full = 'M 0,0 L 1,0 L 1,1 L 0,1 Z';
+      rF.setAttribute('d', full); rM.setAttribute('d', full); rB.setAttribute('d', full);
+      return;
+    }
+    const pill = document.querySelector(pillSelector);
+    const wReal = pill?.offsetWidth || 240, hReal = pill?.offsetHeight || 40;
+    const kAncho = Math.max(0.30, Math.min(1.25, 320 / wReal));
+    const kAlto = Math.max(0.65, Math.min(1.45, hReal / 68));
+    const env = Math.sin(p * Math.PI);
+    let dF = 'M 0,0 ', dM = 'M 0,0 ', dB = 'M 0,0 ';
+    for (let i = 0; i <= 24; i++) {
+      const y = i / 24;
+      dF += 'L ' + Math.max(0, Math.min(1, frenteXOmr(p, y, env, kAncho, kAlto, 'Front', fluidoOmr.fase))).toFixed(4) + ',' + y.toFixed(4) + ' ';
+      dM += 'L ' + Math.max(0, Math.min(1, frenteXOmr(p, y, env, kAncho, kAlto, 'Mid', fluidoOmr.fase))).toFixed(4) + ',' + y.toFixed(4) + ' ';
+      dB += 'L ' + Math.max(0, Math.min(1, frenteXOmr(p, y, env, kAncho, kAlto, 'Back', fluidoOmr.fase))).toFixed(4) + ',' + y.toFixed(4) + ' ';
+    }
+    rF.setAttribute('d', dF + 'L 0,1 Z');
+    rM.setAttribute('d', dM + 'L 0,1 Z');
+    rB.setAttribute('d', dB + 'L 0,1 Z');
+  }
+
+  function animarFluidoOmr(ts = performance.now()) {
+    const shell = document.querySelector('.omr-mob-shell');
+    if (!shell || !shell.isConnected) {
+      fluidoOmr.raf = 0; fluidoOmr.lastTs = 0;
+      return;
+    }
+    const dt = fluidoOmr.lastTs ? Math.min(0.05, Math.max(0.001, (ts - fluidoOmr.lastTs) / 1000)) : 0.016;
+    fluidoOmr.lastTs = ts;
+    fluidoOmr.dimActual += (fluidoOmr.dimObj - fluidoOmr.dimActual) * (1 - Math.exp(-3.6 * dt));
+    fluidoOmr.critActual += (fluidoOmr.critObj - fluidoOmr.critActual) * (1 - Math.exp(-3.6 * dt));
+    fluidoOmr.fase += dt * 1.15;
+    pintarRutaFluidoOmr('dim', fluidoOmr.dimActual, '.omr-mob-pill[data-omr-mob-abrir="dimension"]');
+    pintarRutaFluidoOmr('crit', fluidoOmr.critActual, '.omr-mob-pill[data-omr-mob-abrir="criterio"]');
+    fluidoOmr.raf = requestAnimationFrame(animarFluidoOmr);
+  }
+
+  function actualizarFluidoOmr(dimPct, critPct) {
+    asegurarClipOmr();
+    fluidoOmr.dimObj = Math.max(0, Math.min(1, (dimPct || 0) / 100));
+    fluidoOmr.critObj = Math.max(0, Math.min(1, (critPct || 0) / 100));
+    if (!fluidoOmr.raf) fluidoOmr.raf = requestAnimationFrame(animarFluidoOmr);
+  }
+
+  function capaLiquidaOmrHTML(sufijo, contenidoHtml) {
+    return `<span class="capa-texto">${contenidoHtml}</span>
+      <span class="capa-liquida-back-5" style="clip-path:url(#omrClipBack_${sufijo});-webkit-clip-path:url(#omrClipBack_${sufijo});" aria-hidden="true"></span>
+      <span class="capa-liquida-mid-5" style="clip-path:url(#omrClipMid_${sufijo});-webkit-clip-path:url(#omrClipMid_${sufijo});" aria-hidden="true"><span class="capa-texto texto-blanco">${contenidoHtml}</span></span>
+      <span class="capa-liquida-front-5" style="clip-path:url(#omrClipFront_${sufijo});-webkit-clip-path:url(#omrClipFront_${sufijo});" aria-hidden="true"><span class="capa-texto texto-blanco">${contenidoHtml}</span></span>`;
+  }
 
   function esc(v) {
     return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -149,6 +254,9 @@
       id: String(e.matriculaId || e.id || e.ci || (i + 1)),
       matriculaId: e.matriculaId ? String(e.matriculaId) : '',
       ci: e.ci ? String(e.ci) : '',
+      paterno: e.paterno || '',
+      materno: e.materno || '',
+      nombres: e.nombres || '',
       nombre: e.nombreCompleto || [e.paterno, e.materno, e.nombres].filter(Boolean).join(' ').trim() || e.nombre || `Estudiante ${i + 1}`
     })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   }
@@ -212,6 +320,13 @@
     selNivel: '',
     selParalelo: 'A',
     selModuloNum: 1,
+    mobDim: 'saber',      // 'ser' | 'saber' | 'hacer' | 'decidir'
+    mobQuizId: '',
+    mobFiltro: 'todos',   // 'todos' | 'bajo' | 'aprobado' | 'destacado' | 'pendiente'
+    mobBuscarAbierto: false,
+    mobBusqueda: '',
+    mobVista: 'tarjetas', // 'tarjetas' | 'tabla'
+    preselectStudentId: '',
     expandedIds: new Set(),
     activeQuizId: '',
     sheetCount: 20,
@@ -247,16 +362,25 @@
 
     const filtrosTopHTML = `
       <div class="omr-topbar-valoracion">
-        <div class="calif-topbar-selects">
-          <select id="omr-sel-nivel" class="calif-filter-select calif-topbar-select" aria-label="Nivel">
-            ${nivelesUnicos.length ? nivelesUnicos.map(n => `<option value="${esc(n)}" ${n === ui.selNivel ? 'selected' : ''}>${esc(n)}</option>`).join('') : '<option>Sin nivel</option>'}
-          </select>
-          <select id="omr-sel-paralelo" class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo">
-            ${(paralelosUnicos.length ? paralelosUnicos : ['A']).map(p => `<option value="${esc(p)}" ${p === ui.selParalelo ? 'selected' : ''}>Paralelo "${esc(p)}"</option>`).join('')}
-          </select>
-          <select id="omr-sel-modulo" class="calif-filter-select calif-topbar-select" aria-label="Módulo">
-            ${(modulosNums.length ? modulosNums : [1]).map(n => `<option value="${n}" ${n === ui.selModuloNum ? 'selected' : ''}>Módulo ${n}</option>`).join('')}
-          </select>
+        <div class="calif-topbar-selects notas-movil-selectores omr-mob-selectores">
+          <label>
+            <span>Nivel</span>
+            <select id="omr-sel-nivel" class="calif-filter-select calif-topbar-select" aria-label="Nivel">
+              ${nivelesUnicos.length ? nivelesUnicos.map(n => `<option value="${esc(n)}" ${n === ui.selNivel ? 'selected' : ''}>${esc(n)}</option>`).join('') : '<option>Sin nivel</option>'}
+            </select>
+          </label>
+          <label>
+            <span>Paralelo</span>
+            <select id="omr-sel-paralelo" class="calif-filter-select calif-topbar-select calif-topbar-select-par" aria-label="Paralelo">
+              ${(paralelosUnicos.length ? paralelosUnicos : ['A']).map(p => `<option value="${esc(p)}" ${p === ui.selParalelo ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+            </select>
+          </label>
+          <label>
+            <span>Módulo</span>
+            <select id="omr-sel-modulo" class="calif-filter-select calif-topbar-select" aria-label="Módulo">
+              ${(modulosNums.length ? modulosNums : [1]).map(n => `<option value="${n}" ${n === ui.selModuloNum ? 'selected' : ''}>Módulo ${n}</option>`).join('')}
+            </select>
+          </label>
         </div>
       </div>`;
 
@@ -299,8 +423,9 @@
       };
     }
 
-    function abrirWizard(existing = null) {
+    function abrirWizard(existing = null, defaultDim = null) {
       const cfg = existing ? defaultConfig(existing) : defaultConfig({ preguntas: 20 });
+      const dimDefault = existing?.dimension || defaultDim || ui.mobDim || 'saber';
       const ov = document.createElement('div');
       ov.className = 'sl-modal-overlay';
       ov.innerHTML = `
@@ -316,7 +441,7 @@
               </select>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-              <div class="sl-field"><label>Dimensión</label><select id="omr-w-dim">${DIMENSIONES.map(d => `<option value="${d.id}" ${(existing?.dimension || 'saber') === d.id ? 'selected' : ''}>${d.nombre}</option>`).join('')}</select></div>
+              <div class="sl-field"><label>Dimensión</label><select id="omr-w-dim">${DIMENSIONES.map(d => `<option value="${d.id}" ${dimDefault === d.id ? 'selected' : ''}>${d.nombre}</option>`).join('')}</select></div>
               <div class="sl-field"><label>Preguntas</label><select id="omr-w-preg">${PREGUNTAS_PRESETS.map(n => `<option value="${n}" ${(existing?.preguntas || 20) === n ? 'selected' : ''}>${n} preguntas</option>`).join('')}</select></div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -426,6 +551,120 @@
 
     let html = '';
 
+    function buscarScanEstudiante(allScans, quizId, est) {
+      return allScans.find(s =>
+        s.quizId === quizId && (
+          (s.studentId && String(s.studentId) === String(est.id)) ||
+          (s.matriculaId && est.matriculaId && String(s.matriculaId) === String(est.matriculaId)) ||
+          (s.studentCi && est.ci && String(s.studentCi) === String(est.ci))
+        )
+      ) || null;
+    }
+
+    function abrirSelectorMovilOmr(tipo, estudiantesCurso, allScans) {
+      document.querySelector('dialog.omr-mob-select-dialog')?.remove();
+      const dlg = document.createElement('dialog');
+      dlg.className = 'as-select-dialog criterios-mob-select-dialog omr-mob-select-dialog';
+      const dimObj = DIMENSIONES.find(d => d.id === ui.mobDim) || DIMENSIONES[1];
+      const tituloDlg = tipo === 'dimension' ? 'Seleccionar dimensión' : `Evaluaciones de ${dimObj.nombre}`;
+      dlg.innerHTML = `<div class="as-select-head"><h3>${esc(tituloDlg)}</h3><button type="button" class="as-select-close" aria-label="Cerrar">${SVG.close}</button></div><div class="as-select-list"></div>`;
+      dlg.querySelector('.as-select-close').onclick = () => dlg.close();
+      dlg.onclick = ev => { if (ev.target === dlg) dlg.close(); };
+      dlg.addEventListener('close', () => dlg.remove());
+      const lista = dlg.querySelector('.as-select-list');
+      const totalEst = estudiantesCurso.length || 0;
+      const itemsFluido = [];
+      const crearClipItem = (idx, pct) => {
+        const id = 'omrdlg_' + idx;
+        asegurarClipOmr();
+        const defs = document.querySelector('#svg-clip-omr defs');
+        if (defs && !document.getElementById('omrRutaFront_' + id)) {
+          defs.insertAdjacentHTML('beforeend',
+            `<clipPath id="omrClipBack_${id}" clipPathUnits="objectBoundingBox"><path id="omrRutaBack_${id}" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>` +
+            `<clipPath id="omrClipMid_${id}" clipPathUnits="objectBoundingBox"><path id="omrRutaMid_${id}" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>` +
+            `<clipPath id="omrClipFront_${id}" clipPathUnits="objectBoundingBox"><path id="omrRutaFront_${id}" d="M 0,0 L 0,0 L 0,1 L 0,1 Z" /></clipPath>`
+          );
+        }
+        itemsFluido.push({ id, obj: Math.max(0, Math.min(1, (pct || 0) / 100)), actual: 0 });
+        return id;
+      };
+      if (tipo === 'dimension') {
+        DIMENSIONES.forEach((dim, idx) => {
+          const qsDim = quizzes.filter(q => (q.dimension || 'saber') === dim.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'as-select-opt pastilla-asistencia' + (dim.id === ui.mobDim ? ' is-active' : '');
+          let pct = 0;
+          if (qsDim.length && totalEst) {
+            const sum = qsDim.reduce((acc, q) => acc + estudiantesCurso.filter(e => buscarScanEstudiante(allScans, q.id, e)).length, 0);
+            pct = Math.round((sum / (qsDim.length * totalEst)) * 100);
+          }
+          const clipId = crearClipItem(idx, pct);
+          const contenido = `<span class="as-select-lbl"><strong class="as-mod-tag">${qsDim.length} eval.</strong> <span class="as-mod-rest">${esc(dim.nombre)}</span></span>${dim.id === ui.mobDim ? '<i>✓</i>' : ''}`;
+          btn.innerHTML = capaLiquidaOmrHTML(clipId, contenido);
+          btn.onclick = () => {
+            dlg.close();
+            ui.mobDim = dim.id;
+            ui.mobQuizId = qsDim[0]?.id || '';
+            ui.mobFiltro = 'todos';
+            rerender();
+          };
+          lista.append(btn);
+        });
+      } else {
+        const qsDim = quizzes.filter(q => (q.dimension || 'saber') === ui.mobDim);
+        const curQuiz = qsDim.find(q => q.id === ui.mobQuizId) || qsDim[0] || null;
+        qsDim.forEach((q, idx) => {
+          const row = document.createElement('div');
+          row.className = 'criterios-mob-opt-row';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'as-select-opt pastilla-asistencia' + (curQuiz && q.id === curQuiz.id ? ' is-active' : '');
+          const evalCount = totalEst ? estudiantesCurso.filter(e => buscarScanEstudiante(allScans, q.id, e)).length : 0;
+          const pct = totalEst ? Math.round((evalCount / totalEst) * 100) : 0;
+          const clipId = crearClipItem(idx, pct);
+          const contenido = `<span class="as-select-lbl" style="display:inline-flex;align-items:center;gap:6px">${esc(q.nombre)} <small style="opacity:.78;font-weight:600">(${q.preguntas}p)</small></span>${curQuiz && q.id === curQuiz.id ? '<i>✓</i>' : ''}`;
+          btn.innerHTML = capaLiquidaOmrHTML(clipId, contenido);
+          btn.onclick = () => {
+            dlg.close();
+            ui.mobQuizId = q.id;
+            ui.mobFiltro = 'todos';
+            rerender();
+          };
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'criterios-mob-opt-edit';
+          editBtn.setAttribute('aria-label', 'Editar ' + q.nombre);
+          editBtn.innerHTML = SVG.edit;
+          editBtn.onclick = () => { dlg.close(); abrirWizard(q); };
+          row.append(btn, editBtn);
+          lista.append(row);
+        });
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'criterios-mob-opt-add';
+        addBtn.textContent = '+ Añadir evaluación en ' + dimObj.nombre;
+        addBtn.onclick = () => { dlg.close(); abrirWizard(null, ui.mobDim); };
+        lista.append(addBtn);
+      }
+      let dlgRaf = 0, dlgLast = 0;
+      const animarDlg = (ts = performance.now()) => {
+        if (!dlg.isConnected || !dlg.open) { dlgRaf = 0; return; }
+        const dt = dlgLast ? Math.min(0.05, Math.max(0.001, (ts - dlgLast) / 1000)) : 0.016;
+        dlgLast = ts;
+        fluidoOmr.fase += dt * 1.15;
+        for (const it of itemsFluido) {
+          it.actual += (it.obj - it.actual) * (1 - Math.exp(-4.2 * dt));
+          pintarRutaFluidoOmr(it.id, it.actual, 'dialog.omr-mob-select-dialog .as-select-opt');
+        }
+        dlgRaf = requestAnimationFrame(animarDlg);
+      };
+      dlg.addEventListener('close', () => { if (dlgRaf) cancelAnimationFrame(dlgRaf); });
+      document.body.append(dlg);
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      dlgRaf = requestAnimationFrame(animarDlg);
+    }
+
     if (ui.view === 'dashboard') {
       const estudiantesCurso = obtenerEstudiantesCurso(cursoSel, ctx.gestion, ctx.semestre);
       const allScans = getScans();
@@ -435,17 +674,202 @@
       })).filter(g => g.items.length > 0);
       const quizzesOrdenados = gruposDim.flatMap(g => g.items);
 
-      const buscarScanEstudiante = (quizId, est) => allScans.find(s =>
-        s.quizId === quizId && (
-          (s.studentId && String(s.studentId) === String(est.id)) ||
-          (s.matriculaId && est.matriculaId && String(s.matriculaId) === String(est.matriculaId)) ||
-          (s.studentCi && est.ci && String(s.studentCi) === String(est.ci))
-        )
-      ) || null;
+      // Estado móvil fiel a Valoración con criterios
+      const dimObj = DIMENSIONES.find(d => d.id === ui.mobDim) || DIMENSIONES[1];
+      ui.mobDim = dimObj.id;
+      const quizzesDim = quizzes.filter(q => (q.dimension || 'saber') === ui.mobDim);
+      let mobQuiz = quizzesDim.find(q => q.id === ui.mobQuizId) || quizzesDim[0] || null;
+      if (mobQuiz) ui.mobQuizId = mobQuiz.id;
+      const totalEst = estudiantesCurso.length;
+      const dimEvalCount = (quizzesDim.length && totalEst)
+        ? quizzesDim.reduce((acc, q) => acc + estudiantesCurso.filter(e => buscarScanEstudiante(allScans, q.id, e)).length, 0)
+        : 0;
+      const dimFill = (quizzesDim.length && totalEst) ? Math.round((dimEvalCount / (quizzesDim.length * totalEst)) * 100) : 0;
+      const critEvalCount = (mobQuiz && totalEst)
+        ? estudiantesCurso.filter(e => buscarScanEstudiante(allScans, mobQuiz.id, e)).length
+        : 0;
+      const critFill = (mobQuiz && totalEst) ? Math.round((critEvalCount / totalEst) * 100) : 0;
+
+      const conteosMob = { bajo: 0, aprobado: 0, destacado: 0, pendiente: 0 };
+      const getPctEst = est => {
+        if (!mobQuiz) return null;
+        const sc = buscarScanEstudiante(allScans, mobQuiz.id, est);
+        return sc ? Math.round(Number(sc.scorePercentage) || 0) : null;
+      };
+      for (const est of estudiantesCurso) {
+        const pct = getPctEst(est);
+        if (pct === null) conteosMob.pendiente++;
+        else if (pct >= 90) conteosMob.destacado++;
+        else if (pct >= 51) conteosMob.aprobado++;
+        else conteosMob.bajo++;
+      }
+      const qBusq = String(ui.mobBusqueda || '').trim().toLowerCase();
+      const filtradosMob = estudiantesCurso.filter(est => {
+        if (qBusq && !(String(est.nombre || '') + ' ' + String(est.ci || '')).toLowerCase().includes(qBusq)) return false;
+        if (ui.mobFiltro === 'todos') return true;
+        const pct = getPctEst(est);
+        if (ui.mobFiltro === 'pendiente') return pct === null;
+        if (ui.mobFiltro === 'bajo') return pct !== null && pct < 51;
+        if (ui.mobFiltro === 'aprobado') return pct !== null && pct >= 51 && pct < 90;
+        if (ui.mobFiltro === 'destacado') return pct !== null && pct >= 90;
+        return true;
+      });
+      const filtrosDefMob = [
+        ['bajo', 'Bajo / Postergado', conteosMob.bajo, SVG.bajo],
+        ['aprobado', 'Promovido / Aprobado', conteosMob.aprobado, SVG.aprobado],
+        ['destacado', 'Destacado', conteosMob.destacado, SVG.destacado],
+        ['pendiente', 'Pendientes', conteosMob.pendiente, SVG.pendiente]
+      ];
+      const dimContenido = `<strong class="criterios-mob-pill-num">${quizzesDim.length}</strong><span class="criterios-mob-pill-title">${esc(dimObj.nombre)}</span><span class="criterios-mob-pill-chev">${SVG.chev}</span>`;
+      const critContenido = `<span class="criterios-mob-crit-ico">${SVG.crit}</span><span class="criterios-mob-pill-title">${mobQuiz ? '<b>EVALUACIÓN :</b> ' + esc(mobQuiz.nombre) : 'Sin evaluaciones — Pulsa +'}</span><span class="criterios-mob-pill-chev">${SVG.chev}</span>`;
+
+      const matrizHTML = `
+        <div class="omr-criterios-wrap">
+          <table class="omr-criterios-table">
+            <thead>
+              <tr class="omr-dim-row">
+                <th class="omr-col-num" rowspan="2">N°</th>
+                <th class="omr-col-est" rowspan="2">Estudiante (${estudiantesCurso.length})</th>
+                ${gruposDim.length
+                  ? gruposDim.map(g => `<th colspan="${g.items.length}">${esc(g.nombre)}</th>`).join('')
+                  : `<th>Evaluaciones OMR</th>`}
+              </tr>
+              <tr class="omr-crit-row">
+                ${quizzesOrdenados.length
+                  ? quizzesOrdenados.map(q => `
+                    <th>
+                      <div class="omr-crit-head">
+                        <button type="button" class="omr-crit-title-btn" data-menu-q="${esc(q.id)}" title="Opciones de evaluación">${esc(q.nombre)}</button>
+                        <span class="omr-crit-meta">${q.preguntas} preguntas</span>
+                        <div class="omr-crit-actions">
+                          <button type="button" class="omr-crit-chip is-key" data-open-editor="${esc(q.id)}" title="Clave">Clave</button>
+                          <button type="button" class="omr-crit-chip is-scan" data-open-scan="${esc(q.id)}" title="Escanear">Escanear</button>
+                          <button type="button" class="omr-crit-chip" data-open-stats="${esc(q.id)}" title="Resultados">Stats</button>
+                          <button type="button" class="omr-crit-chip" data-open-sheet="${esc(q.id)}" title="Hoja">Hoja</button>
+                        </div>
+                      </div>
+                    </th>`).join('')
+                  : `<th style="color:#93c5fd;font-weight:600;padding:10px">Sin evaluaciones aún</th>`}
+              </tr>
+            </thead>
+            <tbody>
+              ${estudiantesCurso.length ? estudiantesCurso.map((est, idx) => `
+                <tr>
+                  <td class="omr-col-num">${idx + 1}</td>
+                  <td class="omr-col-est">
+                    <span class="omr-est-name">${esc(est.nombre)}</span>
+                    ${est.ci ? `<span class="omr-est-ci">CI: ${esc(est.ci)}</span>` : ''}
+                  </td>
+                  ${quizzesOrdenados.length ? quizzesOrdenados.map(q => {
+                    const sc = buscarScanEstudiante(allScans, q.id, est);
+                    if (sc) {
+                      return `<td><button type="button" class="omr-score-btn" data-view-scan="${esc(sc.id)}" data-view-q="${esc(q.id)}" data-view-est="${esc(est.id)}" title="Ver fotografía y nota del examen"><span>${sc.scorePercentage}%</span><small>${sc.points}/${sc.maxPoints}</small></button></td>`;
+                    }
+                    return `<td><button type="button" class="omr-score-empty" data-open-scan="${esc(q.id)}" data-scan-est="${esc(est.id)}" title="Escanear examen de ${esc(est.nombre)}">—</button></td>`;
+                  }).join('') : `<td><span class="omr-score-empty" style="cursor:default">—</span></td>`}
+                </tr>`).join('') : `
+                <tr><td colspan="${Math.max(3, 2 + quizzesOrdenados.length)}" style="padding:20px;color:#cbd5e1">No hay estudiantes registrados en ${esc(cursoSel?.label || 'este curso')}.</td></tr>`}
+            </tbody>
+          </table>
+        </div>`;
+
+      const hojasHTML = `
+        <div class="omr-hojas-grid">
+          ${HOJAS_PREDEFINIDAS.map(cnt => {
+            const horizontal = cnt > 10 && cnt <= 50;
+            return `
+              <div class="omr-hoja-card" data-preset-sheet="${cnt}">
+                <div class="omr-hoja-ico">${horizontal ? SVG.landscape : SVG.portrait}</div>
+                <div class="omr-hoja-card-body">
+                  <strong>${cnt} preguntas</strong>
+                  <small>Carta · ${horizontal ? 'Horizontal' : 'Vertical'}</small>
+                </div>
+                <span class="omr-icon-btn" style="width:34px;height:34px">${SVG.print}</span>
+              </div>`;
+          }).join('')}
+        </div>
+        <div class="omr-section-title">HOJAS DE MIS CUESTIONARIOS</div>
+        ${quizzes.length ? `
+          <div class="omr-hojas-grid">
+            ${quizzes.map(q => {
+              const horizontal = q.preguntas > 10 && q.preguntas <= 50;
+              const loc = cursos.find(c => c.key === q.courseKey)?.label || 'Sin curso';
+              return `
+                <div class="omr-hoja-card is-custom" data-open-sheet="${esc(q.id)}">
+                  <div class="omr-hoja-ico">${horizontal ? SVG.landscape : SVG.portrait}</div>
+                  <div class="omr-hoja-card-body">
+                    <strong>${esc(q.nombre)}</strong>
+                    <small>${q.preguntas} preguntas · ${esc(loc)}</small>
+                  </div>
+                  <span class="omr-icon-btn" style="width:34px;height:34px">${SVG.print}</span>
+                </div>`;
+            }).join('')}
+          </div>
+        ` : `<div class="sl-empty"><strong>Aún no tienes hojas personalizadas</strong>Crea un cuestionario para imprimir hojas con nombre y código.</div>`}`;
+
+      const mobBodyHTML = ui.tab === 'hojas' ? `<div class="omr-mob-hojas-scroll">${hojasHTML}</div>` : (
+        ui.mobVista === 'tabla'
+          ? `${matrizHTML}`
+          : `
+            <div class="criterios-mob-list-head"><span>Estudiante</span><span>${mobQuiz ? 'Nota · OMR' : 'Sin evaluación'}</span></div>
+            <div class="criterios-mob-lista" role="list" aria-label="Estudiantes en evaluación OMR">
+              ${!filtradosMob.length
+                ? `<div class="criterios-mob-empty"><p>${estudiantesCurso.length ? 'Sin estudiantes en este filtro.' : 'No hay estudiantes registrados en este curso.'}</p>${estudiantesCurso.length ? '<button type="button" data-omr-mob-limpiar>Mostrar todos</button>' : ''}</div>`
+                : filtradosMob.map(est => {
+                    const origIdx = estudiantesCurso.indexOf(est) + 1;
+                    const ap = [est.paterno, est.materno].filter(Boolean).join(' ');
+                    const sc = mobQuiz ? buscarScanEstudiante(allScans, mobQuiz.id, est) : null;
+                    const pct = sc ? Math.round(Number(sc.scorePercentage) || 0) : null;
+                    const notaColor = pct === null ? '' : (pct < 51 ? 'rojo' : (pct >= 90 ? 'verde' : 'celeste'));
+                    return `<article class="criterios-mob-card omr-mob-card" role="listitem" data-nota-color="${notaColor}">
+                      <button type="button" class="as-card-num" ${sc && mobQuiz ? `data-view-scan="${esc(sc.id)}" data-view-q="${esc(mobQuiz.id)}" data-view-est="${esc(est.id)}"` : (mobQuiz ? `data-open-scan="${esc(mobQuiz.id)}" data-scan-est="${esc(est.id)}"` : '')} aria-label="${sc ? 'Ver examen de' : 'Escanear examen de'} ${esc(est.nombre)}">${origIdx}</button>
+                      <div class="criterios-mob-identidad" ${sc && mobQuiz ? `data-view-scan="${esc(sc.id)}" data-view-q="${esc(mobQuiz.id)}" data-view-est="${esc(est.id)}"` : (mobQuiz ? `data-open-scan="${esc(mobQuiz.id)}" data-scan-est="${esc(est.id)}"` : '')} title="${esc(est.nombre)}">
+                        <strong>${esc(est.nombres || ap || est.nombre)}</strong>
+                        ${est.nombres && ap ? `<small>${esc(ap)}</small>` : (est.ci ? `<small>CI: ${esc(est.ci)}</small>` : '')}
+                      </div>
+                      ${mobQuiz
+                        ? (sc
+                            ? `<button type="button" class="omr-mob-score-pill ${pct < 51 ? 'is-fail' : (pct >= 90 ? 'is-gold' : 'is-pass')}" data-view-scan="${esc(sc.id)}" data-view-q="${esc(mobQuiz.id)}" data-view-est="${esc(est.id)}"><strong>${sc.scorePercentage}%</strong><small>${sc.points}/${sc.maxPoints}</small></button>`
+                            : `<button type="button" class="omr-mob-scan-pill" data-open-scan="${esc(mobQuiz.id)}" data-scan-est="${esc(est.id)}" aria-label="Escanear examen de ${esc(est.nombre)}">${SVG.cam}<span>Scan</span></button>`)
+                        : `<button type="button" class="omr-mob-scan-pill is-muted" data-omr-mob-add aria-label="Crear evaluación">+</button>`}
+                    </article>`;
+                  }).join('')}
+            </div>`
+      );
 
       html = `
         ${filtrosTopHTML}
-        <header class="omr-appbar">
+        <section class="criterios-mob-shell omr-mob-shell${ui.mobVista === 'tabla' ? ' is-tabla-mode' : ''}" aria-label="Evaluación OMR móvil">
+          <div class="criterios-mob-row1">
+            ${ui.mobBuscarAbierto ? `<div class="criterios-mob-search-pill">
+              ${SVG.lupa}
+              <input type="search" class="criterios-mob-search-input" data-omr-mob-search placeholder="Buscar estudiante…" value="${esc(ui.mobBusqueda || '')}" aria-label="Buscar estudiante" autocomplete="off">
+              <button type="button" class="criterios-mob-search-clear" data-omr-mob-search-clear aria-label="Cerrar búsqueda">×</button>
+            </div>` : `<button type="button" class="criterios-mob-pill omr-mob-pill pastilla-asistencia" data-omr-mob-abrir="dimension" style="--fill:${dimFill}%" aria-label="Cambiar dimensión, actual ${esc(dimObj.nombre)}">
+              ${capaLiquidaOmrHTML('dim', dimContenido)}
+            </button>`}
+            <div class="criterios-mob-actions">
+              <button type="button" class="as-mob-circle criterios-mob-lupa" data-omr-mob-toggle="buscar" aria-expanded="${!!ui.mobBuscarAbierto}" aria-label="Buscar estudiante" title="Buscar">${SVG.lupa}</button>
+              <button type="button" class="as-mob-circle" ${mobQuiz ? `data-open-editor="${esc(mobQuiz.id)}"` : 'disabled'} aria-label="Clave de respuestas" title="Clave de respuestas">${SVG.key}</button>
+              <button type="button" class="as-mob-circle" ${mobQuiz ? `data-open-stats="${esc(mobQuiz.id)}"` : 'disabled'} aria-label="Resultados y estadísticas" title="Resultados">${SVG.stats}</button>
+              <button type="button" class="as-mob-circle" data-omr-mob-toggle="hojas" aria-pressed="${ui.tab === 'hojas'}" aria-label="Hojas de respuesta" title="Hojas de respuesta">${SVG.sheets}</button>
+              <button type="button" class="as-mob-circle criterios-mob-grid" data-omr-mob-toggle="vista" aria-pressed="${ui.mobVista === 'tabla' && ui.tab === 'cuestionarios'}" aria-label="Cambiar entre tarjetas y tabla" title="Vista tabla / tarjetas">${SVG.grid}</button>
+            </div>
+          </div>
+          ${ui.tab === 'cuestionarios' ? `
+            <div class="criterios-mob-row2">
+              <button type="button" class="criterios-mob-pill omr-mob-pill pastilla-asistencia criterios-mob-pill-crit" data-omr-mob-abrir="criterio" style="--fill:${critFill}%" aria-label="Cambiar evaluación OMR">
+                ${capaLiquidaOmrHTML('crit', critContenido)}
+              </button>
+              <button type="button" class="criterios-mob-add" data-omr-mob-add aria-label="Añadir evaluación OMR en ${esc(dimObj.nombre)}" title="Añadir evaluación">+</button>
+            </div>
+            <div class="criterios-mob-filtros" role="group" aria-label="Filtros por estado">
+              ${filtrosDefMob.map(([id, label, count, svgIco]) => `<button type="button" class="criterios-mob-fchip" data-omr-mob-filtro="${id}" data-mob-filtro="${id}" data-zero="${count === 0}" aria-pressed="${ui.mobFiltro === id}" aria-label="${label}: ${count}" title="${label}">${svgIco}<strong>${count}</strong></button>`).join('')}
+            </div>
+          ` : ''}
+          ${mobBodyHTML}
+        </section>
+        <header class="omr-appbar omr-desktop-only">
           <div class="omr-appbar-row">
             <div class="omr-appbar-left">
               <div>
@@ -459,92 +883,11 @@
             <button type="button" class="omr-tab ${ui.tab === 'hojas' ? 'active' : ''}" data-tab="hojas">${SVG.sheets}<span>Hojas de respuesta</span></button>
           </div>
         </header>
-        <div class="omr-body">
-          ${ui.tab === 'cuestionarios' ? `
-            <div class="omr-criterios-wrap">
-              <table class="omr-criterios-table">
-                <thead>
-                  <tr class="omr-dim-row">
-                    <th class="omr-col-num" rowspan="2">N°</th>
-                    <th class="omr-col-est" rowspan="2">Estudiante (${estudiantesCurso.length})</th>
-                    ${gruposDim.length
-                      ? gruposDim.map(g => `<th colspan="${g.items.length}">${esc(g.nombre)}</th>`).join('')
-                      : `<th>Evaluaciones OMR</th>`}
-                  </tr>
-                  <tr class="omr-crit-row">
-                    ${quizzesOrdenados.length
-                      ? quizzesOrdenados.map(q => `
-                        <th>
-                          <div class="omr-crit-head">
-                            <button type="button" class="omr-crit-title-btn" data-menu-q="${esc(q.id)}" title="Opciones de evaluación">${esc(q.nombre)}</button>
-                            <span class="omr-crit-meta">${q.preguntas} preguntas</span>
-                            <div class="omr-crit-actions">
-                              <button type="button" class="omr-crit-chip is-key" data-open-editor="${esc(q.id)}" title="Clave">Clave</button>
-                              <button type="button" class="omr-crit-chip is-scan" data-open-scan="${esc(q.id)}" title="Escanear">Escanear</button>
-                              <button type="button" class="omr-crit-chip" data-open-stats="${esc(q.id)}" title="Resultados">Stats</button>
-                              <button type="button" class="omr-crit-chip" data-open-sheet="${esc(q.id)}" title="Hoja">Hoja</button>
-                            </div>
-                          </div>
-                        </th>`).join('')
-                      : `<th style="color:#93c5fd;font-weight:600;padding:10px">Sin evaluaciones aún</th>`}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${estudiantesCurso.length ? estudiantesCurso.map((est, idx) => `
-                    <tr>
-                      <td class="omr-col-num">${idx + 1}</td>
-                      <td class="omr-col-est">
-                        <span class="omr-est-name">${esc(est.nombre)}</span>
-                        ${est.ci ? `<span class="omr-est-ci">CI: ${esc(est.ci)}</span>` : ''}
-                      </td>
-                      ${quizzesOrdenados.length ? quizzesOrdenados.map(q => {
-                        const sc = buscarScanEstudiante(q.id, est);
-                        if (sc) {
-                          return `<td><button type="button" class="omr-score-btn" data-view-scan="${esc(sc.id)}" data-view-q="${esc(q.id)}" data-view-est="${esc(est.id)}" title="Ver fotografía y nota del examen"><span>${sc.scorePercentage}%</span><small>${sc.points}/${sc.maxPoints}</small></button></td>`;
-                        }
-                        return `<td><button type="button" class="omr-score-empty" data-open-scan="${esc(q.id)}" title="Escanear examen de ${esc(est.nombre)}">—</button></td>`;
-                      }).join('') : `<td><span class="omr-score-empty" style="cursor:default">—</span></td>`}
-                    </tr>`).join('') : `
-                    <tr><td colspan="${Math.max(3, 2 + quizzesOrdenados.length)}" style="padding:20px;color:#cbd5e1">No hay estudiantes registrados en ${esc(cursoSel?.label || 'este curso')}.</td></tr>`}
-                </tbody>
-              </table>
-            </div>
-          ` : `
-            <div class="omr-hojas-grid">
-              ${HOJAS_PREDEFINIDAS.map(cnt => {
-                const horizontal = cnt > 10 && cnt <= 50;
-                return `
-                  <div class="omr-hoja-card" data-preset-sheet="${cnt}">
-                    <div class="omr-hoja-ico">${horizontal ? SVG.landscape : SVG.portrait}</div>
-                    <div class="omr-hoja-card-body">
-                      <strong>${cnt} preguntas</strong>
-                      <small>Carta · ${horizontal ? 'Horizontal' : 'Vertical'}</small>
-                    </div>
-                    <span class="omr-icon-btn" style="width:34px;height:34px">${SVG.print}</span>
-                  </div>`;
-              }).join('')}
-            </div>
-            <div class="omr-section-title">HOJAS DE MIS CUESTIONARIOS</div>
-            ${quizzes.length ? `
-              <div class="omr-hojas-grid">
-                ${quizzes.map(q => {
-                  const horizontal = q.preguntas > 10 && q.preguntas <= 50;
-                  const loc = cursos.find(c => c.key === q.courseKey)?.label || 'Sin curso';
-                  return `
-                    <div class="omr-hoja-card is-custom" data-open-sheet="${esc(q.id)}">
-                      <div class="omr-hoja-ico">${horizontal ? SVG.landscape : SVG.portrait}</div>
-                      <div class="omr-hoja-card-body">
-                        <strong>${esc(q.nombre)}</strong>
-                        <small>${q.preguntas} preguntas · ${esc(loc)}</small>
-                      </div>
-                      <span class="omr-icon-btn" style="width:34px;height:34px">${SVG.print}</span>
-                    </div>`;
-                }).join('')}
-              </div>
-            ` : `<div class="sl-empty"><strong>Aún no tienes hojas personalizadas</strong>Crea un cuestionario para imprimir hojas con nombre y código.</div>`}
-          `}
+        <div class="omr-body omr-desktop-only">
+          ${ui.tab === 'cuestionarios' ? matrizHTML : hojasHTML}
         </div>
-        <button type="button" class="omr-fab" id="omr-fab-new">${SVG.plus}<span>NUEVO CUESTIONARIO</span></button>`;
+        <button type="button" class="omr-fab omr-desktop-only" id="omr-fab-new">${SVG.plus}<span>NUEVO CUESTIONARIO</span></button>`;
+      requestAnimationFrame(() => actualizarFluidoOmr(dimFill, critFill));
     } else if (ui.view === 'editor' && activeQuiz) {
       const cfg = defaultConfig(activeQuiz);
       const totalPts = Array.from({ length: activeQuiz.preguntas }, (_, i) => Number(cfg.puntajes[i + 1]) > 0 ? Number(cfg.puntajes[i + 1]) : cfg.puntajeBase).reduce((a, b) => a + b, 0);
@@ -661,7 +1004,7 @@
             </div>
             <div class="omr-panel-card">
               <div class="sl-field"><label>Estudiante (${sts.length} en curso)</label>
-                <select id="omr-scan-st"><option value="">— Seleccionar estudiante —</option>${sts.map(s => `<option value="${esc(s.id)}" data-name="${esc(s.nombre)}" data-ci="${esc(s.ci || '')}" data-mat="${esc(s.matriculaId || '')}">${esc(s.nombre)}${s.ci ? ' · ' + esc(s.ci) : ''}</option>`).join('')}</select>
+                <select id="omr-scan-st"><option value="">— Seleccionar estudiante —</option>${sts.map(s => `<option value="${esc(s.id)}" data-name="${esc(s.nombre)}" data-ci="${esc(s.ci || '')}" data-mat="${esc(s.matriculaId || '')}" ${String(ui.preselectStudentId || '') === String(s.id) ? 'selected' : ''}>${esc(s.nombre)}${s.ci ? ' · ' + esc(s.ci) : ''}</option>`).join('')}</select>
               </div>
               <div class="sl-field"><label>Cargar foto de la hoja</label><input type="file" id="omr-scan-file" accept="image/*" capture="environment" /></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -735,6 +1078,52 @@
     container.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { ui.tab = b.dataset.tab; rerender(); });
     container.querySelector('#omr-fab-new')?.addEventListener('click', () => abrirWizard());
 
+    // Listeners móvil fiel a Valoración con criterios
+    container.querySelectorAll('[data-omr-mob-abrir]').forEach(b => b.onclick = () => {
+      const estudiantesCurso = obtenerEstudiantesCurso(cursoSel, ctx.gestion, ctx.semestre);
+      abrirSelectorMovilOmr(b.dataset.omrMobAbrir, estudiantesCurso, getScans());
+    });
+    container.querySelectorAll('[data-omr-mob-add]').forEach(b => b.onclick = () => abrirWizard(null, ui.mobDim));
+    container.querySelectorAll('[data-omr-mob-toggle]').forEach(b => b.onclick = () => {
+      const t = b.dataset.omrMobToggle;
+      if (t === 'buscar') {
+        ui.mobBuscarAbierto = !ui.mobBuscarAbierto;
+        if (!ui.mobBuscarAbierto) ui.mobBusqueda = '';
+        rerender();
+        if (ui.mobBuscarAbierto) container.querySelector('[data-omr-mob-search]')?.focus();
+      } else if (t === 'hojas') {
+        ui.tab = ui.tab === 'hojas' ? 'cuestionarios' : 'hojas';
+        rerender();
+      } else if (t === 'vista') {
+        ui.tab = 'cuestionarios';
+        ui.mobVista = ui.mobVista === 'tabla' ? 'tarjetas' : 'tabla';
+        rerender();
+      }
+    });
+    container.querySelector('[data-omr-mob-search]')?.addEventListener('input', e => {
+      const val = e.target.value;
+      const pos = e.target.selectionStart;
+      ui.mobBusqueda = val;
+      rerender();
+      const inp = container.querySelector('[data-omr-mob-search]');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+    });
+    container.querySelector('[data-omr-mob-search-clear]')?.addEventListener('click', () => {
+      ui.mobBusqueda = '';
+      ui.mobBuscarAbierto = false;
+      rerender();
+    });
+    container.querySelectorAll('[data-omr-mob-filtro]').forEach(b => b.onclick = () => {
+      const f = b.dataset.omrMobFiltro;
+      ui.mobFiltro = ui.mobFiltro === f ? 'todos' : f;
+      rerender();
+    });
+    container.querySelector('[data-omr-mob-limpiar]')?.addEventListener('click', () => {
+      ui.mobFiltro = 'todos';
+      ui.mobBusqueda = '';
+      rerender();
+    });
+
     container.querySelectorAll('[data-toggle-q]').forEach(h => h.onclick = e => {
       if (e.target.closest('[data-menu-q]')) return;
       const id = h.dataset.toggleQ;
@@ -772,7 +1161,7 @@
     });
 
     container.querySelectorAll('[data-open-editor]').forEach(b => b.onclick = () => { ui.activeQuizId = b.dataset.openEditor; ui.view = 'editor'; rerender(); });
-    container.querySelectorAll('[data-open-scan]').forEach(b => b.onclick = () => { ui.activeQuizId = b.dataset.openScan; ui.lastScan = null; ui.lastPhotoDataUrl = ''; ui.view = 'scanner'; rerender(); });
+    container.querySelectorAll('[data-open-scan]').forEach(b => b.onclick = () => { ui.activeQuizId = b.dataset.openScan; ui.preselectStudentId = b.dataset.scanEst || ''; ui.lastScan = null; ui.lastPhotoDataUrl = ''; ui.view = 'scanner'; rerender(); });
     container.querySelectorAll('[data-open-stats]').forEach(b => b.onclick = () => { ui.activeQuizId = b.dataset.openStats; ui.view = 'stats'; rerender(); });
     container.querySelectorAll('[data-view-scan]').forEach(b => b.onclick = () => {
       const scan = getScans().find(s => s.id === b.dataset.viewScan);

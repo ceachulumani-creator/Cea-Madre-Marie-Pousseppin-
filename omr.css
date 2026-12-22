@@ -1020,26 +1020,674 @@
   background: #060d1f;
 }
 
-/* ── VISTA MÓVIL (mismo diseño compacto que Valoración con criterios) ── */
-@media (max-width: 900px) {
-  .omr-topbar-valoracion {
-    padding: 8px 10px;
+.omr-mob-shell {
+  display: none;
+}
+
+.omr-topbar-valoracion .omr-mob-selectores {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.omr-topbar-valoracion .omr-mob-selectores label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.omr-topbar-valoracion .omr-mob-selectores label > span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #93c5fd;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+/* ── VISTA MÓVIL (copia fiel de Valoración con criterios) ── */
+@media screen and (max-width: 900px) {
+  .omr-root {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    min-height: 0;
+    overflow: visible;
+    font-family: 'Lexend', 'Inter', system-ui, -apple-system, sans-serif;
   }
 
-  .omr-topbar-valoracion .calif-topbar-selects {
+  .omr-desktop-only {
+    display: none !important;
+  }
+
+  .omr-topbar-valoracion {
+    padding: 0 0 6px;
+    background: transparent;
+    border-bottom: 0;
+  }
+
+  /* Selectores Nivel | Paralelo | Módulo idénticos a .notas-movil-selectores */
+  .omr-topbar-valoracion .omr-mob-selectores {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.62fr) minmax(0, 1.18fr);
+    padding: 5px 7px;
     gap: 6px;
     width: 100%;
+    background: linear-gradient(180deg, rgba(17, 34, 77, 0.92), rgba(11, 22, 51, 0.95));
+    border: 1px solid rgba(96, 165, 250, 0.32);
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(2, 6, 23, 0.32);
   }
 
+  .omr-topbar-valoracion .omr-mob-selectores label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .omr-topbar-valoracion .omr-mob-selectores label > span {
+    font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+    font-size: 10px !important;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #93c5fd;
+    text-transform: uppercase;
+  }
+
+  .omr-topbar-valoracion .omr-mob-selectores select,
   .omr-topbar-valoracion .calif-filter-select,
   .omr-topbar-valoracion .calif-topbar-select {
-    width: 100%;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 2px 24px 2px 9px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(96, 165, 250, 0.45) !important;
+    color: #f8fafc !important;
+    font-family: 'Lexend', 'Inter', system-ui, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.14), 0 2px 6px rgba(2, 6, 23, 0.28);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2393c5fd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 7px center / 13px 13px, linear-gradient(180deg, #132554, #0b1633) !important;
+    color-scheme: dark;
+  }
+
+  .omr-topbar-valoracion .omr-mob-selectores select option {
+    background: #0d1b3e;
+    color: #f1f5f9;
+    font-size: 13px;
+    padding: 8px;
+  }
+
+  /* Contenedor principal copia fiel de .criterios-mob-shell */
+  .omr-mob-shell.criterios-mob-shell {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 8px;
+    padding: 2px 2px 0;
+    font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+    color: #f8fafc;
+  }
+
+  .omr-mob-shell .criterios-mob-row1,
+  .omr-mob-shell .criterios-mob-row2 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     min-width: 0;
-    height: 36px;
-    font-size: 0.78rem;
+  }
+
+  .omr-mob-shell button.criterios-mob-pill {
+    position: relative;
+    overflow: hidden !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+    border: 1.5px solid rgba(52, 211, 153, 0.55) !important;
+    background: #0b1633 !important;
+    color: #f8fafc !important;
+    display: flex !important;
+    align-items: center !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 10px rgba(2, 6, 23, 0.35);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .omr-mob-shell .criterios-mob-pill .capa-liquida-back-5,
+  .omr-mob-shell .criterios-mob-pill .capa-liquida-mid-5,
+  .omr-mob-shell .criterios-mob-pill .capa-liquida-front-5 {
+    border-radius: 9999px !important;
+  }
+
+  .omr-mob-shell .criterios-mob-pill .capa-texto {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    width: 100%;
+    height: 100%;
+    padding: 0 11px;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .omr-mob-shell .criterios-mob-pill .capa-liquida-back-5 {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    will-change: clip-path;
+    background: linear-gradient(90deg, rgba(167, 243, 208, 0.88) 0%, rgba(110, 231, 183, 0.92) 60%, rgba(209, 250, 229, 0.96) 100%);
+    box-shadow: inset -6px 0 12px rgba(4, 120, 87, 0.35);
+  }
+
+  .omr-mob-shell .criterios-mob-pill .capa-liquida-mid-5 {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    will-change: clip-path;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.86) 0%, rgba(5, 150, 105, 0.92) 62%, rgba(52, 211, 153, 0.96) 100%);
+    box-shadow: inset -6px 0 12px rgba(2, 44, 34, 0.45);
+  }
+
+  .omr-mob-shell .criterios-mob-pill .capa-liquida-front-5 {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    will-change: clip-path;
+    background: linear-gradient(90deg, #065f46 0%, #059669 48%, #10b981 82%, #34d399 100%);
+    box-shadow: inset -4px 0 10px rgba(2, 44, 34, 0.42);
+  }
+
+  .omr-mob-shell .criterios-mob-pill .capa-liquida-mid-5 .capa-texto.texto-blanco,
+  .omr-mob-shell .criterios-mob-pill .capa-liquida-front-5 .capa-texto.texto-blanco {
+    position: absolute;
+    inset: 0;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  .omr-mob-shell .criterios-mob-pill-num {
+    flex: 0 0 auto;
+    font-size: 13.5px;
+    font-weight: 850;
+    color: #6ee7b7;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  }
+
+  .omr-mob-shell .criterios-mob-pill-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  .omr-mob-shell .criterios-mob-pill-crit .criterios-mob-pill-title {
+    text-align: left;
+    font-weight: 650;
+  }
+
+  .omr-mob-shell .criterios-mob-pill-crit .criterios-mob-pill-title b {
+    font-weight: 850;
+    color: #6ee7b7;
+  }
+
+  .omr-mob-shell .criterios-mob-crit-ico,
+  .omr-mob-shell .criterios-mob-pill-chev {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    color: #6ee7b7;
+  }
+
+  .omr-mob-shell .criterios-mob-pill .texto-blanco .criterios-mob-pill-num,
+  .omr-mob-shell .criterios-mob-pill .texto-blanco .criterios-mob-pill-title b,
+  .omr-mob-shell .criterios-mob-pill .texto-blanco .criterios-mob-crit-ico,
+  .omr-mob-shell .criterios-mob-pill .texto-blanco .criterios-mob-pill-chev {
+    color: #ffffff !important;
+  }
+
+  /* Botones circulares derechos (lupa, clave, stats, hojas, tabla) */
+  .omr-mob-shell .criterios-mob-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .omr-mob-shell .criterios-mob-actions > button.as-mob-circle {
+    width: 33px !important;
+    min-width: 33px !important;
+    max-width: 33px !important;
+    height: 33px !important;
+    min-height: 33px !important;
+    max-height: 33px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1;
+    border: 1.5px solid rgba(96, 165, 250, 0.45) !important;
+    background: #122247 !important;
+    color: #93c5fd !important;
+    display: grid !important;
+    place-items: center !important;
+    box-shadow: 0 3px 8px rgba(2, 6, 23, 0.35);
+  }
+
+  .omr-mob-shell .criterios-mob-actions > button.as-mob-circle svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .omr-mob-shell .criterios-mob-actions > button.as-mob-circle:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+
+  .omr-mob-shell .criterios-mob-actions > button.as-mob-circle[aria-expanded="true"],
+  .omr-mob-shell .criterios-mob-actions > button.as-mob-circle[aria-pressed="true"] {
+    background: #2563eb !important;
+    border-color: #7dd3fc !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.38), 0 4px 12px rgba(37, 99, 235, 0.45);
+  }
+
+  .omr-mob-shell button.criterios-mob-add {
+    flex: 0 0 38px;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1;
+    border: 1.5px solid #60a5fa !important;
+    background: #2563eb !important;
+    color: #ffffff !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    display: grid !important;
+    place-items: center !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  /* Pastilla de búsqueda */
+  .omr-mob-shell .criterios-mob-search-pill {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px 0 12px;
+    border-radius: 9999px !important;
+    border: 1.5px solid #38bdf8 !important;
+    background: #081229 !important;
+    color: #7dd3fc;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  .omr-mob-shell .criterios-mob-search-pill input.criterios-mob-search-input {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #f8fafc !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .omr-mob-shell .criterios-mob-search-input::placeholder {
+    color: #64748b;
+  }
+
+  .omr-mob-shell .criterios-mob-search-pill button.criterios-mob-search-clear {
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1;
+    border: 1.5px solid #fca5a5 !important;
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    display: grid !important;
+    place-items: center !important;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45) !important;
+  }
+
+  /* Pastillas de filtros: aprobados / reprobados / destacado / pendiente */
+  .omr-mob-shell .criterios-mob-filtros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .omr-mob-shell button.criterios-mob-fchip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 2px 8px !important;
+    border-radius: 9999px !important;
+    border: 1.5px solid #475569 !important;
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .omr-mob-shell button.criterios-mob-fchip[data-mob-filtro="bajo"] {
+    background: #dc2626 !important;
+    border-color: #f87171 !important;
+    color: #ffffff !important;
+  }
+
+  .omr-mob-shell button.criterios-mob-fchip[data-mob-filtro="aprobado"] {
+    background: #16a34a !important;
+    border-color: #4ade80 !important;
+    color: #ffffff !important;
+  }
+
+  .omr-mob-shell button.criterios-mob-fchip[data-mob-filtro="destacado"] {
+    background: #ca8a04 !important;
+    border-color: #fde047 !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  }
+
+  .omr-mob-shell button.criterios-mob-fchip[data-mob-filtro="pendiente"] {
+    background: #020617 !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+  }
+
+  .omr-mob-shell button.criterios-mob-fchip[data-zero="true"] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #64748b !important;
+    opacity: 0.5 !important;
+  }
+
+  .omr-mob-shell button.criterios-mob-fchip[aria-pressed="true"] {
+    outline: 2px solid #facc15;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.28);
+    opacity: 1 !important;
+  }
+
+  .omr-mob-shell .criterios-mob-filtros:has([aria-pressed="true"]) .criterios-mob-fchip:not([aria-pressed="true"]) {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #64748b !important;
+    opacity: 0.42 !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  /* Cabecera y tarjetas de estudiantes */
+  .omr-mob-shell .criterios-mob-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 0 8px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #93c5fd;
+    text-transform: uppercase;
+  }
+
+  .omr-mob-shell .criterios-mob-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: calc(var(--cea-nav-alto, 58px) + 28px);
+  }
+
+  .omr-mob-shell .criterios-mob-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(59, 95, 168, 0.42);
+    background: #0b1633;
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .omr-mob-shell .criterios-mob-card:nth-child(odd) {
+    background: #102046;
+  }
+
+  .omr-mob-shell .criterios-mob-card[data-nota-color="rojo"] {
+    background: rgba(127, 29, 29, 0.42) !important;
+    border-color: #f87171 !important;
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.2);
+  }
+
+  .omr-mob-shell .criterios-mob-card[data-nota-color="celeste"] {
+    background: rgba(3, 105, 161, 0.34) !important;
+    border-color: #38bdf8 !important;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
+  }
+
+  .omr-mob-shell .criterios-mob-card[data-nota-color="verde"] {
+    background: rgba(20, 83, 45, 0.42) !important;
+    border-color: #4ade80 !important;
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.22);
+  }
+
+  .omr-mob-shell .criterios-mob-card button.as-card-num {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1;
+    border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    background: #334155 !important;
+    color: #ffffff !important;
+    font-size: 12.5px;
+    font-weight: 850;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 2px 6px rgba(2, 6, 23, 0.45);
+  }
+
+  .omr-mob-shell .criterios-mob-card[data-nota-color="rojo"] button.as-card-num {
+    background: #dc2626 !important;
+    border-color: #fca5a5 !important;
+  }
+
+  .omr-mob-shell .criterios-mob-card[data-nota-color="celeste"] button.as-card-num {
+    background: #0284c7 !important;
+    border-color: #7dd3fc !important;
+  }
+
+  .omr-mob-shell .criterios-mob-card[data-nota-color="verde"] button.as-card-num {
+    background: #16a34a !important;
+    border-color: #86efac !important;
+  }
+
+  .omr-mob-shell .criterios-mob-identidad {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.22;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .omr-mob-shell .criterios-mob-identidad strong {
+    display: block;
+    font-size: 12.5px !important;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+
+  .omr-mob-shell .criterios-mob-identidad small {
+    display: block;
+    font-size: 10.5px !important;
+    font-weight: 600;
+    color: #cbd5e1;
+    opacity: 0.78;
+    line-height: 1.15;
+    margin-top: 1px;
+  }
+
+  .omr-mob-score-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 66px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    border: 1.5px solid #4ade80;
+    background: rgba(22, 163, 74, 0.24);
+    color: #ffffff;
+    line-height: 1.12;
+  }
+
+  .omr-mob-score-pill strong {
+    font-size: 13.5px;
+    font-weight: 850;
+  }
+
+  .omr-mob-score-pill small {
+    font-size: 10px;
+    font-weight: 600;
+    color: #e2e8f0;
+    opacity: 0.9;
+  }
+
+  .omr-mob-score-pill.is-fail {
+    border-color: #f87171;
+    background: rgba(220, 38, 38, 0.28);
+  }
+
+  .omr-mob-score-pill.is-pass {
+    border-color: #38bdf8;
+    background: rgba(2, 132, 199, 0.28);
+  }
+
+  .omr-mob-score-pill.is-gold {
+    border-color: #4ade80;
+    background: rgba(22, 163, 74, 0.34);
+  }
+
+  .omr-mob-scan-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    min-width: 66px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(96, 165, 250, 0.5);
+    background: #122247;
+    color: #93c5fd;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+
+  .omr-mob-scan-pill svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .omr-mob-scan-pill.is-muted {
+    min-width: 36px;
+    padding: 0;
+    font-size: 18px;
+  }
+
+  .omr-mob-shell .criterios-mob-empty {
+    padding: 18px 14px;
+    border-radius: 16px;
+    border: 1px dashed rgba(96, 165, 250, 0.38);
+    background: #0b1633;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .omr-mob-shell .criterios-mob-empty p {
+    margin: 0;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+
+  .omr-mob-shell .criterios-mob-empty button {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 1.5px solid #60a5fa;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .omr-mob-hojas-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: calc(var(--cea-nav-alto, 58px) + 28px);
   }
 
   .omr-criterios-wrap {
@@ -1061,4 +1709,186 @@
   .omr-est-name {
     font-size: 0.78rem;
   }
+}
+
+/* Diálogo desplegable líquido (copia fiel de dialog.criterios-mob-select-dialog) */
+dialog.omr-mob-select-dialog {
+  width: min(420px, calc(100vw - 24px));
+  max-height: 76dvh;
+  margin: auto;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  background: linear-gradient(180deg, #101f44 0%, #071026 100%);
+  color: #f8fafc;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: 'Lexend', 'Inter', system-ui, sans-serif;
+}
+
+dialog.omr-mob-select-dialog:not([open]) {
+  display: none;
+}
+
+dialog.omr-mob-select-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+dialog.omr-mob-select-dialog .as-select-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(59, 95, 168, 0.45);
+}
+
+dialog.omr-mob-select-dialog .as-select-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+dialog.omr-mob-select-dialog .as-select-close {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1.5px solid #fca5a5 !important;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  display: grid !important;
+  place-items: center !important;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.5) !important;
+}
+
+dialog.omr-mob-select-dialog .as-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overflow-y: auto;
+  max-height: 58dvh;
+  padding: 12px 14px;
+  margin: -6px -10px;
+}
+
+dialog.omr-mob-select-dialog .criterios-mob-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+dialog.omr-mob-select-dialog button.as-select-opt {
+  position: relative;
+  overflow: hidden !important;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 42px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  background: #0b1633 !important;
+  color: #e2e8f0 !important;
+  font-size: 0.84rem;
+  font-weight: 750;
+  text-align: left;
+}
+
+dialog.omr-mob-select-dialog button.as-select-opt .capa-texto {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  box-sizing: border-box;
+}
+
+dialog.omr-mob-select-dialog button.as-select-opt .capa-liquida-back-5 {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: clip-path;
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0.6) 0%, rgba(56, 189, 248, 0.72) 100%);
+  border-radius: 9999px !important;
+}
+
+dialog.omr-mob-select-dialog button.as-select-opt .capa-liquida-mid-5 {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  will-change: clip-path;
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.72) 0%, rgba(56, 189, 248, 0.85) 100%);
+  border-radius: 9999px !important;
+}
+
+dialog.omr-mob-select-dialog button.as-select-opt .capa-liquida-front-5 {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  will-change: clip-path;
+  background: linear-gradient(90deg, #1d4ed8 0%, #0284c7 52%, #38bdf8 100%);
+  border-radius: 9999px !important;
+}
+
+dialog.omr-mob-select-dialog button.as-select-opt .capa-texto.texto-blanco {
+  position: absolute;
+  inset: 0;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+dialog.omr-mob-select-dialog button.as-select-opt.is-active {
+  background: #0b1633 !important;
+  border: 2px solid #4ade80 !important;
+  color: #ffffff !important;
+  font-weight: 850 !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.75), 0 0 12px rgba(34, 197, 94, 0.45);
+}
+
+dialog.omr-mob-select-dialog .as-mod-tag {
+  font-weight: 800;
+  color: #93c5fd;
+}
+
+dialog.omr-mob-select-dialog button.as-select-opt.is-active .as-mod-tag {
+  color: #ffffff;
+}
+
+dialog.omr-mob-select-dialog button.criterios-mob-opt-edit {
+  flex: 0 0 38px;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(96, 165, 250, 0.45) !important;
+  background: #122247 !important;
+  color: #93c5fd !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+dialog.omr-mob-select-dialog button.criterios-mob-opt-add {
+  min-height: 40px !important;
+  border-radius: 9999px !important;
+  border: 1.5px dashed rgba(96, 165, 250, 0.55) !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  color: #93c5fd !important;
+  font-size: 0.84rem;
+  font-weight: 800;
 }
